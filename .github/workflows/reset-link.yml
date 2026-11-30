@@ -1,0 +1,43 @@
+# Link de recuperação de palavra-passe para uma conta, sem email (scripts/reset-link.ts).
+# Corre à mão: Actions → reset-link → Run workflow (dá no telemóvel). O link aparece no resumo da execução
+# (Summary), vale 1 hora e serve uma só vez. Usa o segredo FITNESSCLUB_DATABASE_URL (o mesmo do copy-my-data).
+name: reset-link
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: 'Email da conta'
+        required: true
+        type: string
+      site:
+        description: 'Endereço do app (ex.: https://fitnessclub.onda.work)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Gerar o link
+        env:
+          DATABASE_URL: ${{ secrets.FITNESSCLUB_DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.FITNESSCLUB_DATABASE_URL }}
+          EMAIL: ${{ inputs.email }}
+          SITE: ${{ inputs.site }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Falta o segredo FITNESSCLUB_DATABASE_URL."
+            exit 1
+          fi
+          npx tsx scripts/reset-link.ts --email "$EMAIL" --site "$SITE"

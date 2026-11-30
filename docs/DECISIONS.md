@@ -221,3 +221,7 @@ App de treino independente, nascido do "Foco no corpo" do MYGLOW (commit `73f702
 - **«Fulana treinou» 💪:** ao terminar um treino com séries (também o terminado sem rede e os dos bots), os amigos recebem um aviso, pelo Inngest (`social/friend.trained`; sem Inngest, no momento). No máximo um por amigo e por dia (`NotificationLog` FRIEND_WORKOUT, `autor:data`); nunca a quem bloqueou; desligável em Definições › Notificações (`FitnessPrefs.notifyFriendWorkouts`).
 - **Aba Força pública:** a opção do perfil passa a chamar-se "Mostrar a aba Força no meu perfil" e aparece também dentro da própria aba; os outros veem as medalhas por exercício, nunca o peso.
 
+## Sessões e recuperação de conta sem email (2026-11-30)
+- **Sessões:** a verificação periódica da sessão (de 5 em 5 min, `sessionVersion`) só termina a sessão com uma resposta certa da base. Se a base falhar por instantes (ex.: o Neon a acordar), a sessão continua e volta a verificar no pedido seguinte — antes, um erro destes terminava a sessão de toda a gente.
+- **Link de recuperação sem email:** workflow `reset-link` (GitHub › Actions › Run workflow, com o email e o endereço do app) cria um link de recuperação de palavra-passe (1 hora, uso único) e mostra-o no resumo da execução; diz também se a base responde. Usa o segredo `FITNESSCLUB_DATABASE_URL`. A recuperação pelo app precisa do Resend (`RESEND_API_KEY` na Vercel).
+

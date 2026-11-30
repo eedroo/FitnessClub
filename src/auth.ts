@@ -57,7 +57,15 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       // Sessões invalidadas (sessionVersion++) ou conta apagada: no máximo 5 min depois a sessão termina.
       const isUpdate = params.trigger === 'update';
       if (!isUpdate && !shouldRecheck(token.svCheckedAt, now)) return token;
-      const user = await readSessionUser(token.id);
+      // A base pode falhar por instantes (ex.: a acordar depois de parada): nesse caso a sessão continua e volta a
+      // verificar no pedido seguinte. Só termina com uma resposta certa da base (conta apagada ou sessão invalidada).
+      let user: Awaited<ReturnType<typeof readSessionUser>>;
+      try {
+        user = await readSessionUser(token.id);
+      } catch (err) {
+        console.error('[auth] verificação da sessão falhou; sessão mantida:', err instanceof Error ? err.message : err);
+        return token;
+      }
       if (!isSessionValid(token.sv, user?.sessionVersion ?? null)) return null;
       token.svCheckedAt = now;
       if (isUpdate && user) {
