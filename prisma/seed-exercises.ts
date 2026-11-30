@@ -5,6 +5,7 @@
  * Corre em cada deploy (`vercel-build`) e à mão com `npm run seed:exercises`.
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { extraToExerciseRow, toExerciseRow, type ExtraExerciseItem, type FreeExerciseDbItem, type I18nItem } from '../src/lib/fitness/library';
@@ -26,15 +27,24 @@ async function main() {
     ...source.map((s) => toExerciseRow(s, images[s.id] ?? [], { ptPT: ptPT[s.id], ptBR: ptBR[s.id] })),
     ...extra.map((e) => extraToExerciseRow(e, images[e.id] ?? [])),
   ];
+  // Nada mudou desde o último seed (mesmo conteúdo): não reescreve as ~900 linhas (poupa transferência de dados).
+  const hash = createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  const prev = await db.appSetting.findUnique({ where: { key: 'exercise-seed' } }).catch(() => null);
+  if ((prev?.value as { hash?: string } | undefined)?.hash === hash) {
+    console.log(`[seed-exercises] sem alterações (${rows.length} exercícios): nada a fazer`);
+    await db.$disconnect();
+    return;
+  }
   for (let i = 0; i < rows.length; i += CHUNK) {
     await db.$transaction(
       rows.slice(i, i + CHUNK).map((row) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { id, source: _s, ...update } = row;
-        return db.exercise.upsert({ where: { id }, create: row, update });
+        return db.exercise.upsert({ where: { id }, create: row, update, select: { id: true } });
       }),
     );
   }
+  await db.appSetting.upsert({ where: { key: 'exercise-seed' }, create: { key: 'exercise-seed', value: { hash } }, update: { value: { hash } } });
   console.log(`[seed-exercises] ${rows.length} exercícios (${extra.length} próprios, ${Object.keys(images).length} com imagens, ${Object.keys(ptPT).length} pt-PT, ${Object.keys(ptBR).length} pt-BR)`);
   await db.$disconnect();
 }

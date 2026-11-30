@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { db } from '@/lib/db';
 import { addDays, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
@@ -40,7 +41,7 @@ export interface BoardRow {
 }
 
 /** Todos os participantes da semana, com nível, liga, XP e posição dentro da liga. */
-async function standings(weekStart: DateISO, extra: string[] = []) {
+async function computeStandings(weekStart: DateISO, extra: string[] = []) {
   const ids = [...new Set([...(await activeIn(weekStart)), ...extra])];
   if (!ids.length) return [] as (Omit<BoardRow, 'me'> & { league: League })[];
   const [levels, stats, profiles] = await Promise.all([
@@ -56,6 +57,28 @@ async function standings(weekStart: DateISO, extra: string[] = []) {
   const out: (Omit<BoardRow, 'me'> & { league: League })[] = [];
   for (const league of new Set(rows.map((r) => r.league))) out.push(...rankLeague(rows.filter((r) => r.league === league)));
   return out;
+}
+
+/**
+ * As posições da semana, em cache 5 minutos (o cartão do ranking aparece em cada visita ao Feed e calcula o nível de
+ * toda a gente). Com pessoas extra (quem vê, mesmo sem ter treinado), calcula na hora.
+ */
+async function standings(weekStart: DateISO, extra: string[] = []) {
+  const cached = await unstable_cache(() => computeStandings(weekStart), ['league-standings-v1', weekStart], { revalidate: 300 })();
+  const missing = extra.filter((id) => !cached.some((r) => r.userId === id));
+  if (!missing.length) return cached;
+  // Quem ainda não treinou esta semana: só a linha dela (0 XP, no fim da liga), sem recalcular toda a gente.
+  const [levels, profiles] = await Promise.all([
+    levelsFor(missing),
+    db.socialProfile.findMany({ where: { userId: { in: missing } }, select: { userId: true, handle: true, displayName: true, avatarUrl: true, user: { select: { isBot: true } } } }),
+  ]);
+  const extraRows = profiles.map((p) => {
+    const level = levels.get(p.userId) ?? 1;
+    const league = leagueOf(level);
+    const rank = cached.filter((r) => r.league === league && r.xp > 0).length + 1;
+    return { userId: p.userId, handle: p.handle, name: p.displayName, avatarUrl: p.avatarUrl, isBot: p.user.isBot, level, league, xp: 0, rank };
+  });
+  return [...cached, ...extraRows];
 }
 
 export interface LeagueBoard {

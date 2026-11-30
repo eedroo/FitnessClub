@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Exercise, Prisma, WeighInFrequency } from '@prisma/client';
+import { unstable_cache } from 'next/cache';
 import { db } from '@/lib/db';
 import { fromDbDate, type DateISO } from '@/lib/dates';
 import type { AppLocale } from '@/i18n/locales';
@@ -45,9 +46,24 @@ const visibleTo = (userId: string): Prisma.ExerciseWhereInput => ({
   OR: [{ source: 'LIBRARY' }, { ownerId: userId }],
 });
 
+/**
+ * A biblioteca (~900 exercícios) só muda com o seed de um deploy: fica na cache de dados do servidor (1 dia; cada
+ * deploy começa com a cache vazia) em vez de ir à base em cada página. Antes, a página do treino em curso puxava-a
+ * depois de cada série — a maior parte da transferência de dados do Neon.
+ */
+const libraryRows = unstable_cache(
+  () => db.exercise.findMany({ where: { source: 'LIBRARY', archivedAt: null }, select: EXERCISE_VIEW }),
+  ['library-exercises-v1'],
+  { revalidate: 86_400 },
+);
+
 export async function listExercises(userId: string, locale: AppLocale): Promise<ExerciseView[]> {
-  const rows = await db.exercise.findMany({ where: visibleTo(userId), select: EXERCISE_VIEW });
-  return rows.map((r) => toExerciseView(r, locale)).sort((a, b) => a.name.localeCompare(b.name, locale));
+  // Da base, só os exercícios próprios da pessoa (poucos); a biblioteca vem da cache.
+  const [library, own] = await Promise.all([
+    libraryRows(),
+    db.exercise.findMany({ where: { ownerId: userId, archivedAt: null }, select: EXERCISE_VIEW }),
+  ]);
+  return [...library, ...own].map((r) => toExerciseView(r, locale)).sort((a, b) => a.name.localeCompare(b.name, locale));
 }
 
 export async function countCustomExercises(userId: string): Promise<number> {
