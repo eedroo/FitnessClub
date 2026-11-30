@@ -224,4 +224,5 @@ App de treino independente, nascido do "Foco no corpo" do MYGLOW (commit `73f702
 ## Sessões e recuperação de conta sem email (2026-11-30)
 - **Sessões:** a verificação periódica da sessão (de 5 em 5 min, `sessionVersion`) só termina a sessão com uma resposta certa da base. Se a base falhar por instantes (ex.: o Neon a acordar), a sessão continua e volta a verificar no pedido seguinte — antes, um erro destes terminava a sessão de toda a gente.
 - **Link de recuperação sem email:** workflow `reset-link` (GitHub › Actions › Run workflow, com o email e o endereço do app) cria um link de recuperação de palavra-passe (1 hora, uso único) e mostra-o no resumo da execução; diz também se a base responde. Usa o segredo `FITNESSCLUB_DATABASE_URL`. A recuperação pelo app precisa do Resend (`RESEND_API_KEY` na Vercel).
+- **Horas do Neon:** a retrospectiva automática (`ai-insight-cron`) corre de hora a hora só ao sábado e ao domingo (UTC), em vez de todos os dias: a base fica parada nos outros dias. Em 30/11 a base do Neon deixou de responder (P1001 nos registos e no build) e todas as sessões terminaram.
 

@@ -27,10 +27,13 @@ export const aiInsight = inngest.createFunction(
   async ({ event, step }) => step.run('generate', () => runInsight(event.data.userId, event.data.weekStart, { notify: true })),
 );
 
-/** De hora a hora: a quem é domingo às 9h, pede a retrospectiva da semana que acabou. */
+/**
+ * De hora a hora, só ao sábado e ao domingo (UTC): a quem é domingo às 9h (em qualquer fuso, de UTC−12 a UTC+14),
+ * pede a retrospectiva da semana que acabou. Nos outros dias não acorda a base de dados (o Neon conta as horas).
+ */
 export const aiInsightCron = inngest.createFunction(
   { id: 'ai-insight-cron', retries: 1, onFailure: reportJobFailure('ai-insight-cron') },
-  { cron: '0 * * * *' },
+  { cron: 'TZ=UTC 0 * * * 6,0' },
   async ({ step }) => {
     const due = await step.run('due', () => dueInsights());
     if (due.length) await step.sendEvent('fan-out', due.map((d) => ({ name: 'ai/insight.requested' as const, data: d })));
