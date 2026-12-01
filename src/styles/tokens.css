@@ -75,6 +75,8 @@
   --input-bg: var(--fill-3);
   --input-bg-focus: var(--fill-3);
   --scrim: rgba(0, 0, 0, 0.4);
+  --photo-text: #FFFFFF; /* texto por cima de uma foto (slide editorial com fundo) */
+  --photo-shade: rgba(0, 0, 0, 0.55); /* escurece a foto por baixo do texto */
 
   /* "Dourados" herdados = acento */
   --gold-300: var(--accent-soft);
@@ -285,6 +287,8 @@
   --danger-bg: rgba(255, 69, 58, 0.2);
   --success-bg: rgba(48, 209, 88, 0.2);
   --scrim: rgba(0, 0, 0, 0.6);
+  --photo-text: #FFFFFF;
+  --photo-shade: rgba(0, 0, 0, 0.6);
   --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-stroke);
   --shadow-menu: 0 10px 40px rgba(0, 0, 0, 0.6);
   --shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.35);

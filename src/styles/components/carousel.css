@@ -155,3 +155,43 @@
   font-weight: var(--weight-semibold);
   opacity: 0.7;
 }
+
+/* Slide editorial com a foto da pessoa de fundo: a foto cobre o slide, escurecida, e o texto fica por cima em branco */
+.mg-editorial--photo {
+  position: relative;
+  isolation: isolate;
+  background: var(--photo-shade);
+  color: var(--photo-text);
+}
+
+.mg-editorial__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2; /* por baixo do escurecimento (::before) */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mg-editorial--photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--photo-shade), transparent 45%, var(--photo-shade));
+}
+
+.mg-editorial--photo .mg-editorial__stats {
+  border-top-color: color-mix(in srgb, var(--photo-text) 35%, transparent);
+}
+
+.mg-editorial--photo .mg-editorial__art {
+  filter: drop-shadow(0 8px 24px var(--photo-shade));
+}
+
+/* Post com conquista e uma só foto: o slide sozinho, sem carrossel */
+.mg-post__editorial {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-sm);
+}

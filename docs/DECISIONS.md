@@ -234,3 +234,16 @@ App de treino independente, nascido do "Foco no corpo" do MYGLOW (commit `73f702
 - **Perfil:** a aba "Emblemas" passou a "Conquistas": resumo (treinos, séries, recordes, semanas cumpridas), emblemas e vitórias, com o link para a página completa. A Força continua na sua aba.
 - **Retrospectiva ao domingo:** ao domingo (fuso da pessoa), se a retrospectiva da semana que acabou ainda não foi lida, abrir o app (Treinos, `/`) leva direto a ela; abri-la marca-a como lida, por isso só acontece uma vez.
 - **Lista de treinos do programa:** nomes longos com letra 15 px em negrito, até 2 linhas; a linha encolhe e as setas de ordenar ficam sempre no cartão.
+
+## Publicação com conquista e foto; Terminar no fim da sessão (2026-12-01)
+- **Foto como fundo:** numa publicação com treino, dia ou conquista e fotos, a 1.ª foto passa a ser o fundo do slide editorial (escurecida, texto em branco por cima) em vez de uma capa à parte. Com uma só foto não há carrossel; com mais fotos, as restantes seguem no carrossel.
+- **Sessão:** o botão "Terminar" passou para o fim da página (depois de "+ Exercício"), no caminho de quem faz o treino de cima para baixo. O menu "…" continua no topo.
+
+## Pensar já na versão nativa (iOS em Swift, Android) — orientação, sem implementar
+Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqueado, widgets) e Android; a web continua. Postgres (Neon) e Vercel mantêm-se, em plano pago quando for preciso. Até lá, o que se faz de novo segue isto:
+- **Regras e cálculos em `src/lib`**, nunca só em componentes ou Server Actions: as actions ficam finas (sessão → Zod → função de `lib`), para uma API `/api/v1` futura chamar as mesmas funções.
+- **Validações Zod partilháveis** (em `lib/.../rules.ts` ou parecido), não dentro do componente: servem para gerar o contrato da API.
+- **Respostas em JSON simples**: datas `YYYY-MM-DD`, horas ISO, pesos em gramas inteiras, IDs estáveis; nada que dependa de HTML ou de traduções no servidor quando o dado é para mostrar (enviar chaves/valores, o cliente traduz).
+- **Estado da sessão de treino no servidor** (início, descanso até, séries): é o que alimenta uma Live Activity e o relógio. Não guardar só no browser.
+- **Avisos com um tipo e dados** (`kind` + payload), além do texto: o nativo vai mandá-los por APNs/FCM e usá-los em widgets.
+- **Imagens no Blob por URL**: o nativo carrega as mesmas.

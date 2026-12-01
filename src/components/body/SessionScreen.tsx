@@ -257,9 +257,6 @@ export function SessionScreen({
         <h1 className="mg-session__name">{session.workoutName ?? t('free')}</h1>
         <SessionTimer startedAt={session.startedAt} />
         <div className="mg-session__actions">
-          <Button className="mg-btn--body" onClick={finish}>
-            {t('finish')}
-          </Button>
           <Button variant="subtle" aria-label={t('more')} aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <MoreHorizontal size={20} aria-hidden="true" />
           </Button>
@@ -331,6 +328,10 @@ export function SessionScreen({
 
       <Button variant="subtle" block onClick={() => setPicker(true)}>
         {t('addExercise')}
+      </Button>
+      {/* Terminar no fim da página: segue o caminho de quem faz o treino de cima para baixo. */}
+      <Button className="mg-btn--body" block onClick={finish}>
+        {t('finish')}
       </Button>
       <ExercisePicker
         exercises={exercises}

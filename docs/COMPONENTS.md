@@ -352,8 +352,8 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - Entrada no Feed — cartão "Ranking da semana · Liga X" com a posição, no topo do Feed. `mg-feed-ranking`.
 - **RankingToggle** (client) — no perfil: "Aparecer no ranking semanal" (ligado por defeito).
 - **RankingAnnounceButton** (client, admin) — em Notificações: enviar o anúncio do ranking uma vez.
-- **PostCarousel** (client) — carrossel de um post (deslizar, pontos): a foto na capa, o slide editorial e as outras fotos. `mg-carousel`.
-- **EditorialSlide** — o treino, dia ou conquista numa página de revista: etiqueta, título grande, números grandes em grelha, assinatura; cores invertidas do tema. `mg-editorial`.
+- **PostCarousel** (client) — carrossel de um post (deslizar, pontos): o slide editorial com a 1.ª foto de fundo e as outras fotos. Com uma só foto não há carrossel: o slide sozinho em `mg-post__editorial`. `mg-carousel`.
+- **EditorialSlide** — o treino, dia ou conquista numa página de revista: etiqueta, título grande, números grandes em grelha, assinatura; cores invertidas do tema; com `background`, a foto da publicação fica por baixo, escurecida, e o texto em branco (`mg-editorial--photo`, tokens `--photo-text`/`--photo-shade`). `mg-editorial`.
 - **WorkoutAttachment** passa a mostrar também o dia de treino e as conquistas (emblema, nível, medalha de força, vitória) com a arte.
 - "Partilhar" (`mg-share-link`) — emblemas ganhos (BadgeGrid com `share`), nível e medalhas de força nas conquistas, vitórias no perfil; "Partilhar este dia de treino" no Dia.
 - **ProfileTabs** (client) — no perfil, logo a seguir ao cabeçalho (até "Editar perfil"): Corpo (só no "Eu", abre aqui) · Publicações · Conquistas (resumo de treinos, séries, recordes e semanas em `mg-profile-stats`; emblemas; vitórias; "Ver todas as conquistas") · Força. Reaproveita `mg-ex-tabs`; `mg-profile-tabs`.

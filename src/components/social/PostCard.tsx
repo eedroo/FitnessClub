@@ -42,12 +42,14 @@ export function PostCard({ post, locale, link = true }: { post: PostView; locale
       </header>
       {post.hidden && <p className="mg-post__hidden">{t('hidden')}</p>}
       {post.text && <p className="mg-post__text">{post.text}</p>}
-      {/* Carrossel: a primeira foto na capa, o slide editorial a seguir e as outras fotos depois. */}
-      {post.carousel && post.workout ? (
+      {/* Treino, dia ou conquista com foto: o slide editorial com a primeira foto de fundo; com mais fotos, carrossel. */}
+      {post.carousel && post.workout && post.images.length === 1 ? (
+        <div className="mg-post__editorial">
+          <EditorialSlide workout={post.workout} locale={locale} author={post.author.displayName} background={post.images[0]} />
+        </div>
+      ) : post.carousel && post.workout ? (
         <PostCarousel>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="mg-carousel__photo" src={post.images[0]} alt="" loading="lazy" />
-          <EditorialSlide workout={post.workout} locale={locale} author={post.author.displayName} />
+          <EditorialSlide workout={post.workout} locale={locale} author={post.author.displayName} background={post.images[0]} />
           {post.images.slice(1).map((src) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={src} className="mg-carousel__photo" src={src} alt="" loading="lazy" />
