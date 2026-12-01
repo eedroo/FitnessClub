@@ -480,6 +480,7 @@ model LeagueResult {
   rank      Int // 1, 2 ou 3
   xp        Int
   createdAt DateTime @default(now())
+  seenAt    DateTime? // pop-up da vitória já mostrado
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, weekStart])

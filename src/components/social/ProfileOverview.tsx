@@ -21,7 +21,7 @@ import { ShareLevelsToggle } from './ShareLevelsToggle';
 
 /**
  * Um perfil (o meu no "Eu" ou o de outra pessoa): cabeçalho (avatar, @, bio, nível, amigos, barra de XP, editar ou
- * acções de amizade) e, a seguir, separadores: Corpo (só no "Eu") · Publicações · Emblemas (e vitórias) · Força (os
+ * acções de amizade) e, a seguir, separadores: Corpo (só no "Eu") · Publicações · Conquistas (resumo, emblemas e vitórias) · Força (os
  * meus sempre; os dos outros só se os mostrarem).
  */
 export async function ProfileOverview({
@@ -42,7 +42,7 @@ export async function ProfileOverview({
   /** Conteúdo entre o perfil e as publicações (no "Eu": o corpo). */
   children?: React.ReactNode;
 }) {
-  const [t, tg, te] = await Promise.all([getTranslations('social'), getTranslations('game'), getTranslations('social.edit')]);
+  const [t, tg, te, tps] = await Promise.all([getTranslations('social'), getTranslations('game'), getTranslations('social.edit'), getTranslations('social.profileStats')]);
   const self = rel === 'self';
   const [game, posts, strength, wins, tr, ts] = await Promise.all([
     getGamification(profile.userId),
@@ -95,7 +95,7 @@ export async function ProfileOverview({
       ) : (
         <ProfileActions userId={profile.userId} rel={rel} friendshipId={friendshipId} />
       )}
-      {/* Separadores: Corpo (no "Eu") · Publicações · Emblemas (com as vitórias) · Força. */}
+      {/* Separadores: Corpo (no "Eu") · Publicações · Conquistas (resumo, emblemas, vitórias) · Força. */}
       {rel === 'blocked' ? null : (
         <ProfileTabs
           panels={{
@@ -107,6 +107,22 @@ export async function ProfileOverview({
             ),
             badges: (
               <>
+                {/* Resumo (o mesmo das Conquistas): treinos feitos, séries, recordes e semanas cumpridas. */}
+                <ul className="mg-profile-stats" aria-label={tps('label')}>
+                  {(
+                    [
+                      ['sessions', game.summary.sessions],
+                      ['sets', game.summary.sets],
+                      ['prs', game.summary.prs],
+                      ['weeks', game.summary.weeks.weeks.length],
+                    ] as const
+                  ).map(([key, n]) => (
+                    <li key={key} className="mg-profile-stats__item">
+                      <span className="mg-profile-stats__value">{new Intl.NumberFormat(locale).format(n)}</span>
+                      <span className="mg-profile-stats__label">{tps(key, { n })}</span>
+                    </li>
+                  ))}
+                </ul>
                 {self || earned.length > 0 ? (
                   <BadgeGrid badges={self ? game.badges : earned} formatDate={(d) => formatDayMonth(d, locale)} share={self} />
                 ) : (
@@ -127,8 +143,8 @@ export async function ProfileOverview({
                               <span className="mg-program-row__meta">{tr('winMeta', { date: formatDayMonth(week, locale), xp: w.xp })}</span>
                             </span>
                             {self && (
-                              <Link href={`/feed/new?share=league:${week}`} className="mg-share-link">
-                                <Share2 size={14} aria-hidden="true" /> {ts('short')}
+                              <Link href={`/feed/new?share=league:${week}`} className="mg-share-link" aria-label={ts('short')}>
+                                <Share2 size={18} aria-hidden="true" />
                               </Link>
                             )}
                           </li>

@@ -1689,11 +1689,18 @@
       "minutes": "Minutos",
       "xp": "XP da semana"
     },
+    "profileStats": {
+      "label": "Resumo",
+      "sessions": "{n, plural, one {treino} other {treinos}}",
+      "sets": "{n, plural, one {série} other {séries}}",
+      "prs": "{n, plural, one {recorde} other {recordes}}",
+      "weeks": "{n, plural, one {semana cumprida} other {semanas cumpridas}}"
+    },
     "profileTabs": {
       "label": "Perfil",
       "body": "Corpo",
       "posts": "Publicações",
-      "badges": "Emblemas",
+      "badges": "Conquistas",
       "strength": "Força"
     },
     "noBadges": "Ainda sem emblemas."
@@ -1888,6 +1895,15 @@
       "range": "{name}: níveis {from} a {to}",
       "rangeTop": "{name}: nível {from} ou mais"
     },
+    "winPopup": {
+      "kicker": "Pódio da semana!",
+      "title": "{rank, select, 1 {Ganhaste o ranking!} 2 {2.º lugar no ranking!} other {3.º lugar no ranking!}}",
+      "text": "Liga {league} · {xp} XP na semana.",
+      "saved": "A tua medalha ficou registada nas Conquistas.",
+      "share": "Partilhar",
+      "close": "Fechar"
+    },
+    "noWins": "Ainda sem pódios. Os 3 primeiros de cada liga ganham uma medalha no fim da semana.",
     "wins": "Vitórias no ranking",
     "winTitle": "{rank}.º lugar · Liga {name}",
     "winMeta": "Semana de {date} · {xp} XP"

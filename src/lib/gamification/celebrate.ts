@@ -1,5 +1,6 @@
 import 'server-only';
 import { db } from '@/lib/db';
+import { fromDbDate } from '@/lib/dates';
 import { getGamification } from './server';
 import type { BadgeId } from './badges';
 
@@ -29,4 +30,17 @@ export async function newBadges(userId: string): Promise<{ id: BadgeId; earnedOn
   // Nada de novo: avança a verificação (a próxima abertura volta a ser barata).
   if (!fresh.length) await db.fitnessPrefs.update({ where: { userId }, data: { badgesSeenAt: now } });
   return fresh;
+}
+
+/**
+ * Vitória no ranking ainda por celebrar (pop-up com a medalha da liga): a mais recente das últimas 2 semanas. As
+ * mais antigas ficam só nas Conquistas, sem pop-up.
+ */
+export async function newLeagueWin(userId: string): Promise<{ id: string; league: string; rank: number; xp: number; weekStart: string } | null> {
+  const r = await db.leagueResult.findFirst({
+    where: { userId, seenAt: null, createdAt: { gte: new Date(Date.now() - 14 * 86_400_000) } },
+    orderBy: { weekStart: 'desc' },
+    select: { id: true, league: true, rank: true, xp: true, weekStart: true },
+  });
+  return r ? { id: r.id, league: r.league, rank: r.rank, xp: r.xp, weekStart: fromDbDate(r.weekStart) } : null;
 }

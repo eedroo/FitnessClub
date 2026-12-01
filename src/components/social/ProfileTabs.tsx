@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 export type ProfileTab = 'body' | 'posts' | 'badges' | 'strength';
 
 /**
- * Separadores do perfil, logo a seguir ao cabeçalho: Corpo (só no "Eu") · Publicações · Emblemas · Força. Abre no
+ * Separadores do perfil, logo a seguir ao cabeçalho: Corpo (só no "Eu") · Publicações · Conquistas · Força. Abre no
  * primeiro que existir; o conteúdo vem do servidor.
  */
 export function ProfileTabs({ panels }: { panels: Partial<Record<ProfileTab, ReactNode>> }) {

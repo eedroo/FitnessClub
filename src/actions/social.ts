@@ -398,3 +398,11 @@ export async function markNoticesRead(): Promise<Result> {
   await db.socialNotice.updateMany({ where: { userId: uid, readAt: null }, data: { readAt: new Date() } });
   return { ok: true };
 }
+
+/** O pop-up da vitória no ranking fechou: não volta a aparecer (todas as por ver ficam vistas). */
+export async function markLeagueWinSeen(): Promise<Result> {
+  const s = await auth();
+  if (!s?.user?.id) return fail('common.errors.unauthorized');
+  await db.leagueResult.updateMany({ where: { userId: s.user.id, seenAt: null }, data: { seenAt: new Date() } });
+  return { ok: true };
+}

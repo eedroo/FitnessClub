@@ -58,7 +58,7 @@ export function leagueWinNotification(locale: Locale, league: string, rank: numb
   return {
     title: t('notifications.push.leagueWin.title', { rank }),
     body: t('notifications.push.leagueWin.body', { rank, league: t(`ranking.leagues.${league}`) }),
-    url: '/corpo',
+    url: '/achievements',
   };
 }
 

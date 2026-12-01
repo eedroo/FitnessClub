@@ -115,4 +115,21 @@ a.mg-workout-row:active {
 
 .mg-workout-list .mg-workout-row {
   flex: 1;
+  /* Sem isto a linha não encolhe: nomes longos empurravam as setas de ordenar para fora do cartão. */
+  min-width: 0;
+}
+
+/* Nomes de treino longos (ex.: "Pull · Antes: ativação + parada de mão"): letra um pouco menor e até 2 linhas. */
+.mg-workout-list .mg-workout-row__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mg-workout-list .mg-workout-row__meta {
+  font-size: var(--text-footnote);
 }

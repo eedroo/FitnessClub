@@ -1689,11 +1689,18 @@
       "minutes": "Minutes",
       "xp": "Weekly XP"
     },
+    "profileStats": {
+      "label": "Summary",
+      "sessions": "{n, plural, one {workout} other {workouts}}",
+      "sets": "{n, plural, one {set} other {sets}}",
+      "prs": "{n, plural, one {record} other {records}}",
+      "weeks": "{n, plural, one {week completed} other {weeks completed}}"
+    },
     "profileTabs": {
       "label": "Profile",
       "body": "Body",
       "posts": "Posts",
-      "badges": "Badges",
+      "badges": "Achievements",
       "strength": "Strength"
     },
     "noBadges": "No badges yet."
@@ -1888,6 +1895,15 @@
       "range": "{name}: levels {from} to {to}",
       "rangeTop": "{name}: level {from} and up"
     },
+    "winPopup": {
+      "kicker": "Weekly podium!",
+      "title": "{rank, select, 1 {You won the ranking!} 2 {2nd place in the ranking!} other {3rd place in the ranking!}}",
+      "text": "{league} league · {xp} XP this week.",
+      "saved": "Your medal is saved in Achievements.",
+      "share": "Share",
+      "close": "Close"
+    },
+    "noWins": "No podiums yet. The top 3 in each league earn a medal when the week ends.",
     "wins": "Ranking wins",
     "winTitle": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} · {name} league",
     "winMeta": "Week of {date} · {xp} XP"

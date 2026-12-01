@@ -19,7 +19,8 @@ import { PendingSync } from '@/components/providers/PendingSync';
 import { WeighInPrompt } from '@/components/body/WeighInPrompt';
 import { AppTour } from '@/components/body/AppTour';
 import { BadgeCelebration } from '@/components/gamification/BadgeCelebration';
-import { newBadges } from '@/lib/gamification/celebrate';
+import { LeagueWinCelebration } from '@/components/gamification/LeagueWinCelebration';
+import { newBadges, newLeagueWin } from '@/lib/gamification/celebrate';
 import { weighInPeriod } from '@/lib/body/weighIn';
 import { fromDbDate, todayInTz, type DateISO } from '@/lib/dates';
 import { formatGramsAsKg } from '@/lib/weight';
@@ -47,6 +48,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   let weighIn: { period: DateISO; today: DateISO; weekly: boolean; lastKg: string } | null = null;
   let showTour = false;
   let celebrate: Awaited<ReturnType<typeof newBadges>> = [];
+  let leagueWin: Awaited<ReturnType<typeof newLeagueWin>> = null;
   if (user && entitlements.features.pro && !policyPending) {
     const [prefs, last] = await Promise.all([
       db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true } }),
@@ -57,9 +59,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     showTour = !prefs?.tourDoneAt;
     // Emblema novo: o pop-up de celebração (e, nessa abertura, sem o pedido de pesagem).
     celebrate = showTour ? [] : await newBadges(session.user.id);
+    // Pódio no ranking da semana (uma vez): o pop-up com a medalha da liga, se não houver emblema novo a celebrar.
+    leagueWin = showTour || celebrate.length ? null : await newLeagueWin(session.user.id);
     const freq = prefs?.weighInFrequency ?? 'OFF';
     const today = todayInTz(user.timezone);
-    const period = user.wellbeingConsentAt && !showTour && !celebrate.length ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
+    const period = user.wellbeingConsentAt && !showTour && !celebrate.length && !leagueWin ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
     if (period) weighIn = { period, today, weekly: freq === 'WEEKLY', lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '' };
   }
   // Um registo por dia em que a pessoa abre o app (métricas do admin). Sem esperar.
@@ -82,6 +86,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {weighIn && <WeighInPrompt {...weighIn} />}
         {showTour && <AppTour />}
         {celebrate.length > 0 && <BadgeCelebration key={celebrate.map((b) => b.id).join()} badges={celebrate} />}
+        {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         <VerifyEmailBanner verified={!user || user.emailVerifiedAt !== null} />
         {children}
         {policyPending && <PolicyUpdateDialog askWellbeing={!user?.wellbeingConsentAt} />}

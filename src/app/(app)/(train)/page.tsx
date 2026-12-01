@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
 import { countCustomExercises, getTrainingProfile, listPrograms } from '@/lib/fitness/queries';
@@ -12,6 +13,8 @@ import { db } from '@/lib/db';
 import { getAiAccess } from '@/lib/ai/server';
 import { getGamification } from '@/lib/gamification/server';
 import { LevelCard } from '@/components/gamification/LevelCard';
+import { addDays, fromDbDate, todayInTz } from '@/lib/dates';
+import { weekStartOf } from '@/lib/weeks';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -33,10 +36,17 @@ export default async function BodyHome() {
     db.aiRequest.findFirst({
       where: { userId, kind: 'INSIGHT', status: 'DONE' },
       orderBy: { weekStart: 'desc' },
-      select: { id: true, result: true, readAt: true },
+      select: { id: true, result: true, readAt: true, weekStart: true },
     }),
     getGamification(userId),
   ]);
+  // Domingo é o dia da retrospectiva: se a da semana que acabou ainda não foi lida, é a primeira coisa que se vê ao
+  // abrir o app (uma vez: abri-la marca-a como lida).
+  if (insight && !insight.readAt && insight.weekStart) {
+    const tz = (await db.user.findUnique({ where: { id: userId }, select: { timezone: true } }))?.timezone ?? 'Europe/Lisbon';
+    const today = todayInTz(tz);
+    if (weekStartOf(today) === today && fromDbDate(insight.weekStart) === addDays(today, -7)) redirect(`/insights/${insight.id}`);
+  }
   // Programa com IA pronto para rever (ou a ser gerado, ex.: pedido de novo pelo admin): leva à revisão.
   const aiReady = await db.aiRequest.findFirst({
     where: { userId, kind: 'PROGRAM', OR: [{ status: 'DONE' }, { status: 'PENDING', createdAt: { gte: new Date(Date.now() - 10 * 60_000) } }] },

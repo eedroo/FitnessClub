@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Share2 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
 import { bodyPage } from '@/lib/fitness/page';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
-import { formatDayMonth } from '@/lib/dates';
+import { formatDayMonth, fromDbDate } from '@/lib/dates';
+import { tierArt } from '@/lib/gamification/art';
+import type { StrengthTier as StrengthTierId } from '@/lib/gamification/strength';
 import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { LevelCard } from '@/components/gamification/LevelCard';
@@ -20,12 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Conquistas: nível e de onde veio o XP, emblemas e níveis de força por exercício (estes só a pessoa vê). */
 export default async function AchievementsPage() {
   const { userId, locale } = await bodyPage();
-  const [t, tf, ts, game, strength] = await Promise.all([
+  const [t, tf, ts, tr, game, strength, wins] = await Promise.all([
     getTranslations('game'),
     getTranslations('fitness'),
     getTranslations('social.share'),
+    getTranslations('ranking'),
     getGamification(userId),
     getStrengthLevels(userId),
+    db.leagueResult.findMany({ where: { userId }, orderBy: { weekStart: 'desc' } }),
   ]);
   const exercises = await db.exercise.findMany({ where: { id: { in: strength.levels.map((l) => l.exerciseId) } }, select: { id: true, names: true } });
   const names = new Map(exercises.map((e) => [e.id, exerciseName(e.names as ExerciseNames, locale)]));
@@ -65,6 +70,30 @@ export default async function AchievementsPage() {
 
         <h2 className="mg-body-section-title">{t('badgesTitle')}</h2>
         <BadgeGrid badges={game.badges} formatDate={(d) => formatDayMonth(d, locale)} share />
+
+        {/* Vitórias no ranking semanal: cada pódio dá a medalha da liga, guardada aqui para sempre. */}
+        <h2 className="mg-body-section-title">{tr('wins')}</h2>
+        {wins.length ? (
+          <ul className="mg-program-list">
+            {wins.map((w) => {
+              const week = fromDbDate(w.weekStart);
+              return (
+                <li key={w.id} className="mg-program-row">
+                  <Image src={tierArt(w.league as StrengthTierId)} alt="" width={40} height={40} />
+                  <span className="mg-program-row__text">
+                    <span className="mg-program-row__name">{tr('winTitle', { rank: w.rank, name: tr(`leagues.${w.league}`) })}</span>
+                    <span className="mg-program-row__meta">{tr('winMeta', { date: formatDayMonth(week, locale), xp: w.xp })}</span>
+                  </span>
+                  <Link href={`/feed/new?share=league:${week}`} className="mg-share-link" aria-label={ts('short')}>
+                    <Share2 size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mg-notes__empty">{tr('noWins')}</p>
+        )}
 
         <h2 className="mg-body-section-title">{t('strength.title')}</h2>
         <p className="mg-day-metrics__note">{t('strength.private')}</p>

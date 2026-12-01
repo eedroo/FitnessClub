@@ -152,3 +152,42 @@
 .mg-profile-tabs__panel[hidden] {
   display: none;
 }
+
+/* Resumo na aba Conquistas do perfil: treinos, séries, recordes e semanas cumpridas, em 4 (ou 2×2) células */
+.mg-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-profile-stats__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--system-bg-2);
+  text-align: center;
+}
+
+.mg-profile-stats__value {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-profile-stats__label {
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 359px) {
+  .mg-profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
