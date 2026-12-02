@@ -254,3 +254,4 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Só as minhas publicações:** as fotos dos outros não se publicam no Story de outra pessoa.
 - **Fotos externas pelo `/_next/image`:** mesma origem, para o canvas poder exportar a imagem.
 - **Versão nativa (futuro):** no iOS em Swift, o mesmo desenho pode ir direto para o editor de Stories (`instagram-stories://` com a imagem na área de transferência), com um App ID da Meta.
+- **Dia de treino partilhado (2026-12-02):** o título do slide/Story é o dia da semana ("Quarta-feira") e a lista em baixo são os exercícios feitos nesse dia, pela ordem (mais as atividades), em vez dos nomes dos treinos. O instantâneo `day` ganhou `exercises` (opcional): publicações antigas, sem ele, continuam a mostrar os nomes dos treinos.

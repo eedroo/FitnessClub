@@ -81,3 +81,12 @@ describe('formatação com Intl', () => {
     expect(formatInstant('2026-05-06T23:30:00Z', 'Europe/Lisbon', 'pt-PT', 'date')).toBe('7 mai, 00:30');
   });
 });
+
+describe('formatWeekdayLong', () => {
+  it('dá o dia da semana por extenso, com maiúscula', async () => {
+    const { formatWeekdayLong } = await import('./dates');
+    expect(formatWeekdayLong('2026-12-02', 'pt-BR')).toBe('Quarta-feira');
+    expect(formatWeekdayLong('2026-12-02', 'pt-PT')).toBe('Quarta-feira');
+    expect(formatWeekdayLong('2026-12-02', 'en')).toBe('Wednesday');
+  });
+});

@@ -57,7 +57,9 @@ export function WorkoutAttachment({ workout, locale }: { workout: WorkoutSnapsho
             {workout.sets > 0 && ` · ${t('sets', { n: workout.sets })} · ${num.format(workout.volumeKg)} kg`}
             {workout.prs > 0 && ` · ${t('prs', { n: workout.prs })}`}
           </span>
-          {workout.names.length > 0 && <span className="mg-post-workout__list">{workout.names.join(' · ')}</span>}
+          {(workout.exercises?.length ? workout.exercises : workout.names).length > 0 && (
+            <span className="mg-post-workout__list">{(workout.exercises?.length ? workout.exercises : workout.names).join(' · ')}</span>
+          )}
         </span>
       </div>
     );

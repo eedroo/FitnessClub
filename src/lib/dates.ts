@@ -116,6 +116,11 @@ export function formatWeekdayShort(date: DateISO, locale: AppLocale): string {
   return long.slice(0, 3);
 }
 
+/** Dia da semana por extenso, com maiúscula: "Quarta-feira" / "Wednesday". */
+export function formatWeekdayLong(date: DateISO, locale: AppLocale): string {
+  return capitalize(new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', timeZone: 'UTC' }).format(toDbDate(date)));
+}
+
 /** Nome do mês com maiúscula: "Maio" / "May". */
 export function formatMonthName(year: number, month: number, locale: AppLocale): string {
   const d = new Date(Date.UTC(year, month - 1, 1));

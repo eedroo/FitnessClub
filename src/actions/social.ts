@@ -217,7 +217,11 @@ async function daySnapshot(uid: string, date: string): Promise<WorkoutSnapshot |
   const [sessions, activities, user] = await Promise.all([
     db.fitnessSession.findMany({
       where: { userId: uid, date: toDbDate(date), endedAt: { not: null }, sets: { some: {} } },
-      include: { workout: { select: { name: true } }, sets: { select: { reps: true, weightGrams: true, prKinds: true } } },
+      orderBy: { startedAt: 'asc' },
+      include: {
+        workout: { select: { name: true } },
+        sets: { orderBy: { order: 'asc' }, select: { exerciseId: true, reps: true, weightGrams: true, prKinds: true, exercise: { select: { names: true } } } },
+      },
     }),
     db.activity.findMany({ where: { userId: uid, date: toDbDate(date) }, select: { type: true, durationSec: true } }),
     db.user.findUnique({ where: { id: uid }, select: { locale: true } }),
@@ -231,6 +235,12 @@ async function daySnapshot(uid: string, date: string): Promise<WorkoutSnapshot |
     ...sessions.map((s) => s.workout?.name ?? tf('fitness.sessions.free')),
     ...activities.map((a) => tf(`activities.types.${a.type}`)),
   ];
+  // Os exercícios do dia, pela ordem em que foram feitos (sem repetir), e as atividades.
+  const locale = dbToAppLocale(user?.locale ?? 'PT_PT');
+  const exercises = [
+    ...new Map(sets.map((x) => [x.exerciseId, exerciseName(x.exercise.names as ExerciseNames, locale)])).values(),
+    ...activities.map((a) => tf(`activities.types.${a.type}`)),
+  ];
   return {
     kind: 'day',
     date,
@@ -241,6 +251,7 @@ async function daySnapshot(uid: string, date: string): Promise<WorkoutSnapshot |
     prs: sets.filter((x) => x.prKinds.length > 0).length,
     minutes,
     names: names.slice(0, 8),
+    exercises: exercises.slice(0, 12),
   };
 }
 

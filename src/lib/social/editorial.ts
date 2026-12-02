@@ -2,7 +2,7 @@ import type { WorkoutSnapshot } from '@/lib/social/rules';
 import { achievementArt } from '@/lib/gamification/art';
 import { isActivityType } from '@/lib/activities/types';
 import { formatClock } from '@/lib/fitness/session';
-import { formatDayMonth, type DateISO } from '@/lib/dates';
+import { formatDayMonth, formatWeekdayLong, type DateISO } from '@/lib/dates';
 import { isAppLocale } from '@/i18n/locales';
 
 /** Um tradutor do next-intl (de um namespace), com `has`. */
@@ -64,14 +64,15 @@ export function editorialContent(
     }
     case 'day':
       kicker = t('day', { date: day(workout.date) });
-      title = t('dayTitle');
+      // O dia da semana ("Quarta-feira") e, em baixo, os exercícios feitos (os treinos, nas publicações antigas).
+      title = formatWeekdayLong(workout.date as DateISO, loc);
       stats = [
         { label: t('minutes'), value: String(workout.minutes) },
         { label: t('sets'), value: String(workout.sets) },
         { label: t('volume'), value: kg(workout.volumeKg), unit: 'kg' },
         { label: t('prs'), value: String(workout.prs) },
       ];
-      list = workout.names;
+      list = workout.exercises?.length ? workout.exercises : workout.names;
       break;
     case 'badge':
       kicker = t('badge', { date: day(workout.earnedOn) });

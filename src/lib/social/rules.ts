@@ -100,6 +100,8 @@ export const workoutSnapshotSchema = z.discriminatedUnion('kind', [
     prs: z.number().int().nonnegative(),
     minutes: z.number().int().nonnegative(),
     names: z.array(z.string()).max(8),
+    // Exercícios feitos no dia (e atividades); publicações antigas não têm: mostram os nomes dos treinos.
+    exercises: z.array(z.string()).max(12).optional(),
   }),
   // Conquistas: emblema, nível, medalha de força e vitória no ranking semanal.
   z.object({ kind: z.literal('badge'), id: z.string(), earnedOn: z.string() }),
