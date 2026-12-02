@@ -1669,6 +1669,19 @@
       "badge": "Partilhar o emblema {name}",
       "level": "Partilhar o nível {n}"
     },
+    "story": {
+      "short": "Story",
+      "open": "Partilhar no Story do Instagram",
+      "title": "Story do Instagram",
+      "making": "A criar a imagem…",
+      "error": "Não foi possível criar a imagem. Tenta outra vez.",
+      "previewAlt": "Imagem para o Story",
+      "hint": "Toca em Partilhar e escolhe Instagram › Story.",
+      "hintSave": "Guarda a imagem e publica-a no Story pelo Instagram.",
+      "share": "Partilhar",
+      "save": "Guardar imagem",
+      "close": "Fechar"
+    },
     "editorial": {
       "carousel": "Fotos e treino",
       "slide": "{n} de {total}",

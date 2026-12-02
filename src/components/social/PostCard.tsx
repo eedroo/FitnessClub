@@ -8,6 +8,7 @@ import { PostMenu } from './PostMenu';
 import { WorkoutAttachment } from './WorkoutAttachment';
 import { PostCarousel } from './PostCarousel';
 import { EditorialSlide } from './EditorialSlide';
+import { StoryShare } from './StoryShare';
 
 /** "há 5 min", "há 2 h", "ontem"… a partir de agora. */
 export function relTime(iso: string, locale: string): string {
@@ -78,6 +79,10 @@ export function PostCard({ post, locale, link = true }: { post: PostView; locale
             <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
             {post.comments > 0 && <span>{post.comments}</span>}
           </span>
+        )}
+        {/* As minhas publicações: imagem vertical para o Story do Instagram. */}
+        {post.mine && !post.hidden && (
+          <StoryShare workout={post.workout} photo={post.images[0] ?? null} text={post.text} author={post.author.displayName} locale={locale} />
         )}
       </footer>
     </article>

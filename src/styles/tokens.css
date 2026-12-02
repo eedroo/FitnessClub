@@ -77,6 +77,7 @@
   --scrim: rgba(0, 0, 0, 0.4);
   --photo-text: #FFFFFF; /* texto por cima de uma foto (slide editorial com fundo) */
   --photo-shade: rgba(0, 0, 0, 0.55); /* escurece a foto por baixo do texto */
+  --story-bg: #14161B; /* fundo da imagem para o Story sem foto (grafite) */
 
   /* "Dourados" herdados = acento */
   --gold-300: var(--accent-soft);
@@ -289,6 +290,7 @@
   --scrim: rgba(0, 0, 0, 0.6);
   --photo-text: #FFFFFF;
   --photo-shade: rgba(0, 0, 0, 0.6);
+  --story-bg: #14161B;
   --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-stroke);
   --shadow-menu: 0 10px 40px rgba(0, 0, 0, 0.6);
   --shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.35);

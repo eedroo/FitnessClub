@@ -1669,6 +1669,19 @@
       "badge": "Share the {name} badge",
       "level": "Share level {n}"
     },
+    "story": {
+      "short": "Story",
+      "open": "Share to Instagram Story",
+      "title": "Instagram Story",
+      "making": "Creating the image…",
+      "error": "Couldn't create the image. Try again.",
+      "previewAlt": "Image for your Story",
+      "hint": "Tap Share and choose Instagram › Story.",
+      "hintSave": "Save the image and post it to your Story from Instagram.",
+      "share": "Share",
+      "save": "Save image",
+      "close": "Close"
+    },
     "editorial": {
       "carousel": "Photos and workout",
       "slide": "{n} of {total}",

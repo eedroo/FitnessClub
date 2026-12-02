@@ -1,0 +1,81 @@
+/* StoryShare: pré-visualização da imagem vertical para o Story e os botões de partilhar/guardar */
+
+.mg-story__open {
+  margin-left: auto;
+}
+
+.mg-story {
+  width: min(calc(100% - var(--space-6)), 380px);
+  max-height: calc(100dvh - var(--space-6));
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--system-bg);
+  box-shadow: var(--shadow-menu);
+  color: var(--text-primary);
+}
+
+.mg-story[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-story::backdrop {
+  background: var(--scrim);
+}
+
+.mg-story__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.mg-story__frame {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: 9 / 16;
+  max-height: 56dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--story-bg);
+}
+
+.mg-story__preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mg-story__status {
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--photo-text);
+  text-align: center;
+}
+
+.mg-story__hint {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.mg-story__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Ícone e texto na mesma linha dentro do botão */
+.mg-story__btn .mg-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

@@ -247,3 +247,10 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Estado da sessão de treino no servidor** (início, descanso até, séries): é o que alimenta uma Live Activity e o relógio. Não guardar só no browser.
 - **Avisos com um tipo e dados** (`kind` + payload), além do texto: o nativo vai mandá-los por APNs/FCM e usá-los em widgets.
 - **Imagens no Blob por URL**: o nativo carrega as mesmas.
+
+## Story do Instagram (2026-12-02)
+- **"Story" nas minhas publicações:** gera no próprio aparelho (canvas, sem servidor nem base de dados) uma imagem 1080×1920 com o mesmo conteúdo do slide editorial — a 1.ª foto de fundo escurecida, arte, título, números, exercícios e a assinatura —, mostra a pré-visualização e, ao tocar em "Compartilhar", abre a folha de partilha do telemóvel com a imagem (aí escolhe-se Instagram › Story). Sem treino: a foto e/ou o texto. Topo e fundo ficam livres para os botões do Instagram.
+- **Porquê a folha de partilha:** uma página web/PWA não pode abrir o editor de Stories do Instagram já com a imagem (isso exige app nativa e um App ID da Meta). A folha de partilha do sistema é o caminho que funciona no iPhone e no Android. Sem partilha de ficheiros (computador), o botão guarda a imagem.
+- **Só as minhas publicações:** as fotos dos outros não se publicam no Story de outra pessoa.
+- **Fotos externas pelo `/_next/image`:** mesma origem, para o canvas poder exportar a imagem.
+- **Versão nativa (futuro):** no iOS em Swift, o mesmo desenho pode ir direto para o editor de Stories (`instagram-stories://` com a imagem na área de transferência), com um App ID da Meta.
