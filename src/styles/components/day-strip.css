@@ -89,3 +89,9 @@
   cursor: pointer;
   text-decoration: none;
 }
+
+/* Dias que ainda não chegaram: esbatidos e sem toque */
+.mg-day-strip__day--future {
+  opacity: 0.4;
+  pointer-events: none;
+}

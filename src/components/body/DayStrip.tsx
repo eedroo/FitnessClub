@@ -28,11 +28,24 @@ export function DayStrip({ date, today, week, trained }: { date: DateISO; today:
           const cls = ['mg-day-strip__day', d.trained && 'mg-day-strip__day--trained', d.date === date && 'mg-day-strip__day--selected', d.date === today && 'mg-day-strip__day--today']
             .filter(Boolean)
             .join(' ');
-          return (
-            <Link key={d.date} href={href(d.date)} className={cls} aria-current={d.date === date ? 'date' : undefined} aria-label={d.trained ? t('trainedOn', { day: d.date }) : d.date}>
+          const inner = (
+            <>
               <span>{formatWeekdayShort(d.date, locale)}</span>
               <span className="mg-day-strip__num">{Number(d.date.slice(8))}</span>
               <span className="mg-day-strip__dot" aria-hidden="true" />
+            </>
+          );
+          // Dias que ainda não chegaram: visíveis, mas sem link (não há nada para abrir).
+          if (compareDates(d.date, today) > 0) {
+            return (
+              <span key={d.date} className={`${cls} mg-day-strip__day--future`} aria-disabled="true">
+                {inner}
+              </span>
+            );
+          }
+          return (
+            <Link key={d.date} href={href(d.date)} className={cls} aria-current={d.date === date ? 'date' : undefined} aria-label={d.trained ? t('trainedOn', { day: d.date }) : d.date}>
+              {inner}
             </Link>
           );
         })}

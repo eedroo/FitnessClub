@@ -257,3 +257,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Dia de treino partilhado (2026-12-02):** o título do slide/Story é o dia da semana ("Quarta-feira") e a lista em baixo são os exercícios feitos nesse dia, pela ordem (mais as atividades), em vez dos nomes dos treinos. O instantâneo `day` ganhou `exercises` (opcional): publicações antigas, sem ele, continuam a mostrar os nomes dos treinos.
 - **Calendário de treinos (2026-12-04):** os meses vão do mais antigo (em cima) ao actual (em baixo) e a folha abre já no mês actual.
 - **Comentar:** o ícone de comentário leva à caixa — no Feed abre o post com `?comment=1`; na página do post desliza até ela. A caixa recebe o cursor e acende com um anel azul (`--body-accent`) que apaga devagar; enquanto se escreve fica com o anel de foco.
+
+### Calendário e semana: hoje em destaque, futuro sem link
+- O calendário de treinos abre com o foco e o scroll no dia de hoje (no frame seguinte ao `showModal`, para o diálogo não focar o 1.º dia do mês mais antigo); o mês actual tem o título em destaque e hoje tem contorno de 2px em `--body-accent`.
+- Na faixa da semana (`DayStrip`), os dias futuros aparecem esbatidos e sem link — `/day/[date]` não existe para datas futuras.
+- O destaque da caixa de comentário (ao saltar para ela) é um anel fino de 1,5px que se desvanece.

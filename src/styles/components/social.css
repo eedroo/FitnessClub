@@ -127,7 +127,7 @@
 @keyframes mg-comment-flash {
   0%,
   45% {
-    box-shadow: 0 0 0 4px var(--body-accent);
+    box-shadow: 0 0 0 1.5px var(--body-accent);
   }
   100% {
     box-shadow: 0 0 0 0 transparent;

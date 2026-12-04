@@ -16,14 +16,22 @@ export function TrainingCalendar({ open, onClose, today, trained }: { open: bool
   const raw = useLocale();
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
   const ref = useRef<HTMLDialogElement>(null);
-  const current = useRef<HTMLElement>(null);
+  const todayRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
-    // O mês actual está no fim da lista: abrir já lá.
-    if (open) current.current?.scrollIntoView({ block: 'end' });
+    if (!open) return;
+    // O mês actual está no fim da lista: abrir já lá, com o foco no dia de hoje (e não no 1.º dia do mês mais antigo,
+    // que o diálogo focaria por defeito). No frame seguinte, depois de a folha ter tamanho.
+    const go = () => {
+      todayRef.current?.focus({ preventScroll: true });
+      todayRef.current?.scrollIntoView({ block: 'center' });
+    };
+    go();
+    const raf = requestAnimationFrame(go);
+    return () => cancelAnimationFrame(raf);
   }, [open]);
 
   const set = new Set(trained);
@@ -39,8 +47,8 @@ export function TrainingCalendar({ open, onClose, today, trained }: { open: bool
       <h2 className="mg-body-sheet__title">{t('calendar')}</h2>
       {open && (
         <div className="mg-train-cal__months">
-          {months.map(({ year, month }, i) => (
-            <section key={`${year}-${month}`} ref={i === months.length - 1 ? current : undefined} className="mg-train-cal__month">
+          {months.map(({ year, month }) => (
+            <section key={`${year}-${month}`} className={`mg-train-cal__month${year === cur.year && month === cur.month ? ' mg-train-cal__month--current' : ''}`}>
               <h3>{formatMonthYear(year, month, locale)}</h3>
               <div className="mg-train-cal__grid">
                 {dows.map((d, i) => (
@@ -54,6 +62,7 @@ export function TrainingCalendar({ open, onClose, today, trained }: { open: bool
                     d && d <= today ? (
                       <Link
                         key={d}
+                        ref={d === today ? todayRef : undefined}
                         href={d === today ? '/day' : `/day/${d}`}
                         onClick={onClose}
                         className={['mg-train-cal__day', set.has(d) && 'mg-train-cal__day--trained', d === today && 'mg-train-cal__day--today'].filter(Boolean).join(' ')}

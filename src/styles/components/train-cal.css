@@ -45,6 +45,24 @@
 
 .mg-train-cal__day--today {
   border-color: var(--body-accent);
+  border-width: 2px;
+  color: var(--body-accent);
+  font-weight: var(--weight-bold);
+}
+
+.mg-train-cal__day--today.mg-train-cal__day--trained {
+  box-shadow: 0 0 0 3px var(--system-bg), 0 0 0 5px var(--body-accent);
+  color: var(--body-on-accent);
+}
+
+/* O mês actual: o título em destaque */
+.mg-train-cal__month--current h3 {
+  color: var(--body-accent);
+}
+
+/* O foco ao abrir vai para hoje: sem anel extra no toque, só com teclado */
+.mg-train-cal__day:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .mg-train-cal__day:focus-visible {
