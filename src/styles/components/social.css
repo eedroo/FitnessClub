@@ -115,6 +115,31 @@
   background: var(--system-bg-2);
 }
 
+/* Ao tocar no ícone de comentário: a caixa acende com um anel azul (destaque do corpo) e apaga devagar */
+.mg-comment-form--flash {
+  animation: mg-comment-flash 2s var(--ease);
+}
+
+.mg-comment-form:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+@keyframes mg-comment-flash {
+  0%,
+  45% {
+    box-shadow: 0 0 0 4px var(--body-accent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-comment-form--flash {
+    animation: none;
+  }
+}
+
 .mg-composer__text {
   min-height: 72px;
   padding: var(--space-2) var(--space-3);

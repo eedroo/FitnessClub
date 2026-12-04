@@ -255,3 +255,5 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Fotos externas pelo `/_next/image`:** mesma origem, para o canvas poder exportar a imagem.
 - **Versão nativa (futuro):** no iOS em Swift, o mesmo desenho pode ir direto para o editor de Stories (`instagram-stories://` com a imagem na área de transferência), com um App ID da Meta.
 - **Dia de treino partilhado (2026-12-02):** o título do slide/Story é o dia da semana ("Quarta-feira") e a lista em baixo são os exercícios feitos nesse dia, pela ordem (mais as atividades), em vez dos nomes dos treinos. O instantâneo `day` ganhou `exercises` (opcional): publicações antigas, sem ele, continuam a mostrar os nomes dos treinos.
+- **Calendário de treinos (2026-12-04):** os meses vão do mais antigo (em cima) ao actual (em baixo) e a folha abre já no mês actual.
+- **Comentar:** o ícone de comentário leva à caixa — no Feed abre o post com `?comment=1`; na página do post desliza até ela. A caixa recebe o cursor e acende com um anel azul (`--body-accent`) que apaga devagar; enquanto se escreve fica com o anel de foco.

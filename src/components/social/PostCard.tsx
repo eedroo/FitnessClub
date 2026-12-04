@@ -9,6 +9,7 @@ import { WorkoutAttachment } from './WorkoutAttachment';
 import { PostCarousel } from './PostCarousel';
 import { EditorialSlide } from './EditorialSlide';
 import { StoryShare } from './StoryShare';
+import { CommentJump } from './CommentForm';
 
 /** "há 5 min", "há 2 h", "ontem"… a partir de agora. */
 export function relTime(iso: string, locale: string): string {
@@ -70,15 +71,15 @@ export function PostCard({ post, locale, link = true }: { post: PostView; locale
       <footer className="mg-post__actions">
         <LikeButton postId={post.id} liked={post.liked} count={post.likes} />
         {link ? (
-          <Link href={`/p/${post.id}`} className="mg-post__action" aria-label={t('comments', { n: post.comments })}>
+          <Link href={`/p/${post.id}?comment=1`} className="mg-post__action" aria-label={t('comments', { n: post.comments })}>
             <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
             {post.comments > 0 && <span>{post.comments}</span>}
           </Link>
         ) : (
-          <span className="mg-post__action" aria-label={t('comments', { n: post.comments })}>
+          <CommentJump label={t('comments', { n: post.comments })}>
             <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
             {post.comments > 0 && <span>{post.comments}</span>}
-          </span>
+          </CommentJump>
         )}
         {/* As minhas publicações: imagem vertical para o Story do Instagram. */}
         {post.mine && !post.hidden && (

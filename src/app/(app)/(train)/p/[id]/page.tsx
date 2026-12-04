@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Um post com os comentários. */
-export default async function PostPage({ params }: { params: { id: string } }) {
+export default async function PostPage({ params, searchParams }: { params: { id: string }; searchParams: { comment?: string } }) {
   const { userId, locale } = await bodyPage();
   const [t, data] = await Promise.all([getTranslations('social'), getPost(userId, params.id)]);
   if (!data) notFound();
@@ -43,7 +43,8 @@ export default async function PostPage({ params }: { params: { id: string } }) {
             ))}
           </ul>
         )}
-        <CommentForm postId={data.post.id} />
+        {/* Vindo do ícone de comentário: abre já na caixa, em destaque. */}
+        <CommentForm postId={data.post.id} focus={searchParams.comment === '1'} />
       </div>
     </>
   );

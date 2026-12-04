@@ -235,7 +235,7 @@ Peso diário com média semanal, objectivo em linguagem neutra, recordes e evolu
 |---|---|---|---|---|
 | `BodyDayView` | server | `day-metrics.css` | — | tab Dia: título (Hoje ou a data), `DayStrip`, `DayMetrics`, `SetDetails` e as sessões; sem treino "Dia de descanso" e "Começar treino" (só hoje) |
 | `DayStrip` | client | `day-strip.css` | `mg-day-strip`, `__day`, `--trained`, `--selected`, `--today` | 7 dias (domingo a sábado) com marcador de treino; tocar abre o dia; setas para a semana anterior e seguinte; botão do calendário |
-| `TrainingCalendar` | client | `train-cal.css` | `mg-train-cal`, `__month`, `__day--trained`, `--today` | folha (`dialog`) com os meses (do mais recente para trás), dias treinados preenchidos com `--body-accent`; tocar abre o dia |
+| `TrainingCalendar` | client | `train-cal.css` | `mg-train-cal`, `__month`, `__day--trained`, `--today` | folha (`dialog`) com os meses (do mais antigo, em cima, ao actual, em baixo; abre no actual), dias treinados preenchidos com `--body-accent`; tocar abre o dia |
 | `DayMetrics` | server | `day-metrics.css` | `mg-day-metrics`, `__metric`, `--{kind}`, `__delta`, `--up`, `__note`, `__wrap` | grelha 2 colunas: Séries, Repetições, Exercícios, Volume, Carga máxima, Duração, Descanso médio, Tempo de sessão, Recordes (cor fixa por métrica); com `compare`, a variação contra a última vez de cada treino do dia fica dentro do próprio mosaico (▲ verde, ▼ e "igual" neutros) e uma nota diz as datas — sem cartão de comparação à parte |
 | `SetDetails` | server | `set-details.css` | `mg-set-details`, `__ex`, `__line` | por exercício: "60 kg: 11, 10, 10 rep" (troféu quando há recorde) |
 | `BodyWeightCard` | server | `weight-card.css` | `mg-weight-card`, `__value`, `__delta` | último peso e média da semana com a diferença (seta neutra) → `/weight` |
@@ -324,7 +324,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **PostCard** — autor, tempo relativo, visibilidade, texto, treino partilhado, gostos e comentários. `mg-post`.
 - **WorkoutAttachment** — retrato do treino partilhado (sessão ou atividade). `mg-post-workout`.
 - **LikeButton** (client), **PostMenu** (client, apagar/denunciar), **ReportDialog** (client, motivos; `mg-social-sheet`).
-- **CommentForm** / **CommentActions** (client) — comentar; apagar (o meu ou no meu post) ou denunciar. `mg-comment`.
+- **CommentForm** / **CommentActions** / **CommentJump** (client) — comentar; apagar (o meu ou no meu post) ou denunciar. O ícone de comentário (no Feed abre `/p/[id]?comment=1`; na página do post é o `CommentJump`) leva à caixa: desliza até ela, põe o cursor e acende-a (`mg-comment-form--flash`); com o cursor lá fica com o anel de foco. `mg-comment`.
 - **ProfileActions** (client) — amizade (pedir, cancelar, aceitar, recusar, remover), bloquear/desbloquear e denunciar. `mg-profile-actions`.
 - **FriendRequestButtons** (client), **MarkNoticesRead** (client), **ShareLevelsToggle** (client).
 - Barra do feed (`mg-feed-bar`, com contadores de pedidos e avisos) e o filtro Todos/Amigos (`mg-feed-scope`) vivem na página `/feed`.
