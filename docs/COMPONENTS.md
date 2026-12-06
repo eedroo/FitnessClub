@@ -352,6 +352,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - Entrada no Feed — cartão "Ranking da semana · Liga X" com a posição, no topo do Feed. `mg-feed-ranking`.
 - **RankingToggle** (client) — no perfil: "Aparecer no ranking semanal" (ligado por defeito).
 - **RankingAnnounceButton** (client, admin) — em Notificações: enviar o anúncio do ranking uma vez.
+- **RankingCatchUpButton** (client, admin) — em Notificações: fechar as últimas 4 semanas do ranking que ficaram por fechar (pódios nas Conquistas; aviso aos vencedores da última).
 - **PostCarousel** (client) — carrossel de um post (deslizar, pontos): o slide editorial com a 1.ª foto de fundo e as outras fotos. Com uma só foto não há carrossel: o slide sozinho em `mg-post__editorial`. `mg-carousel`.
 - **EditorialSlide** — o treino, dia ou conquista numa página de revista: etiqueta, título grande, números grandes em grelha, assinatura; cores invertidas do tema; com `background`, a foto da publicação fica por baixo, escurecida, e o texto em branco (`mg-editorial--photo`, tokens `--photo-text`/`--photo-shade`). `mg-editorial`.
 - **StoryShare** (client) — "Story" nas minhas publicações: gera no aparelho (canvas, `src/lib/social/story.ts`) a imagem 1080×1920 com o conteúdo do slide editorial (`editorialContent`, `src/lib/social/editorial.ts`) e a 1.ª foto de fundo, mostra a pré-visualização e abre a folha de partilha (Instagram › Story); sem partilha de ficheiros, guarda a imagem. `mg-story`.

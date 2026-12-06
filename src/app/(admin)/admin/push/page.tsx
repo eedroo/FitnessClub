@@ -2,7 +2,7 @@ import { hasPush } from '@/lib/env';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { VapidGenerator } from '@/components/admin/VapidGenerator';
 import { PushTestButton } from '@/components/admin/PushTestButton';
-import { RankingAnnounceButton } from '@/components/admin/RankingAnnounceButton';
+import { RankingAnnounceButton, RankingCatchUpButton } from '@/components/admin/RankingAnnounceButton';
 
 /** Notificações push: estado, gerar as chaves VAPID neste dispositivo e enviar um teste. */
 export default function AdminPushPage() {
@@ -43,6 +43,7 @@ export default function AdminPushPage() {
             lançamento é só uma vez, daqui.
           </p>
           <RankingAnnounceButton />
+          <RankingCatchUpButton />
         </GlassCard>
       )}
     </>

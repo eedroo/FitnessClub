@@ -262,3 +262,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - O calendário de treinos abre com o foco e o scroll no dia de hoje (no frame seguinte ao `showModal`, para o diálogo não focar o 1.º dia do mês mais antigo); o mês actual tem o título em destaque e hoje tem contorno de 2px em `--body-accent`.
 - Na faixa da semana (`DayStrip`), os dias futuros aparecem esbatidos e sem link — `/day/[date]` não existe para datas futuras.
 - O destaque da caixa de comentário (ao saltar para ela) é um anel fino de 1,5px que se desvanece.
+
+### Ranking: fecho da semana certa; peso em janela de 7 dias
+- O job de domingo fecha `lastFinishedWeekStart(hoje UTC)` — a semana que acabou no sábado. Até aqui usava `shiftWeek(x, -1)`, que é a semana **seguinte** (vazia): ninguém ganhava pódio e todos recebiam "nova semana". Admin → Notificações tem "Recuperar pódios das últimas semanas" (fecha as últimas 4, idempotente; só a mais recente tem pop-up e aviso). O nível usado na recuperação é o actual.
+- O peso mostra a média móvel dos últimos 7 dias (com os registos que houver, 1 a 7), comparada com os 7 dias anteriores; não zera ao domingo. A meta compara as mesmas janelas e começa da média dos últimos 7 dias.

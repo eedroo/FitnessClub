@@ -7,7 +7,7 @@ import type { AppLocale } from '@/i18n/locales';
 import { EXERCISE_VIEW, previousSessionOf, toExerciseView } from '@/lib/fitness/queries';
 import { bestsOf, compareWithPrevious, dayStats, e1rm, sessionTotals, sumTotals, summarize, type Comparison, type DayStats, type SessionExerciseSummary, type SessionTotals } from '@/lib/fitness/progress';
 import type { ExerciseView } from '@/lib/fitness/types';
-import { goalStatus, weekAverage, type GoalStatus, type WeightPoint } from './weight';
+import { goalStatus, last7Average, type GoalStatus, type WeightPoint } from './weight';
 import { lastTrainedByMuscle, MAP_MUSCLES, muscleRecovery, toMapMuscles, type MapMuscle, type Recovery } from './muscles';
 
 /** Leituras do peso, do dia, do mapa muscular e da evolução por exercício. Só servidor. */
@@ -37,9 +37,10 @@ export async function getWeightData(userId: string): Promise<WeightPageData> {
     db.bodyGoal.findUnique({ where: { userId } }),
   ]);
   const points = rows.map((r) => ({ date: fromDbDate(r.date), grams: r.grams }));
-  const week = weekStartOf(today);
-  const thisWeekAvg = weekAverage(points, week);
-  const lastWeekAvg = weekAverage(points, addDays(week, -7));
+  // Janela móvel: os últimos 7 dias contra os 7 anteriores (não zera ao domingo).
+  const from = addDays(today, -6);
+  const thisWeekAvg = last7Average(points, today);
+  const lastWeekAvg = last7Average(points, addDays(today, -7));
   const g = goal && { direction: goal.direction, weeklyRateGrams: goal.weeklyRateGrams, targetGrams: goal.targetGrams, startGrams: goal.startGrams, startedAt: goal.startedAt.toISOString() };
   return {
     today,
@@ -47,7 +48,7 @@ export async function getWeightData(userId: string): Promise<WeightPageData> {
     last: points[points.length - 1] ?? null,
     thisWeekAvg,
     lastWeekAvg,
-    thisWeekCount: points.filter((p) => p.date >= week).length,
+    thisWeekCount: points.filter((p) => p.date >= from && p.date <= today).length,
     goal: g,
     status: g ? goalStatus(g, thisWeekAvg, lastWeekAvg) : null,
   };

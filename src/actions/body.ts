@@ -7,8 +7,7 @@ import { db } from '@/lib/db';
 import { addDays, compareDates, fromDbDate, isDateISO, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
 import { requireFeature } from '@/lib/entitlements/server';
 import { parseKgToGrams } from '@/lib/weight';
-import { GOAL_RATES, WEIGHT_LIMITS, weekAverage } from '@/lib/body/weight';
-import { weekStartOf } from '@/lib/weeks';
+import { GOAL_RATES, WEIGHT_LIMITS, last7Average } from '@/lib/body/weight';
 
 /**
  * Peso diário, meta e lembrete de pesagem. Todas com `requireFeature('pro')` e Zod; as do peso exigem o
@@ -92,10 +91,10 @@ export async function setBodyGoal(input: z.input<typeof goalSchema>): Promise<Bo
   }
   const today = todayInTz(a.tz);
   const recent = await db.bodyWeightEntry.findMany({
-    where: { userId: a.uid, date: { gte: toDbDate(weekStartOf(today)) } },
+    where: { userId: a.uid, date: { gte: toDbDate(addDays(today, -6)) } },
     select: { date: true, grams: true },
   });
-  const avg = weekAverage(recent.map((r) => ({ date: fromDbDate(r.date), grams: r.grams })), weekStartOf(today));
+  const avg = last7Average(recent.map((r) => ({ date: fromDbDate(r.date), grams: r.grams })), today);
   const last = avg ?? (await db.bodyWeightEntry.findFirst({ where: { userId: a.uid }, orderBy: { date: 'desc' }, select: { grams: true } }))?.grams;
   if (last == null) return fail('body.errors.noWeight');
   const data = { direction: p.data.direction, weeklyRateGrams: p.data.weeklyRateGrams, targetGrams, startGrams: last, startedAt: new Date() };

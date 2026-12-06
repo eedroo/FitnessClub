@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalStatus, rangeBounds, rollingAverage, weekAverage, weeklyAverages } from './weight';
+import { goalStatus, last7Average, rangeBounds, rollingAverage, weekAverage, weeklyAverages } from './weight';
 
 const pts = (xs: [string, number][]) => xs.map(([date, grams]) => ({ date, grams }));
 
@@ -8,6 +8,14 @@ describe('médias', () => {
     const p = pts([['2026-10-18', 76000], ['2026-10-20', 76400], ['2026-10-24', 76800], ['2026-10-25', 90000]]);
     expect(weekAverage(p, '2026-10-18')).toBe(76400);
     expect(weekAverage([], '2026-10-18')).toBeNull();
+  });
+
+  it('last7Average: janela móvel que não zera ao domingo', () => {
+    // sábado 5 dez e domingo 6 dez: no domingo a média continua a contar os 6 dias anteriores
+    const p = pts([['2026-11-29', 78600], ['2026-12-01', 79000], ['2026-12-03', 78500], ['2026-12-05', 79200], ['2026-12-06', 78700]]);
+    expect(last7Average(p, '2026-12-06')).toBe(Math.round((79000 + 78500 + 79200 + 78700) / 4));
+    expect(last7Average(p, '2026-12-05')).toBe(Math.round((78600 + 79000 + 78500 + 79200) / 4));
+    expect(last7Average(p, '2026-11-28')).toBeNull();
   });
 
   it('weeklyAverages cobre as semanas do intervalo', () => {

@@ -458,9 +458,9 @@
     "weight": {
       "title": "Weight",
       "back": "Body",
-      "weekAverage": "This week's average",
+      "weekAverage": "Last 7 days average",
       "kg": "{kg} kg",
-      "vsLastWeek": "{delta} vs last week",
+      "vsLastWeek": "{delta} vs the previous 7 days",
       "fromWeighIns": "{n, plural, one {from # weigh-in} other {from # weigh-ins}}",
       "lastEntry": "Last entry: {kg} kg on {date}",
       "noEntries": "No entries yet.",
@@ -503,7 +503,7 @@
       "summaryGain": "Goal: gain {kg} kg/week",
       "summaryLose": "Goal: lose {kg} kg/week",
       "summaryMaintain": "Goal: maintain weight",
-      "thisWeek": "This week: {delta} ({status})",
+      "thisWeek": "Last 7 days: {delta} ({status})",
       "toTarget": "{kg} kg to go",
       "toTargetWeeks": "{kg} kg to go (≈ {weeks, plural, one {# week} other {# weeks}})",
       "status": {

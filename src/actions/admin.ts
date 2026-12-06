@@ -8,7 +8,7 @@ import { FEATURE_KEYS } from '@/lib/entitlements/features';
 import { generateJson } from '@/lib/ai/gemini';
 import { pushToUser } from '@/lib/notifications/send';
 import { premiumActiveNotification } from '@/lib/notifications/content';
-import { announceRanking } from '@/lib/social/ranking';
+import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
 import { createBots, deleteBots, runBotsDay, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
 
@@ -162,6 +162,14 @@ export async function dismissReport(id: string): Promise<AdminResult> {
 export async function sendRankingAnnouncement(): Promise<{ ok: true; people: number; sent: number } | { ok: false; error: string }> {
   await requireAdmin();
   const r = await announceRanking();
+  return { ok: true, ...r };
+}
+
+/** Fecha as últimas 4 semanas do ranking que ficaram por fechar (idempotente) e avisa os vencedores da mais recente. */
+export async function catchUpRankingWeeks(): Promise<{ ok: true; weeks: string[]; results: number; sent: number } | { ok: false; error: string }> {
+  await requireAdmin();
+  const r = await catchUpLeagueWeeks(4);
+  revalidatePath('/achievements');
   return { ok: true, ...r };
 }
 

@@ -2,7 +2,7 @@ import 'server-only';
 import { unstable_cache } from 'next/cache';
 import { db } from '@/lib/db';
 import { addDays, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
-import { weekStartOf } from '@/lib/weeks';
+import { lastFinishedWeekStart, shiftWeek, weekStartOf } from '@/lib/weeks';
 import { levelsFor, weekStats } from '@/lib/gamification/server';
 import { blockedIds } from './server';
 import { leagueOf, podium, rankLeague, type League } from './leagues';
@@ -164,6 +164,34 @@ export async function notifyLeagueWeek(winners: { userId: string; league: string
     sent += await pushToUser(p.id, { ...content, tag: w ? 'league-win' : 'league-week' }).catch(() => 0);
   }
   return { sent };
+}
+
+/**
+ * Recupera semanas que não foram fechadas (até dezembro de 2026 o job fechava a semana seguinte, vazia, e ninguém
+ * ganhava). Fecha as últimas `weeks` semanas terminadas (idempotente). Só as vitórias da semana mais recente ficam com
+ * pop-up e recebem o aviso; as mais antigas entram nas Conquistas já vistas, para não haver vários pop-ups seguidos.
+ */
+export async function catchUpLeagueWeeks(weeks = 4): Promise<{ weeks: DateISO[]; results: number; sent: number }> {
+  const latest = lastFinishedWeekStart(todayInTz('UTC'));
+  const starts = Array.from({ length: weeks }, (_, i) => shiftWeek(latest, i));
+  let results = 0;
+  let latestWinners: Awaited<ReturnType<typeof closeLeagueWeek>> = [];
+  for (const weekStart of starts) {
+    const existing = await db.leagueResult.count({ where: { weekStart: toDbDate(weekStart) } });
+    const winners = await closeLeagueWeek(weekStart);
+    results += winners.length;
+    if (weekStart === latest) latestWinners = existing ? [] : winners;
+    else if (!existing && winners.length) {
+      await db.leagueResult.updateMany({ where: { weekStart: toDbDate(weekStart), seenAt: null }, data: { seenAt: new Date() } });
+    }
+  }
+  let sent = 0;
+  for (const w of latestWinners) {
+    const u = await db.user.findUnique({ where: { id: w.userId }, select: { locale: true, isBot: true } });
+    if (!u || u.isBot) continue;
+    sent += await pushToUser(w.userId, { ...leagueWinNotification(u.locale, w.league, w.rank), tag: 'league-win' }).catch(() => 0);
+  }
+  return { weeks: starts, results, sent };
 }
 
 /** Anúncio único do ranking (botão no admin): a todos com notificações que estão no ranking. */

@@ -458,9 +458,9 @@
     "weight": {
       "title": "Peso",
       "back": "Corpo",
-      "weekAverage": "Média desta semana",
+      "weekAverage": "Média dos últimos 7 dias",
       "kg": "{kg} kg",
-      "vsLastWeek": "{delta} em relação à semana anterior",
+      "vsLastWeek": "{delta} em relação aos 7 dias anteriores",
       "fromWeighIns": "{n, plural, one {a partir de # pesagem} other {a partir de # pesagens}}",
       "lastEntry": "Último registro: {kg} kg em {date}",
       "noEntries": "Ainda sem registros.",
@@ -503,7 +503,7 @@
       "summaryGain": "Meta: ganhar {kg} kg/semana",
       "summaryLose": "Meta: perder {kg} kg/semana",
       "summaryMaintain": "Meta: manter o peso",
-      "thisWeek": "Esta semana: {delta} ({status})",
+      "thisWeek": "Últimos 7 dias: {delta} ({status})",
       "toTarget": "Faltam {kg} kg",
       "toTargetWeeks": "Faltam {kg} kg (≈ {weeks, plural, one {# semana} other {# semanas}})",
       "status": {

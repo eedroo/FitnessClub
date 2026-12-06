@@ -3,7 +3,8 @@ import { addDays, compareDates, type DateISO } from '@/lib/dates';
 import { weekDays, weekStartOf } from '@/lib/weeks';
 
 /**
- * Peso diário. Puro. Um registo por dia; o número principal é a média da semana (domingo a sábado).
+ * Peso diário. Puro. Um registo por dia; o número principal é a média dos últimos 7 dias (móvel: não zera ao
+ * começar a semana), comparada com a dos 7 dias anteriores.
  * Linguagem neutra: "acima" e "abaixo" são relativos ao ritmo que a pessoa escolheu, nunca bom ou mau.
  */
 
@@ -25,6 +26,11 @@ const mean = (xs: number[]): number | null => (xs.length ? Math.round(xs.reduce(
 /** Média entre `from` e `to` (inclusive); null sem registos. */
 export function rangeAverage(points: WeightPoint[], from: DateISO, to: DateISO): number | null {
   return mean(points.filter((p) => compareDates(p.date, from) >= 0 && compareDates(p.date, to) <= 0).map((p) => p.grams));
+}
+
+/** Média dos 7 dias que acabam em `end` (inclusive), com os registos que houver (1 a 7). */
+export function last7Average(points: WeightPoint[], end: DateISO): number | null {
+  return rangeAverage(points, addDays(end, -6), end);
 }
 
 /** Média da semana que começa em `weekStart` (domingo). */
