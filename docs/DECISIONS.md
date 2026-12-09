@@ -268,6 +268,6 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - O peso mostra a média móvel dos últimos 7 dias (com os registos que houver, 1 a 7), comparada com os 7 dias anteriores; não zera ao domingo. A meta compara as mesmas janelas e começa da média dos últimos 7 dias.
 
 ### Parabéns entre amigos
-- O aviso «Fulana treinou» abre `/cheer/[sessão]`. Ao abrir, dá os parabéns (`Cheer`, um por amigo e por treino; só amigos, sem bloqueios, treinos dos últimos 7 dias) com confetes; quem treinou recebe um aviso e, no app, um pop-up com confetes.
+- O aviso «Fulana treinou» abre `/cheer/[sessão]`. Ao abrir, dá os parabéns (`Cheer`, um por amigo e por treino; só amigos, sem bloqueios, treinos dos últimos 7 dias) com confetes e só «Fechar» / «Ver perfil» (sem atalho para treinar); quem treinou recebe um aviso e, no app, um pop-up com confetes.
 - «Bora também?» só aparece a quem ainda não treinou hoje (sessão com séries ou atividade ≥ 1 min, no seu fuso); a quem já treinou o aviso só convida a dar os parabéns.
 - Cada parabéns vale 5 XP a quem treinou, até 10 por treino (50 XP). Conta para o nível e para o XP da semana no ranking, calculado a partir das linhas (`cheers` no `XpSession`), como o resto do XP.

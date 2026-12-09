@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { sendCheer } from '@/actions/social';
@@ -12,19 +11,17 @@ const CONFETTI = 32;
 
 /**
  * Dar os parabéns a um amigo (aberto pelo aviso «Fulana treinou»): ao abrir, envia os parabéns (uma vez por treino) e
- * mostra confetes, com o XP que o amigo ganhou. «Bora treinar» só para quem ainda não treinou hoje.
+ * mostra confetes, com o XP que o amigo ganhou. Sem empurrar para treinar agora: só ver o perfil ou fechar.
  */
 export function CheerSend({
   sessionId,
   friend,
   already,
-  trainedToday,
   xp,
 }: {
   sessionId: string;
   friend: { name: string; handle: string; avatarUrl: string | null };
   already: boolean;
-  trainedToday: boolean;
   xp: number;
 }) {
   const t = useTranslations('social.cheer');
@@ -43,14 +40,14 @@ export function CheerSend({
       .catch(() => setState('error'));
   }, [already, sessionId]);
 
-  const close = () => {
+  const go = (href: string) => {
     ref.current?.close();
-    router.replace(`/u/${friend.handle}`);
+    router.replace(href);
   };
   const party = state === 'sending' || state === 'sent';
 
   return (
-    <dialog ref={ref} className="mg-celebrate mg-cheer" onCancel={close} aria-labelledby="cheer-title" aria-busy={state === 'sending'}>
+    <dialog ref={ref} className="mg-celebrate mg-cheer" onCancel={() => go('/feed')} aria-labelledby="cheer-title" aria-busy={state === 'sending'}>
       {party && (
         <div className="mg-celebrate__confetti" aria-hidden="true">
           {Array.from({ length: CONFETTI }, (_, k) => (
@@ -72,12 +69,8 @@ export function CheerSend({
         {state === 'already' ? t('alreadyText', { name: friend.name }) : state === 'error' ? t('errorText') : t('text', { name: friend.name, xp })}
       </p>
       <div className="mg-celebrate__actions">
-        {!trainedToday && (
-          <Link href="/" className="mg-btn mg-btn--primary" replace>
-            {t('train')}
-          </Link>
-        )}
-        <Button variant={trainedToday ? 'primary' : 'ghost'} onClick={close}>
+        <Button onClick={() => go('/feed')}>{t('close')}</Button>
+        <Button variant="ghost" onClick={() => go(`/u/${friend.handle}`)}>
           {t('profile', { name: friend.name })}
         </Button>
       </div>

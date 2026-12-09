@@ -1,7 +1,6 @@
 import 'server-only';
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
-import { toDbDate, todayInTz } from '@/lib/dates';
 import { cheerXp, XP } from '@/lib/gamification/xp';
 import { pushToUser } from '@/lib/notifications/send';
 import { cheerNotification } from '@/lib/notifications/content';
@@ -19,8 +18,6 @@ export interface CheerTarget {
   friend: { id: string; name: string; handle: string; avatarUrl: string | null };
   /** Já tinha dado os parabéns a este treino. */
   already: boolean;
-  /** Quem dá os parabéns já treinou hoje (sem «Bora treinar»). */
-  trainedToday: boolean;
   xp: number;
 }
 
@@ -33,24 +30,16 @@ export async function cheerTarget(viewerId: string, sessionId: string): Promise<
   const prof = s?.user.socialProfile;
   if (!s || !prof || s.userId === viewerId) return null;
   if (Date.now() - s.endedAt!.getTime() > MAX_AGE_DAYS * 86_400_000) return null;
-  const [friends, blocked, mine, viewer] = await Promise.all([
+  const [friends, blocked, mine] = await Promise.all([
     friendIds(viewerId),
     blockedIds(viewerId),
     db.cheer.findUnique({ where: { fromUserId_sessionId: { fromUserId: viewerId, sessionId } }, select: { id: true } }),
-    db.user.findUnique({ where: { id: viewerId }, select: { timezone: true } }),
   ]);
   if (!friends.has(s.userId) || blocked.has(s.userId)) return null;
-  const today = todayInTz(viewer?.timezone ?? 'Europe/Lisbon');
-  const where = { userId: viewerId, date: toDbDate(today) };
-  const [session, activity] = await Promise.all([
-    db.fitnessSession.findFirst({ where: { ...where, endedAt: { not: null }, sets: { some: {} } }, select: { id: true } }),
-    db.activity.findFirst({ where: { ...where, durationSec: { gte: 60 } }, select: { id: true } }),
-  ]);
   return {
     sessionId,
     friend: { id: s.userId, name: prof.displayName, handle: prof.handle, avatarUrl: prof.avatarUrl },
     already: !!mine,
-    trainedToday: !!(session || activity),
     xp: XP.cheer,
   };
 }

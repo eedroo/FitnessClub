@@ -1733,7 +1733,6 @@
       "errorTitle": "Couldn't send it",
       "errorText": "Something went wrong. Try again later.",
       "unavailable": "This workout can't be cheered anymore.",
-      "train": "Let's train",
       "profile": "See {name}",
       "received": {
         "kicker": "Cheers!",
@@ -1741,7 +1740,8 @@
         "titleMany": "{name} and {n, plural, one {# other friend} other {# other friends}} cheered you on",
         "text": "+{xp} XP for you. Keep it up!",
         "close": "Thanks!"
-      }
+      },
+      "close": "Close"
     }
   },
   "groups": {

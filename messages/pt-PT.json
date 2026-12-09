@@ -1733,7 +1733,6 @@
       "errorTitle": "Não foi possível enviar",
       "errorText": "Algo correu mal. Tenta mais tarde.",
       "unavailable": "Já não é possível dar os parabéns a este treino.",
-      "train": "Bora treinar",
       "profile": "Ver {name}",
       "received": {
         "kicker": "Parabéns!",
@@ -1741,7 +1740,8 @@
         "titleMany": "{name} e mais {n, plural, one {# amigo} other {# amigos}} deram-te os parabéns",
         "text": "+{xp} XP para ti. Continua assim!",
         "close": "Obrigado!"
-      }
+      },
+      "close": "Fechar"
     }
   },
   "groups": {

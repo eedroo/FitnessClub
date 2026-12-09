@@ -20,7 +20,7 @@ export default async function CheerPage({ params }: { params: { sessionId: strin
       <BodyHeader title={t('cheer.kicker')} backHref="/feed" backLabel={t('feed')} />
       <div className="mg-body-shell__main">
         {target ? (
-          <CheerSend sessionId={target.sessionId} friend={target.friend} already={target.already} trainedToday={target.trainedToday} xp={target.xp} />
+          <CheerSend sessionId={target.sessionId} friend={target.friend} already={target.already} xp={target.xp} />
         ) : (
           <>
             <p className="mg-day-metrics__note">{t('cheer.unavailable')}</p>
