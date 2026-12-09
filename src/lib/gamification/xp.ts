@@ -12,6 +12,8 @@ export const XP = {
   pr: 15, // por série com recorde
   prCap: 3, // máx. de recordes que contam por sessão
   week: 100, // semana cumprida (domingo a sábado)
+  cheer: 5, // por parabéns de um amigo a um treino
+  cheerCap: 10, // máx. de parabéns que contam por treino
 } as const;
 
 export interface XpSession {
@@ -22,6 +24,8 @@ export interface XpSession {
   prs: number; // séries com recorde
   /** Atividade (corrida, yoga…): minutos; dá 1 XP por minuto (até 90) e conta para a semana, sem séries nem recordes. */
   activityMinutes?: number;
+  /** Parabéns de amigos a este treino (5 XP cada, até 10 por treino). */
+  cheers?: number;
 }
 
 /** Conta como treino: sessão com séries ou atividade com pelo menos 1 minuto. */
@@ -32,6 +36,11 @@ export function sessionXp(s: Pick<XpSession, 'sets' | 'prs' | 'activityMinutes'>
   if (s.activityMinutes != null) return Math.min(Math.max(0, Math.floor(s.activityMinutes)), ACTIVITY_XP_CAP);
   if (s.sets <= 0) return 0;
   return XP.session + Math.min(s.sets, XP.setCap) * XP.set + Math.min(s.prs, XP.prCap) * XP.pr;
+}
+
+/** XP dos parabéns recebidos por um treino (à parte do XP do treino: chegam depois). */
+export function cheerXp(cheers: number | undefined): number {
+  return Math.min(Math.max(0, cheers ?? 0), XP.cheerCap) * XP.cheer;
 }
 
 /** Sessões que uma semana precisa para contar: o plano do perfil (1 ou mais), no máximo 2 — fácil de manter, difícil de falhar sem querer. */
@@ -97,7 +106,9 @@ export interface XpSummary {
   prs: number;
   weeks: WeekRun;
   activities: number;
-  breakdown: { sessions: number; sets: number; prs: number; activities: number; weeks: number };
+  /** Parabéns recebidos (todos; o XP conta até 10 por treino). */
+  cheers: number;
+  breakdown: { sessions: number; sets: number; prs: number; activities: number; weeks: number; cheers: number };
 }
 
 export function xpSummary(sessions: XpSession[], weekStarts: DateISO[], plannedDays: number | null): XpSummary {
@@ -111,8 +122,9 @@ export function xpSummary(sessions: XpSession[], weekStarts: DateISO[], plannedD
     prs: strength.reduce((n, s) => n + Math.min(s.prs, XP.prCap) * XP.pr, 0),
     activities: acts.reduce((n, s) => n + sessionXp(s), 0),
     weeks: weeks.weeks.length * XP.week,
+    cheers: valid.reduce((n, s) => n + cheerXp(s.cheers), 0),
   };
-  const xp = breakdown.sessions + breakdown.sets + breakdown.prs + breakdown.activities + breakdown.weeks;
+  const xp = breakdown.sessions + breakdown.sets + breakdown.prs + breakdown.activities + breakdown.weeks + breakdown.cheers;
   return {
     xp,
     ...levelOf(xp),
@@ -120,6 +132,7 @@ export function xpSummary(sessions: XpSession[], weekStarts: DateISO[], plannedD
     sessions: strength.length,
     sets: valid.reduce((n, s) => n + s.sets, 0),
     prs: valid.reduce((n, s) => n + s.prs, 0),
+    cheers: valid.reduce((n, s) => n + (s.cheers ?? 0), 0),
     weeks,
     breakdown,
   };

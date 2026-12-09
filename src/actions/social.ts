@@ -12,6 +12,7 @@ import { translatorFor } from '@/i18n/translator';
 import { socialNotification } from '@/lib/notifications/content';
 import { pushToUser } from '@/lib/notifications/send';
 import { blockedIds, ensureProfile, friendIds } from '@/lib/social/server';
+import { giveCheer } from '@/lib/social/cheers';
 import { del } from '@vercel/blob';
 import { MAX_POST_IMAGES, ownBlobUrl } from '@/lib/media/blob';
 import { commentSchema, parseAttachRef, postTextSchema, profileSchema, reportReasonSchema, type WorkoutSnapshot } from '@/lib/social/rules';
@@ -415,5 +416,24 @@ export async function markLeagueWinSeen(): Promise<Result> {
   const s = await auth();
   if (!s?.user?.id) return fail('common.errors.unauthorized');
   await db.leagueResult.updateMany({ where: { userId: s.user.id, seenAt: null }, data: { seenAt: new Date() } });
+  return { ok: true };
+}
+
+/** Dar os parabéns a um treino de um amigo (tocar no aviso «Fulana treinou»): +5 XP e um aviso a quem treinou. */
+export async function sendCheer(sessionId: string): Promise<Result & { status?: 'sent' | 'already' }> {
+  const s = await auth();
+  if (!s?.user?.id) return fail('common.errors.unauthorized');
+  const p = z.string().min(1).max(64).safeParse(sessionId);
+  if (!p.success) return fail('common.errors.generic');
+  const status = await giveCheer(s.user.id, p.data);
+  if (!status) return fail('social.cheer.unavailable');
+  return { ok: true, status };
+}
+
+/** O pop-up dos parabéns recebidos fechou: ficam todos vistos. */
+export async function markCheersSeen(): Promise<Result> {
+  const s = await auth();
+  if (!s?.user?.id) return fail('common.errors.unauthorized');
+  await db.cheer.updateMany({ where: { toUserId: s.user.id, seenAt: null }, data: { seenAt: new Date() } });
   return { ok: true };
 }

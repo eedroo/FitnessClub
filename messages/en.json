@@ -184,12 +184,18 @@
       },
       "friendWorkout": {
         "title": "{name} just trained 💪",
-        "body": "{workout} · {sets, plural, one {# set} other {# sets}}. Your turn?",
-        "bodyFree": "Free workout · {sets, plural, one {# set} other {# sets}}. Your turn?"
+        "body": "{workout} · {sets, plural, one {# set} other {# sets}}. Tap to cheer them on. Your turn?",
+        "bodyFree": "Free workout · {sets, plural, one {# set} other {# sets}}. Tap to cheer them on. Your turn?",
+        "bodyTrained": "{workout} · {sets, plural, one {# set} other {# sets}}. Tap to cheer them on 🎉",
+        "bodyFreeTrained": "Free workout · {sets, plural, one {# set} other {# sets}}. Tap to cheer them on 🎉"
       },
       "leaguePodium": {
         "title": "This week's podium · {league} league",
         "body": "{podium}. A new week has started: let's go!"
+      },
+      "cheer": {
+        "title": "{name} cheered you on 🎉",
+        "body": "For your workout: +{xp} XP."
       }
     },
     "prompt": {
@@ -1275,7 +1281,8 @@
       "sets": "{n, plural, one {# set} other {# sets}}",
       "prs": "{n, plural, one {# record} other {# records}}",
       "weeks": "{n, plural, one {# week completed} other {# weeks completed}}",
-      "activities": "{n, plural, one {# activity} other {# activities}}"
+      "activities": "{n, plural, one {# activity} other {# activities}}",
+      "cheers": "{n, plural, one {# cheer received} other {# cheers received}}"
     },
     "fair": "XP comes from consistency and effort, never from how much you lift, so it's fair for every body. Activities give 1 XP per minute (up to 90). A week counts when you do your planned workouts (up to 2).",
     "badgesTitle": "Badges",
@@ -1716,7 +1723,26 @@
       "badges": "Achievements",
       "strength": "Strength"
     },
-    "noBadges": "No badges yet."
+    "noBadges": "No badges yet.",
+    "cheer": {
+      "kicker": "Cheers",
+      "title": "Cheers sent!",
+      "text": "{name} earned +{xp} XP for the workout and will know it was you.",
+      "alreadyTitle": "Already cheered",
+      "alreadyText": "You already cheered {name} on for this workout.",
+      "errorTitle": "Couldn't send it",
+      "errorText": "Something went wrong. Try again later.",
+      "unavailable": "This workout can't be cheered anymore.",
+      "train": "Let's train",
+      "profile": "See {name}",
+      "received": {
+        "kicker": "Cheers!",
+        "title": "{name} cheered your workout",
+        "titleMany": "{name} and {n, plural, one {# other friend} other {# other friends}} cheered you on",
+        "text": "+{xp} XP for you. Keep it up!",
+        "close": "Thanks!"
+      }
+    }
   },
   "groups": {
     "title": "Groups",

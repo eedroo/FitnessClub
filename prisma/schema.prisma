@@ -106,6 +106,8 @@ model User {
   invitesHosted     WorkoutInvite[]
   inviteGuests      InviteGuest[]
   leagueResults     LeagueResult[]
+  cheersSent        Cheer[]            @relation("CheerFrom")
+  cheersReceived    Cheer[]            @relation("CheerTo")
 }
 
 enum AuthTokenType {
@@ -240,20 +242,20 @@ enum WeighInFrequency {
 }
 
 model FitnessPrefs {
-  userId           String           @id
-  defaultRestSec   Int              @default(90)
-  restAlert        Boolean          @default(true) // aviso de fim de descanso
-  keepAwake        Boolean          @default(true) // manter o ecrã ligado durante o treino
-  weighInReminder  Boolean          @default(false) // obsoleto: substituído por weighInFrequency (copiado na migração weigh_in)
-  weighInFrequency WeighInFrequency @default(OFF) // pedir o peso ao abrir a app: nunca, todos os dias ou uma vez por semana
-  weighInTime      String           @default("08:00")
-  aiWeeklyInsights Boolean          @default(true) // retrospectiva semanal da IA (com o recurso `ai` e o consentimento)
-  tourDoneAt       DateTime? // tour de boas-vindas do app visto (ou saltado)
-  notifyFriendWorkouts Boolean      @default(true) // aviso quando um amigo treina
-  badgesSeen       String[]         @default([]) // emblemas já celebrados (o pop-up mostra só os novos)
-  badgesSeenAt     DateTime? // última verificação; null = ainda não (os emblemas que já tinha não dão pop-up)
-  onboardedAt      DateTime?
-  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId               String           @id
+  defaultRestSec       Int              @default(90)
+  restAlert            Boolean          @default(true) // aviso de fim de descanso
+  keepAwake            Boolean          @default(true) // manter o ecrã ligado durante o treino
+  weighInReminder      Boolean          @default(false) // obsoleto: substituído por weighInFrequency (copiado na migração weigh_in)
+  weighInFrequency     WeighInFrequency @default(OFF) // pedir o peso ao abrir a app: nunca, todos os dias ou uma vez por semana
+  weighInTime          String           @default("08:00")
+  aiWeeklyInsights     Boolean          @default(true) // retrospectiva semanal da IA (com o recurso `ai` e o consentimento)
+  tourDoneAt           DateTime? // tour de boas-vindas do app visto (ou saltado)
+  notifyFriendWorkouts Boolean          @default(true) // aviso quando um amigo treina
+  badgesSeen           String[]         @default([]) // emblemas já celebrados (o pop-up mostra só os novos)
+  badgesSeenAt         DateTime? // última verificação; null = ainda não (os emblemas que já tinha não dão pop-up)
+  onboardedAt          DateTime?
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model FitnessProgram {
@@ -319,6 +321,7 @@ model FitnessSession {
   extraExercises String[] // "+ Exercício" na sessão (não muda o treino guardado)
   notes          String?
   sets           SessionSet[]
+  cheers         Cheer[]
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   workout        FitnessWorkout? @relation(fields: [workoutId], references: [id], onDelete: SetNull)
 
@@ -473,15 +476,15 @@ model Activity {
 // Perfil público: só existe depois de a pessoa entrar na comunidade (escolhe o @ e aceita as regras).
 // Pódio de uma semana do ranking por ligas (os 3 primeiros de cada liga), gravado ao fechar a semana.
 model LeagueResult {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
-  weekStart DateTime @db.Date // domingo da semana
+  weekStart DateTime  @db.Date // domingo da semana
   league    String // bronze, silver, gold, platinum, diamond
   rank      Int // 1, 2 ou 3
   xp        Int
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
   seenAt    DateTime? // pop-up da vitória já mostrado
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, weekStart])
   @@index([weekStart])
@@ -709,4 +712,21 @@ model InviteGuest {
 
   @@id([inviteId, userId])
   @@index([userId, status])
+}
+
+// Parabéns de um amigo por um treino (tocar no aviso «Fulana treinou»): um por amigo e por treino; dá XP a quem treinou.
+model Cheer {
+  id         String         @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  sessionId  String
+  createdAt  DateTime       @default(now())
+  seenAt     DateTime? // pop-up de quem recebeu já mostrado
+  from       User           @relation("CheerFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to         User           @relation("CheerTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  session    FitnessSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, sessionId])
+  @@index([toUserId, seenAt])
+  @@index([sessionId])
 }

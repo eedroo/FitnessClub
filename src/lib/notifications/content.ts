@@ -75,13 +75,24 @@ export function rankingLaunchNotification(locale: Locale): NotificationContent {
 }
 
 /** Um amigo terminou um treino. */
-export function friendWorkoutNotification(locale: Locale, name: string, workout: string | null, sets: number, url: string): NotificationContent {
+export function friendWorkoutNotification(
+  locale: Locale,
+  name: string,
+  workout: string | null,
+  sets: number,
+  url: string,
+  trainedToday = false,
+): NotificationContent {
   const t = translatorFor(locale);
-  return {
-    title: t('notifications.push.friendWorkout.title', { name }),
-    body: workout ? t('notifications.push.friendWorkout.body', { workout, sets }) : t('notifications.push.friendWorkout.bodyFree', { sets }),
-    url,
-  };
+  // «Bora também?» só a quem ainda não treinou hoje; tocar no aviso dá os parabéns (confetes e XP ao amigo).
+  const key = `notifications.push.friendWorkout.${workout ? 'body' : 'bodyFree'}${trainedToday ? 'Trained' : ''}`;
+  return { title: t('notifications.push.friendWorkout.title', { name }), body: t(key, { workout: workout ?? '', sets }), url };
+}
+
+/** Um amigo deu os parabéns por um treino (com o XP ganho); abre o app, onde o pop-up mostra os confetes. */
+export function cheerNotification(locale: Locale, name: string, xp: number): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t('notifications.push.cheer.title', { name }), body: t('notifications.push.cheer.body', { xp }), url: '/' };
 }
 
 /** Fecho da semana do ranking: o pódio da liga de quem recebe (e a nova semana). */

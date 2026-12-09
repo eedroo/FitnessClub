@@ -366,3 +366,5 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **BotActions** (client, admin) — em `/admin/bots`: "Criar os bots", "Rodar o dia agora", "Ocultar os bots" / "Mostrar os bots outra vez" e "Apagar"; a página mostra cada bot com a liga, o nível, os treinos, as publicações e o último treino.
 - **BadgeCelebration** (client) — pop-up de emblema novo, em qualquer página da app (nunca a meio de um treino): arte em grande, nome, como se ganhou, confetes (sem animação com movimento reduzido), "Compartilhar" e "Seguinte"/"Fechar"; fechar marca como celebrado (`markBadgesSeen`). `mg-celebrate`.
 
+- **CheerSend** (client) — `/cheer/[sessão]`, aberto pelo aviso «Fulana treinou»: envia os parabéns ao abrir (uma vez por treino) e mostra confetes, o avatar do amigo e o XP que ele ganhou; «Bora treinar» só a quem ainda não treinou hoje. Classes `mg-celebrate` + `mg-cheer__*` (`celebrate.css`).
+- **CheerCelebration** (client, layout) — pop-up dos parabéns recebidos (quem mandou, quantos, XP), com confetes; uma vez, fechar marca como vistos.

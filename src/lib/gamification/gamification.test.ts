@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelOf, sessionXp, weekGoal, weekRuns, xpForLevel, xpSummary, type XpSession } from './xp';
+import { cheerXp, levelOf, sessionXp, weekGoal, weekRuns, xpForLevel, xpSummary, type XpSession } from './xp';
 import { badgeStates } from './badges';
 import { strengthLevel } from './strength';
 import { addDays } from '@/lib/dates';
@@ -37,10 +37,20 @@ describe('XP e níveis', () => {
     expect(weekRuns(gap, weeks, 2).current).toBe(1);
   });
 
+  it('parabéns: 5 XP cada, até 10 por treino', () => {
+    expect(cheerXp(undefined)).toBe(0);
+    expect(cheerXp(3)).toBe(15);
+    expect(cheerXp(25)).toBe(50);
+    const weeks = ['2026-11-01'];
+    const r = xpSummary([{ ...s('a', weeks[0]!, 10, 0), cheers: 3 }, { ...s('b', weeks[0]!, 10, 0), cheers: 12 }], weeks, 3);
+    expect(r.cheers).toBe(15);
+    expect(r.breakdown.cheers).toBe(65);
+  });
+
   it('resumo soma sessões, séries, recordes e semanas', () => {
     const weeks = ['2026-11-01', '2026-11-08'];
     const r = xpSummary([s('a', weeks[0]!, 10, 1), s('b', weeks[0]!, 10, 0)], weeks, 3);
-    expect(r.breakdown).toEqual({ sessions: 100, sets: 40, prs: 15, activities: 0, weeks: 100 });
+    expect(r.breakdown).toEqual({ sessions: 100, sets: 40, prs: 15, activities: 0, weeks: 100, cheers: 0 });
     expect(r.xp).toBe(255);
     expect(r.level).toBe(2);
   });
@@ -92,7 +102,7 @@ describe('atividades no XP', () => {
     const w = '2026-11-08';
     const run = { id: 'r', weekStart: w, date: w, sets: 0, prs: 0, activityMinutes: 30 };
     const r = xpSummary([s('a', w, 10, 0), run], [w], 2);
-    expect(r.breakdown).toEqual({ sessions: 50, sets: 20, prs: 0, activities: 30, weeks: 100 });
+    expect(r.breakdown).toEqual({ sessions: 50, sets: 20, prs: 0, activities: 30, weeks: 100, cheers: 0 });
     expect([r.sessions, r.activities]).toEqual([1, 1]);
   });
 });

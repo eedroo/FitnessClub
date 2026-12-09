@@ -184,12 +184,18 @@
       },
       "friendWorkout": {
         "title": "{name} treinou 💪",
-        "body": "{workout} · {sets, plural, one {# série} other {# séries}}. Bora também?",
-        "bodyFree": "Treino livre · {sets, plural, one {# série} other {# séries}}. Bora também?"
+        "body": "{workout} · {sets, plural, one {# série} other {# séries}}. Toque para dar parabéns. Bora também?",
+        "bodyFree": "Treino livre · {sets, plural, one {# série} other {# séries}}. Toque para dar parabéns. Bora também?",
+        "bodyTrained": "{workout} · {sets, plural, one {# série} other {# séries}}. Toque para dar parabéns 🎉",
+        "bodyFreeTrained": "Treino livre · {sets, plural, one {# série} other {# séries}}. Toque para dar parabéns 🎉"
       },
       "leaguePodium": {
         "title": "Pódio da semana · Liga {league}",
         "body": "{podium}. Começou uma nova semana: bora!"
+      },
+      "cheer": {
+        "title": "{name} te deu parabéns 🎉",
+        "body": "Pelo seu treino: +{xp} XP para você."
       }
     },
     "prompt": {
@@ -1275,7 +1281,8 @@
       "sets": "{n, plural, one {# série} other {# séries}}",
       "prs": "{n, plural, one {# recorde} other {# recordes}}",
       "weeks": "{n, plural, one {# semana cumprida} other {# semanas cumpridas}}",
-      "activities": "{n, plural, one {# atividade} other {# atividades}}"
+      "activities": "{n, plural, one {# atividade} other {# atividades}}",
+      "cheers": "{n, plural, one {# parabéns recebido} other {# parabéns recebidos}}"
     },
     "fair": "O XP vem da constância e do esforço, nunca do peso que você levanta: é justo para qualquer corpo. As atividades dão 1 XP por minuto (até 90). Uma semana conta quando você faz os treinos do seu plano (até 2).",
     "badgesTitle": "Emblemas",
@@ -1716,7 +1723,26 @@
       "badges": "Conquistas",
       "strength": "Força"
     },
-    "noBadges": "Ainda sem emblemas."
+    "noBadges": "Ainda sem emblemas.",
+    "cheer": {
+      "kicker": "Parabéns",
+      "title": "Parabéns enviado!",
+      "text": "{name} ganhou +{xp} XP pelo treino e vai saber que foi você.",
+      "alreadyTitle": "Parabéns já enviado",
+      "alreadyText": "Você já deu parabéns para {name} por este treino.",
+      "errorTitle": "Não deu para enviar",
+      "errorText": "Algo deu errado. Tente de novo mais tarde.",
+      "unavailable": "Este treino não está mais disponível para parabéns.",
+      "train": "Bora treinar",
+      "profile": "Ver {name}",
+      "received": {
+        "kicker": "Parabéns!",
+        "title": "{name} te deu parabéns pelo treino",
+        "titleMany": "{name} e mais {n, plural, one {# amigo} other {# amigos}} te deram parabéns",
+        "text": "+{xp} XP para você. Continue assim!",
+        "close": "Valeu!"
+      }
+    }
   },
   "groups": {
     "title": "Grupos",

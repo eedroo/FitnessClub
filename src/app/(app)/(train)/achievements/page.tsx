@@ -46,6 +46,7 @@ export default async function AchievementsPage() {
     { key: 'prs', n: summary.prs, xp: summary.breakdown.prs },
     { key: 'activities', n: summary.activities, xp: summary.breakdown.activities },
     { key: 'weeks', n: summary.weeks.weeks.length, xp: summary.breakdown.weeks },
+    ...(summary.cheers ? [{ key: 'cheers', n: summary.cheers, xp: summary.breakdown.cheers } as const] : []),
   ] as const;
 
   return (
