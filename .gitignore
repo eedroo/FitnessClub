@@ -10,3 +10,4 @@ coverage/
 npm-debug.log*
 /test-results/
 /playwright-report/
+/.data/

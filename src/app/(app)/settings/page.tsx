@@ -29,8 +29,10 @@ import { toProfileData } from '@/lib/fitness/profile';
 import { intlLocale, isAppLocale } from '@/i18n/locales';
 import { isAdminEmail } from '@/lib/admin';
 import { FriendWorkoutsToggle } from '@/components/settings/FriendWorkoutsToggle';
+import { CoachApplyCard } from '@/components/coach/CoachApplyCard';
+import { getCoachContext } from '@/lib/coach/server';
 
-const SECTIONS = ['profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'privacy', 'sessions', 'danger'] as const;
+const SECTIONS = ['profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'coach', 'privacy', 'sessions', 'danger'] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('settings');
@@ -71,7 +73,13 @@ export default async function SettingsPage() {
 
   const pro = entitlements.features.pro;
   const prefs = pro ? await getFitnessPrefs(session.user.id) : null;
-  const sections = SECTIONS.filter((id) => id !== 'training' || pro);
+  // Módulo Coach: o cartão aparece com o módulo visível (beta: coaches beta) ou a quem já tem perfil de coach.
+  const coachCtx = await getCoachContext(session.user.id);
+  const coachProfile = coachCtx.visible || coachCtx.profile
+    ? await db.coachProfile.findUnique({ where: { userId: session.user.id }, select: { status: true, documentId: true, country: true, bio: true, rejectReason: true, seats: true } })
+    : null;
+  const showCoach = coachCtx.visible || !!coachProfile;
+  const sections = SECTIONS.filter((id) => (id !== 'training' || pro) && (id !== 'coach' || showCoach));
   const intl = intlLocale(isAppLocale(locale) ? locale : 'pt-PT');
   const consentedOn = user.wellbeingConsentAt
     ? new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: user.timezone }).format(user.wellbeingConsentAt)
@@ -165,6 +173,23 @@ export default async function SettingsPage() {
               <InstallButton />
             </div>
           </GlassCard>
+
+          {showCoach && (
+            <GlassCard id="coach" className="mg-settings__section" title={t('sections.coach')}>
+              <CoachApplyCard
+                userId={session.user.id}
+                defaultCountry={locale === 'pt-BR' ? 'BR' : 'PT'}
+                initial={{
+                  status: coachProfile?.status ?? 'NONE',
+                  hasDocument: !!coachProfile?.documentId,
+                  country: coachProfile?.country ?? null,
+                  bio: coachProfile?.bio ?? '',
+                  rejectReason: coachProfile?.rejectReason ?? null,
+                  seats: coachProfile?.seats ?? 0,
+                }}
+              />
+            </GlassCard>
+          )}
 
           <GlassCard id="privacy" className="mg-settings__section" title={t('sections.privacy')}>
             <div className="mg-form">

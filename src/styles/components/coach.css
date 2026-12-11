@@ -1,0 +1,76 @@
+/* Módulo Coach: candidatura, selo verificado, convites, consentimento, área do coach, ficha, chat e chamados. */
+
+.mg-coach-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.mg-coach-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-coach-status__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-coach-status--pending {
+  background: var(--fill-2);
+}
+
+.mg-coach-status--rejected {
+  background: var(--danger-bg);
+}
+
+.mg-coach-status--verified {
+  background: var(--success-bg);
+}
+
+.mg-coach-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border-width) dashed var(--separator-opaque);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.mg-coach-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.mg-coach-file--chosen {
+  border-style: solid;
+  color: var(--text-primary);
+}
+
+.mg-coach-hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}

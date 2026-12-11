@@ -112,6 +112,7 @@ model User {
   coachProfile      CoachProfile?
   coachInvites      CoachInvite[]
   coachLinks        CoachLink[]        @relation("LinkCoach")
+  mediaFiles        MediaFile[]
   studentLinks      CoachLink[]        @relation("LinkStudent")
 }
 
@@ -787,7 +788,8 @@ model CoachProfile {
   bio          String?
   status       CoachStatus   @default(PENDING)
   rejectReason String?
-  documentUrl  String? // Blob (caminho aleatório); nunca enviado ao cliente: só por links assinados que expiram
+  documentUrl  String? // (sem uso: o documento é `documentId`, um MediaFile privado)
+  documentId   String? // MediaFile COACH_DOC
   documentName String?
   documentType String?
   submittedAt  DateTime?
@@ -847,4 +849,26 @@ model CoachLink {
 
   @@index([coachId, status])
   @@index([studentId, status])
+}
+
+enum MediaKind {
+  COACH_DOC // documento profissional do coach (só o próprio e o admin)
+  CHAT // foto no chat (os dois do vínculo)
+  TICKET // foto ou vídeo de um chamado (aluno e coach)
+}
+
+// Ficheiros privados (Vercel Blob privado). O URL do Blob nunca sai do servidor: o cliente recebe
+// links /api/media/<id> assinados que expiram, e cada pedido volta a verificar a permissão.
+model MediaFile {
+  id          String    @id @default(cuid())
+  ownerId     String
+  kind        MediaKind
+  url         String // URL do Blob (ou `local:` em desenvolvimento)
+  contentType String
+  size        Int
+  name        String?
+  createdAt   DateTime  @default(now())
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
 }

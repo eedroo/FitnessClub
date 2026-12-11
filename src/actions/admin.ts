@@ -6,7 +6,8 @@ import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin';
 import { FEATURE_KEYS } from '@/lib/entitlements/features';
 import { COACH_FLAG } from '@/lib/coach/flag';
-import { CONFIG_KEY } from '@/lib/config/server';
+import { CONFIG_KEY, getConfig } from '@/lib/config/server';
+import { notifyCoach } from '@/lib/coach/notify';
 import { generateJson } from '@/lib/ai/gemini';
 import { pushToUser } from '@/lib/notifications/send';
 import { premiumActiveNotification } from '@/lib/notifications/content';
@@ -240,5 +241,57 @@ export async function saveAppConfig(json: string): Promise<AdminResult> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return { ok: false, error: 'Tem de ser um objecto JSON.' };
   await db.appSetting.upsert({ where: { key: CONFIG_KEY }, create: { key: CONFIG_KEY, value: value as object }, update: { value: value as object } });
   revalidatePath('/admin/features');
+  return { ok: true };
+}
+
+// ─── Módulo Coach ─────────────────────────────────────────────────────────────────────────────────
+
+/** Verificar ou recusar (com motivo) um coach; avisa por push. */
+export async function reviewCoach(id: string, decision: 'VERIFIED' | 'REJECTED', reason: string | null): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z
+    .object({ userId, decision: z.enum(['VERIFIED', 'REJECTED']), reason: z.string().trim().max(300).nullable() })
+    .safeParse({ userId: id, decision, reason });
+  if (!p.success || (p.data.decision === 'REJECTED' && !p.data.reason)) return { ok: false, error: 'Indica o motivo da recusa.' };
+  const { count } = await db.coachProfile.updateMany({
+    where: { userId: p.data.userId },
+    data: { status: p.data.decision, rejectReason: p.data.decision === 'REJECTED' ? p.data.reason : null, reviewedAt: new Date() },
+  });
+  if (!count) return { ok: false, error: 'Perfil de coach não encontrado.' };
+  await notifyCoach(p.data.userId, p.data.decision === 'VERIFIED' ? 'verified' : 'rejected', '/settings#coach', { reason: p.data.reason ?? '' });
+  revalidatePath('/admin/coaches');
+  return { ok: true };
+}
+
+/** Vagas de alunos do coach (plano). */
+export async function setCoachSeats(id: string, seats: number): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z.object({ userId, seats: z.number().int().min(0).max(500) }).safeParse({ userId: id, seats });
+  if (!p.success) return { ok: false, error: 'Número de vagas inválido.' };
+  await db.coachProfile.updateMany({ where: { userId: p.data.userId }, data: { seats: p.data.seats } });
+  revalidatePath('/admin/coaches');
+  return { ok: true };
+}
+
+/** Coach beta (com o módulo em Beta, só coaches beta e os alunos deles o veem). */
+export async function setCoachBeta(id: string, beta: boolean): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z.object({ userId, beta: z.boolean() }).safeParse({ userId: id, beta });
+  if (!p.success) return { ok: false, error: 'Dados inválidos.' };
+  await db.coachProfile.updateMany({ where: { userId: p.data.userId }, data: { beta: p.data.beta } });
+  revalidatePath('/admin/coaches');
+  return { ok: true };
+}
+
+/** Acrescentar um coach pelo email (fica pendente e beta; o admin pode verificar logo, mesmo sem documento). */
+export async function addCoachByEmail(email: string): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z.string().trim().toLowerCase().email().safeParse(email);
+  if (!p.success) return { ok: false, error: 'Email inválido.' };
+  const user = await db.user.findUnique({ where: { email: p.data }, select: { id: true } });
+  if (!user) return { ok: false, error: 'Não há conta com esse email.' };
+  const cfg = await getConfig();
+  await db.coachProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, beta: true, seats: cfg.coach.defaultSeats }, update: { beta: true } });
+  revalidatePath('/admin/coaches');
   return { ok: true };
 }

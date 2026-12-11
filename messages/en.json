@@ -92,7 +92,8 @@
       "sessions": "Sessions",
       "danger": "Danger zone",
       "training": "Training",
-      "trainingProfile": "Training profile"
+      "trainingProfile": "Training profile",
+      "coach": "Coach"
     },
     "training": {
       "rest": "Default rest",
@@ -196,6 +197,16 @@
       "cheer": {
         "title": "{name} cheered you on 🎉",
         "body": "For your workout: +{xp} XP."
+      },
+      "coach": {
+        "verified": {
+          "title": "You're a verified coach ✅",
+          "body": "You can now invite your clients."
+        },
+        "rejected": {
+          "title": "Coach verification declined",
+          "body": "Reason: {reason}. You can fix it and send again."
+        }
       }
     },
     "prompt": {
@@ -2075,5 +2086,32 @@
     "cta": "Try FitnessClub",
     "ctaLead": "Programmes, records, AI and a fair ranking. Free during the beta.",
     "empty": "No articles yet."
+  },
+  "coach": {
+    "apply": {
+      "intro": "Are you a personal trainer? Request verification to coach clients in the app. You keep training as usual.",
+      "country": "Country",
+      "countryPT": "Portugal",
+      "countryBR": "Brazil",
+      "documentPT": "Exercise professional title (PDF or photo)",
+      "documentBR": "CREF registration card (PDF or photo)",
+      "documentHint": "Your document stays private: only you and the review team can open it.",
+      "bio": "Short bio",
+      "bioPlaceholder": "E.g. strength and hypertrophy, 8 years of experience.",
+      "submit": "Request verification",
+      "saveBio": "Save bio",
+      "pending": "Under review",
+      "pendingText": "We're checking your document. Until then you can't invite clients; we'll let you know when it's done.",
+      "verified": "Verified coach",
+      "verifiedText": "Your clients see the verified badge. Seats on your plan: {seats}.",
+      "rejected": "Verification declined",
+      "rejectedReason": "Reason: {reason}",
+      "rejectedText": "You can fix it and send again. Your current clients stay connected, but you can't invite new ones.",
+      "errors": {
+        "invalid": "Please check the details.",
+        "document": "The document must be a PDF or image and within the size limit.",
+        "upload": "Couldn't upload the document. Try again when you're online."
+      }
+    }
   }
 }

@@ -1,0 +1,93 @@
+import 'server-only';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { get } from '@vercel/blob';
+import type { MediaFile } from '@prisma/client';
+import { db } from '@/lib/db';
+import { isAdminEmail } from '@/lib/admin';
+import { getConfig } from '@/lib/config/server';
+import { signMediaUrl } from './private';
+
+/**
+ * Onde vivem os ficheiros privados:
+ * - `private`: store privado do Vercel Blob (`BLOB_PRIVATE_READ_WRITE_TOKEN`) — o recomendado;
+ * - `public`: sem store privado, cai no store das fotos com caminho aleatório, servido só por proxy (ver DECISIONS);
+ * - `local`: desenvolvimento sem Blob (pasta `.data/`), nunca em produção.
+ */
+export type StorageMode = 'private' | 'public' | 'local' | 'none';
+
+export function storageMode(): StorageMode {
+  if (process.env.BLOB_PRIVATE_READ_WRITE_TOKEN) return 'private';
+  if (process.env.BLOB_READ_WRITE_TOKEN) return 'public';
+  return localAllowed() ? 'local' : 'none';
+}
+
+/** Disco local: só em desenvolvimento (ou `MEDIA_LOCAL=1` para testar com `next start`; nunca na Vercel). */
+function localAllowed(): boolean {
+  return (process.env.NODE_ENV !== 'production' || process.env.MEDIA_LOCAL === '1') && !process.env.VERCEL;
+}
+
+export function storageToken(): string | undefined {
+  return process.env.BLOB_PRIVATE_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN || undefined;
+}
+
+const LOCAL_DIR = path.join(process.cwd(), '.data', 'media');
+
+/** Desenvolvimento: guarda no disco com sufixo aleatório e devolve `local:<caminho>`. */
+export async function saveLocal(pathname: string, body: Buffer): Promise<string> {
+  if (storageMode() !== 'local') throw new Error('local storage disabled');
+  const ext = path.extname(pathname);
+  const key = `${pathname.slice(0, pathname.length - ext.length)}-${randomBytes(8).toString('hex')}${ext}`;
+  const file = path.join(LOCAL_DIR, key);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, body);
+  return `local:${key}`;
+}
+
+/** Conteúdo do ficheiro (stream), só no servidor. */
+export async function readPrivate(m: Pick<MediaFile, 'url' | 'contentType'>): Promise<ReadableStream<Uint8Array> | null> {
+  if (m.url.startsWith('local:')) {
+    if (!localAllowed()) return null;
+    const key = m.url.slice(6);
+    if (key.includes('..')) return null;
+    const buf = await readFile(path.join(LOCAL_DIR, key)).catch(() => null);
+    return buf ? new Blob([new Uint8Array(buf)]).stream() : null;
+  }
+  const access = process.env.BLOB_PRIVATE_READ_WRITE_TOKEN && m.url.includes('.private.') ? 'private' : 'public';
+  const token = access === 'private' ? process.env.BLOB_PRIVATE_READ_WRITE_TOKEN : process.env.BLOB_READ_WRITE_TOKEN;
+  const res = await get(m.url, { access, token }).catch(() => null);
+  return res && res.statusCode === 200 ? res.stream : null;
+}
+
+function secret(): string {
+  const s = process.env.AUTH_SECRET;
+  if (!s) throw new Error('AUTH_SECRET em falta');
+  return s;
+}
+
+/** Link assinado que expira (validade na configuração). */
+export async function mediaUrl(id: string): Promise<string> {
+  const cfg = await getConfig();
+  return signMediaUrl(secret(), id, cfg.coach.mediaLinkTtlSec);
+}
+
+export const mediaSecret = secret;
+
+/**
+ * Quem pode abrir um ficheiro privado: o dono; o admin (documento do coach); a outra parte do vínculo
+ * (fotos do chat e anexos dos chamados) — verificado de novo em cada pedido.
+ */
+export async function canAccessMedia(viewer: { id: string; email?: string | null }, m: Pick<MediaFile, 'id' | 'ownerId' | 'kind'>): Promise<boolean> {
+  if (m.ownerId === viewer.id) return true;
+  if (m.kind === 'COACH_DOC') return isAdminEmail(viewer.email);
+  return mediaSharedWith(viewer.id, m);
+}
+
+/** Anexos partilhados (chat e chamados): preenchido nas entregas do chat e dos chamados. */
+async function mediaSharedWith(viewerId: string, m: Pick<MediaFile, 'id' | 'ownerId' | 'kind'>): Promise<boolean> {
+  void viewerId;
+  void m;
+  void db;
+  return false;
+}

@@ -92,7 +92,8 @@
       "sessions": "Sessões",
       "danger": "Zona de perigo",
       "training": "Treino",
-      "trainingProfile": "Perfil de treino"
+      "trainingProfile": "Perfil de treino",
+      "coach": "Coach"
     },
     "training": {
       "rest": "Descanso padrão",
@@ -196,6 +197,16 @@
       "cheer": {
         "title": "{name} te deu parabéns 🎉",
         "body": "Pelo seu treino: +{xp} XP para você."
+      },
+      "coach": {
+        "verified": {
+          "title": "Você é coach verificado ✅",
+          "body": "Já pode convidar seus alunos."
+        },
+        "rejected": {
+          "title": "Verificação de coach recusada",
+          "body": "Motivo: {reason}. Você pode corrigir e enviar de novo."
+        }
       }
     },
     "prompt": {
@@ -2075,5 +2086,32 @@
     "cta": "Experimente o FitnessClub",
     "ctaLead": "Programas, recordes, IA e um ranking justo. Grátis durante o beta.",
     "empty": "Ainda sem artigos."
+  },
+  "coach": {
+    "apply": {
+      "intro": "Você é personal trainer? Peça a verificação para acompanhar alunos no app. Você continua treinando normalmente.",
+      "country": "País",
+      "countryPT": "Portugal",
+      "countryBR": "Brasil",
+      "documentPT": "Título profissional de técnico de exercício físico (PDF ou foto)",
+      "documentBR": "Carteira do CREF (PDF ou foto)",
+      "documentHint": "O documento fica privado: só você e a equipe de verificação podem abrir.",
+      "bio": "Bio curta",
+      "bioPlaceholder": "Ex.: força e hipertrofia, 8 anos de experiência.",
+      "submit": "Pedir verificação",
+      "saveBio": "Salvar bio",
+      "pending": "Em análise",
+      "pendingText": "Estamos verificando seu documento. Até lá você não pode convidar alunos; a gente avisa quando estiver pronto.",
+      "verified": "Coach verificado",
+      "verifiedText": "Seus alunos veem o selo de verificado. Vagas no seu plano: {seats}.",
+      "rejected": "Verificação recusada",
+      "rejectedReason": "Motivo: {reason}",
+      "rejectedText": "Você pode corrigir e enviar de novo. Os alunos que você já tem continuam vinculados, mas não dá para convidar novos.",
+      "errors": {
+        "invalid": "Confira os dados.",
+        "document": "O documento precisa ser PDF ou imagem e não pode passar do tamanho máximo.",
+        "upload": "Não foi possível enviar o documento. Tente de novo com internet."
+      }
+    }
   }
 }

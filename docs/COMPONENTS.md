@@ -372,3 +372,5 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 
 ### Módulo Coach (beta) — `src/components/coach/`, lógica em `src/lib/coach/`, configuração em `src/lib/config/`
 - Regras de acesso puras em `lib/coach/permissions.ts` (coach lê só com vínculo ativo e consentimento; chat só coach↔aluno; programa prescrito só de leitura para o aluno; convites bloqueados se pendente, recusado ou plano cheio; visibilidade escondido/beta/todos; IA só chega ao aluno aprovada). As actions de programas passam por `lib/coach/programs.ts` (`editableProgram`, `editableWorkout`, `editableItem`).
+- **CoachApplyCard** (client) — Definições → Coach: país PT/BR, documento profissional (PDF/imagem, enviado para o store privado), bio curta; estados em análise / verificado (selo) / recusado (motivo, reenviar). `coach.css`: `mg-coach-status` (`--pending`, `--verified`, `--rejected`), `mg-coach-file`, `mg-coach-hint`, `mg-coach-badge`.
+- **AdminCoachRow / AdminCoachAdd** (client, admin) — `/admin/coaches`: documento por link assinado, aprovar, recusar com motivo, vagas, beta; acrescentar coach beta pelo email. `admin.css` (`mg-admin-form`).

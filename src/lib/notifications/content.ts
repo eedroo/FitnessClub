@@ -105,3 +105,9 @@ export function leaguePodiumNotification(locale: Locale, league: string, podium:
     url: '/ranking',
   };
 }
+
+/** Avisos do Módulo Coach (`notifications.push.coach.<chave>`), com nome e texto opcionais. */
+export function coachNotification(locale: Locale, key: string, url: string, params: Record<string, string | number> = {}): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t(`notifications.push.coach.${key}.title`, params), body: t(`notifications.push.coach.${key}.body`, params), url };
+}

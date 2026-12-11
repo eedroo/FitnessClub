@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/admin/users', label: 'Utilizadores' },
   { href: '/admin/trained', label: 'Quem treinou' },
   { href: '/admin/features', label: 'Funcionalidades' },
+  { href: '/admin/coaches', label: 'Coaches' },
   { href: '/admin/push', label: 'Notificações' },
   { href: '/admin/ai', label: 'IA' },
   { href: '/admin/reports', label: 'Denúncias' },
