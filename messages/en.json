@@ -93,7 +93,8 @@
       "danger": "Danger zone",
       "training": "Training",
       "trainingProfile": "Training profile",
-      "coach": "Coach"
+      "coach": "Coach",
+      "requests": "Request a feature"
     },
     "training": {
       "rest": "Default rest",
@@ -2410,7 +2411,8 @@
       },
       "messages": "Messages",
       "messagesUnread": "{n, plural, one {# new message} other {# new messages}}",
-      "archives": "Archived conversations"
+      "archives": "Archived conversations",
+      "requestTitle": "Request a feature"
     },
     "remind": {
       "button": "Nudge to train",
@@ -2531,6 +2533,24 @@
         "week": "Week of {date}",
         "edit": "Message for {name}"
       }
+    }
+  },
+  "requests": {
+    "title": "Request a feature",
+    "hint": "Missing something? Tell us what you'd like to see in the app. We read every request.",
+    "category": "Category",
+    "categories": {
+      "TRAINING": "Training",
+      "COACH": "Coach",
+      "COMMUNITY": "Community",
+      "OTHER": "Other"
+    },
+    "placeholder": "Describe the idea and what you'd use it for…",
+    "send": "Send request",
+    "thanks": "Thanks! Your request reached the team.",
+    "errors": {
+      "invalid": "Write at least 10 characters and pick a category.",
+      "limit": "You've sent a lot of requests today. Come back tomorrow."
     }
   }
 }

@@ -715,3 +715,22 @@ a.mg-coach-student__name {
 .mg-retro-queue .mg-input {
   width: 100%;
 }
+
+/* Entrega 10: pedir funcionalidade (Definições e área do coach). */
+.mg-feature-request {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.mg-feature-request .mg-input {
+  width: 100%;
+}
+
+button.mg-coach-chips__chip {
+  border: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}

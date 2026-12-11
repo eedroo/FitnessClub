@@ -93,7 +93,8 @@
       "danger": "Zona de perigo",
       "training": "Treino",
       "trainingProfile": "Perfil de treino",
-      "coach": "Coach"
+      "coach": "Coach",
+      "requests": "Pedir funcionalidade"
     },
     "training": {
       "rest": "Descanso por defeito",
@@ -2410,7 +2411,8 @@
       },
       "messages": "Mensagens",
       "messagesUnread": "{n, plural, one {# mensagem nova} other {# mensagens novas}}",
-      "archives": "Conversas arquivadas"
+      "archives": "Conversas arquivadas",
+      "requestTitle": "Pedir funcionalidade"
     },
     "remind": {
       "button": "Lembrar de treinar",
@@ -2531,6 +2533,24 @@
         "week": "Semana de {date}",
         "edit": "Mensagem para {name}"
       }
+    }
+  },
+  "requests": {
+    "title": "Pedir funcionalidade",
+    "hint": "Falta alguma coisa? Diz-nos o que gostavas de ter na app. Lemos todos os pedidos.",
+    "category": "Categoria",
+    "categories": {
+      "TRAINING": "Treino",
+      "COACH": "Coach",
+      "COMMUNITY": "Comunidade",
+      "OTHER": "Outro"
+    },
+    "placeholder": "Descreve a ideia e para que te servia…",
+    "send": "Enviar pedido",
+    "thanks": "Obrigado! O pedido chegou à equipa.",
+    "errors": {
+      "invalid": "Escreve pelo menos 10 caracteres e escolhe uma categoria.",
+      "limit": "Já enviaste muitos pedidos hoje. Volta amanhã."
     }
   }
 }

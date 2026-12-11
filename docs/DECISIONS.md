@@ -333,3 +333,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Relatório mensal** (só do coach) por aluno: no dia 1 às 7h UTC (cron `ai-coach-monthly-cron`) ou «Gerar relatório» na ficha; factos do mês vs. mês anterior, semanas com treino, recordes, exercícios mais feitos, dúvidas.
 - **Quota**: `ai.coachMonthlyQuota` (config) por coach e por mês UTC; as retrospetivas não contam à parte. Admin › IA mostra «Coaches: quota da IA (este mês)» com usado/limite e custo.
 - Neon: dois crons (semanal e mensal) e jobs Inngest; nada corre em pedidos de página. Sem Inngest em produção, o pedido fica FAILED (como os outros pedidos de IA).
+
+### Entrega 10 — pedir funcionalidade
+- Formulário «Pedir funcionalidade» em Definições (secção `#requests`) e na área do coach (Alunos, marcado `fromCoach`). Categoria (Treino, Coach, Comunidade, Outro) + texto de 10 a 1000 caracteres; até `REQUESTS_PER_DAY` = 5 pedidos por utilizador e por dia (regras puras e testadas em `src/lib/feedback/requests.ts`).
+- `FeatureRequest` (migração aditiva `20261211070000_feature_requests`), estados NEW, PLANNED, DONE, DECLINED. Admin › Pedidos (`/admin/requests`) lista por estado, com autor, origem e data, e muda o estado. Sem aviso ao utilizador quando o estado muda (fica para depois).

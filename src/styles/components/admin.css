@@ -297,3 +297,10 @@
   min-height: 16rem;
   resize: vertical;
 }
+
+/* Pedidos de funcionalidade */
+.mg-admin-request__text {
+  margin: 0 0 var(--space-2);
+  white-space: pre-wrap;
+  color: var(--text-primary);
+}

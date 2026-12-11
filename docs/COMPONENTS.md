@@ -402,3 +402,5 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachWeeklyCard** (server) — Hoje: resumo da semana da IA, retrospetivas por aprovar e quota. `mg-coach-ai__*`.
 - **RetroQueue** (client) — fila de aprovação das retrospetivas (editar, aprovar, descartar, aprovar todas). `mg-retro-queue`.
 - **CoachAiButton** (client) — pede um resumo/relatório à IA (action ligada no servidor).
+- **FeatureRequestForm** (client) — «Pedir funcionalidade»: categoria em chips e texto; usado em Definições e na área do coach. `mg-feature-request`.
+- **AdminRequestStatus** (client) — Admin › Pedidos: muda o estado de um pedido. `mg-admin-request__*`.

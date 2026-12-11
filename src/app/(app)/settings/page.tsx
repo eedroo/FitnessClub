@@ -31,9 +31,10 @@ import { isAdminEmail } from '@/lib/admin';
 import { FriendWorkoutsToggle } from '@/components/settings/FriendWorkoutsToggle';
 import { CoachApplyCard } from '@/components/coach/CoachApplyCard';
 import { CoachReminderMute } from '@/components/coach/CoachReminderMute';
+import { FeatureRequestForm } from '@/components/feedback/FeatureRequestForm';
 import { getCoachContext } from '@/lib/coach/server';
 
-const SECTIONS = ['profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'coach', 'privacy', 'sessions', 'danger'] as const;
+const SECTIONS = ['profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'coach', 'privacy', 'requests', 'sessions', 'danger'] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('settings');
@@ -224,6 +225,10 @@ export default async function SettingsPage() {
                 <Link href="/terms">{ta('links.terms')}</Link>
               </p>
             </div>
+          </GlassCard>
+
+          <GlassCard id="requests" className="mg-settings__section" title={t('sections.requests')}>
+            <FeatureRequestForm />
           </GlassCard>
 
           <GlassCard id="sessions" className="mg-settings__section" title={t('sections.sessions')}>

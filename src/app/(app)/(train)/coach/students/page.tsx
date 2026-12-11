@@ -15,6 +15,7 @@ import { CoachTabs } from '@/components/coach/CoachTabs';
 import { CoachInviteCard } from '@/components/coach/CoachInviteCard';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { CoachAlertsForm } from '@/components/coach/CoachAlertsForm';
+import { FeatureRequestForm } from '@/components/feedback/FeatureRequestForm';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.area');
@@ -82,6 +83,9 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
         )}
         <GlassCard title={t('alertsForm.title')}>
           <CoachAlertsForm initial={alerts} />
+        </GlassCard>
+        <GlassCard title={t('requestTitle')}>
+          <FeatureRequestForm fromCoach defaultCategory="COACH" />
         </GlassCard>
       </div>
     </>

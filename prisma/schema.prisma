@@ -115,6 +115,7 @@ model User {
   mediaFiles        MediaFile[]
   anamnesis         CoachAnamnesis?
   studentLinks      CoachLink[]        @relation("LinkStudent")
+  featureRequests   FeatureRequest[]
 }
 
 enum AuthTokenType {
@@ -995,4 +996,34 @@ model CoachTicketReply {
   ticket    CoachTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@index([ticketId, createdAt])
+}
+
+enum FeatureRequestCategory {
+  TRAINING
+  COACH
+  COMMUNITY
+  OTHER
+}
+
+enum FeatureRequestStatus {
+  NEW
+  PLANNED
+  DONE
+  DECLINED
+}
+
+// «Pedir funcionalidade» (Definições e área do coach). O admin vê quem pediu e muda o estado.
+model FeatureRequest {
+  id        String                 @id @default(cuid())
+  userId    String
+  category  FeatureRequestCategory
+  text      String
+  status    FeatureRequestStatus   @default(NEW)
+  fromCoach Boolean                @default(false) // enviado a partir da área do coach
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }

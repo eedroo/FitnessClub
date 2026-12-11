@@ -296,3 +296,13 @@ export async function addCoachByEmail(email: string): Promise<AdminResult> {
   revalidatePath('/admin/coaches');
   return { ok: true };
 }
+
+/** Pedidos de funcionalidade: mudar o estado (novo, planeado, feito, recusado). */
+export async function setFeatureRequestStatus(id: string, status: 'NEW' | 'PLANNED' | 'DONE' | 'DECLINED'): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z.object({ id: z.string().min(1).max(40), status: z.enum(['NEW', 'PLANNED', 'DONE', 'DECLINED']) }).safeParse({ id, status });
+  if (!p.success) return { ok: false, error: 'Dados inválidos.' };
+  await db.featureRequest.update({ where: { id: p.data.id }, data: { status: p.data.status } });
+  revalidatePath('/admin/requests');
+  return { ok: true };
+}
