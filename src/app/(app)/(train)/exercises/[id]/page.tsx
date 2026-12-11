@@ -21,6 +21,8 @@ import { StrengthProgress } from '@/components/gamification/StrengthProgress';
 import { ExerciseStrength } from '@/components/gamification/ExerciseStrength';
 import { MoveHistory } from '@/components/body/MoveHistory';
 import { listExercises } from '@/lib/fitness/queries';
+import { getCoachContext } from '@/lib/coach/server';
+import Link from 'next/link';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.exercises');
@@ -31,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ExerciseRoute({ params }: { params: { id: string } }) {
   const { userId, locale } = await bodyPage();
   const id = decodeURIComponent(params.id).slice(0, 191);
-  const [t, detail, history, user, workouts, progress, note, strength] = await Promise.all([
+  const [t, detail, history, user, workouts, progress, note, strength, coach] = await Promise.all([
     getTranslations('fitness'),
     getExerciseDetail(userId, id, locale),
     getExerciseHistory(userId, id),
@@ -44,6 +46,7 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
     getExerciseProgress(userId, id),
     getExerciseNote(userId, id),
     getStrengthBests(userId, [id]),
+    getCoachContext(userId),
   ]);
   const hasHistory = history.length > 0;
   const sameMeasure = hasHistory && detail ? (await listExercises(userId, locale)).filter((e) => e.measure === detail.view.measure) : [];
@@ -63,6 +66,11 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
           )}
           {/* Sem nota, adiciona-se aqui (em "Detalhes e ações"); com nota, ela aparece por baixo. */}
           {!note && <NotesCard kind="exercise" targetId={view.id} initial={null} />}
+          {coach.studentLink && (
+            <Link href={`/tickets/new?exercise=${encodeURIComponent(view.id)}`} className="mg-btn mg-btn--subtle">
+              {t('session.askCoach')}
+            </Link>
+          )}
           {!detail.archived && <AddToWorkout exerciseId={view.id} workouts={workouts.map((w) => ({ id: w.id, label: `${w.program.name} · ${w.name}` }))} />}
           {hasHistory && <MoveHistory exerciseId={view.id} name={view.name} exercises={sameMeasure} />}
           {view.source === 'CUSTOM' && !detail.archived && (

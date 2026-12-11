@@ -250,6 +250,18 @@
         "chatMany": {
           "title": "{name}",
           "body": "{n} mensagens novas"
+        },
+        "ticketNew": {
+          "title": "Nova dúvida",
+          "body": "{name} tem uma dúvida sobre {exercise}."
+        },
+        "ticketReply": {
+          "title": "Nova resposta",
+          "body": "{name} respondeu sobre {exercise}."
+        },
+        "ticketResolved": {
+          "title": "Dúvida resolvida",
+          "body": "{name} marcou como resolvida a dúvida sobre {exercise}."
         }
       }
     },
@@ -942,7 +954,8 @@
         "title": "Treino terminado",
         "text": "Se estiveres sem rede, o treino fica guardado neste telemóvel e é enviado sozinho assim que a rede voltar, com a hora a que terminaste. Podes fechar o app.",
         "home": "Ir para Treinos"
-      }
+      },
+      "askCoach": "Dúvida para o coach"
     },
     "rest": {
       "label": "Descanso",
@@ -2227,14 +2240,16 @@
       "tabs": {
         "label": "Área do coach",
         "today": "Hoje",
-        "students": "Alunos"
+        "students": "Alunos",
+        "tickets": "Dúvidas"
       },
       "counters": {
         "students": "Alunos",
         "studentsValue": "{n} de {seats}",
         "plannedToday": "Treino hoje",
         "trainedToday": "Já treinaram",
-        "alerts": "Alertas"
+        "alerts": "Alertas",
+        "tickets": "Dúvidas abertas"
       },
       "todayTitle": "Para hoje",
       "todayEmpty": "Ninguém tem treino planeado hoje nem alertas.",
@@ -2252,7 +2267,8 @@
       "anamnesisUpdate": "{name} pediu para atualizares a anamnese",
       "messages": "Mensagens com {name}",
       "messagesUnread": "Mensagens com {name} · {n, plural, one {# nova} other {# novas}}",
-      "archive": "Conversa com {name} (arquivo)"
+      "archive": "Conversa com {name} (arquivo)",
+      "tickets": "As minhas dúvidas"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2431,6 +2447,49 @@
         "limit": "Chegaste ao limite de mensagens por hoje.",
         "empty": "Escreve uma mensagem ou escolhe uma foto.",
         "photo": "Esta foto não é válida ou é demasiado grande."
+      }
+    },
+    "tickets": {
+      "title": "Dúvidas",
+      "mine": "As minhas dúvidas",
+      "mineHint": "Perguntas que fizeste ao teu coach sobre exercícios.",
+      "newTitle": "Dúvida para o coach",
+      "newIntro": "Pergunta a {coach} sobre «{exercise}». Podes juntar uma foto ou um vídeo curto.",
+      "placeholder": "O que queres perguntar? Ex.: sinto o joelho a fugir para dentro na descida.",
+      "replyPlaceholder": "Escreve a resposta…",
+      "addMedia": "Foto ou vídeo (até {sec} s)",
+      "addPhoto": "Juntar foto",
+      "changeMedia": "Trocar anexo",
+      "photoPicked": "Foto pronta",
+      "videoPicked": "Vídeo de {sec} s pronto",
+      "offline": "Estás sem rede. O texto fica guardado neste dispositivo; envia quando voltares a ter ligação.",
+      "send": "Enviar dúvida",
+      "reply": "Responder",
+      "resolve": "Marcar como resolvida",
+      "seeExercise": "Ver exercício",
+      "photo": "Foto",
+      "video": "Vídeo",
+      "ended": "A ligação com o coach terminou. A dúvida fica guardada só para leitura.",
+      "empty": "Sem dúvidas aqui.",
+      "status": {
+        "OPEN": "À espera",
+        "ANSWERED": "Respondida",
+        "RESOLVED": "Resolvida"
+      },
+      "filter": {
+        "open": "Abertas ({n})",
+        "answered": "Respondidas ({n})",
+        "resolved": "Resolvidas ({n})"
+      },
+      "errors": {
+        "no_coach": "Precisas de um coach ativo para enviar dúvidas.",
+        "limit": "Chegaste ao limite de dúvidas por hoje.",
+        "empty": "Escreve a tua dúvida.",
+        "type": "Este tipo de ficheiro não é aceite.",
+        "too_big": "Ficheiro demasiado grande (máximo {mb} MB).",
+        "too_long": "O vídeo pode ter no máximo {sec} segundos.",
+        "upload": "Não foi possível enviar. Verifica a ligação e tenta outra vez.",
+        "ended": "A ligação terminou: já não é possível responder."
       }
     }
   }

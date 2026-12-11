@@ -65,6 +65,12 @@ export async function CoachEntry({ userId }: { userId: string }) {
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
+      {ctx.studentLink && (
+        <Link href="/tickets" className="mg-coach-entry__row">
+          <span className="mg-coach-entry__title">{t('tickets')}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      )}
       {archives.map((a) => (
         <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-entry__row">
           <span className="mg-coach-entry__title">{t('archive', { name: a.coach.socialProfile?.displayName || a.coach.name || '—' })}</span>

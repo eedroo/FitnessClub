@@ -250,6 +250,18 @@
         "chatMany": {
           "title": "{name}",
           "body": "{n} new messages"
+        },
+        "ticketNew": {
+          "title": "New question",
+          "body": "{name} has a question about {exercise}."
+        },
+        "ticketReply": {
+          "title": "New reply",
+          "body": "{name} replied about {exercise}."
+        },
+        "ticketResolved": {
+          "title": "Question resolved",
+          "body": "{name} marked your question about {exercise} as resolved."
         }
       }
     },
@@ -942,7 +954,8 @@
         "title": "Workout finished",
         "text": "If you're offline, your workout is saved on this phone and sent automatically as soon as you're back online, with the time you finished. You can close the app.",
         "home": "Go to Workouts"
-      }
+      },
+      "askCoach": "Ask my coach"
     },
     "rest": {
       "label": "Rest",
@@ -2227,14 +2240,16 @@
       "tabs": {
         "label": "Coach area",
         "today": "Today",
-        "students": "Clients"
+        "students": "Clients",
+        "tickets": "Questions"
       },
       "counters": {
         "students": "Clients",
         "studentsValue": "{n} of {seats}",
         "plannedToday": "Training today",
         "trainedToday": "Trained",
-        "alerts": "Alerts"
+        "alerts": "Alerts",
+        "tickets": "Open questions"
       },
       "todayTitle": "For today",
       "todayEmpty": "Nobody has a workout planned today and there are no alerts.",
@@ -2252,7 +2267,8 @@
       "anamnesisUpdate": "{name} asked you to update your intake form",
       "messages": "Messages with {name}",
       "messagesUnread": "Messages with {name} · {n} new",
-      "archive": "Conversation with {name} (archive)"
+      "archive": "Conversation with {name} (archive)",
+      "tickets": "My questions"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2431,6 +2447,49 @@
         "limit": "You've reached today's message limit.",
         "empty": "Write a message or pick a photo.",
         "photo": "This photo isn't valid or is too large."
+      }
+    },
+    "tickets": {
+      "title": "Questions",
+      "mine": "My questions",
+      "mineHint": "Questions you've asked your coach about exercises.",
+      "newTitle": "Ask my coach",
+      "newIntro": "Ask {coach} about “{exercise}”. You can attach a photo or a short video.",
+      "placeholder": "What do you want to ask? E.g. my knee caves in on the way down.",
+      "replyPlaceholder": "Write a reply…",
+      "addMedia": "Photo or video (up to {sec} s)",
+      "addPhoto": "Attach photo",
+      "changeMedia": "Change attachment",
+      "photoPicked": "Photo ready",
+      "videoPicked": "{sec} s video ready",
+      "offline": "You're offline. Your text is saved on this device; send it once you're back online.",
+      "send": "Send question",
+      "reply": "Reply",
+      "resolve": "Mark as resolved",
+      "seeExercise": "See exercise",
+      "photo": "Photo",
+      "video": "Video",
+      "ended": "Your connection with this coach has ended. The question is kept read-only.",
+      "empty": "No questions here.",
+      "status": {
+        "OPEN": "Waiting",
+        "ANSWERED": "Answered",
+        "RESOLVED": "Resolved"
+      },
+      "filter": {
+        "open": "Open ({n})",
+        "answered": "Answered ({n})",
+        "resolved": "Resolved ({n})"
+      },
+      "errors": {
+        "no_coach": "You need an active coach to send questions.",
+        "limit": "You've reached today's question limit.",
+        "empty": "Write your question.",
+        "type": "This file type isn't supported.",
+        "too_big": "File too large (max {mb} MB).",
+        "too_long": "Videos can be up to {sec} seconds.",
+        "upload": "Couldn't send. Check your connection and try again.",
+        "ended": "This connection has ended, so you can't reply anymore."
       }
     }
   }

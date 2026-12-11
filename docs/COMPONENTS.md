@@ -395,3 +395,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachReminderMute** (client) — Definições › Coach: silenciar os lembretes do coach.
 - `SessionRow` ganhou `href` (histórico na ficha do coach). Peso na ficha: `mg-coach-weights`.
 - **CoachChat** (client) — chat 1:1 (`/chat/[linkId]`): lista com lida/enviada, foto privada, denunciar, compositor fixo em baixo, poll só com o ecrã aberto; arquivo só de leitura depois do fim. `mg-chat__*`.
+- **TicketForm** (client) — nova dúvida: texto, foto/vídeo com verificação de duração e tamanho, aviso sem rede e rascunho local. `mg-ticket-form__*`.
+- **TicketReply** (client) — responder (texto e foto; o aluno também vídeo) e «Marcar como resolvida».
+- **TicketThread** (server) — pergunta e respostas com foto/vídeo privados (reusa `mg-chat__*`).
+- **TicketList** (server) — fila do coach e «As minhas dúvidas». `CoachTabs` ganhou «Dúvidas»; `SessionExerciseCard` ganhou `askHref` (`mg-session-ex__ask`).

@@ -1,5 +1,5 @@
 import 'server-only';
-import { canReadChatArchive } from '@/lib/coach/permissions';
+import { canCoachRead, canReadChatArchive } from '@/lib/coach/permissions';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -90,6 +90,14 @@ async function mediaSharedWith(viewerId: string, m: Pick<MediaFile, 'id' | 'owne
   if (m.kind === 'CHAT') {
     const msg = await db.coachMessage.findFirst({ where: { mediaId: m.id, hiddenAt: null }, select: { link: { select: { coachId: true, studentId: true, status: true, consentAt: true } } } });
     return !!msg && canReadChatArchive(viewerId, msg.link);
+  }
+  if (m.kind === 'TICKET') {
+    // Anexo da pergunta ou de uma resposta: o aluno do chamado, ou o coach com vínculo ativo.
+    const linkSel = { select: { coachId: true, studentId: true, status: true, consentAt: true } } as const;
+    const t =
+      (await db.coachTicket.findFirst({ where: { mediaId: m.id }, select: { studentId: true, link: linkSel } })) ??
+      (await db.coachTicketReply.findFirst({ where: { mediaId: m.id }, select: { ticket: { select: { studentId: true, link: linkSel } } } }))?.ticket;
+    return !!t && (t.studentId === viewerId || canCoachRead(viewerId, t.studentId, t.link));
   }
   return false;
 }

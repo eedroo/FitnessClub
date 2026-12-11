@@ -366,7 +366,7 @@ a.mg-coach-student__name {
 /* Entrega 6: área do coach (Hoje e Alunos), ficha, comentários. */
 .mg-coach-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
   padding: var(--space-1);
   border-radius: var(--radius-pill);
@@ -656,4 +656,34 @@ a.mg-coach-student__name {
 
 .mg-chat__archived {
   text-align: center;
+}
+
+/* Entrega 8: dúvidas por exercício. */
+.mg-ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-ticket-form .mg-input {
+  width: 100%;
+}
+
+.mg-ticket-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-ticket-form__offline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: var(--text-sm);
 }

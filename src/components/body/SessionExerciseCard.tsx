@@ -32,6 +32,7 @@ export function SessionExerciseCard({
   onLog,
   onUpdate,
   onDelete,
+  askHref,
 }: {
   item: Item;
   sets: ShownSet[];
@@ -42,6 +43,8 @@ export function SessionExerciseCard({
   onLog: (v: SetValues) => string | null;
   onUpdate: (setId: string, v: SetValues) => Promise<string | null>;
   onDelete: (setId: string) => Promise<void>;
+  /** «Dúvida para o coach» (só com coach ativo). */
+  askHref?: string;
 }) {
   const t = useTranslations('fitness.session');
   const target = useTargetText();
@@ -93,6 +96,11 @@ export function SessionExerciseCard({
       )}
       {last && <p className="mg-session-ex__last">{t('lastTime', { sets: last })}</p>}
       {item.note && <p className="mg-session-ex__note">{item.note}</p>}
+      {askHref && (
+        <Link href={askHref} className="mg-session-ex__ask">
+          {t('askCoach')}
+        </Link>
+      )}
       {suggestion && plan && (
         <p className={`mg-session-ex__suggest mg-session-ex__suggest--${suggestion.kind}`}>
           <strong>{t(`suggest.${suggestion.kind}`)}</strong> {plan}

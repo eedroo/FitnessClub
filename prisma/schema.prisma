@@ -238,6 +238,7 @@ model Exercise {
   workoutItems     WorkoutItem[]
   sets             SessionSet[]
   notes            ExerciseNote[]
+  coachTickets     CoachTicket[]
 
   @@index([ownerId])
 }
@@ -863,6 +864,7 @@ model CoachLink {
   reminders      CoachReminder[]
   comments       CoachComment[]
   messages       CoachMessage[]
+  tickets        CoachTicket[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -954,4 +956,43 @@ model CoachMessage {
 
   @@index([linkId, createdAt])
   @@index([senderId, createdAt])
+}
+
+enum TicketStatus {
+  OPEN // à espera do coach
+  ANSWERED // o coach respondeu
+  RESOLVED // marcado como resolvido
+}
+
+// «Dúvida para o coach» sobre um exercício (texto + foto ou vídeo até 30 s). Fila do coach: abertas/respondidas.
+model CoachTicket {
+  id         String             @id @default(cuid())
+  linkId     String
+  studentId  String
+  exerciseId String
+  sessionId  String? // sessão em que surgiu a dúvida (se veio da sessão)
+  text       String
+  mediaId    String? // MediaFile TICKET
+  status     TicketStatus       @default(OPEN)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  resolvedAt DateTime?
+  link       CoachLink          @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  exercise   Exercise           @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  replies    CoachTicketReply[]
+
+  @@index([linkId, status, updatedAt])
+  @@index([studentId, createdAt])
+}
+
+model CoachTicketReply {
+  id        String      @id @default(cuid())
+  ticketId  String
+  senderId  String
+  text      String?
+  mediaId   String? // MediaFile TICKET (foto do coach ou do aluno)
+  createdAt DateTime    @default(now())
+  ticket    CoachTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
 }

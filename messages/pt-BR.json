@@ -250,6 +250,18 @@
         "chatMany": {
           "title": "{name}",
           "body": "{n} mensagens novas"
+        },
+        "ticketNew": {
+          "title": "Nova dúvida",
+          "body": "{name} tem uma dúvida sobre {exercise}."
+        },
+        "ticketReply": {
+          "title": "Nova resposta",
+          "body": "{name} respondeu sobre {exercise}."
+        },
+        "ticketResolved": {
+          "title": "Dúvida resolvida",
+          "body": "{name} marcou como resolvida a dúvida sobre {exercise}."
         }
       }
     },
@@ -942,7 +954,8 @@
         "title": "Treino finalizado",
         "text": "Se você estiver sem internet, o treino fica salvo neste celular e é enviado sozinho assim que a conexão voltar, com o horário em que você terminou. Pode fechar o app.",
         "home": "Ir para Treinos"
-      }
+      },
+      "askCoach": "Dúvida para o coach"
     },
     "rest": {
       "label": "Descanso",
@@ -2227,14 +2240,16 @@
       "tabs": {
         "label": "Área do coach",
         "today": "Hoje",
-        "students": "Alunos"
+        "students": "Alunos",
+        "tickets": "Dúvidas"
       },
       "counters": {
         "students": "Alunos",
         "studentsValue": "{n} de {seats}",
         "plannedToday": "Treino hoje",
         "trainedToday": "Já treinaram",
-        "alerts": "Alertas"
+        "alerts": "Alertas",
+        "tickets": "Dúvidas abertas"
       },
       "todayTitle": "Para hoje",
       "todayEmpty": "Ninguém tem treino planejado hoje nem alertas.",
@@ -2252,7 +2267,8 @@
       "anamnesisUpdate": "{name} pediu para você atualizar a anamnese",
       "messages": "Mensagens com {name}",
       "messagesUnread": "Mensagens com {name} · {n, plural, one {# nova} other {# novas}}",
-      "archive": "Conversa com {name} (arquivo)"
+      "archive": "Conversa com {name} (arquivo)",
+      "tickets": "Minhas dúvidas"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2431,6 +2447,49 @@
         "limit": "Você chegou ao limite de mensagens de hoje.",
         "empty": "Escreva uma mensagem ou escolha uma foto.",
         "photo": "Essa foto não é válida ou é grande demais."
+      }
+    },
+    "tickets": {
+      "title": "Dúvidas",
+      "mine": "Minhas dúvidas",
+      "mineHint": "Perguntas que você fez ao seu coach sobre exercícios.",
+      "newTitle": "Dúvida para o coach",
+      "newIntro": "Pergunte para {coach} sobre “{exercise}”. Dá para anexar uma foto ou um vídeo curto.",
+      "placeholder": "O que você quer perguntar? Ex.: sinto o joelho indo para dentro na descida.",
+      "replyPlaceholder": "Escreva a resposta…",
+      "addMedia": "Foto ou vídeo (até {sec} s)",
+      "addPhoto": "Anexar foto",
+      "changeMedia": "Trocar anexo",
+      "photoPicked": "Foto pronta",
+      "videoPicked": "Vídeo de {sec} s pronto",
+      "offline": "Você está sem internet. O texto fica salvo neste aparelho; envie quando a conexão voltar.",
+      "send": "Enviar dúvida",
+      "reply": "Responder",
+      "resolve": "Marcar como resolvida",
+      "seeExercise": "Ver exercício",
+      "photo": "Foto",
+      "video": "Vídeo",
+      "ended": "O vínculo com o coach foi encerrado. A dúvida fica salva só para leitura.",
+      "empty": "Nenhuma dúvida aqui.",
+      "status": {
+        "OPEN": "Aguardando",
+        "ANSWERED": "Respondida",
+        "RESOLVED": "Resolvida"
+      },
+      "filter": {
+        "open": "Abertas ({n})",
+        "answered": "Respondidas ({n})",
+        "resolved": "Resolvidas ({n})"
+      },
+      "errors": {
+        "no_coach": "Você precisa de um coach ativo para enviar dúvidas.",
+        "limit": "Você chegou ao limite de dúvidas de hoje.",
+        "empty": "Escreva sua dúvida.",
+        "type": "Esse tipo de arquivo não é aceito.",
+        "too_big": "Arquivo grande demais (máximo {mb} MB).",
+        "too_long": "O vídeo pode ter no máximo {sec} segundos.",
+        "upload": "Não deu para enviar. Confira a conexão e tente de novo.",
+        "ended": "O vínculo foi encerrado: não dá mais para responder."
       }
     }
   }

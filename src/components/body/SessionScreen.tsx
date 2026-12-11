@@ -66,12 +66,15 @@ export function SessionScreen({
   exercises,
   keepAwake,
   strength,
+  askCoach = false,
 }: {
   session: ActiveSessionView;
   exercises: ExerciseView[];
   keepAwake: boolean;
   /** Melhores marcas e peso do corpo para o selo de nível de força em cada exercício (Fase D). */
   strength?: { bodyGrams: number | null; best: Record<string, StrengthBest> };
+  /** Com coach ativo: «Dúvida para o coach» em cada exercício. */
+  askCoach?: boolean;
 }) {
   const t = useTranslations('fitness.session');
   const te = useTranslations();
@@ -310,6 +313,7 @@ export function SessionScreen({
           item={item}
           sets={shown(item.exercise.id)}
           current={focusId === item.exercise.id}
+          askHref={askCoach ? `/tickets/new?exercise=${encodeURIComponent(item.exercise.id)}&session=${session.id}` : undefined}
           strength={strength ? { bodyGrams: strength.bodyGrams, best: strength.best[item.exercise.id] } : undefined}
           onLog={(v) => log(item.exercise.id, item.target.restSec, v)}
           onUpdate={async (setId, v) => {

@@ -319,3 +319,10 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Fotos: envio direto para o Blob privado; o cliente só recebe links `/api/media/<id>` assinados que expiram; cada pedido volta a verificar que quem pede pode ler a conversa (`mediaSharedWith`).
 - Denunciar uma mensagem usa a moderação existente (`Report` com alvo `COACH_MESSAGE`); em Admin › Denúncias aparece só a mensagem denunciada, e «Esconder» põe `hiddenAt` (fica «Mensagem escondida pela moderação» para os dois).
 - Entradas: no Eu (aluno) «Mensagens com {coach}» com contagem de novas e as conversas arquivadas; na área do coach, «Mensagens» em cada aluno e «Conversas arquivadas» em Alunos.
+
+### Entrega 8 — dúvidas por exercício (chamados)
+- «Dúvida para o coach» em cada exercício da sessão e no detalhe do exercício, só com coach ativo → `/tickets/new`. Texto obrigatório + foto ou vídeo (`MediaFile` TICKET privado, até `coach.videoMaxSec` = 30 s e `coach.videoMaxBytes`; fotos até `coach.imageMaxBytes`). A duração do vídeo é lida no browser antes de enviar e validada outra vez na action. Limite diário `coach.ticketsPerDay`.
+- Sem rede: aviso e o texto fica como rascunho neste dispositivo (`localStorage`, por exercício); o envio só fica ativo com ligação. O anexo tem de ser escolhido de novo.
+- `CoachTicket` (OPEN à espera, ANSWERED respondida, RESOLVED resolvida) + `CoachTicketReply`. Resposta do coach → respondida; resposta do aluno → volta a abrir. O coach responde com texto ou foto; o aluno pode juntar foto ou vídeo. Avisos nos dois sentidos (nova dúvida, nova resposta, resolvida), agrupados por chamado.
+- Fila do coach (`/coach/tickets`, separador «Dúvidas»): abertas (as mais antigas primeiro), respondidas, resolvidas; contador «Dúvidas abertas» em Hoje. Só alunos com vínculo ativo: o fim do vínculo corta o acesso do coach logo; o aluno continua a ler as suas em «As minhas dúvidas» (`/tickets`), sem responder.
+- Regras puras e testadas em `src/lib/coach/ticket-rules.ts`; anexos abrem por link assinado e cada pedido verifica aluno do chamado ou coach com vínculo ativo (`mediaSharedWith`).
