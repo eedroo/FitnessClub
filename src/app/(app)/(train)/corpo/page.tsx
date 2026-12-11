@@ -10,6 +10,7 @@ import { BodyWeightCard } from '@/components/body/BodyWeightCard';
 import { MuscleMap } from '@/components/body/MuscleMap';
 import { ensureProfile, friendIds } from '@/lib/social/server';
 import { ProfileOverview } from '@/components/social/ProfileOverview';
+import { CoachEntry } from '@/components/coach/CoachEntry';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('body');
@@ -33,6 +34,7 @@ export default async function BodyRoute() {
     <>
       <BodyHeader title={tn('body')} />
       <div className="mg-body-shell__main">
+        <CoachEntry userId={userId} />
         <ProfileOverview viewerId={userId} profile={profile} rel="self" friendshipId={null} friendsCount={friends.size} locale={locale}>
         {weight ? <BodyWeightCard data={weight} /> : <WellbeingConsentCard consentedOn={null} />}
         <h2 className="mg-body-section-title">{t('map.title')}</h2>

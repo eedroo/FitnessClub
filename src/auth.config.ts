@@ -7,6 +7,8 @@ import { NextResponse } from 'next/server';
  */
 
 const AUTH_PAGES = ['/login', '/register'];
+/** Convite de coach à espera (quem abriu o link antes de ter conta). */
+export const INVITE_COOKIE = 'fc_coach_invite';
 /** Páginas abertas com ou sem sessão (links dos emails e documentos legais). */
 const PUBLIC_PAGES = ['/start', '/forgot-password', '/reset-password', '/verify-email', '/confirm-email-change', '/privacy', '/terms', '/goodbye', '/offline'];
 
@@ -25,6 +27,15 @@ export const authConfig = {
 
       // O blog é público (captação), com sessão ou sem.
       if (PUBLIC_PAGES.includes(pathname) || pathname === '/blog' || pathname.startsWith('/blog/')) return true;
+
+      // Convite de coach (/c/<token>) sem conta ou a meio das boas-vindas: guarda o convite num cookie e segue para
+      // o registo; depois das boas-vindas, a página inicial devolve a pessoa ao convite.
+      const invite = /^\/c\/([\w-]{10,80})$/.exec(pathname)?.[1];
+      if (invite && (!user || !user.onboarded)) {
+        const res = NextResponse.redirect(new URL(user ? '/welcome' : '/register', request.nextUrl));
+        res.cookies.set(INVITE_COOKIE, invite, { path: '/', maxAge: 7 * 86400, sameSite: 'lax' });
+        return res;
+      }
 
       if (!user) {
         if (isAuthPage) return true;

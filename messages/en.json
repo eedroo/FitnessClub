@@ -206,6 +206,14 @@
         "rejected": {
           "title": "Coach verification declined",
           "body": "Reason: {reason}. You can fix it and send again."
+        },
+        "accepted": {
+          "title": "New client",
+          "body": "{name} accepted your invite."
+        },
+        "ended": {
+          "title": "Connection ended",
+          "body": "{name} ended the connection."
         }
       }
     },
@@ -2112,6 +2120,79 @@
         "document": "The document must be a PDF or image and within the size limit.",
         "upload": "Couldn't upload the document. Try again when you're online."
       }
+    },
+    "consent": {
+      "title": "Coach invite",
+      "verified": "Verified",
+      "lead": "{name} invited you to coach you on FitnessClub. Once connected, they can see:",
+      "seesTitle": "What your coach sees",
+      "sees": {
+        "workouts": "Your workouts and how often you train",
+        "sessions": "Your sessions, with sets and PRs",
+        "programs": "The programs they send you",
+        "anamnesis": "Your intake form (profile and health), for them only",
+        "weight": "Your weight and goal (you gave health data consent)",
+        "noWeight": "Not your weight: you haven't given health data consent"
+      },
+      "ai": "Training numbers (never your name, weight, photos or health answers) may be processed by AI to help your coach; nothing reaches you without their approval.",
+      "end": "You can disconnect anytime: you keep all your history and the programs you received.",
+      "hasCoach": "You're already connected to {name}. Accepting ends that connection.",
+      "accept": "Accept and connect",
+      "decline": "Not now",
+      "problems": {
+        "invalid": "This invite is no longer valid. Ask your coach for a new one.",
+        "self": "This is your own invite.",
+        "unavailable": "This coach can't take clients right now.",
+        "full": "This coach's plan is full. Ask them to free a seat.",
+        "same_coach": "You're already connected to this coach."
+      }
+    },
+    "join": {
+      "title": "Coach code",
+      "text": "Got a code from your personal trainer? Enter it here.",
+      "label": "Code",
+      "submit": "Continue",
+      "errors": {
+        "code": "Invalid or expired code."
+      }
+    },
+    "invite": {
+      "seats": "Clients: {used} of {seats} seats.",
+      "code": "Code",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "share": "Share",
+      "shareTitle": "Train with me on FitnessClub",
+      "shareText": "Connect with me on FitnessClub. Code: {code}",
+      "renew": "Generate new link and code",
+      "renewConfirm": "The current link and code will stop working. Continue?",
+      "hint": "The same link works for several clients until you generate a new one.",
+      "blocked": {
+        "pending": "Your verification is under review. You can invite clients once it's approved.",
+        "rejected": "Verification was declined: you can't invite new clients. Your current clients stay connected.",
+        "full": "Your plan is full. End a connection or ask for more seats to invite.",
+        "module_off": "The coach module isn't available for your account.",
+        "not_coach": "Request verification in Settings first."
+      }
+    },
+    "end": {
+      "button": "Disconnect",
+      "confirm": {
+        "student": "Disconnect from {name}? You keep all your history and the programs you received (read-only). The chat becomes an archive and your coach can no longer see your data.",
+        "coach": "Disconnect from {name}? You lose access to their data right away. They keep their history and programs; you keep a copy of the programs and your notes. The seat is freed."
+      }
+    },
+    "area": {
+      "title": "Coach area",
+      "inviteTitle": "Invite clients",
+      "studentsTitle": "Clients",
+      "noStudents": "No clients yet. Share your link or code."
+    },
+    "entry": {
+      "area": "Coach area",
+      "myCoach": "My coach",
+      "verified": "Verified",
+      "haveCode": "I have a coach code"
     }
   }
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { INVITE_COOKIE } from '@/auth.config';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
 import { countCustomExercises, getTrainingProfile, listPrograms } from '@/lib/fitness/queries';
@@ -24,6 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Treinos: programas, os meus exercícios e um treino livre (as boas-vindas são o onboarding, em `/welcome`). */
 export default async function BodyHome() {
   const { userId } = await bodyPage();
+  // Convite de coach aberto antes de ter conta: volta ao ecrã de consentimento (que apaga o cookie).
+  const pendingInvite = cookies().get(INVITE_COOKIE)?.value;
+  if (pendingInvite && /^[\w-]{10,80}$/.test(pendingInvite)) redirect(`/c/${pendingInvite}`);
   const [t, ti, ta, ta2, programs, custom, profile, ai, insight, game] = await Promise.all([
     getTranslations('fitness'),
     getTranslations('ai.insights'),

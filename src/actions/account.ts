@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { Prisma } from '@prisma/client';
 import { auth, signIn, signOut } from '@/auth';
 import { db } from '@/lib/db';
+import { endLink } from '@/lib/coach/links';
 import { adminEmails } from '@/lib/admin';
 import { pushToUser } from '@/lib/notifications/send';
 import { legalVersions } from '@/lib/env';
@@ -181,6 +182,9 @@ export async function deleteAccount(input: { password: string; confirmText: stri
   // histórico ao arquivar): apagá-los primeiro, senão os exercícios próprios da pessoa bloqueiam a remoção.
   // Fotos da pessoa no Blob (publicações e perfil): best-effort antes de apagar a conta.
   await deleteUserBlobs(user.id);
+  // Módulo Coach: os vínculos ativos terminam antes (o outro lado é avisado; o coach fica só com as suas notas).
+  const links = await db.coachLink.findMany({ where: { status: { not: 'ENDED' }, OR: [{ studentId: user.id }, { coachId: user.id }] }, select: { id: true } });
+  for (const l of links) await endLink(l.id, user.id).catch(() => false);
   await db.$transaction([
     db.sessionSet.deleteMany({ where: { userId: user.id } }),
     db.fitnessProgram.deleteMany({ where: { userId: user.id } }),

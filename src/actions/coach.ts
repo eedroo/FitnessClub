@@ -7,6 +7,8 @@ import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
 import { ownPrivateUrl, PRIVATE_TYPES } from '@/lib/media/private';
 import { getConfig } from '@/lib/config/server';
+import { acceptInvite, endLink, renewInvite } from '@/lib/coach/links';
+import { normalizeInviteCode } from '@/lib/coach/invite-code';
 
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
 const fail = (error = 'common.errors.generic') => ({ ok: false as const, error });
@@ -63,5 +65,51 @@ export async function saveCoachBio(bio: string): Promise<Result> {
   if (!p.success) return fail();
   await db.coachProfile.updateMany({ where: { userId: uid }, data: { bio: p.data || null } });
   revalidatePath('/settings');
+  return ok();
+}
+
+// ─── Convites e vínculo ───────────────────────────────────────────────────────────────────────────
+
+/** Novo link e código (os antigos deixam de funcionar). */
+export async function renewCoachInvite(): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const profile = await db.coachProfile.findUnique({ where: { userId: uid }, select: { status: true } });
+  if (!profile) return fail();
+  await renewInvite(uid);
+  revalidatePath('/coach');
+  return ok();
+}
+
+/** Código escrito à mão → token do convite (para abrir o ecrã de consentimento). */
+export async function findCoachInvite(code: string): Promise<Result<{ token: string }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const c = normalizeInviteCode(code);
+  if (!c) return fail('coach.join.errors.code');
+  const invite = await db.coachInvite.findUnique({ where: { code: c }, select: { token: true, revokedAt: true } });
+  if (!invite || invite.revokedAt) return fail('coach.join.errors.code');
+  return { ok: true, data: { token: invite.token } };
+}
+
+/** «Aceitar e ligar»: consentimento explícito com data e versão. */
+export async function acceptCoachInvite(token: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(10).max(80).safeParse(token).success) return fail('coach.consent.problems.invalid');
+  const res = await acceptInvite(token, uid);
+  if (!res.ok) return fail(`coach.consent.problems.${res.problem}`);
+  revalidatePath('/corpo');
+  return ok();
+}
+
+/** Terminar o vínculo (aluno ou coach), com a tabela de fim. */
+export async function endCoachLink(linkId: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(linkId).success) return fail();
+  if (!(await endLink(linkId, uid))) return fail();
+  revalidatePath('/corpo');
+  revalidatePath('/coach');
   return ok();
 }

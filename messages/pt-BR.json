@@ -206,6 +206,14 @@
         "rejected": {
           "title": "Verificação de coach recusada",
           "body": "Motivo: {reason}. Você pode corrigir e enviar de novo."
+        },
+        "accepted": {
+          "title": "Novo aluno",
+          "body": "{name} aceitou seu convite."
+        },
+        "ended": {
+          "title": "Vínculo encerrado",
+          "body": "{name} encerrou o vínculo."
         }
       }
     },
@@ -2112,6 +2120,79 @@
         "document": "O documento precisa ser PDF ou imagem e não pode passar do tamanho máximo.",
         "upload": "Não foi possível enviar o documento. Tente de novo com internet."
       }
+    },
+    "consent": {
+      "title": "Convite do coach",
+      "verified": "Verificado",
+      "lead": "{name} convidou você para acompanhar seus treinos no FitnessClub. Ao vincular, o coach passa a ver:",
+      "seesTitle": "O que o coach vê",
+      "sees": {
+        "workouts": "Seus treinos e a frequência",
+        "sessions": "As sessões, com séries e recordes",
+        "programs": "Os programas que o coach enviar para você",
+        "anamnesis": "Sua anamnese (perfil e saúde), só para o coach",
+        "weight": "Seu peso e a meta (você deu o consentimento de saúde)",
+        "noWeight": "O peso não: você não deu o consentimento de dados de saúde"
+      },
+      "ai": "Os números do treino (nunca seu nome, peso, fotos ou respostas de saúde) podem ser processados por IA para ajudar o coach; nada chega a você sem aprovação do coach.",
+      "end": "Você pode encerrar o vínculo quando quiser: fica com todo o seu histórico e com os programas que recebeu.",
+      "hasCoach": "Você já está vinculado a {name}. Ao aceitar, esse vínculo termina.",
+      "accept": "Aceitar e vincular",
+      "decline": "Agora não",
+      "problems": {
+        "invalid": "Este convite não é mais válido. Peça um novo ao seu coach.",
+        "self": "Este convite é seu.",
+        "unavailable": "Este coach não pode receber alunos no momento.",
+        "full": "O plano deste coach está lotado. Peça ao coach para liberar uma vaga.",
+        "same_coach": "Você já está vinculado a este coach."
+      }
+    },
+    "join": {
+      "title": "Código do coach",
+      "text": "Recebeu um código do seu personal trainer? Digite aqui.",
+      "label": "Código",
+      "submit": "Continuar",
+      "errors": {
+        "code": "Código inválido ou que não vale mais."
+      }
+    },
+    "invite": {
+      "seats": "Alunos: {used} de {seats} vagas.",
+      "code": "Código",
+      "copy": "Copiar link",
+      "copied": "Copiado",
+      "share": "Compartilhar",
+      "shareTitle": "Treine comigo no FitnessClub",
+      "shareText": "Vincule-se a mim no FitnessClub. Código: {code}",
+      "renew": "Gerar novo link e código",
+      "renewConfirm": "O link e o código atuais vão parar de funcionar. Continuar?",
+      "hint": "O mesmo link serve para vários alunos até você gerar outro.",
+      "blocked": {
+        "pending": "Sua verificação está em análise. Você pode convidar alunos assim que for aprovada.",
+        "rejected": "A verificação foi recusada: você não pode convidar novos alunos. Os que você já tem continuam vinculados.",
+        "full": "Seu plano está lotado. Encerre um vínculo ou peça mais vagas para convidar.",
+        "module_off": "O módulo de coach não está disponível para sua conta.",
+        "not_coach": "Peça primeiro a verificação nas Configurações."
+      }
+    },
+    "end": {
+      "button": "Encerrar vínculo",
+      "confirm": {
+        "student": "Encerrar o vínculo com {name}? Você fica com todo o seu histórico e com os programas recebidos (só leitura). O chat vira arquivo e o coach deixa de ver seus dados.",
+        "coach": "Encerrar o vínculo com {name}? Você deixa de ver os dados do aluno na hora. Ele fica com o histórico e os programas; você fica com uma cópia dos programas e com suas notas. A vaga fica livre."
+      }
+    },
+    "area": {
+      "title": "Área do coach",
+      "inviteTitle": "Convidar alunos",
+      "studentsTitle": "Alunos",
+      "noStudents": "Você ainda não tem alunos. Compartilhe o link ou o código."
+    },
+    "entry": {
+      "area": "Área do coach",
+      "myCoach": "Meu coach",
+      "verified": "Verificado",
+      "haveCode": "Tenho um código de coach"
     }
   }
 }

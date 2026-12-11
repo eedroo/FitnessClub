@@ -74,3 +74,166 @@
   color: var(--text-tertiary);
   font-size: var(--text-xs);
 }
+
+/* Consentimento do convite */
+.mg-coach-consent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-coach-consent__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-2);
+  text-align: center;
+}
+
+.mg-coach-consent__name {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.mg-coach-consent__bio,
+.mg-coach-consent__lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-coach-consent__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.mg-coach-consent__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-coach-consent__list svg {
+  flex: none;
+  color: var(--success);
+}
+
+.mg-coach-consent__no {
+  color: var(--text-tertiary);
+}
+
+.mg-coach-consent__no svg {
+  color: var(--text-tertiary);
+}
+
+.mg-coach-consent__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Convite (link e código) */
+.mg-coach-invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  text-align: center;
+}
+
+.mg-coach-invite__label {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.mg-coach-invite__code {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+}
+
+.mg-coach-invite__url {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-coach-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Lista simples de alunos */
+.mg-coach-student {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-coach-student__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+}
+
+/* Entrada no Eu */
+.mg-coach-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.mg-coach-entry__row,
+.mg-coach-entry__mine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-coach-entry__row {
+  justify-content: space-between;
+}
+
+.mg-coach-entry__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-coach-entry__label {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.mg-coach-entry__title {
+  font-weight: var(--weight-semibold);
+}
