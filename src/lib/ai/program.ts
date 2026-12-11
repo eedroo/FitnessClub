@@ -203,7 +203,11 @@ export function programPrompt(
   candidates: CandidateExercise[],
   locale: string,
 ): string {
-  const days = profile.trainingDays.length ? profile.trainingDays.map((d) => WEEKDAYS[d]).join(', ') : 'not given (assume 3)';
+  const days = profile.trainingDays.length
+    ? profile.trainingDays.map((d) => WEEKDAYS[d]).join(', ')
+    : profile.daysPerWeek
+      ? `${profile.daysPerWeek} days per week, on any days`
+      : 'not given (assume 3)';
   const lines = candidates.map((c) => {
     const kind = c.measure === 'DURATION' ? 'time' : c.measure === 'REPS' ? 'bodyweight reps' : 'weight×reps';
     return `${c.id} | ${c.name} | ${c.primaryMuscles.join('/') || '-'} | ${c.equipment ?? 'none'} | ${c.category} | ${kind}`;

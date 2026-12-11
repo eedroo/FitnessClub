@@ -8,7 +8,9 @@ import { BodyHeader } from '@/components/body/BodyHeader';
 import { AnamnesisView } from '@/components/coach/AnamnesisView';
 import { CoachPrograms } from '@/components/coach/CoachPrograms';
 import { PlannedDays } from '@/components/coach/PlannedDays';
-import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
+import { templatesFor } from '@/lib/fitness/templates';
+import { isAdminEmail } from '@/lib/admin';
+import { auth } from '@/auth';
 import { coachAiAvailable } from '@/lib/coach/ai';
 import { coachStudents } from '@/lib/coach/area';
 import { canCoachSeeWeight } from '@/lib/coach/permissions';
@@ -70,7 +72,7 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
         <CoachPrograms
           studentId={studentId}
           programs={programs.map((p) => ({ id: p.id, name: p.name, draft: p.coachDraft, workouts: p._count.workouts }))}
-          templates={FITNESS_TEMPLATES.map((tpl) => ({ id: tpl.id, name: tf(`templates.${tpl.id}.name`) }))}
+          templates={templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: tf(`templates.${tpl.id}.name`) }))}
           aiPending={aiPending > 0}
           aiAvailable={coachAiAvailable()}
         />

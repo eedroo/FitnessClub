@@ -27,7 +27,8 @@ export function WeighInPrompt({ period, today, weekly, lastKg }: { period: DateI
   const [pending, start] = useTransition();
 
   useEffect(() => {
-    if (pathname.startsWith('/session') || pathname.startsWith('/weight')) return;
+    // Nem no convite do coach nem na anamnese (o peso já se pede aí).
+    if (['/session', '/weight', '/c/', '/anamnesis', '/coach-start'].some((p) => pathname.startsWith(p))) return;
     try {
       if (window.localStorage.getItem(SKIP_KEY) === period) return;
     } catch {

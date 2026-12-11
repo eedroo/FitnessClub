@@ -10,7 +10,7 @@ import { dbToAppLocale } from '@/i18n/locales';
 import { translatorFor } from '@/i18n/translator';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
-import { toProfileData, trainingProfileSchema } from '@/lib/fitness/profile';
+import { toProfileData, trainingProfileSchema, weeklyFrequency } from '@/lib/fitness/profile';
 import { aiInsightNotification, aiProgramNotification } from '@/lib/notifications/content';
 import { pushToUser } from '@/lib/notifications/send';
 import { sendWithReason, type AppEvent } from '@/inngest/client';
@@ -183,7 +183,7 @@ export async function runProgramRequest(requestId: string): Promise<'done' | 'fa
 export async function buildWeekFacts(userId: string, weekStart: DateISO): Promise<WeekFacts> {
   const [user, profile] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { locale: true } }),
-    db.trainingProfile.findUnique({ where: { userId }, select: { goals: true, level: true, trainingDays: true } }),
+    db.trainingProfile.findUnique({ where: { userId }, select: { goals: true, level: true, trainingDays: true, daysPerWeek: true } }),
   ]);
   const locale = dbToAppLocale(user?.locale ?? 'PT_PT');
   const prev = shiftWeek(weekStart, 1);
@@ -214,7 +214,7 @@ export async function buildWeekFacts(userId: string, weekStart: DateISO): Promis
       weekEnd: to,
       sessions: facts,
       names,
-      plannedDays: profile?.trainingDays.length || null,
+      plannedDays: (profile && weeklyFrequency(profile)) || null,
       goals: profile?.goals ?? [],
       level: profile?.level ?? 'BEGINNER',
       activities: acts.map((a) => ({ weekStart: weekStartOf(fromDbDate(a.date)), name: tAct(`activities.types.${a.type}`), minutes: Math.floor(a.durationSec / 60) })),

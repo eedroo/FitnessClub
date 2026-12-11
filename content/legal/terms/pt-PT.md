@@ -1,5 +1,5 @@
-version: 2026-11-19.4
-date: 2026-11-19
+version: 2026-12-11.1
+date: 2026-12-11
 
 > **Rascunho — rever com jurista antes do lançamento.**
 
@@ -40,6 +40,14 @@ Algumas funcionalidades (ou a app inteira) podem estar reservadas a contas premi
 ## 7. O teu conteúdo
 
 Tudo o que registas no FitnessClub **é teu**. Damos-nos apenas a autorização necessária para guardar, mostrar e processar esse conteúdo de forma a prestar o serviço. Podes exportá-lo ou apagá-lo a qualquer momento.
+
+### Acompanhamento por coach
+
+Se aceitares o convite de um coach, o coach passa a ver os teus treinos, as sessões (séries e recordes), os programas que te envia e a tua anamnese. O peso e a meta só aparecem se tiveres dado o consentimento de dados de saúde. As respostas de saúde da anamnese são vistas apenas pelo teu coach e nunca são enviadas à IA.
+
+Para ajudar o coach, os números dos treinos podem ser processados por IA (nunca o teu nome, o peso, fotos nem as respostas de saúde). Nada do que a IA escreve te chega sem a aprovação do coach.
+
+Podes terminar a ligação quando quiseres: ficas com todo o teu histórico e com os programas que recebeste.
 
 ## 8. Uso aceitável
 

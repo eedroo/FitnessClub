@@ -337,3 +337,15 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 ### Entrega 10 — pedir funcionalidade
 - Formulário «Pedir funcionalidade» em Definições (secção `#requests`) e na área do coach (Alunos, marcado `fromCoach`). Categoria (Treino, Coach, Comunidade, Outro) + texto de 10 a 1000 caracteres; até `REQUESTS_PER_DAY` = 5 pedidos por utilizador e por dia (regras puras e testadas em `src/lib/feedback/requests.ts`).
 - `FeatureRequest` (migração aditiva `20261211070000_feature_requests`), estados NEW, PLANNED, DONE, DECLINED. Admin › Pedidos (`/admin/requests`) lista por estado, com autor, origem e data, e muda o estado. Sem aviso ao utilizador quando o estado muda (fica para depois).
+
+## Revisão do Módulo Coach (dezembro)
+
+### R1 — correções rápidas
+- Os avisos de IA e privacidade saem do convite e da anamnese e passam para os Termos («Acompanhamento por coach») e a Política (secção 4); o convite tem só o link para os Termos. Versão legal `2026-12-11.1` (toda a gente aceita outra vez).
+- O coach é sempre avisado quando a anamnese é respondida (antes o aviso perdia-se quando se pedia rascunho à IA).
+- O lembrete de pesagem não abre no convite (`/c/`), na anamnese nem no arranque com coach.
+- O coach pode mudar o nome e a descrição do programa que cria para o aluno (sem «Arquivar»; descarta-se pelo rascunho).
+- Notas do programa e do treino aparecem antes dos treinos/exercícios.
+- Página da sessão com a miniatura quadrada do exercício, como na lista do treino.
+- Modelo «Mobilidade, flexibilidade e ginástica» só para admins (`templatesFor`, `templateAllowed`).
+- Perfil de treino: «Dias fixos» ou «Só a frequência» (`TrainingProfile.daysPerWeek`, migração aditiva `20261212000000_profile_days_per_week`); `weeklyFrequency()` é a fonte única do número de treinos por semana.

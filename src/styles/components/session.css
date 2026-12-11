@@ -68,6 +68,12 @@
   box-shadow: 0 0 0 2px var(--highlight);
 }
 
+.mg-session-ex__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .mg-session-ex__name {
   margin: 0;
   font-size: var(--text-lg);

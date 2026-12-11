@@ -45,10 +45,10 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
         {coachView && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
-        <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />
         <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
+        <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />
         {!readOnly && <WorkoutForm programId={program.id} />}
-        {!readOnly && !coachView && <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} />}
+        {!readOnly && <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} canArchive={!coachView} />}
       </div>
     </>
   );

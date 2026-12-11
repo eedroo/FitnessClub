@@ -39,6 +39,7 @@ export function aiSafeProfile(p: TrainingProfileData): TrainingProfileData {
     equipment: p.equipment,
     focusMuscles: p.focusMuscles,
     trainingDays: p.trainingDays,
+    daysPerWeek: p.daysPerWeek,
     sessionMinutes: p.sessionMinutes,
     wishes: p.wishes,
     avoid: p.avoid,

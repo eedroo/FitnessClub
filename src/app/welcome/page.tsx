@@ -5,7 +5,8 @@ import { auth } from '@/auth';
 import { getFitnessPrefs, getTrainingProfile } from '@/lib/fitness/queries';
 import { toProfileData } from '@/lib/fitness/profile';
 import { db } from '@/lib/db';
-import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
+import { templatesFor } from '@/lib/fitness/templates';
+import { isAdminEmail } from '@/lib/admin';
 import { AmbientBackground } from '@/components/shell/AmbientBackground';
 import { ThemeSync } from '@/components/providers/ThemeSync';
 import { freeHandle, getMyProfile } from '@/lib/social/server';
@@ -53,7 +54,7 @@ export default async function WelcomePage() {
             aiAvailable={!!ai}
             aiOffered={ent.offered.ai}
             premiumRequested={!!user?.premiumRequestedAt}
-            templates={FITNESS_TEMPLATES.map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`) }))}
+            templates={templatesFor(isAdminEmail(session.user.email)).map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`) }))}
           />
         </div>
       </div>

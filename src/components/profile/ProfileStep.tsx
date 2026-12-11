@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { MAP_MUSCLES, type MapMuscle, type Recovery } from '@/lib/body/muscles';
 import { ANTERIOR_SHAPES, POSTERIOR_SHAPES } from '@/lib/body/mapShapes';
-import { EQUIPMENT, GOALS, LEVELS, SESSION_MINUTES, type TrainingProfileData } from '@/lib/fitness/profile';
+import { EQUIPMENT, GOALS, LEVELS, SESSION_MINUTES, weeklyFrequency, type TrainingProfileData } from '@/lib/fitness/profile';
 import { TextInput } from '@/components/ui/TextInput';
 import { BodyView } from '@/components/body/MuscleMap';
 
@@ -32,6 +32,8 @@ export function ProfileStep({
 }) {
   const t = useTranslations('fitness.profile');
   const tm = useTranslations('body.map');
+  // Só a frequência: sem dias fixos e com um número escolhido.
+  const flexible = value.daysPerWeek != null && value.trainingDays.length === 0;
   const set = <K extends keyof TrainingProfileData>(k: K, v: TrainingProfileData[K]) => onChange({ ...value, [k]: v });
 
   const option = (active: boolean, label: string, onClick: () => void, hint?: string, role: 'checkbox' | 'radio' = 'checkbox') => (
@@ -107,22 +109,43 @@ export function ProfileStep({
 
       {id === 'days' && (
         <>
-          <div className="mg-profile-step__days" role="group" aria-label={t('steps.days.title')}>
-            {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-              <button
-                key={d}
-                type="button"
-                role="checkbox"
-                aria-checked={value.trainingDays.includes(d)}
-                aria-label={t(`days.long.${d}`)}
-                className={value.trainingDays.includes(d) ? 'mg-profile-step__day mg-profile-step__day--on' : 'mg-profile-step__day'}
-                onClick={() => set('trainingDays', toggle(value.trainingDays, d).sort((a, b) => a - b))}
-              >
-                {t(`days.short.${d}`)}
-              </button>
-            ))}
+          <div className="mg-body-welcome__options" role="radiogroup" aria-label={t('steps.days.modeLabel')}>
+            {option(!flexible, t('steps.days.fixed'), () => onChange({ ...value, daysPerWeek: null }), undefined, 'radio')}
+            {option(flexible, t('steps.days.flexible'), () => onChange({ ...value, trainingDays: [], daysPerWeek: value.daysPerWeek ?? 3 }), undefined, 'radio')}
           </div>
-          <p className="mg-profile-step__chosen">{t('steps.days.count', { n: value.trainingDays.length })}</p>
+          {flexible ? (
+            <div className="mg-profile-step__days" role="radiogroup" aria-label={t('steps.days.perWeekLabel')}>
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  role="radio"
+                  aria-checked={value.daysPerWeek === n}
+                  className={value.daysPerWeek === n ? 'mg-profile-step__day mg-profile-step__day--on' : 'mg-profile-step__day'}
+                  onClick={() => set('daysPerWeek', n)}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="mg-profile-step__days" role="group" aria-label={t('steps.days.title')}>
+              {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={value.trainingDays.includes(d)}
+                  aria-label={t(`days.long.${d}`)}
+                  className={value.trainingDays.includes(d) ? 'mg-profile-step__day mg-profile-step__day--on' : 'mg-profile-step__day'}
+                  onClick={() => set('trainingDays', toggle(value.trainingDays, d).sort((a, b) => a - b))}
+                >
+                  {t(`days.short.${d}`)}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="mg-profile-step__chosen">{t('steps.days.count', { n: weeklyFrequency(value) })}</p>
           <h3 className="mg-body-section-title">{t('steps.days.minutes')}</h3>
           <div className="mg-body-welcome__options" role="radiogroup" aria-label={t('steps.days.minutes')}>
             {SESSION_MINUTES.map((m) => option(value.sessionMinutes === m, t('minutes', { n: m }), () => set('sessionMinutes', m), undefined, 'radio'))}

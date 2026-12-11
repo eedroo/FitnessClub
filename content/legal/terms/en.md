@@ -1,5 +1,5 @@
-version: 2026-11-19.4
-date: 2026-11-19
+version: 2026-12-11.1
+date: 2026-12-11
 
 > **Draft — to be reviewed by a lawyer before launch.**
 
@@ -40,6 +40,14 @@ Some features (or the whole app) may be reserved for premium accounts. There are
 ## 7. Your content
 
 Everything you log in FitnessClub **is yours**. We only take the permission we need to store, display and process that content in order to provide the service. You can export or delete it at any time.
+
+### Working with a coach
+
+If you accept a coach's invite, they can see your workouts, your sessions (sets and PRs), the programs they send you and your intake form. Your weight and goal only show if you've given health data consent. The health answers in your intake form are seen by your coach only and are never sent to AI.
+
+To help your coach, your training numbers may be processed by AI (never your name, weight, photos or health answers). Nothing the AI writes reaches you without your coach's approval.
+
+You can disconnect at any time: you keep all your history and the programs you received.
 
 ## 8. Acceptable use
 

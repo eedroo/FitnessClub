@@ -423,6 +423,7 @@ model TrainingProfile {
   equipment      String[] // full_gym | free_weights | home_basic | bodyweight | outdoor | bands
   focusMuscles   String[] // partes do mapa muscular (src/lib/body/muscles.ts)
   trainingDays   Int[] // 0 = domingo … 6 = sábado
+  daysPerWeek    Int? // só a frequência (sem dias fixos); com dias escolhidos vale o número de dias
   sessionMinutes Int?
   wishes         String? // comentários, sugestões, o que quer
   avoid          String? // o que não quer (exercícios de que não gosta, limitações)

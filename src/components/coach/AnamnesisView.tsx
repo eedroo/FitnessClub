@@ -24,7 +24,7 @@ export async function AnamnesisView({
         [t('view.goals'), profile.goals.map((g) => tp(`goals.${g}` as never)).join(', ') || null],
         [t('view.level'), tp(`levels.${profile.level}.name` as never)],
         [t('view.equipment'), profile.equipment.map((e) => tp(`equipment.${e}.name` as never)).join(', ') || null],
-        [t('view.days'), profile.trainingDays.map(dayName).join(', ') || null],
+        [t('view.days'), profile.trainingDays.map(dayName).join(', ') || (profile.daysPerWeek ? t('view.perWeek', { n: profile.daysPerWeek }) : null)],
         [t('view.minutes'), profile.sessionMinutes ? `${profile.sessionMinutes} min` : null],
         [t('view.wishes'), profile.wishes],
         [t('view.avoid'), profile.avoid],

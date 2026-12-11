@@ -23,6 +23,8 @@ export const trainingProfileSchema = z.object({
     .array(z.number().int().min(0).max(6))
     .max(7)
     .transform((v) => [...new Set(v)].sort((a, b) => a - b)),
+  /** Só a frequência semanal, quando a pessoa não quer fixar dias (os dias escolhidos têm prioridade). */
+  daysPerWeek: z.number().int().min(1).max(7).nullable().default(null),
   sessionMinutes: z.number().int().min(10).max(240).nullable(),
   wishes: z.string().max(2000).transform((v) => v.trim() || null).nullable(),
   avoid: z.string().max(2000).transform((v) => v.trim() || null).nullable(),
@@ -37,6 +39,7 @@ export const EMPTY_PROFILE: TrainingProfileData = {
   equipment: [],
   focusMuscles: [],
   trainingDays: [],
+  daysPerWeek: null,
   sessionMinutes: 60,
   wishes: null,
   avoid: null,
@@ -46,17 +49,22 @@ export const EMPTY_PROFILE: TrainingProfileData = {
  * Modelo de programa sugerido pelo perfil (sem IA): só alongamentos sem equipamento de ginásio; 4+ dias → superior/inferior;
  * 3 dias → push · pull · legs (corpo inteiro para iniciantes); 1–2 dias → corpo inteiro.
  */
-export function recommendTemplate(p: Pick<TrainingProfileData, 'trainingDays' | 'level' | 'equipment' | 'goals'>): 'ppl' | 'fullbody' | 'upperlower' | 'stretch' {
+export function recommendTemplate(p: Pick<TrainingProfileData, 'trainingDays' | 'level' | 'equipment' | 'goals'> & { daysPerWeek?: number | null }): 'ppl' | 'fullbody' | 'upperlower' | 'stretch' {
   const gym = p.equipment.length === 0 || p.equipment.some((e) => e === 'full_gym' || e === 'free_weights');
   if (!gym && p.goals.length > 0 && p.goals.every((g) => g === 'health')) return 'stretch';
-  const days = p.trainingDays.length;
+  const days = weeklyFrequency(p);
   if (days >= 4) return 'upperlower';
   if (days === 3) return p.level === 'BEGINNER' ? 'fullbody' : 'ppl';
   return 'fullbody';
 }
 
+/** Treinos por semana: os dias fixos escolhidos ou, sem eles, a frequência indicada (0 = não disse). */
+export function weeklyFrequency(p: { trainingDays: number[]; daysPerWeek?: number | null }): number {
+  return p.trainingDays.length || p.daysPerWeek || 0;
+}
+
 /** Linha da base (ou null) → dados do formulário (valores desconhecidos caem fora pela validação). */
-export function toProfileData(row: { goals: string[]; level: string; equipment: string[]; focusMuscles: string[]; trainingDays: number[]; sessionMinutes: number | null; wishes: string | null; avoid: string | null } | null): TrainingProfileData {
+export function toProfileData(row: { goals: string[]; level: string; equipment: string[]; focusMuscles: string[]; trainingDays: number[]; daysPerWeek?: number | null; sessionMinutes: number | null; wishes: string | null; avoid: string | null } | null): TrainingProfileData {
   if (!row) return EMPTY_PROFILE;
   const p = trainingProfileSchema.safeParse({
     ...row,

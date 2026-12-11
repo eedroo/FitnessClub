@@ -36,3 +36,14 @@ export const FITNESS_TEMPLATES: FitnessTemplate[] = templatesSchema.parse(raw).t
 export function findTemplate(id: string): FitnessTemplate | null {
   return FITNESS_TEMPLATES.find((t) => t.id === id) ?? null;
 }
+
+/** Modelos pessoais da dona do projecto (Mobilidade + ginástica): só aparecem e só se copiam por admins. */
+const ADMIN_ONLY = new Set(['mobility']);
+
+export function templateAllowed(id: string, admin: boolean): boolean {
+  return admin || !ADMIN_ONLY.has(id);
+}
+
+export function templatesFor(admin: boolean): FitnessTemplate[] {
+  return FITNESS_TEMPLATES.filter((t) => templateAllowed(t.id, admin));
+}

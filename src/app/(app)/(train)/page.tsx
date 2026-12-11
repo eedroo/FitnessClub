@@ -6,7 +6,9 @@ import { INVITE_COOKIE } from '@/auth.config';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
 import { countCustomExercises, getTrainingProfile, listPrograms } from '@/lib/fitness/queries';
-import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
+import { templatesFor } from '@/lib/fitness/templates';
+import { isAdminEmail } from '@/lib/admin';
+import { auth } from '@/auth';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { ProgramList } from '@/components/body/ProgramList';
 import { ProgramForm } from '@/components/body/ProgramForm';
@@ -60,7 +62,7 @@ export default async function BodyHome() {
   });
   const premiumRequested = !ai.feature && !!(await db.user.findUnique({ where: { id: userId }, select: { premiumRequestedAt: true } }))?.premiumRequestedAt;
   const insightHeadline = (insight?.result as { headline?: string } | null)?.headline;
-  const templates = FITNESS_TEMPLATES.map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`) }));
+  const templates = templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`) }));
 
   return (
     <>

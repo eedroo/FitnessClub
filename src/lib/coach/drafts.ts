@@ -17,6 +17,7 @@ export async function onAnamnesisCompleted(linkId: string): Promise<void> {
   }
   const existing = await db.fitnessProgram.count({ where: { coachLinkId: linkId, archivedAt: null } });
   const pending = await db.aiRequest.count({ where: { coachId: link.coachId, userId: link.studentId, kind: 'COACH_PROGRAM', status: 'PENDING' } });
-  if (!existing && !pending && (await requestCoachProgram(linkId))) return;
+  // O coach é sempre avisado (antes só era quando não se pedia rascunho, e o aviso perdia-se se a IA falhasse).
   await notifyCoach(link.coachId, 'anamnesisDone', `/coach/students/${link.studentId}`, { name: await displayName(link.studentId) });
+  if (!existing && !pending) await requestCoachProgram(linkId);
 }

@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { CircleCheck, Lock } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { saveTrainingProfile } from '@/actions/profile';
 import { saveAnamnesis } from '@/actions/coach';
 import type { TrainingProfileData } from '@/lib/fitness/profile';
@@ -64,9 +64,6 @@ export function AnamnesisForm({
       ))}
       <div className="mg-card mg-profile-form__card mg-anamnesis-health">
         <h2 className="mg-anamnesis-health__title">{ta('healthTitle')}</h2>
-        <p className="mg-coach-hint mg-anamnesis-health__private">
-          <Lock size={14} aria-hidden="true" /> {ta('healthPrivate', { name: coachName })}
-        </p>
         {HEALTH.map((k) => (
           <label key={k} className="mg-activity-form__field">
             {ta(`fields.${k}`)}

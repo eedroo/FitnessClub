@@ -1,4 +1,5 @@
 import 'server-only';
+import { weeklyFrequency } from '@/lib/fitness/profile';
 import { db } from '@/lib/db';
 import { addDays, fromDbDate, toDbDate, todayInTz } from '@/lib/dates';
 import { shiftWeek, sundaysBetween, weekStartOf } from '@/lib/weeks';
@@ -54,22 +55,22 @@ export interface Gamification {
 export async function getGamification(userId: string): Promise<Gamification> {
   const [user, profile, sessions] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
-    db.trainingProfile.findUnique({ where: { userId }, select: { trainingDays: true } }),
+    db.trainingProfile.findUnique({ where: { userId }, select: { trainingDays: true, daysPerWeek: true } }),
     xpSessions(userId),
   ]);
-  return compute(sessions, todayInTz(user?.timezone ?? 'Europe/Lisbon'), profile?.trainingDays.length || null);
+  return compute(sessions, todayInTz(user?.timezone ?? 'Europe/Lisbon'), (profile && weeklyFrequency(profile)) || null);
 }
 
 /** O que uma sessão rendeu: o XP dela e os emblemas ganhos com ela (para o resumo da sessão). */
 export async function sessionRewards(userId: string, sessionId: string): Promise<{ xp: number; badges: BadgeId[]; level: number; levelUp: boolean } | null> {
   const [profile, sessions] = await Promise.all([
-    db.trainingProfile.findUnique({ where: { userId }, select: { trainingDays: true } }),
+    db.trainingProfile.findUnique({ where: { userId }, select: { trainingDays: true, daysPerWeek: true } }),
     xpSessions(userId),
   ]);
   const i = sessions.findIndex((s) => s.id === sessionId);
   if (i < 0) return null;
   const s = sessions[i]!;
-  const planned = profile?.trainingDays.length || null;
+  const planned = (profile && weeklyFrequency(profile)) || null;
   // Até ao fim da semana desta sessão, com e sem ela.
   const until = sessions.slice(0, i + 1);
   const before = sessions.slice(0, i);
@@ -122,14 +123,14 @@ export async function weekStats(userIds: string[], weekStart: string): Promise<W
       select: { id: true, userId: true, startedAt: true, endedAt: true, _count: { select: { sets: true } } },
     }),
     db.activity.findMany({ where: { userId: { in: userIds }, date: range }, select: { userId: true, durationSec: true } }),
-    db.trainingProfile.findMany({ where: { userId: { in: userIds } }, select: { userId: true, trainingDays: true } }),
+    db.trainingProfile.findMany({ where: { userId: { in: userIds } }, select: { userId: true, trainingDays: true, daysPerWeek: true } }),
   ]);
   const prs = sessions.length
     ? await db.sessionSet.groupBy({ by: ['sessionId'], where: { sessionId: { in: sessions.map((s) => s.id) }, NOT: { prKinds: { isEmpty: true } } }, _count: { _all: true } })
     : [];
   const prBy = new Map(prs.map((p) => [p.sessionId, p._count._all]));
   const cheerBy = sessions.length ? await cheersBySession({ sessionId: { in: sessions.map((s) => s.id) } }) : new Map<string, number>();
-  const planned = new Map(profiles.map((p) => [p.userId, p.trainingDays.length || null]));
+  const planned = new Map(profiles.map((p) => [p.userId, weeklyFrequency(p) || null]));
   return userIds.map((userId) => {
     const mine = sessions.filter((s) => s.userId === userId && s._count.sets > 0);
     const acts = activities.filter((a) => a.userId === userId);
@@ -153,7 +154,7 @@ export async function levelsFor(userIds: string[]): Promise<Map<string, number>>
   if (!userIds.length) return out;
   const [users, profiles, sessions, prs, activities] = await Promise.all([
     db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, timezone: true } }),
-    db.trainingProfile.findMany({ where: { userId: { in: userIds } }, select: { userId: true, trainingDays: true } }),
+    db.trainingProfile.findMany({ where: { userId: { in: userIds } }, select: { userId: true, trainingDays: true, daysPerWeek: true } }),
     db.fitnessSession.findMany({
       where: { userId: { in: userIds }, endedAt: { not: null } },
       select: { id: true, userId: true, date: true, startedAt: true, _count: { select: { sets: true } } },
@@ -163,7 +164,7 @@ export async function levelsFor(userIds: string[]): Promise<Map<string, number>>
   ]);
   const prBy = new Map(prs.map((p) => [p.sessionId, p._count._all]));
   const cheerBy = await cheersBySession({ toUserId: { in: userIds } });
-  const planned = new Map(profiles.map((p) => [p.userId, p.trainingDays.length || null]));
+  const planned = new Map(profiles.map((p) => [p.userId, weeklyFrequency(p) || null]));
   const byUser = new Map<string, { at: number; s: Omit<XpSession, 'weekStart'> }[]>();
   const push = (uid: string, at: number, s: Omit<XpSession, 'weekStart'>) => byUser.set(uid, [...(byUser.get(uid) ?? []), { at, s }]);
   for (const s of sessions) push(s.userId, s.startedAt.getTime(), { id: s.id, date: fromDbDate(s.date), sets: s._count.sets, prs: prBy.get(s.id) ?? 0, cheers: cheerBy.get(s.id) });

@@ -17,12 +17,14 @@ interface ProgramFormProps {
   /** Editar um programa existente (senão, "Novo programa"). */
   program?: { id: string; name: string; description: string | null; kind: Kind };
   templates?: { id: string; name: string; description: string }[];
+  /** Falso na vista do coach: arquiva-se pelo «Descartar» do rascunho, não aqui. */
+  canArchive?: boolean;
   /** "Com IA" no novo programa: `available` = recurso `ai` e chave; sem o recurso mostra o selo Premium. */
   ai?: { feature: boolean; available: boolean; premiumRequested?: boolean; offered?: boolean };
 }
 
 /** Novo programa (do zero ou a partir de um modelo) ou edição de um programa. */
-export function ProgramForm({ program, templates = [], ai }: ProgramFormProps) {
+export function ProgramForm({ program, templates = [], ai, canArchive = true }: ProgramFormProps) {
   const t = useTranslations('fitness.programs');
   const te = useTranslations();
   const router = useRouter();
@@ -128,7 +130,7 @@ export function ProgramForm({ program, templates = [], ai }: ProgramFormProps) {
         <Button variant="ghost" onClick={() => setOpen(false)}>
           {t('cancel')}
         </Button>
-        {program && (
+        {program && canArchive && (
           <Button
             variant="danger"
             disabled={pending}

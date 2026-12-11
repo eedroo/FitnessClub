@@ -1140,9 +1140,13 @@
         },
         "days": {
           "title": "Quando você vai treinar?",
-          "text": "Escolha os dias da semana e quanto tempo você tem por treino.",
+          "text": "Escolha os dias certos ou só quantas vezes por semana, e quanto tempo você tem por treino.",
           "count": "{n, plural, =0 {Nenhum dia escolhido} one {# dia por semana} other {# dias por semana}}",
-          "minutes": "Tempo por treino"
+          "minutes": "Tempo por treino",
+          "modeLabel": "Como você prefere informar",
+          "fixed": "Dias fixos",
+          "flexible": "Só a frequência",
+          "perWeekLabel": "Treinos por semana"
         },
         "wishes": {
           "title": "Mais alguma coisa?",
@@ -2193,8 +2197,6 @@
         "weight": "Seu peso e a meta (você deu o consentimento de saúde)",
         "noWeight": "O peso não: você não deu o consentimento de dados de saúde"
       },
-      "ai": "Os números do treino (nunca seu nome, peso, fotos ou respostas de saúde) podem ser processados por IA para ajudar o coach; nada chega a você sem aprovação do coach.",
-      "end": "Você pode encerrar o vínculo quando quiser: fica com todo o seu histórico e com os programas que recebeu.",
       "hasCoach": "Você já está vinculado a {name}. Ao aceitar, esse vínculo termina.",
       "accept": "Aceitar e vincular",
       "decline": "Agora não",
@@ -2204,7 +2206,8 @@
         "unavailable": "Este coach não pode receber alunos no momento.",
         "full": "O plano deste coach está lotado. Peça ao coach para liberar uma vaga.",
         "same_coach": "Você já está vinculado a este coach."
-      }
+      },
+      "termsLink": "Como o coach e a IA usam seus dados (Termos)"
     },
     "join": {
       "title": "Código do coach",
@@ -2284,7 +2287,6 @@
       "title": "Anamnese",
       "intro": "Responda para {name} montar seu treino. Leva uns 3 minutos e você pode atualizar quando quiser.",
       "healthTitle": "Saúde",
-      "healthPrivate": "Só {name} vê estas respostas. Elas nunca são enviadas para a IA.",
       "fields": {
         "injuries": "Lesões ou dores atuais",
         "limitations": "Limitações de movimento",
@@ -2321,7 +2323,8 @@
         "missing": "Ainda não respondeu à anamnese.",
         "requested": "Você pediu uma atualização; aguardando resposta.",
         "request": "Pedir atualização",
-        "requestSent": "Pedido enviado"
+        "requestSent": "Pedido enviado",
+        "perWeek": "{n, plural, one {# vez por semana} other {# vezes por semana}}, sem dias fixos"
       }
     },
     "student": {

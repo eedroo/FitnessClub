@@ -1140,9 +1140,13 @@
         },
         "days": {
           "title": "When will you train?",
-          "text": "Pick your training days and how long each session can be.",
+          "text": "Pick set days or just how many times a week, and how long you have per workout.",
           "count": "{n, plural, =0 {No days picked} one {# day a week} other {# days a week}}",
-          "minutes": "Time per session"
+          "minutes": "Time per session",
+          "modeLabel": "How would you like to set it",
+          "fixed": "Set days",
+          "flexible": "Just how often",
+          "perWeekLabel": "Workouts per week"
         },
         "wishes": {
           "title": "Anything else?",
@@ -2193,8 +2197,6 @@
         "weight": "Your weight and goal (you gave health data consent)",
         "noWeight": "Not your weight: you haven't given health data consent"
       },
-      "ai": "Training numbers (never your name, weight, photos or health answers) may be processed by AI to help your coach; nothing reaches you without their approval.",
-      "end": "You can disconnect anytime: you keep all your history and the programs you received.",
       "hasCoach": "You're already connected to {name}. Accepting ends that connection.",
       "accept": "Accept and connect",
       "decline": "Not now",
@@ -2204,7 +2206,8 @@
         "unavailable": "This coach can't take clients right now.",
         "full": "This coach's plan is full. Ask them to free a seat.",
         "same_coach": "You're already connected to this coach."
-      }
+      },
+      "termsLink": "How your coach and AI use your data (Terms)"
     },
     "join": {
       "title": "Coach code",
@@ -2284,7 +2287,6 @@
       "title": "Intake form",
       "intro": "Answer so {name} can build your training. It takes about 3 minutes and you can update it anytime.",
       "healthTitle": "Health",
-      "healthPrivate": "Only {name} sees these answers. They're never sent to AI.",
       "fields": {
         "injuries": "Current injuries or pain",
         "limitations": "Movement limitations",
@@ -2321,7 +2323,8 @@
         "missing": "Hasn't filled in the intake form yet.",
         "requested": "You asked for an update; waiting for a reply.",
         "request": "Ask for an update",
-        "requestSent": "Request sent"
+        "requestSent": "Request sent",
+        "perWeek": "{n, plural, one {# time a week} other {# times a week}}, no set days"
       }
     },
     "student": {

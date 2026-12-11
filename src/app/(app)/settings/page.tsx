@@ -25,7 +25,7 @@ import { PremiumBadge } from '@/components/premium/PremiumBadge';
 import { DELETE_CONFIRM_WORD } from '@/lib/validation/account';
 import { getEntitlements } from '@/lib/entitlements/server';
 import { getFitnessPrefs, getTrainingProfile } from '@/lib/fitness/queries';
-import { toProfileData } from '@/lib/fitness/profile';
+import { toProfileData, weeklyFrequency } from '@/lib/fitness/profile';
 import { intlLocale, isAppLocale } from '@/i18n/locales';
 import { isAdminEmail } from '@/lib/admin';
 import { FriendWorkoutsToggle } from '@/components/settings/FriendWorkoutsToggle';
@@ -69,7 +69,7 @@ export default async function SettingsPage() {
   const profileSummary = [
     profile.goals.map((g) => tp(`goals.${g}`)).join(', '),
     tp(`levels.${profile.level}.name`),
-    profile.trainingDays.length ? tp('steps.days.count', { n: profile.trainingDays.length }) : '',
+    weeklyFrequency(profile) ? tp('steps.days.count', { n: weeklyFrequency(profile) }) : '',
   ].filter(Boolean).join(' · ');
   if (!user) redirect('/login');
 

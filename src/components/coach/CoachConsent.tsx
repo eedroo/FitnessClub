@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Check, ShieldCheck, X } from 'lucide-react';
@@ -69,8 +70,11 @@ export function CoachConsent({
           {healthConsent ? t('sees.weight') : t('sees.noWeight')}
         </li>
       </ul>
-      <p className="mg-coach-hint">{t('ai')}</p>
-      <p className="mg-coach-hint">{t('end')}</p>
+      <p className="mg-coach-hint">
+        <Link href="/terms" target="_blank">
+          {t('termsLink')}
+        </Link>
+      </p>
       {currentCoach && !problem && (
         <p className="mg-coach-status mg-coach-status--pending" role="note">
           {t('hasCoach', { name: currentCoach })}

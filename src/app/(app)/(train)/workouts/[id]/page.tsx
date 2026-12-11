@@ -42,8 +42,8 @@ export default async function WorkoutRoute({ params }: { params: { id: string } 
     <>
       <BodyHeader title={workout.name} backHref={`/programs/${workout.programId}`} backLabel={workout.programName} />
       <div className="mg-body-shell__main">
-        <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} coachNote={coachView} />
         <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />
+        <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} coachNote={coachView} />
         {!readOnly && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} />}
         {!coachView && workout.items.length > 0 && (
           <div className="mg-body-cta">

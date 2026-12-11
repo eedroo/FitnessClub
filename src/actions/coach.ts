@@ -13,6 +13,7 @@ import { anamnesisHealthSchema } from '@/lib/coach/anamnesis';
 import { canCoachRead } from '@/lib/coach/permissions';
 import { displayName, notifyCoach } from '@/lib/coach/notify';
 import { onAnamnesisCompleted } from '@/lib/coach/drafts';
+import { isAdminEmail } from '@/lib/admin';
 import { requestCoachProgram } from '@/lib/coach/ai';
 import { programAccess } from '@/lib/coach/programs';
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
@@ -185,7 +186,7 @@ export async function coachNewProgram(studentId: string, mode: 'ai' | 'blank' | 
     return { ok: true, data: { programId: null } };
   }
   let programId: string | null;
-  if (p.data.mode === 'template') programId = p.data.templateId ? await copyTemplateFor(p.data.studentId, p.data.templateId, draft) : null;
+  if (p.data.mode === 'template') programId = p.data.templateId ? await copyTemplateFor(p.data.studentId, p.data.templateId, draft, isAdminEmail((await auth())?.user?.email)) : null;
   else {
     const t = translatorFor((await db.user.findUnique({ where: { id: p.data.studentId }, select: { locale: true } }))?.locale ?? 'PT_PT');
     const agg = await db.fitnessProgram.aggregate({ where: { userId: p.data.studentId }, _max: { order: true } });

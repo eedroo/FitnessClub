@@ -1,5 +1,5 @@
-version: 2026-11-19.4
-date: 2026-11-19
+version: 2026-12-11.1
+date: 2026-12-11
 
 > **Draft — to be reviewed by a lawyer before launch.**
 
@@ -40,6 +40,8 @@ For any privacy question, write to [privacidade@onda.work](mailto:privacidade@on
 AI is optional and only works with your consent. When you ask for a programme or get your weekly review, we send **Gemini** (Google) only your training profile and your workout numbers (sets, reps, loads, records and the names of exercises and workouts). **We never send** your name, email, body weight, weight goal or photos. For now we use Google's free API tier: under it, Google may use what it receives (without your name or email) to improve its products, including through human review. When we move to the paid tier, where this does not happen, we will update this policy.
 
 AI text is an automatically generated suggestion: the numbers are calculated by the app and the text is checked against them, but it may contain mistakes. It is not medical advice.
+
+With a coach, AI helps your coach using your training numbers (never your name, weight, photos or the health answers in your intake form, which only your coach sees). Anything the AI writes for you only reaches you after your coach approves it.
 
 We do not sell your data or share it with other people or companies beyond the processors below, who only handle it to provide the service.
 

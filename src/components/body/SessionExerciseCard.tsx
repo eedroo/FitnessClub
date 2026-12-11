@@ -7,6 +7,7 @@ import { prefillSet } from '@/lib/fitness/session';
 import { suggestProgression } from '@/lib/fitness/progression';
 import { compareWithPrevious, summarize } from '@/lib/fitness/progress';
 import { CompareCard } from './CompareCard';
+import { ExerciseThumb } from './ExerciseThumb';
 import { mergeBest, strengthLevel, type StrengthBest } from '@/lib/gamification/strength';
 import { StrengthTier } from '@/components/gamification/StrengthTier';
 import type { ActiveSessionView } from '@/lib/fitness/types';
@@ -85,10 +86,13 @@ export function SessionExerciseCard({
 
   return (
     <article ref={ref} className={`mg-session-ex${current ? ' mg-session-ex--current' : ''}`} aria-current={current ? 'step' : undefined}>
-      <h2 className="mg-session-ex__name">
-        <Link href={`/exercises/${encodeURIComponent(exercise.id)}`}>{exercise.name}</Link>
-        <StrengthTier tier={tier} compact />
-      </h2>
+      <div className="mg-session-ex__head">
+        <ExerciseThumb src={exercise.thumb} className="mg-workout-item__thumb" />
+        <h2 className="mg-session-ex__name">
+          <Link href={`/exercises/${encodeURIComponent(exercise.id)}`}>{exercise.name}</Link>
+          <StrengthTier tier={tier} compact />
+        </h2>
+      </div>
       {hasTarget && (
         <p className="mg-session-ex__target">
           {target({ targetSets: item.target.sets, targetRepsMin: item.target.repsMin, targetRepsMax: item.target.repsMax, targetSec: item.target.sec }, item.target.restSec)}

@@ -1,7 +1,7 @@
 import 'server-only';
 import { db } from '@/lib/db';
 import { translatorFor } from '@/i18n/translator';
-import { findTemplate } from './templates';
+import { findTemplate, templateAllowed } from './templates';
 
 /** Campos do rascunho do coach (quando o modelo é copiado para a conta do aluno). */
 export interface CoachDraftFields {
@@ -12,9 +12,9 @@ export interface CoachDraftFields {
 }
 
 /** Cria um programa (com treinos e itens) a partir de um modelo, com os nomes na língua da pessoa. */
-export async function copyTemplateFor(uid: string, templateId: string, extra: CoachDraftFields = {}): Promise<string | null> {
+export async function copyTemplateFor(uid: string, templateId: string, extra: CoachDraftFields = {}, admin = false): Promise<string | null> {
   const tpl = findTemplate(templateId);
-  if (!tpl) return null;
+  if (!tpl || !templateAllowed(tpl.id, admin)) return null;
   const user = await db.user.findUnique({ where: { id: uid }, select: { locale: true } });
   const t = translatorFor(user?.locale ?? 'PT_PT');
   const existing = await db.exercise.findMany({ where: { id: { in: tpl.workouts.flatMap((w) => w.items.map((i) => i.exerciseId)) } }, select: { id: true } });
