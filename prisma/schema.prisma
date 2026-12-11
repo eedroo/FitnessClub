@@ -108,6 +108,11 @@ model User {
   leagueResults     LeagueResult[]
   cheersSent        Cheer[]            @relation("CheerFrom")
   cheersReceived    Cheer[]            @relation("CheerTo")
+  proGrants         ProGrant[]
+  coachProfile      CoachProfile?
+  coachInvites      CoachInvite[]
+  coachLinks        CoachLink[]        @relation("LinkCoach")
+  studentLinks      CoachLink[]        @relation("LinkStudent")
 }
 
 enum AuthTokenType {
@@ -252,6 +257,7 @@ model FitnessPrefs {
   aiWeeklyInsights     Boolean          @default(true) // retrospectiva semanal da IA (com o recurso `ai` e o consentimento)
   tourDoneAt           DateTime? // tour de boas-vindas do app visto (ou saltado)
   notifyFriendWorkouts Boolean          @default(true) // aviso quando um amigo treina
+  muteCoachReminders   Boolean          @default(false) // silenciar o «Lembrar de treinar» do coach
   badgesSeen           String[]         @default([]) // emblemas já celebrados (o pop-up mostra só os novos)
   badgesSeenAt         DateTime? // última verificação; null = ainda não (os emblemas que já tinha não dão pop-up)
   onboardedAt          DateTime?
@@ -259,18 +265,25 @@ model FitnessPrefs {
 }
 
 model FitnessProgram {
-  id          String           @id @default(cuid())
-  userId      String
-  name        String
-  description String?
-  kind        ProgramKind      @default(STRENGTH)
-  notes       String? // notas do programa (da pessoa ou geradas pela IA)
-  notesByAi   Boolean          @default(false)
-  order       Int
-  archivedAt  DateTime?
-  createdAt   DateTime         @default(now())
-  workouts    FitnessWorkout[]
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String           @id @default(cuid())
+  userId       String
+  name         String
+  description  String?
+  kind         ProgramKind      @default(STRENGTH)
+  notes        String? // notas do programa (da pessoa ou geradas pela IA)
+  notesByAi    Boolean          @default(false)
+  // Autor e dono (Módulo Coach): o dono é `userId`; `authorId` null = o próprio dono. Prescrito pelo coach:
+  // autor = coach, `ownerCanEdit` = false (o aluno usa e não edita). `coachDraft`: rascunho só visível ao coach.
+  authorId     String?
+  ownerCanEdit Boolean          @default(true)
+  coachLinkId  String?
+  coachDraft   Boolean          @default(false)
+  sentAt       DateTime? // enviado ao aluno pelo coach
+  order        Int
+  archivedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  workouts     FitnessWorkout[]
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -729,4 +742,109 @@ model Cheer {
   @@unique([fromUserId, sessionId])
   @@index([toUserId, seenAt])
   @@index([sessionId])
+}
+
+// ─── Módulo Coach ────────────────────────────────────────────────────────────────────────────────
+// Direitos: o Pro vem de uma camada única, com quatro fontes (src/lib/entitlements/pro.ts).
+enum ProGrantSource {
+  SUBSCRIPTION // assinatura mensal ou anual (estrutura; ainda sem pagamentos)
+  COACH_LINK // vínculo ativo a um coach (termina com o vínculo)
+  FOUNDER // vitalício fundador (estrutura)
+  MANUAL // liberação manual pelo admin (beta, testes)
+}
+
+model ProGrant {
+  id        String         @id @default(cuid())
+  userId    String
+  source    ProGrantSource
+  startsAt  DateTime       @default(now())
+  endsAt    DateTime? // null = sem fim
+  revokedAt DateTime?
+  linkId    String? // COACH_LINK: o vínculo
+  note      String?
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([linkId])
+}
+
+enum CoachStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum CoachCountry {
+  PT
+  BR
+}
+
+// Papel de coach na conta: existe o perfil. Só convida alunos com o estado VERIFIED.
+model CoachProfile {
+  userId       String        @id
+  country      CoachCountry?
+  bio          String?
+  status       CoachStatus   @default(PENDING)
+  rejectReason String?
+  documentUrl  String? // Blob (caminho aleatório); nunca enviado ao cliente: só por links assinados que expiram
+  documentName String?
+  documentType String?
+  submittedAt  DateTime?
+  reviewedAt   DateTime?
+  seats        Int           @default(3) // vagas de alunos (plano do coach, à mão no admin)
+  beta         Boolean       @default(false) // coach beta (módulo em beta: só coaches beta e os alunos deles)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Convite reutilizável (link e código) até o plano encher; o coach revoga.
+model CoachInvite {
+  id        String      @id @default(cuid())
+  coachId   String
+  code      String      @unique // curto, para escrever
+  token     String      @unique // longo, para o link
+  revokedAt DateTime?
+  createdAt DateTime    @default(now())
+  coach     User        @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  links     CoachLink[]
+
+  @@index([coachId])
+}
+
+enum CoachLinkStatus {
+  INVITED
+  ACTIVE
+  ENDED
+}
+
+enum LinkEndedBy {
+  COACH
+  STUDENT
+  SYSTEM
+}
+
+// Vínculo coach ↔ aluno. Um aluno tem no máximo um vínculo ACTIVE (índice parcial na migração).
+model CoachLink {
+  id             String          @id @default(cuid())
+  coachId        String
+  studentId      String
+  inviteId       String?
+  status         CoachLinkStatus @default(INVITED)
+  invitedAt      DateTime        @default(now())
+  acceptedAt     DateTime?
+  endedAt        DateTime?
+  endedBy        LinkEndedBy?
+  consentAt      DateTime?
+  consentVersion String?
+  plannedDays    Int[]           @default([]) // 0 = domingo … 6 = sábado (definidos pelo coach)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  coach          User            @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  student        User            @relation("LinkStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  invite         CoachInvite?    @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+
+  @@index([coachId, status])
+  @@index([studentId, status])
 }

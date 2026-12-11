@@ -6,7 +6,17 @@ import { setFeatureRollout } from '@/actions/admin';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 /** Estado global de uma funcionalidade: escondida, só premium, ou para todos. */
-export function FeatureRolloutRow({ featureKey, rollout, overrides }: { featureKey: string; rollout: FeatureRollout; overrides: number }) {
+export function FeatureRolloutRow({
+  featureKey,
+  rollout,
+  overrides,
+  premiumLabel = 'Premium',
+}: {
+  featureKey: string;
+  rollout: FeatureRollout;
+  overrides: number;
+  premiumLabel?: string; // o módulo coach usa «Beta» (só coaches beta e os alunos deles)
+}) {
   const [value, setValue] = useState<FeatureRollout>(rollout);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -36,7 +46,7 @@ export function FeatureRolloutRow({ featureKey, rollout, overrides }: { featureK
         }}
         options={[
           { value: 'HIDDEN', label: 'Escondida' },
-          { value: 'PREMIUM', label: 'Premium' },
+          { value: 'PREMIUM', label: premiumLabel },
           { value: 'ALL', label: 'Todos' },
         ]}
       />

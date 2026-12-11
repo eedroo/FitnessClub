@@ -7,7 +7,7 @@ import { completeTour } from '@/actions/fitness';
 import { Button } from '@/components/ui/Button';
 
 /** Passos do tour: o que acender (`data-tour`) e o texto (`tour.steps.<key>`). Sem alvo: cartão ao centro. */
-const STEPS: { key: string; target: string | null }[] = [
+const ALL_STEPS: { key: string; target: string | null }[] = [
   { key: 'hello', target: null },
   { key: 'workouts', target: 'nav:/' },
   { key: 'ai', target: 'new-program' },
@@ -26,7 +26,9 @@ type Box = { top: number; left: number; width: number; height: number };
  * Tour de boas-vindas do app, uma vez por conta (em Treinos, depois das boas-vindas): acende cada separador e o
  * programa feito pela IA, com uma explicação curta. "Saltar" ou o fim marcam-no como visto.
  */
-export function AppTour() {
+export function AppTour({ ai = true }: { ai?: boolean }) {
+  // Sem IA de utilizador (interruptor «ai» em Escondida), o passo da IA sai do tour.
+  const STEPS = ai ? ALL_STEPS : ALL_STEPS.filter((s) => s.key !== 'ai');
   const t = useTranslations('tour');
   const pathname = usePathname();
   const [step, setStep] = useState(0);

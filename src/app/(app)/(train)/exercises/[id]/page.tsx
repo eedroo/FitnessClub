@@ -37,7 +37,7 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
     getExerciseHistory(userId, id),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
     db.fitnessWorkout.findMany({
-      where: { userId, archivedAt: null, program: { archivedAt: null } },
+      where: { userId, archivedAt: null, program: { archivedAt: null, coachDraft: false, ownerCanEdit: true } },
       orderBy: [{ program: { order: 'asc' } }, { order: 'asc' }],
       select: { id: true, name: true, program: { select: { name: true } } },
     }),

@@ -18,7 +18,7 @@ interface ProgramFormProps {
   program?: { id: string; name: string; description: string | null; kind: Kind };
   templates?: { id: string; name: string; description: string }[];
   /** "Com IA" no novo programa: `available` = recurso `ai` e chave; sem o recurso mostra o selo Premium. */
-  ai?: { feature: boolean; available: boolean; premiumRequested?: boolean };
+  ai?: { feature: boolean; available: boolean; premiumRequested?: boolean; offered?: boolean };
 }
 
 /** Novo programa (do zero ou a partir de um modelo) ou edição de um programa. */
@@ -69,7 +69,7 @@ export function ProgramForm({ program, templates = [], ai }: ProgramFormProps) {
 
   return (
     <section className="mg-program-form" aria-label={program ? t('edit') : t('new')}>
-      {!program && ai && (
+      {!program && ai && ai.offered !== false && (
         <div className="mg-program-form__ai">
           {ai.available ? (
             <Link href="/ai/new" className="mg-program-form__ai-link">

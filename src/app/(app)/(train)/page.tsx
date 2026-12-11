@@ -73,7 +73,7 @@ export default async function BodyHome() {
         )}
         <h2 className="mg-body-section-title">{t('home.programs')}</h2>
         <ProgramList programs={programs} />
-        <ProgramForm templates={templates} ai={{ feature: ai.feature, available: ai.feature && ai.configured, premiumRequested }} />
+        <ProgramForm templates={templates} ai={{ feature: ai.feature, available: ai.feature && ai.configured, premiumRequested, offered: ai.offered }} />
         <Link href="/exercises?tab=mine" className="mg-program-row">
           <span className="mg-program-row__text">
             <span className="mg-program-row__name">{t('home.myExercises', { n: custom })}</span>

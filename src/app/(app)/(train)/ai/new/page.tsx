@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
@@ -23,6 +24,8 @@ export default async function AiNewProgramPage() {
     getAiAccess(userId),
     getTrainingProfile(userId),
   ]);
+  // IA de utilizador desligada (Módulo Coach): a página deixa de existir.
+  if (!access.offered) notFound();
   return (
     <>
       <BodyHeader title={t('wizard.title')} backHref="/" backLabel={tf('nav.workouts')} />

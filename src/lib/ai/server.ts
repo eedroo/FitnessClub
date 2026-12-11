@@ -32,11 +32,12 @@ export interface AiAccess {
   feature: boolean; // recurso `ai` (premium)
   consent: boolean; // consentimento para enviar dados de treino à IA
   configured: boolean; // há chave do Gemini
+  offered: boolean; // IA de utilizador visível (o interruptor «ai» do admin não está em Escondida)
 }
 
 export async function getAiAccess(userId: string): Promise<AiAccess> {
   const [ent, user] = await Promise.all([getEntitlements(userId), db.user.findUnique({ where: { id: userId }, select: { aiConsentAt: true } })]);
-  return { feature: ent.features.ai, consent: !!user?.aiConsentAt, configured: hasAi() };
+  return { feature: ent.features.ai, consent: !!user?.aiConsentAt, configured: hasAi(), offered: ent.offered.ai };
 }
 
 /** Pedidos que falharam ou ficaram presos não contam (a pessoa não recebeu nada); os admins (ADMIN_EMAILS) não têm limite, para testar. */

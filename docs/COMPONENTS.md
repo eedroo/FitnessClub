@@ -171,7 +171,8 @@ Só para os emails em `ADMIN_EMAILS` (`requireAdmin()` em `lib/admin.ts`; os out
 | `UserTable` | server | `admin.css` | `mg-admin-table` | email, nome, criado, última actividade, plano (origem, fim), boas-vindas; link para a ficha |
 | `UserPlanForm` | client | `admin.css` | `mg-admin-form` | plano FREE/PREMIUM, origem MANUAL/GIFT, data de fim opcional → `setUserPlan` |
 | `FeatureOverrideRow` | client | `admin.css` | `mg-admin-row` | por funcionalidade: seguir regra · forçar ligado · forçar desligado → `setFeatureOverride` |
-| `FeatureRolloutRow` | client | `admin.css` | `mg-admin-row` | interruptor do premium (`pro`): HIDDEN · PREMIUM · ALL, nº de excepções → `setFeatureRollout` |
+| `FeatureRolloutRow` | client | `admin.css` | `mg-admin-row` | interruptor de uma funcionalidade: HIDDEN · PREMIUM · ALL, nº de excepções → `setFeatureRollout`; `premiumLabel="Beta"` no módulo coach |
+| `AdminConfigForm` | client | `admin.css` | `mg-admin-config__input` | configuração do app em JSON (só o que muda; o resto são os valores por omissão de `lib/config`) → `saveAppConfig` |
 
 ### Premium — F12 (`src/components/premium/`)
 
@@ -368,3 +369,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 
 - **CheerSend** (client) — `/cheer/[sessão]`, aberto pelo aviso «Fulana treinou»: envia os parabéns ao abrir (uma vez por treino) e mostra confetes, o avatar do amigo e o XP que ele ganhou; botões «Fechar» (vai para o Feed) e «Ver perfil» — sem levar a treinar (quem vê no trabalho só quer fechar). Classes `mg-celebrate` + `mg-cheer__*` (`celebrate.css`).
 - **CheerCelebration** (client, layout) — pop-up dos parabéns recebidos (quem mandou, quantos, XP), com confetes; uma vez, fechar marca como vistos.
+
+### Módulo Coach (beta) — `src/components/coach/`, lógica em `src/lib/coach/`, configuração em `src/lib/config/`
+- Regras de acesso puras em `lib/coach/permissions.ts` (coach lê só com vínculo ativo e consentimento; chat só coach↔aluno; programa prescrito só de leitura para o aluno; convites bloqueados se pendente, recusado ou plano cheio; visibilidade escondido/beta/todos; IA só chega ao aluno aprovada). As actions de programas passam por `lib/coach/programs.ts` (`editableProgram`, `editableWorkout`, `editableItem`).

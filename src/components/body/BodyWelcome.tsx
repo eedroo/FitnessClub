@@ -36,12 +36,14 @@ export function BodyWelcome({
   initialPublic,
   hasConsent,
   aiAvailable,
+  aiOffered = true,
   premiumRequested,
 }: {
   initialRest: number;
   /** Já deu o consentimento de dados de saúde (preciso para guardar o peso). */
   hasConsent: boolean;
   aiAvailable: boolean;
+  aiOffered?: boolean; // IA de utilizador visível (bloqueada com pedido de Premium); desligada = nem aparece
   /** Já pediu o Premium (sem o recurso `ai`, a IA aparece com o botão para o pedir). */
   premiumRequested: boolean;
   /** O perfil público (toda a conta é um perfil): @ sugerido e nome. */
@@ -214,7 +216,7 @@ export function BodyWelcome({
                 <span>{t('aiStartText')}</span>
               </button>
             )}
-            {!aiAvailable && (
+            {!aiAvailable && aiOffered && (
               <div className="mg-body-welcome__option mg-body-welcome__option--ai mg-body-welcome__option--locked">
                 <strong>{t('aiStart')}</strong>
                 <span>{t('aiStartText')}</span>

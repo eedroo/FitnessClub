@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -29,6 +30,8 @@ export default async function InsightsPage() {
       select: { id: true, weekStart: true, status: true, result: true, readAt: true },
     }),
   ]);
+  // IA de utilizador desligada: fica só o histórico (quem já tinha retrospectivas não as perde).
+  if (!access.offered && list.length === 0) notFound();
   const lastWeek = lastFinishedWeekStart(todayInTz(user?.timezone ?? 'Europe/Lisbon'));
   const hasLast = list.some((r) => r.weekStart && r.weekStart.getTime() === toDbDate(lastWeek).getTime());
 
@@ -36,7 +39,7 @@ export default async function InsightsPage() {
     <>
       <BodyHeader title={t('title')} backHref="/" backLabel={tf('nav.workouts')} />
       <div className="mg-body-shell__main">
-        <p className="mg-ai-program__desc">{access.feature ? t('intro') : t('premium')}</p>
+        {access.offered && <p className="mg-ai-program__desc">{access.feature ? t('intro') : t('premium')}</p>}
         {access.feature && access.configured && !hasLast && <InsightButton consent={access.consent} />}
         {list.length > 0 ? (
           <ul className="mg-program-list">

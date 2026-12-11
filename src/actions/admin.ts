@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin';
 import { FEATURE_KEYS } from '@/lib/entitlements/features';
+import { COACH_FLAG } from '@/lib/coach/flag';
+import { CONFIG_KEY } from '@/lib/config/server';
 import { generateJson } from '@/lib/ai/gemini';
 import { pushToUser } from '@/lib/notifications/send';
 import { premiumActiveNotification } from '@/lib/notifications/content';
@@ -36,6 +38,15 @@ export async function setUserPlan(
   if (!p.success) return { ok: false, error: 'Dados inválidos.' };
   const current = await db.user.findUnique({ where: { id: p.data.userId }, select: { plan: true, premiumRequestedAt: true, locale: true } });
   if (!current) return { ok: false, error: 'Utilizador não encontrado.' };
+  // Camada de direitos: a «liberação manual» é a fonte; `User.plan` fica como espelho para as listas do admin.
+  const now = new Date();
+  const endsAt = p.data.plan === 'PREMIUM' && p.data.expiresAt ? new Date(`${p.data.expiresAt}T23:59:59Z`) : null;
+  await db.$transaction([
+    db.proGrant.updateMany({ where: { userId: p.data.userId, source: 'MANUAL', revokedAt: null }, data: { revokedAt: now } }),
+    ...(p.data.plan === 'PREMIUM'
+      ? [db.proGrant.create({ data: { userId: p.data.userId, source: 'MANUAL', endsAt, note: p.data.source === 'GIFT' ? 'Oferta' : 'Liberação manual' } })]
+      : []),
+  ]);
   await db.user.update({
     where: { id: p.data.userId },
     data:
@@ -89,7 +100,7 @@ export async function setFeatureOverride(id: string, key: string, enabled: boole
 /** Estado global de uma funcionalidade (efeito imediato, sem novo deploy). */
 export async function setFeatureRollout(key: string, rollout: 'HIDDEN' | 'PREMIUM' | 'ALL'): Promise<AdminResult> {
   await requireAdmin();
-  const p = z.object({ key: featureKey, rollout: z.enum(['HIDDEN', 'PREMIUM', 'ALL']) }).safeParse({ key, rollout });
+  const p = z.object({ key: z.union([featureKey, z.literal(COACH_FLAG)]), rollout: z.enum(['HIDDEN', 'PREMIUM', 'ALL']) }).safeParse({ key, rollout });
   if (!p.success) return { ok: false, error: 'Dados inválidos.' };
   await db.featureFlag.upsert({ where: { key: p.data.key }, create: p.data, update: { rollout: p.data.rollout } });
   revalidatePath('/admin/features');
@@ -215,3 +226,19 @@ export async function aiUserAction(id: string, action: 'reset' | 'retry'): Promi
   return r.ok ? { ok: true, message: 'Pedido enviado. Quando ficar pronto, ela recebe o aviso e vê-o em Treinos.' } : r;
 }
 
+
+/** Configuração do app (limites e valores do Módulo Coach): guarda só JSON válido; chaves desconhecidas são ignoradas na leitura. */
+export async function saveAppConfig(json: string): Promise<AdminResult> {
+  await requireAdmin();
+  if (json.length > 20_000) return { ok: false, error: 'Texto demasiado longo.' };
+  let value: unknown;
+  try {
+    value = JSON.parse(json || '{}');
+  } catch {
+    return { ok: false, error: 'JSON inválido.' };
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return { ok: false, error: 'Tem de ser um objecto JSON.' };
+  await db.appSetting.upsert({ where: { key: CONFIG_KEY }, create: { key: CONFIG_KEY, value: value as object }, update: { value: value as object } });
+  revalidatePath('/admin/features');
+  return { ok: true };
+}

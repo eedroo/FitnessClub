@@ -5,6 +5,7 @@ import type { ExerciseMeasure, ProgramKind } from '@prisma/client';
 import { z } from 'zod';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
+import { editableItem, editableProgram, editableWorkout } from '@/lib/coach/programs';
 import { toDbDate, todayInTz } from '@/lib/dates';
 import { getEntitlements, requireFeature } from '@/lib/entitlements/server';
 import { translatorFor } from '@/i18n/translator';
@@ -159,8 +160,8 @@ export async function updateProgram(programId: string, input: z.input<typeof pro
   if (!uid) return fail('common.errors.unauthorized');
   const p = programSchema.safeParse(input);
   if (!id.safeParse(programId).success || !p.success) return fail('fitness.errors.name');
-  const { count } = await db.fitnessProgram.updateMany({ where: { id: programId, userId: uid }, data: p.data });
-  if (!count) return fail();
+  if (!(await editableProgram(uid, programId))) return fail();
+  await db.fitnessProgram.update({ where: { id: programId }, data: p.data });
   refresh();
   return ok();
 }
@@ -202,10 +203,11 @@ export async function createWorkout(programId: string, input: z.input<typeof wor
   if (!uid) return fail('common.errors.unauthorized');
   const p = workoutSchema.safeParse(input);
   if (!id.safeParse(programId).success || !p.success) return fail('fitness.errors.name');
-  const program = await db.fitnessProgram.findFirst({ where: { id: programId, userId: uid, archivedAt: null }, select: { id: true } });
+  const program = await editableProgram(uid, programId);
   if (!program) return fail();
   const order = await nextOrder('workout', { programId });
-  const w = await db.fitnessWorkout.create({ data: { programId, userId: uid, name: p.data.name, notes: p.data.notes, order }, select: { id: true } });
+  // O treino pertence ao dono do programa (o aluno, quando quem edita é o coach).
+  const w = await db.fitnessWorkout.create({ data: { programId, userId: program.ownerId, name: p.data.name, notes: p.data.notes, order }, select: { id: true } });
   refresh();
   return { ok: true, data: { id: w.id } };
 }
@@ -215,8 +217,8 @@ export async function updateWorkout(workoutId: string, input: z.input<typeof wor
   if (!uid) return fail('common.errors.unauthorized');
   const p = workoutSchema.safeParse(input);
   if (!id.safeParse(workoutId).success || !p.success) return fail('fitness.errors.name');
-  const { count } = await db.fitnessWorkout.updateMany({ where: { id: workoutId, userId: uid }, data: p.data });
-  if (!count) return fail();
+  if (!(await editableWorkout(uid, workoutId))) return fail();
+  await db.fitnessWorkout.update({ where: { id: workoutId }, data: p.data });
   refresh();
   return ok();
 }
@@ -225,7 +227,8 @@ export async function archiveWorkout(workoutId: string): Promise<FitnessResult> 
   const uid = await userId();
   if (!uid) return fail('common.errors.unauthorized');
   if (!id.safeParse(workoutId).success) return fail();
-  await db.fitnessWorkout.updateMany({ where: { id: workoutId, userId: uid }, data: { archivedAt: new Date() } });
+  if (!(await editableWorkout(uid, workoutId))) return fail();
+  await db.fitnessWorkout.update({ where: { id: workoutId }, data: { archivedAt: new Date() } });
   refresh();
   return ok();
 }
@@ -234,7 +237,8 @@ export async function reorderWorkouts(programId: string, order: string[]): Promi
   const uid = await userId();
   if (!uid) return fail('common.errors.unauthorized');
   if (!id.safeParse(programId).success || !ids.safeParse(order).success) return fail();
-  await db.$transaction(order.map((wid, i) => db.fitnessWorkout.updateMany({ where: { id: wid, programId, userId: uid }, data: { order: i } })));
+  if (!(await editableProgram(uid, programId))) return fail();
+  await db.$transaction(order.map((wid, i) => db.fitnessWorkout.updateMany({ where: { id: wid, programId }, data: { order: i } })));
   refresh();
   return ok();
 }
@@ -242,7 +246,8 @@ export async function reorderWorkouts(programId: string, order: string[]): Promi
 // ─── Itens do treino ──────────────────────────────────────────────────────────────────────────────
 
 async function ownWorkout(uid: string, workoutId: string) {
-  return db.fitnessWorkout.findFirst({ where: { id: workoutId, userId: uid }, select: { id: true, program: { select: { kind: true } } } });
+  const w = await editableWorkout(uid, workoutId);
+  return w ? { id: w.workoutId, ownerId: w.ownerId, program: { kind: w.kind as ProgramKind } } : null;
 }
 
 /** Alvo por defeito ao acrescentar: 3 × 8–12 (ou 3 × 30 s nos exercícios de tempo). */
@@ -258,7 +263,7 @@ export async function addWorkoutItems(workoutId: string, exerciseIds: string[]):
   const w = await ownWorkout(uid, workoutId);
   if (!w) return fail();
   const exercises = await db.exercise.findMany({
-    where: { id: { in: exerciseIds }, archivedAt: null, OR: [{ source: 'LIBRARY' }, { ownerId: uid }] },
+    where: { id: { in: exerciseIds }, archivedAt: null, OR: [{ source: 'LIBRARY' }, { ownerId: w.ownerId }] },
     select: { id: true, measure: true },
   });
   const byId = new Map(exercises.map((e) => [e.id, e]));
@@ -291,8 +296,8 @@ export async function updateWorkoutItem(itemId: string, patch: z.input<typeof it
   if (data.targetRepsMin != null && data.targetRepsMax != null && (data.targetRepsMax as number) < (data.targetRepsMin as number)) {
     data.targetRepsMax = data.targetRepsMin;
   }
-  const { count } = await db.workoutItem.updateMany({ where: { id: itemId, workout: { userId: uid } }, data });
-  if (!count) return fail();
+  if (!(await editableItem(uid, itemId))) return fail();
+  await db.workoutItem.update({ where: { id: itemId }, data });
   refresh();
   return ok();
 }
@@ -301,7 +306,8 @@ export async function removeWorkoutItem(itemId: string): Promise<FitnessResult> 
   const uid = await userId();
   if (!uid) return fail('common.errors.unauthorized');
   if (!id.safeParse(itemId).success) return fail();
-  await db.workoutItem.deleteMany({ where: { id: itemId, workout: { userId: uid } } });
+  if (!(await editableItem(uid, itemId))) return fail();
+  await db.workoutItem.delete({ where: { id: itemId } });
   refresh();
   return ok();
 }
@@ -310,7 +316,8 @@ export async function reorderWorkoutItems(workoutId: string, order: string[]): P
   const uid = await userId();
   if (!uid) return fail('common.errors.unauthorized');
   if (!id.safeParse(workoutId).success || !ids.safeParse(order).success) return fail();
-  await db.$transaction(order.map((iid, i) => db.workoutItem.updateMany({ where: { id: iid, workoutId, workout: { userId: uid } }, data: { order: i } })));
+  if (!(await editableWorkout(uid, workoutId))) return fail();
+  await db.$transaction(order.map((iid, i) => db.workoutItem.updateMany({ where: { id: iid, workoutId }, data: { order: i } })));
   refresh();
   return ok();
 }
@@ -383,7 +390,8 @@ export async function startSession(workoutId: string | null): Promise<FitnessRes
   if (workoutId !== null && !id.safeParse(workoutId).success) return fail();
   const active = await db.fitnessSession.findFirst({ where: { userId: uid, endedAt: null }, select: { id: true } });
   if (active) return { ok: true, data: { id: active.id, existing: true } };
-  if (workoutId && !(await ownWorkout(uid, workoutId))) return fail();
+  // Treinar é do dono (também nos programas prescritos, que não edita); rascunhos do coach não.
+  if (workoutId && !(await db.fitnessWorkout.findFirst({ where: { id: workoutId, userId: uid, program: { coachDraft: false } }, select: { id: true } }))) return fail();
   const user = await db.user.findUnique({ where: { id: uid }, select: { timezone: true } });
   const now = new Date();
   const s = await db.fitnessSession.create({
@@ -541,11 +549,11 @@ export async function saveNotes(input: z.input<typeof notesSchema>): Promise<Fit
   if (!p.success) return fail('fitness.errors.notes');
   const { kind, targetId, text } = p.data;
   if (kind === 'program') {
-    const { count } = await db.fitnessProgram.updateMany({ where: { id: targetId, userId: uid }, data: { notes: text || null, notesByAi: false } });
-    if (!count) return fail();
+    if (!(await editableProgram(uid, targetId))) return fail();
+    await db.fitnessProgram.update({ where: { id: targetId }, data: { notes: text || null, notesByAi: false } });
   } else if (kind === 'workout') {
-    const { count } = await db.fitnessWorkout.updateMany({ where: { id: targetId, userId: uid }, data: { notes: text || null, notesByAi: false } });
-    if (!count) return fail();
+    if (!(await editableWorkout(uid, targetId))) return fail();
+    await db.fitnessWorkout.update({ where: { id: targetId }, data: { notes: text || null, notesByAi: false } });
   } else {
     if (!(await usableExercise(uid, targetId))) return fail();
     if (!text) await db.exerciseNote.deleteMany({ where: { userId: uid, exerciseId: targetId } });
@@ -568,7 +576,8 @@ export async function replaceWorkoutItem(itemId: string, exerciseId: string): Pr
   const uid = await userId();
   if (!uid) return fail('common.errors.unauthorized');
   if (!id.safeParse(itemId).success || !id.safeParse(exerciseId).success) return fail();
-  const item = await db.workoutItem.findFirst({ where: { id: itemId, workout: { userId: uid } }, select: { id: true, exerciseId: true } });
+  const editable = await editableItem(uid, itemId);
+  const item = editable ? { id: editable.itemId, exerciseId: editable.exerciseId } : null;
   const target = await usableExercise(uid, exerciseId);
   if (!item || !target || target.archivedAt) return fail();
   if (item.exerciseId === exerciseId) return ok();

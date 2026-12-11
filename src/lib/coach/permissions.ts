@@ -1,0 +1,98 @@
+import type { CoachLinkStatus, CoachStatus, FeatureRollout } from '@prisma/client';
+
+/**
+ * Regras de acesso do Módulo Coach, num só sítio e puras (testadas em permissions.test.ts).
+ * As páginas e actions carregam os dados e perguntam aqui; nenhuma decide sozinha.
+ */
+export interface LinkFacts {
+  coachId: string;
+  studentId: string;
+  status: CoachLinkStatus;
+  consentAt: Date | null;
+}
+
+/** Vínculo que dá acesso: ACTIVE e com consentimento registado. */
+export function linkGrantsAccess(link: LinkFacts | null | undefined): link is LinkFacts {
+  return !!link && link.status === 'ACTIVE' && link.consentAt !== null;
+}
+
+/** O coach lê os dados deste aluno? Só com vínculo ativo entre os dois e consentimento. */
+export function canCoachRead(viewerId: string, studentId: string, link: LinkFacts | null | undefined): boolean {
+  return linkGrantsAccess(link) && link.coachId === viewerId && link.studentId === studentId && viewerId !== studentId;
+}
+
+/** Peso e meta só com o consentimento de dados de saúde do aluno. */
+export function canCoachSeeWeight(viewerId: string, studentId: string, link: LinkFacts | null | undefined, studentHealthConsent: boolean): boolean {
+  return canCoachRead(viewerId, studentId, link) && studentHealthConsent;
+}
+
+/** Chat 1:1: só entre coach e aluno com vínculo ativo (nunca entre duas pessoas comuns). */
+export function canChat(a: string, b: string, link: LinkFacts | null | undefined): boolean {
+  if (a === b || !linkGrantsAccess(link)) return false;
+  return (link.coachId === a && link.studentId === b) || (link.coachId === b && link.studentId === a);
+}
+
+/** Arquivo do chat: depois de terminar, os dois leem mas ninguém escreve. */
+export function canReadChatArchive(viewerId: string, link: LinkFacts | null | undefined): boolean {
+  return !!link && link.status !== 'INVITED' && link.consentAt !== null && (link.coachId === viewerId || link.studentId === viewerId);
+}
+
+export type InviteBlock = 'not_coach' | 'pending' | 'rejected' | 'full' | 'module_off';
+
+/** Pode convidar alunos? Só verificado, com o módulo visível e com vagas livres. */
+export function inviteBlock(
+  profile: { status: CoachStatus; seats: number } | null,
+  activeStudents: number,
+  moduleVisible: boolean,
+): InviteBlock | null {
+  if (!profile) return 'not_coach';
+  if (!moduleVisible) return 'module_off';
+  if (profile.status === 'PENDING') return 'pending';
+  if (profile.status === 'REJECTED') return 'rejected';
+  if (activeStudents >= profile.seats) return 'full';
+  return null;
+}
+
+/** Visibilidade do módulo: escondido (HIDDEN), beta (PREMIUM: só coaches beta e os alunos deles) ou todos (ALL). */
+export function coachModuleVisible(rollout: FeatureRollout, who: { isBetaCoach: boolean; hasBetaCoach: boolean }): boolean {
+  if (rollout === 'ALL') return true;
+  if (rollout === 'PREMIUM') return who.isBetaCoach || who.hasBetaCoach;
+  return false;
+}
+
+export interface ProgramFacts {
+  userId: string; // dono
+  authorId: string | null; // null = o próprio dono
+  ownerCanEdit: boolean;
+  coachDraft: boolean;
+  coachLinkId: string | null;
+}
+
+export const programAuthor = (p: ProgramFacts): string => p.authorId ?? p.userId;
+
+/** Ver o programa: o dono (exceto rascunhos do coach) ou o coach autor com o vínculo ativo. */
+export function canViewProgram(viewerId: string, p: ProgramFacts, link: (LinkFacts & { id: string }) | null | undefined): boolean {
+  if (p.userId === viewerId) return !p.coachDraft;
+  return isCoachOfProgram(viewerId, p, link);
+}
+
+/** Editar: o dono se puder editar (não prescrito e não rascunho); o coach autor enquanto o vínculo estiver ativo. */
+export function canEditProgram(viewerId: string, p: ProgramFacts, link: (LinkFacts & { id: string }) | null | undefined): boolean {
+  if (p.userId === viewerId) return p.ownerCanEdit && !p.coachDraft;
+  return isCoachOfProgram(viewerId, p, link);
+}
+
+function isCoachOfProgram(viewerId: string, p: ProgramFacts, link: (LinkFacts & { id: string }) | null | undefined): boolean {
+  return (
+    !!p.coachLinkId &&
+    programAuthor(p) === viewerId &&
+    !!link &&
+    link.id === p.coachLinkId &&
+    canCoachRead(viewerId, p.userId, link)
+  );
+}
+
+/** Conteúdo gerado pela IA só chega ao aluno depois de o coach aprovar. */
+export function aiVisibleToStudent(item: { approvedAt: Date | null; discardedAt?: Date | null }): boolean {
+  return item.approvedAt !== null && !item.discardedAt;
+}

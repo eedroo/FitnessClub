@@ -89,7 +89,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <OfflineBanner />
         <PendingSync />
         {weighIn && <WeighInPrompt {...weighIn} />}
-        {showTour && <AppTour />}
+        {showTour && <AppTour ai={entitlements.offered.ai} />}
         {celebrate.length > 0 && <BadgeCelebration key={celebrate.map((b) => b.id).join()} badges={celebrate} />}
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         {cheers && <CheerCelebration key={cheers.key} cheers={cheers} />}

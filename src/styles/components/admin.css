@@ -289,3 +289,11 @@
   padding-block: var(--space-3);
   border-top: 1px solid var(--separator);
 }
+
+/* Configuração do app (JSON) */
+.mg-admin-config__input {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  min-height: 16rem;
+  resize: vertical;
+}

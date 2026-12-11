@@ -170,8 +170,12 @@ export default async function SettingsPage() {
             <div className="mg-form">
               <WellbeingConsentCard consentedOn={consentedOn} />
               <hr className="mg-form__divider" />
-              <AiSettingsCard consentedOn={aiConsentedOn} feature={entitlements.features.ai} weekly={user.fitnessPrefs?.aiWeeklyInsights ?? true} />
-              <hr className="mg-form__divider" />
+              {entitlements.offered.ai && (
+                <>
+                  <AiSettingsCard consentedOn={aiConsentedOn} feature={entitlements.features.ai} weekly={user.fitnessPrefs?.aiWeeklyInsights ?? true} />
+                  <hr className="mg-form__divider" />
+                </>
+              )}
               <div className="mg-form">
                 <h3 className="mg-form__title">{ta('export.title')}</h3>
                 <p className="mg-form__status">{ta('export.text')}</p>

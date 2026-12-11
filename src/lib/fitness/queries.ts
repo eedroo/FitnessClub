@@ -79,7 +79,7 @@ export async function usableExercise(userId: string, id: string): Promise<Exerci
 
 export async function listPrograms(userId: string) {
   const rows = await db.fitnessProgram.findMany({
-    where: { userId, archivedAt: null },
+    where: { userId, archivedAt: null, coachDraft: false },
     orderBy: { order: 'asc' },
     select: { id: true, name: true, description: true, kind: true, _count: { select: { workouts: { where: { archivedAt: null } } } } },
   });
@@ -88,9 +88,9 @@ export async function listPrograms(userId: string) {
 
 export async function getProgram(userId: string, id: string) {
   const p = await db.fitnessProgram.findFirst({
-    where: { id, userId, archivedAt: null },
+    where: { id, userId, archivedAt: null, coachDraft: false },
     select: {
-      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true,
+      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true,
       workouts: {
         where: { archivedAt: null },
         orderBy: { order: 'asc' },
@@ -116,9 +116,9 @@ async function lastDoneDates(userId: string, exerciseIds: string[]): Promise<Map
 export async function getWorkout(userId: string, id: string, locale: AppLocale) {
   const [w, prefs] = await Promise.all([
     db.fitnessWorkout.findFirst({
-      where: { id, userId, archivedAt: null, program: { archivedAt: null } },
+      where: { id, userId, archivedAt: null, program: { archivedAt: null, coachDraft: false } },
       select: {
-        id: true, name: true, notes: true, notesByAi: true, programId: true, program: { select: { name: true, kind: true } },
+        id: true, name: true, notes: true, notesByAi: true, programId: true, program: { select: { name: true, kind: true, ownerCanEdit: true } },
         items: { orderBy: { order: 'asc' }, include: { exercise: { select: { ...EXERCISE_VIEW, defaultRestSec: true } } } },
       },
     }),
@@ -137,6 +137,7 @@ export async function getWorkout(userId: string, id: string, locale: AppLocale) 
     notesByAi: w.notesByAi,
     programId: w.programId,
     programName: w.program.name,
+    readOnly: !w.program.ownerCanEdit, // prescrito pelo coach: o aluno usa, não edita
     items: w.items.map((i) => ({
       id: i.id,
       exercise: toExerciseView(i.exercise, locale),

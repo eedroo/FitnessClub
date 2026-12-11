@@ -18,7 +18,15 @@ export async function getAdminMetrics(now = new Date()): Promise<AdminMetrics> {
     db.user.count({ where: { isBot: false } }),
     db.user.count({ where: { isBot: false, createdAt: { gte: since(7) } } }),
     db.user.count({ where: { isBot: false, createdAt: { gte: since(30) } } }),
-    db.user.count({ where: { plan: 'PREMIUM', OR: [{ planExpiresAt: null }, { planExpiresAt: { gt: now } }] } }),
+    // Pro por qualquer fonte: liberação/assinatura/fundador em vigor ou vínculo ativo a um coach.
+    db.user.count({
+      where: {
+        OR: [
+          { proGrants: { some: { revokedAt: null, startsAt: { lte: now }, OR: [{ endsAt: null }, { endsAt: { gt: now } }] } } },
+          { studentLinks: { some: { status: 'ACTIVE', consentAt: { not: null } } } },
+        ],
+      },
+    }),
     db.userActiveDay.findMany({ where: { day: { gte: toDbDate(addDays(today, -29)) } }, select: { userId: true, day: true } }),
   ]);
   const rows: ActiveRow[] = activeRows.map((r) => ({ userId: r.userId, day: fromDbDate(r.day) }));

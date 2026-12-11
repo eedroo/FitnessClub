@@ -203,6 +203,7 @@
   --font-ui: var(--font-system);
   --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-symbol: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols', var(--font-ui);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-2xs: 0.6875rem; /* caption2 11 */
   --text-xs: 0.75rem; /* caption1 12 */
   --text-footnote: 0.8125rem; /* footnote 13 */
