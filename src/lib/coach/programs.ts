@@ -58,3 +58,9 @@ export async function editableItem(uid: string, itemId: string): Promise<(Progra
   const a = await editableProgram(uid, it.workout.programId);
   return a ? { ...a, itemId: it.id, exerciseId: it.exerciseId, workoutId: it.workout.id } : null;
 }
+
+/** Acesso pelo treino (para a página do treino). */
+export async function workoutAccess(uid: string, workoutId: string): Promise<ProgramAccess | null> {
+  const w = await db.fitnessWorkout.findUnique({ where: { id: workoutId }, select: { programId: true } });
+  return w ? programAccess(uid, w.programId) : null;
+}

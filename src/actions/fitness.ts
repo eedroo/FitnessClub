@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { editableItem, editableProgram, editableWorkout } from '@/lib/coach/programs';
+import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { toDbDate, todayInTz } from '@/lib/dates';
 import { getEntitlements, requireFeature } from '@/lib/entitlements/server';
 import { translatorFor } from '@/i18n/translator';
@@ -67,49 +68,6 @@ export async function updateFitnessPrefs(patch: z.input<typeof prefsSchema>): Pr
   return ok();
 }
 
-/** Cria um programa (com treinos e itens) a partir de um modelo, com os nomes na língua da pessoa. */
-async function copyTemplateFor(uid: string, templateId: string): Promise<string | null> {
-  const tpl = findTemplate(templateId);
-  if (!tpl) return null;
-  const user = await db.user.findUnique({ where: { id: uid }, select: { locale: true } });
-  const t = translatorFor(user?.locale ?? 'PT_PT');
-  const existing = await db.exercise.findMany({ where: { id: { in: tpl.workouts.flatMap((w) => w.items.map((i) => i.exerciseId)) } }, select: { id: true } });
-  const known = new Set(existing.map((e) => e.id));
-  const order = await nextOrder('program', { userId: uid });
-  const program = await db.fitnessProgram.create({
-    data: {
-      userId: uid,
-      name: t(`fitness.templates.${tpl.id}.name`),
-      description: t(`fitness.templates.${tpl.id}.description`),
-      kind: tpl.kind,
-      notes: tpl.notes ? t(`fitness.templates.${tpl.id}.notes`) : null,
-      order,
-      workouts: {
-        create: tpl.workouts.map((w, wi) => ({
-          userId: uid,
-          name: t(`fitness.templates.${tpl.id}.workouts.${w.key}`),
-          notes: tpl.notes ? t(`fitness.templates.${tpl.id}.workoutNotes.${w.key}`) : null,
-          order: wi,
-          items: {
-            create: w.items
-              .filter((i) => known.has(i.exerciseId))
-              .map((i, ii) => ({
-                exerciseId: i.exerciseId,
-                order: ii,
-                targetSets: i.sets,
-                targetRepsMin: i.repsMin ?? null,
-                targetRepsMax: i.repsMax ?? null,
-                targetSec: i.sec ?? null,
-                restSec: i.restSec ?? null,
-              })),
-          },
-        })),
-      },
-    },
-    select: { id: true },
-  });
-  return program.id;
-}
 
 const onboardingSchema = z.object({
   defaultRestSec: z.number().int().min(10).max(900),
@@ -578,15 +536,17 @@ export async function replaceWorkoutItem(itemId: string, exerciseId: string): Pr
   if (!id.safeParse(itemId).success || !id.safeParse(exerciseId).success) return fail();
   const editable = await editableItem(uid, itemId);
   const item = editable ? { id: editable.itemId, exerciseId: editable.exerciseId } : null;
-  const target = await usableExercise(uid, exerciseId);
+  // O dono do programa (o aluno, quando é o coach a editar) é quem tem os exercícios e as notas.
+  const owner = editable?.ownerId ?? uid;
+  const target = await usableExercise(owner, exerciseId);
   if (!item || !target || target.archivedAt) return fail();
   if (item.exerciseId === exerciseId) return ok();
   await db.workoutItem.update({ where: { id: item.id }, data: { exerciseId } });
   const [oldNote, newNote] = await Promise.all([
-    db.exerciseNote.findUnique({ where: { userId_exerciseId: { userId: uid, exerciseId: item.exerciseId } } }),
-    db.exerciseNote.findUnique({ where: { userId_exerciseId: { userId: uid, exerciseId } } }),
+    db.exerciseNote.findUnique({ where: { userId_exerciseId: { userId: owner, exerciseId: item.exerciseId } } }),
+    db.exerciseNote.findUnique({ where: { userId_exerciseId: { userId: owner, exerciseId } } }),
   ]);
-  if (oldNote && !newNote) await db.exerciseNote.create({ data: { userId: uid, exerciseId, text: oldNote.text, byAi: oldNote.byAi } });
+  if (oldNote && !newNote) await db.exerciseNote.create({ data: { userId: owner, exerciseId, text: oldNote.text, byAi: oldNote.byAi } });
   refresh();
   return ok();
 }

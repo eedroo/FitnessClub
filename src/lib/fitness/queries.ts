@@ -86,11 +86,12 @@ export async function listPrograms(userId: string) {
   return rows.map((r) => ({ id: r.id, name: r.name, description: r.description, kind: r.kind, workouts: r._count.workouts }));
 }
 
-export async function getProgram(userId: string, id: string) {
+/** `includeDraft`: o coach a rever o rascunho (o acesso já foi verificado com `programAccess`). */
+export async function getProgram(userId: string, id: string, opts: { includeDraft?: boolean } = {}) {
   const p = await db.fitnessProgram.findFirst({
-    where: { id, userId, archivedAt: null, coachDraft: false },
+    where: { id, userId, archivedAt: null, ...(opts.includeDraft ? {} : { coachDraft: false }) },
     select: {
-      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true,
+      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true, coachDraft: true, sentAt: true,
       workouts: {
         where: { archivedAt: null },
         orderBy: { order: 'asc' },
@@ -113,10 +114,10 @@ async function lastDoneDates(userId: string, exerciseIds: string[]): Promise<Map
   return new Map(rows.filter((r) => r._max.completedAt).map((r) => [r.exerciseId, r._max.completedAt!]));
 }
 
-export async function getWorkout(userId: string, id: string, locale: AppLocale) {
+export async function getWorkout(userId: string, id: string, locale: AppLocale, opts: { includeDraft?: boolean } = {}) {
   const [w, prefs] = await Promise.all([
     db.fitnessWorkout.findFirst({
-      where: { id, userId, archivedAt: null, program: { archivedAt: null, coachDraft: false } },
+      where: { id, userId, archivedAt: null, program: { archivedAt: null, ...(opts.includeDraft ? {} : { coachDraft: false }) } },
       select: {
         id: true, name: true, notes: true, notesByAi: true, programId: true, program: { select: { name: true, kind: true, ownerCanEdit: true } },
         items: { orderBy: { order: 'asc' }, include: { exercise: { select: { ...EXERCISE_VIEW, defaultRestSec: true } } } },
@@ -148,7 +149,9 @@ export async function getWorkout(userId: string, id: string, locale: AppLocale) 
       restSec: restFor(i, i.exercise, prefs),
       customRest: i.restSec,
       // A nota do exercício (uma só, da pessoa ou da IA): a mesma da página do exercício.
-      notes: noteOf.get(i.exerciseId) ?? null,
+      // A dica do coach (no item) vem primeiro; senão a nota pessoal.
+      notes: i.notes ?? noteOf.get(i.exerciseId) ?? null,
+      itemNote: i.notes,
       lastDoneAt: last.get(i.exerciseId)?.toISOString() ?? null,
     })),
   };

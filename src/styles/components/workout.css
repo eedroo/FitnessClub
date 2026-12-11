@@ -128,3 +128,8 @@
   align-self: flex-start;
   margin-left: 0;
 }
+
+/* Dica do coach para o aluno (ocupa a linha toda no formulário do item). */
+.mg-workout-item-form__note {
+  grid-column: 1 / -1;
+}

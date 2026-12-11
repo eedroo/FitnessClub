@@ -21,7 +21,9 @@ export function hasAi(): boolean {
 }
 
 export function isFakeAi(): boolean {
-  return process.env.AI_FAKE === '1' && process.env.NODE_ENV !== 'production';
+  // Respostas falsas só fora de produção (ou num `next start` local com JOBS_LOCAL=1, nunca na Vercel).
+  const local = process.env.NODE_ENV !== 'production' || (process.env.JOBS_LOCAL === '1' && !process.env.VERCEL);
+  return process.env.AI_FAKE === '1' && local;
 }
 
 export interface AiCall {

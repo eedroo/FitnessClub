@@ -7,6 +7,8 @@ type Events = {
   // IA (Fase B): programa pedido pela pessoa; retrospectiva de uma semana (domingo `weekStart`).
   'ai/program.requested': { data: { requestId: string } };
   'ai/insight.requested': { data: { userId: string; weekStart: string } };
+  // Módulo Coach: rascunho de programa a partir da anamnese (para o coach rever).
+  'ai/coach-program.requested': { data: { requestId: string } };
   // Rede social: alguém terminou um treino (avisa os amigos).
   'social/friend.trained': { data: { userId: string; sessionId: string } };
 };

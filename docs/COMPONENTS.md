@@ -381,3 +381,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachEntry** (server) — no Eu: «Área do coach», «O meu coach» (com selo e terminar) ou «Tenho um código». `mg-coach-entry__*`.
 - **AnamnesisForm** (client) — `/anamnesis` (aluno com coach ativo; abre logo depois de aceitar o convite): as perguntas do perfil de treino (`ProfileStep`) e a secção de saúde privada (lesões/dores, limitações, condições, liberação médica sim/não/não sei, observações). `mg-anamnesis-health__*`.
 - **AnamnesisView** (server) + **RequestAnamnesisButton** (client) — ficha do aluno (`/coach/students/[id]`): saúde em destaque quando há algo a ter em conta (`mg-anamnesis-view__health--flag`), perfil de treino, «Pedir atualização».
+- **CoachDraftBar** (client) — no programa do aluno visto pelo coach: estado (rascunho/enviado), «Enviar ao aluno»/«Enviar atualização», «Pedir outro», «Descartar». `mg-coach-draft__*`.
+- **CoachPrograms** (client) — ficha do aluno: programas do vínculo (rascunho/enviado) e novo programa pela IA, do zero ou de um modelo. `mg-coach-programs__*`.
+- **PlannedDays** (client) — ficha do aluno: dias planeados (reusa `mg-profile-step__day`). `mg-coach-days`.
+- `WorkoutItems`/`WorkoutItemRow`/`WorkoutList`/`NotesCard` ganharam `readOnly` (programa prescrito, visto pelo aluno) e `coachNote` (campo «Dica para o aluno» no item).

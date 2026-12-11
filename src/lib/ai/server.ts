@@ -68,7 +68,8 @@ export async function programQuota(userId: string): Promise<{ day: number; month
 export async function dispatchAi(event: AppEvent, onNoJobs: () => Promise<unknown>, failId?: string): Promise<void> {
   const reason = await sendWithReason([event]);
   if (!reason) return;
-  if (process.env.NODE_ENV !== 'production') {
+  // Sem Inngest: em desenvolvimento (ou com JOBS_LOCAL=1 num `next start` local, nunca na Vercel) corre aqui.
+  if (process.env.NODE_ENV !== 'production' || (process.env.JOBS_LOCAL === '1' && !process.env.VERCEL)) {
     void onNoJobs().catch((err) => console.error('[ai] job local falhou:', err));
     return;
   }
@@ -77,7 +78,7 @@ export async function dispatchAi(event: AppEvent, onNoJobs: () => Promise<unknow
 }
 
 /** Chama a IA até 2 vezes (a 2.ª só se a validação falhar), somando tokens e custo. */
-async function callValidated<T>(call: AiCall, check: (raw: unknown) => { ok: true; value: T } | { ok: false; reason: string }) {
+export async function callValidated<T>(call: AiCall, check: (raw: unknown) => { ok: true; value: T } | { ok: false; reason: string }) {
   let inputTokens = 0;
   let outputTokens = 0;
   let model = '';
@@ -102,7 +103,7 @@ async function callValidated<T>(call: AiCall, check: (raw: unknown) => { ok: tru
   return { ok: false as const, reason, inputTokens, outputTokens, model };
 }
 
-const usage = (r: { inputTokens: number; outputTokens: number; model: string }) => ({
+export const usage = (r: { inputTokens: number; outputTokens: number; model: string }) => ({
   inputTokens: { increment: r.inputTokens },
   outputTokens: { increment: r.outputTokens },
   costMicroUsd: { increment: costMicroUsd(r.inputTokens, r.outputTokens) },

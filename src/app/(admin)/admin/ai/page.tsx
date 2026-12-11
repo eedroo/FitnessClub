@@ -36,7 +36,14 @@ export default async function AdminAiPage() {
   });
   const users = await db.user.findMany({ where: { id: { in: byUser.map((u) => u.userId) } }, select: { id: true, email: true } });
   const email = new Map(users.map((u) => [u.id, u.email]));
-  const kindLabel = { PROGRAM: 'Programas', INSIGHT: 'Retrospectivas' } as const;
+  const kindLabel = {
+    PROGRAM: 'Programas',
+    INSIGHT: 'Retrospectivas',
+    COACH_PROGRAM: 'Coach: rascunhos de programa',
+    COACH_WEEKLY: 'Coach: resumos semanais',
+    COACH_RETRO: 'Coach: retrospectivas (aprovação)',
+    COACH_MONTHLY: 'Coach: relatórios mensais',
+  } as const;
   const n = (v: number | null) => (v ?? 0).toLocaleString('pt-PT');
 
   return (

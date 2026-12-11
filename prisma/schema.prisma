@@ -432,6 +432,10 @@ model TrainingProfile {
 enum AiKind {
   PROGRAM // programa proposto a partir do perfil de treino
   INSIGHT // retrospectiva da semana
+  COACH_PROGRAM // Módulo Coach: rascunho de programa a partir da anamnese (só o coach vê)
+  COACH_WEEKLY // resumo semanal de um aluno, só para o coach
+  COACH_RETRO // retrospectiva do aluno: só lhe chega depois de o coach aprovar
+  COACH_MONTHLY // relatório mensal: a IA rascunha, o coach revê e envia
 }
 
 enum AiStatus {
@@ -459,9 +463,13 @@ model AiRequest {
   readAt       DateTime?
   createdAt    DateTime  @default(now())
   finishedAt   DateTime?
+  // Módulo Coach: `userId` é o aluno; `coachId` paga a quota e vê o custo. Nada chega ao aluno sem `approvedAt`.
+  coachId      String?
+  approvedAt   DateTime?
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, kind, weekStart])
+  @@index([coachId, createdAt])
   @@index([userId, kind, createdAt])
   @@index([createdAt])
 }

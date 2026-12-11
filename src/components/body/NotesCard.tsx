@@ -11,7 +11,20 @@ import { Button } from '@/components/ui/Button';
  * Notas de um programa, de um treino ou de um exercício (pessoais). Mostra o texto (com a marca "IA" quando foi
  * gerado pela IA); "Editar" abre a caixa de texto; vazio apaga.
  */
-export function NotesCard({ kind, targetId, initial, byAi = false }: { kind: 'program' | 'workout' | 'exercise'; targetId: string; initial: string | null; byAi?: boolean }) {
+export function NotesCard({
+  kind,
+  targetId,
+  initial,
+  byAi = false,
+  readOnly = false,
+}: {
+  kind: 'program' | 'workout' | 'exercise';
+  targetId: string;
+  initial: string | null;
+  byAi?: boolean;
+  /** Programa prescrito pelo coach: o aluno lê as notas, não as edita. */
+  readOnly?: boolean;
+}) {
   const t = useTranslations('fitness.notes');
   const te = useTranslations();
   const router = useRouter();
@@ -19,6 +32,7 @@ export function NotesCard({ kind, targetId, initial, byAi = false }: { kind: 'pr
   const [text, setText] = useState(initial ?? '');
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  if (readOnly && !initial) return null;
 
   const save = () =>
     start(async () => {
@@ -38,7 +52,7 @@ export function NotesCard({ kind, targetId, initial, byAi = false }: { kind: 'pr
             <Sparkles size={12} aria-hidden="true" /> {t('ai')}
           </span>
         )}
-        {!editing && (
+        {!editing && !readOnly && (
           <Button variant="subtle" onClick={() => setEditing(true)}>
             {initial ? t('edit') : t('add')}
           </Button>

@@ -13,7 +13,7 @@ interface WorkoutItem {
 }
 
 /** Treinos de um programa, com reordenação. */
-export function WorkoutList({ programId, workouts }: { programId: string; workouts: WorkoutItem[] }) {
+export function WorkoutList({ programId, workouts, readOnly = false }: { programId: string; workouts: WorkoutItem[]; readOnly?: boolean }) {
   const t = useTranslations('fitness.workouts');
   if (!workouts.length) return <p className="mg-body-empty">{t('empty')}</p>;
   const ids = workouts.map((w) => w.id);
@@ -22,7 +22,7 @@ export function WorkoutList({ programId, workouts }: { programId: string; workou
       {workouts.map((w, i) => (
         <li key={w.id} className="mg-workout-item__head">
           <WorkoutRow workout={w} label={t('exercisesCount', { n: w.items })} />
-          <ReorderButtons ids={ids} index={i} onReorder={(order) => reorderWorkouts(programId, order)} />
+          {!readOnly && <ReorderButtons ids={ids} index={i} onReorder={(order) => reorderWorkouts(programId, order)} />}
         </li>
       ))}
     </ul>

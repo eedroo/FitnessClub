@@ -10,7 +10,21 @@ import { ExercisePicker } from './ExercisePicker';
 import { WorkoutItemRow, type WorkoutItemView } from './WorkoutItemRow';
 
 /** Exercícios do treino com "Adicionar exercícios" e "Trocar" (folha de pesquisa). */
-export function WorkoutItems({ workoutId, items, exercises }: { workoutId: string; items: WorkoutItemView[]; exercises: ExerciseView[] }) {
+export function WorkoutItems({
+  workoutId,
+  items,
+  exercises,
+  readOnly = false,
+  coachNote = false,
+}: {
+  workoutId: string;
+  items: WorkoutItemView[];
+  exercises: ExerciseView[];
+  /** Programa prescrito: só a lista, sem adicionar, trocar nem editar. */
+  readOnly?: boolean;
+  /** O coach a editar (campo da dica para o aluno). */
+  coachNote?: boolean;
+}) {
   const t = useTranslations('fitness.workouts');
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -21,12 +35,23 @@ export function WorkoutItems({ workoutId, items, exercises }: { workoutId: strin
       {items.length ? (
         <ul className="mg-workout-items">
           {items.map((item, i) => (
-            <WorkoutItemRow key={item.id} workoutId={workoutId} item={item} ids={ids} index={i} onReplace={() => setReplacing(item.id)} />
+            <WorkoutItemRow
+              key={item.id}
+              workoutId={workoutId}
+              item={item}
+              ids={ids}
+              index={i}
+              readOnly={readOnly}
+              coachNote={coachNote}
+              onReplace={readOnly ? undefined : () => setReplacing(item.id)}
+            />
           ))}
         </ul>
       ) : (
         <p className="mg-body-empty">{t('noItems')}</p>
       )}
+      {readOnly ? null : (
+        <>
       <Button variant="subtle" onClick={() => setOpen(true)}>
         {t('addExercises')}
       </Button>
@@ -53,6 +78,8 @@ export function WorkoutItems({ workoutId, items, exercises }: { workoutId: strin
           router.refresh();
         }}
       />
+        </>
+      )}
     </>
   );
 }

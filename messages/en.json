@@ -222,6 +222,18 @@
         "anamnesisRequest": {
           "title": "Update your intake form",
           "body": "{name} asked you to update your intake form."
+        },
+        "draftReady": {
+          "title": "Draft ready",
+          "body": "{name} answered the intake form — draft ready."
+        },
+        "programSent": {
+          "title": "New program from your coach",
+          "body": "{name} sent you the program “{program}”."
+        },
+        "programUpdated": {
+          "title": "Program updated",
+          "body": "{name} updated the program “{program}”."
         }
       }
     },
@@ -821,7 +833,8 @@
       "restOwn": "Rest (s, empty = default)",
       "lastDays": "{n, plural, =0 {done today} one {# day ago} other {# days ago}}",
       "lastWeeks": "{n, plural, one {# week ago} other {# weeks ago}}",
-      "replace": "Swap"
+      "replace": "Swap",
+      "coachNote": "Tip for the client"
     },
     "picker": {
       "title": "Choose exercises",
@@ -2251,7 +2264,40 @@
     "student": {
       "title": "Client",
       "back": "Clients",
-      "anamnesis": "Intake form"
+      "anamnesis": "Intake form",
+      "programs": "Programs",
+      "plannedDays": "Planned days"
+    },
+    "programs": {
+      "blankName": "New program",
+      "errors": {
+        "ai": "Couldn't ask the AI for a draft right now. Try again shortly or start from scratch.",
+        "empty": "Add at least one workout with exercises before sending."
+      },
+      "backToStudent": "Client",
+      "byCoach": "Program from your coach, {name}. Only your coach can change it.",
+      "barLabel": "Review and send",
+      "draft": "Draft",
+      "sent": "Sent",
+      "draftHint": "Only you can see this draft. Review the workouts and send it when it's ready.",
+      "sentHint": "Your client already has this program. Changes show up for them right away; use “Send update” to let them know.",
+      "send": "Send to client",
+      "sendUpdate": "Send update",
+      "sentOk": "Sent. We've let your client know.",
+      "updatedOk": "Update sent. Your client's history is kept.",
+      "regenerate": "Ask for another",
+      "discard": "Discard",
+      "discardConfirm": "Discard this draft? Your client never saw it.",
+      "workoutsCount": "{n, plural, one {# workout} other {# workouts}}",
+      "empty": "No programs for this client yet.",
+      "aiPending": "The AI is preparing the draft. We'll let you know when it's ready.",
+      "newAi": "AI draft",
+      "newBlank": "Start from scratch",
+      "template": "Template",
+      "newTemplate": "Use template",
+      "plannedDays": "Planned days",
+      "saveDays": "Save days",
+      "daysSaved": "Days saved"
     }
   }
 }

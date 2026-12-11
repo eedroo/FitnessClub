@@ -24,6 +24,8 @@ export interface WorkoutItemView {
   customRest: number | null;
   /** A nota do exercício (a da pessoa ou a da IA), a mesma da página do exercício. */
   notes?: string | null;
+  /** Dica do coach gravada no próprio item (programas prescritos). */
+  itemNote?: string | null;
   /** Nível de força neste exercício (só os exercícios com padrão). */
   tier?: StrengthTierName | null;
   lastDoneAt: string | null;
@@ -54,6 +56,8 @@ export function WorkoutItemRow({
   ids,
   index,
   onReplace,
+  readOnly = false,
+  coachNote = false,
 }: {
   workoutId: string;
   item: WorkoutItemView;
@@ -61,6 +65,10 @@ export function WorkoutItemRow({
   index: number;
   /** Abre a lista para trocar este exercício por outro (mantém o alvo). */
   onReplace?: () => void;
+  /** Programa prescrito pelo coach: o aluno vê o alvo e a dica, sem editar. */
+  readOnly?: boolean;
+  /** O coach a editar: mostra o campo da dica para o aluno. */
+  coachNote?: boolean;
 }) {
   const t = useTranslations('fitness.workouts');
   const target = useTargetText();
@@ -74,6 +82,7 @@ export function WorkoutItemRow({
     sec: String(item.targetSec ?? ''),
     rest: item.customRest === null ? '' : String(item.customRest),
   });
+  const [note, setNote] = useState(item.itemNote ?? '');
   const isTime = item.exercise.measure === 'DURATION';
   const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v.replace(',', '.')))) || null);
   const ago = (() => {
@@ -88,6 +97,7 @@ export function WorkoutItemRow({
         targetSets: num(form.sets),
         ...(isTime ? { targetSec: num(form.sec) } : { targetRepsMin: num(form.min), targetRepsMax: num(form.max) }),
         restSec: form.rest.trim() === '' ? null : Math.round(Number(form.rest)),
+        ...(coachNote ? { notes: note.trim() || null } : {}),
       });
       setEditing(false);
       router.refresh();
@@ -113,9 +123,9 @@ export function WorkoutItemRow({
           {item.notes && <span className="mg-workout-item__note">{item.notes}</span>}
           {ago && <span className="mg-workout-item__last">{ago}</span>}
         </span>
-        <ReorderButtons ids={ids} index={index} onReorder={(order) => reorderWorkoutItems(workoutId, order)} />
+        {!readOnly && <ReorderButtons ids={ids} index={index} onReorder={(order) => reorderWorkoutItems(workoutId, order)} />}
       </div>
-      {editing ? (
+      {readOnly ? null : editing ? (
         <div className="mg-workout-item-form">
           {field('sets', t('targetSets'))}
           {isTime ? field('sec', t('targetSec')) : (
@@ -125,6 +135,12 @@ export function WorkoutItemRow({
             </>
           )}
           {field('rest', t('restOwn'))}
+          {coachNote && (
+            <label className="mg-workout-item-form__note">
+              {t('coachNote')}
+              <TextInput value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
+            </label>
+          )}
           <div className="mg-workout-item__actions">
             <Button className="mg-btn--body" loading={pending} onClick={save}>
               {t('save')}

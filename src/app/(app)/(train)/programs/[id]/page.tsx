@@ -8,26 +8,47 @@ import { ProgramForm } from '@/components/body/ProgramForm';
 import { WorkoutForm } from '@/components/body/WorkoutForm';
 import { WorkoutList } from '@/components/body/WorkoutList';
 import { NotesCard } from '@/components/body/NotesCard';
+import { programAccess } from '@/lib/coach/programs';
+import { displayName } from '@/lib/coach/notify';
+import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
   return { title: t('title') };
 }
 
-/** Treinos de um programa: editar, reordenar, arquivar. */
+/**
+ * Treinos de um programa: editar, reordenar, arquivar. Com o Módulo Coach: o coach autor revê e edita aqui o rascunho
+ * (e as atualizações) do aluno; o aluno vê o programa prescrito só para ler e treinar.
+ */
 export default async function ProgramRoute({ params }: { params: { id: string } }) {
   const { userId } = await bodyPage();
-  const [t, program] = await Promise.all([getTranslations('fitness'), getProgram(userId, params.id)]);
+  const access = await programAccess(userId, params.id.slice(0, 40));
+  if (!access) notFound();
+  const coachView = !access.isOwner; // só chega aqui com vínculo ativo (programAccess)
+  const [t, tc, program] = await Promise.all([
+    getTranslations('fitness'),
+    getTranslations('coach.programs'),
+    getProgram(access.ownerId, access.id, { includeDraft: coachView }),
+  ]);
   if (!program) notFound();
+  const readOnly = !access.canEdit;
+  const author = access.prescribed && !coachView && program.authorId ? await displayName(program.authorId) : null;
   return (
     <>
-      <BodyHeader title={program.name} backHref="/" backLabel={t('nav.workouts')} />
+      <BodyHeader
+        title={program.name}
+        backHref={coachView ? `/coach/students/${access.ownerId}` : '/'}
+        backLabel={coachView ? tc('backToStudent') : t('nav.workouts')}
+      />
       <div className="mg-body-shell__main">
+        {coachView && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
+        {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
-        <WorkoutList programId={program.id} workouts={program.workouts} />
-        <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} />
-        <WorkoutForm programId={program.id} />
-        <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} />
+        <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />
+        <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
+        {!readOnly && <WorkoutForm programId={program.id} />}
+        {!readOnly && !coachView && <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} />}
       </div>
     </>
   );

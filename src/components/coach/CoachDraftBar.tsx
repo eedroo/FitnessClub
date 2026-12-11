@@ -1,0 +1,54 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { discardDraft, regenerateDraft, sendProgram } from '@/actions/coach';
+import { Button } from '@/components/ui/Button';
+
+/** Barra do coach no programa do aluno: enviar (ou enviar a atualização), pedir outro rascunho, descartar. */
+export function CoachDraftBar({ programId, studentId, draft }: { programId: string; studentId: string; draft: boolean }) {
+  const t = useTranslations('coach.programs');
+  const te = useTranslations();
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: 'refresh' | 'back', okText?: string) =>
+    start(async () => {
+      const res = await fn();
+      if (!res.ok) return setStatus({ ok: false, text: te(res.error ?? 'common.errors.generic') });
+      if (done === 'back') return router.push(`/coach/students/${studentId}`);
+      setStatus(okText ? { ok: true, text: okText } : null);
+      router.refresh();
+    });
+
+  return (
+    <section className="mg-coach-draft" aria-label={t('barLabel')}>
+      <p className="mg-coach-draft__state">
+        <span className={draft ? 'mg-coach-status mg-coach-status--pending' : 'mg-coach-status mg-coach-status--verified'}>{draft ? t('draft') : t('sent')}</span>
+        <span className="mg-coach-hint">{draft ? t('draftHint') : t('sentHint')}</span>
+      </p>
+      <div className="mg-coach-draft__actions">
+        <Button className="mg-btn--body" loading={pending} onClick={() => run(() => sendProgram(programId), 'refresh', draft ? t('sentOk') : t('updatedOk'))}>
+          {draft ? t('send') : t('sendUpdate')}
+        </Button>
+        {draft && (
+          <>
+            <Button variant="ghost" disabled={pending} onClick={() => run(() => regenerateDraft(programId), 'back')}>
+              {t('regenerate')}
+            </Button>
+            <Button variant="ghost" disabled={pending} onClick={() => confirm(t('discardConfirm')) && run(() => discardDraft(programId), 'back')}>
+              {t('discard')}
+            </Button>
+          </>
+        )}
+      </div>
+      {status && (
+        <p className={status.ok ? 'mg-form__status' : 'mg-form__status mg-form__status--error'} role={status.ok ? 'status' : 'alert'}>
+          {status.text}
+        </p>
+      )}
+    </section>
+  );
+}

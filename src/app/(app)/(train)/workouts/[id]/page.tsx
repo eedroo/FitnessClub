@@ -10,6 +10,7 @@ import { WorkoutItems } from '@/components/body/WorkoutItems';
 import { StartSessionButton } from '@/components/body/StartSessionButton';
 import { getStrengthBests } from '@/lib/gamification/server';
 import { strengthLevel } from '@/lib/gamification/strength';
+import { workoutAccess } from '@/lib/coach/programs';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -19,10 +20,20 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Exercícios do treino com o alvo; adicionar, reordenar, editar; "Começar treino". */
 export default async function WorkoutRoute({ params }: { params: { id: string } }) {
   const { userId, locale } = await bodyPage();
-  const [t, workout, exercises] = await Promise.all([getTranslations('fitness'), getWorkout(userId, params.id, locale), listExercises(userId, locale)]);
+  // Módulo Coach: o coach autor edita o treino do aluno; o aluno vê o prescrito só para ler e treinar.
+  const access = await workoutAccess(userId, params.id.slice(0, 40));
+  if (!access) notFound();
+  const owner = access.ownerId;
+  const coachView = !access.isOwner;
+  const [t, workout, exercises] = await Promise.all([
+    getTranslations('fitness'),
+    getWorkout(owner, params.id, locale, { includeDraft: coachView }),
+    access.canEdit ? listExercises(owner, locale) : Promise.resolve([]),
+  ]);
   if (!workout) notFound();
+  const readOnly = !access.canEdit;
   // Medalha do nível de força ao lado de cada exercício com padrão.
-  const strength = await getStrengthBests(userId, workout.items.map((i) => i.exercise.id));
+  const strength = await getStrengthBests(owner, workout.items.map((i) => i.exercise.id));
   const items = workout.items.map((i) => {
     const best = strength.best[i.exercise.id];
     return { ...i, tier: best ? (strengthLevel(i.exercise.id, best, strength.bodyGrams)?.tier ?? null) : null };
@@ -31,10 +42,10 @@ export default async function WorkoutRoute({ params }: { params: { id: string } 
     <>
       <BodyHeader title={workout.name} backHref={`/programs/${workout.programId}`} backLabel={workout.programName} />
       <div className="mg-body-shell__main">
-        <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} />
-        <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} />
-        <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} />
-        {workout.items.length > 0 && (
+        <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} coachNote={coachView} />
+        <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />
+        {!readOnly && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} />}
+        {!coachView && workout.items.length > 0 && (
           <div className="mg-body-cta">
             <StartSessionButton workoutId={workout.id} label={t('workouts.start')} />
           </div>

@@ -307,3 +307,58 @@ a.mg-coach-student__name {
   font-size: var(--text-sm);
   white-space: pre-wrap;
 }
+
+/* Entrega 5: rascunho e envio do programa, programas do aluno, dias planeados. */
+.mg-coach-draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-coach-draft__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.mg-coach-draft__actions,
+.mg-coach-programs__new,
+.mg-coach-programs__template {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.mg-coach-programs__template .mg-input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.mg-coach-programs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-coach-programs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-coach-days {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}

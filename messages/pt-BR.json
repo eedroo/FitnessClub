@@ -222,6 +222,18 @@
         "anamnesisRequest": {
           "title": "Atualize a anamnese",
           "body": "{name} pediu para você atualizar a anamnese."
+        },
+        "draftReady": {
+          "title": "Rascunho pronto",
+          "body": "{name} respondeu à anamnese — rascunho pronto."
+        },
+        "programSent": {
+          "title": "Novo programa do seu coach",
+          "body": "{name} te enviou o programa “{program}”."
+        },
+        "programUpdated": {
+          "title": "Programa atualizado",
+          "body": "{name} atualizou o programa “{program}”."
         }
       }
     },
@@ -821,7 +833,8 @@
       "restOwn": "Descanso (s, vazio = padrão)",
       "lastDays": "{n, plural, =0 {feito hoje} one {há # dia} other {há # dias}}",
       "lastWeeks": "{n, plural, one {há # semana} other {há # semanas}}",
-      "replace": "Trocar"
+      "replace": "Trocar",
+      "coachNote": "Dica para o aluno"
     },
     "picker": {
       "title": "Escolher exercícios",
@@ -2251,7 +2264,40 @@
     "student": {
       "title": "Aluno",
       "back": "Alunos",
-      "anamnesis": "Anamnese"
+      "anamnesis": "Anamnese",
+      "programs": "Programas",
+      "plannedDays": "Dias planejados"
+    },
+    "programs": {
+      "blankName": "Novo programa",
+      "errors": {
+        "ai": "Não deu para pedir o rascunho à IA agora. Tente de novo daqui a pouco ou comece do zero.",
+        "empty": "Adicione pelo menos um treino com exercícios antes de enviar."
+      },
+      "backToStudent": "Aluno",
+      "byCoach": "Programa do seu coach, {name}. Só o coach pode alterar.",
+      "barLabel": "Revisar e enviar",
+      "draft": "Rascunho",
+      "sent": "Enviado",
+      "draftHint": "Só você vê este rascunho. Revise os treinos e envie quando estiver pronto.",
+      "sentHint": "O aluno já tem este programa. O que você mudar aparece na hora no app do aluno; use “Enviar atualização” para avisar.",
+      "send": "Enviar ao aluno",
+      "sendUpdate": "Enviar atualização",
+      "sentOk": "Enviado. Avisamos o aluno.",
+      "updatedOk": "Atualização enviada. O histórico do aluno continua lá.",
+      "regenerate": "Pedir outro",
+      "discard": "Descartar",
+      "discardConfirm": "Descartar este rascunho? O aluno nunca viu.",
+      "workoutsCount": "{n, plural, one {# treino} other {# treinos}}",
+      "empty": "Ainda não tem programas para este aluno.",
+      "aiPending": "A IA está preparando o rascunho. A gente te avisa quando ficar pronto.",
+      "newAi": "Rascunho pela IA",
+      "newBlank": "Começar do zero",
+      "template": "Modelo",
+      "newTemplate": "Usar modelo",
+      "plannedDays": "Dias planejados",
+      "saveDays": "Salvar dias",
+      "daysSaved": "Dias salvos"
     }
   }
 }
