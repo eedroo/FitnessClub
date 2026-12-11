@@ -385,3 +385,12 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachPrograms** (client) — ficha do aluno: programas do vínculo (rascunho/enviado) e novo programa pela IA, do zero ou de um modelo. `mg-coach-programs__*`.
 - **PlannedDays** (client) — ficha do aluno: dias planeados (reusa `mg-profile-step__day`). `mg-coach-days`.
 - `WorkoutItems`/`WorkoutItemRow`/`WorkoutList`/`NotesCard` ganharam `readOnly` (programa prescrito, visto pelo aluno) e `coachNote` (campo «Dica para o aluno» no item).
+- **CoachTabs** (server) — separadores Hoje / Alunos da área do coach. `mg-coach-tabs__*`.
+- **AutoRefresh** (client) — `router.refresh()` de N em N segundos só com a página visível (sem polling em segundo plano).
+- **CoachStudentList** (server) — linhas de aluno com indicadores, alertas (`mg-coach-alert`), lembrete e terminar ligação. `mg-coach-list__*`. Contadores de Hoje: `mg-coach-counters__*`; ordenar/filtrar: `mg-coach-chips__*`.
+- **RemindButton** (client) — «Lembrar de treinar» com o estado do dia (enviado, já treinou, silenciado).
+- **CoachAlertsForm** (client) — alertas do coach (dias sem treinar, queda %).
+- **CoachNotesForm** (client) — notas privadas na ficha. `mg-coach-notes`.
+- **SessionCommentForm** (client) + **CoachComments** (server) — comentar um treino (coach) e ver os comentários (coach e aluno, no resumo). `mg-coach-comments__*`.
+- **CoachReminderMute** (client) — Definições › Coach: silenciar os lembretes do coach.
+- `SessionRow` ganhou `href` (histórico na ficha do coach). Peso na ficha: `mg-coach-weights`.

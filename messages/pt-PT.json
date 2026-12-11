@@ -234,6 +234,14 @@
         "programUpdated": {
           "title": "Programa atualizado",
           "body": "{name} atualizou o programa «{program}»."
+        },
+        "remind": {
+          "title": "Bora treinar?",
+          "body": "{coach} quer ver-te a treinar hoje 💪"
+        },
+        "comment": {
+          "title": "Comentário do teu coach",
+          "body": "{name} comentou o teu treino."
         }
       }
     },
@@ -2207,7 +2215,25 @@
       "title": "Área do coach",
       "inviteTitle": "Convidar alunos",
       "studentsTitle": "Alunos",
-      "noStudents": "Ainda não tens alunos. Partilha o link ou o código."
+      "noStudents": "Ainda não tens alunos. Partilha o link ou o código.",
+      "tabs": {
+        "label": "Área do coach",
+        "today": "Hoje",
+        "students": "Alunos"
+      },
+      "counters": {
+        "students": "Alunos",
+        "studentsValue": "{n} de {seats}",
+        "plannedToday": "Treino hoje",
+        "trainedToday": "Já treinaram",
+        "alerts": "Alertas"
+      },
+      "todayTitle": "Para hoje",
+      "todayEmpty": "Ninguém tem treino planeado hoje nem alertas.",
+      "recentTitle": "Treinos recentes",
+      "recentEmpty": "Ainda não há treinos nos últimos dias.",
+      "freeWorkout": "Treino livre",
+      "commented": "comentado"
     },
     "entry": {
       "area": "Área do coach",
@@ -2266,7 +2292,19 @@
       "back": "Alunos",
       "anamnesis": "Anamnese",
       "programs": "Programas",
-      "plannedDays": "Dias planeados"
+      "plannedDays": "Dias planeados",
+      "history": "Histórico",
+      "noHistory": "Ainda não há treinos.",
+      "metrics": "Peso",
+      "weightNoConsent": "O aluno não autorizou partilhar dados de saúde, por isso o peso não aparece.",
+      "noWeight": "Sem registos de peso.",
+      "notes": {
+        "title": "Notas privadas",
+        "hint": "Só tu vês estas notas.",
+        "placeholder": "Objetivos, conversas, o que vigiar…",
+        "save": "Guardar notas",
+        "saved": "Notas guardadas"
+      }
     },
     "programs": {
       "blankName": "Novo programa",
@@ -2298,6 +2336,65 @@
       "plannedDays": "Dias planeados",
       "saveDays": "Guardar dias",
       "daysSaved": "Dias guardados"
+    },
+    "students": {
+      "trainedToday": "Treinou hoje",
+      "lastDays": "{n, plural, =0 {Treinou hoje} one {Último treino há # dia} other {Último treino há # dias}}",
+      "never": "Ainda não treinou",
+      "perWeek": "{n} esta semana (média {avg})",
+      "streak": "{n, plural, =0 {sem sequência} one {# semana seguida} other {# semanas seguidas}}",
+      "planned": "Dias: {days}",
+      "noPlan": "sem dias definidos",
+      "plannedToday": "treino hoje",
+      "alerts": {
+        "inactive": "{n, plural, one {Sem treinar há # dia} other {Sem treinar há # dias}}",
+        "drop": "Treina menos do que o costume"
+      },
+      "sortLabel": "Ordenar",
+      "filterLabel": "Mostrar",
+      "sort": {
+        "alerts": "Alertas",
+        "last": "Último treino",
+        "streak": "Sequência",
+        "name": "Nome"
+      },
+      "filter": {
+        "all": "Todos",
+        "alerts": "Com alertas",
+        "today": "Treino hoje"
+      },
+      "filteredEmpty": "Nenhum aluno com este filtro.",
+      "alertsForm": {
+        "title": "Alertas",
+        "days": "Dias sem treinar",
+        "drop": "Queda nos treinos (%)",
+        "save": "Guardar alertas",
+        "saved": "Alertas guardados.",
+        "invalid": "Dias de 1 a 60 e queda de 10 a 100%."
+      }
+    },
+    "remind": {
+      "button": "Lembrar de treinar",
+      "mute": "Silenciar os lembretes do coach",
+      "state": {
+        "ready": "",
+        "sent": "Lembrete enviado hoje",
+        "trained": "Já treinou hoje",
+        "muted": "Lembretes silenciados"
+      },
+      "errors": {
+        "no_link": "Já não tens vínculo ativo com este aluno.",
+        "muted": "O aluno silenciou os lembretes.",
+        "trained": "O aluno já treinou hoje.",
+        "already_sent": "Já enviaste um lembrete hoje."
+      }
+    },
+    "comments": {
+      "title": "Comentários",
+      "fromCoach": "Comentário do teu coach",
+      "placeholder": "Escreve um comentário sobre este treino…",
+      "send": "Comentar",
+      "add": "Comentar este treino"
     }
   }
 }

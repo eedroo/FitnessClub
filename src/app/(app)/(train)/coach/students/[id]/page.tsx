@@ -10,6 +10,14 @@ import { CoachPrograms } from '@/components/coach/CoachPrograms';
 import { PlannedDays } from '@/components/coach/PlannedDays';
 import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
 import { coachAiAvailable } from '@/lib/coach/ai';
+import { coachStudents } from '@/lib/coach/area';
+import { canCoachSeeWeight } from '@/lib/coach/permissions';
+import { listSessions } from '@/lib/fitness/queries';
+import { formatDayMonth, fromDbDate } from '@/lib/dates';
+import { formatGramsAsKg } from '@/lib/weight';
+import { SessionRow } from '@/components/body/SessionSummary';
+import { CoachStudentList } from '@/components/coach/CoachStudentList';
+import { CoachNotesForm } from '@/components/coach/CoachNotesForm';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.student');
@@ -21,7 +29,7 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
   const { userId, locale } = await bodyPage();
   const studentId = params.id.slice(0, 40);
   const link = await requireStudentAccess(userId, studentId);
-  const [t, tf, name, profile, health, programs, aiPending] = await Promise.all([
+  const [t, tf, name, profile, health, programs, aiPending, rows, sessions, student, notes] = await Promise.all([
     getTranslations('coach.student'),
     getTranslations('fitness'),
     displayName(studentId),
@@ -34,11 +42,21 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
       select: { id: true, name: true, coachDraft: true, _count: { select: { workouts: { where: { archivedAt: null } } } } },
     }),
     db.aiRequest.count({ where: { coachId: userId, kind: 'COACH_PROGRAM', status: 'PENDING', facts: { path: ['linkId'], equals: link.id } } }),
+    coachStudents(userId),
+    listSessions(studentId, 10),
+    db.user.findUnique({ where: { id: studentId }, select: { wellbeingConsentAt: true } }),
+    db.coachLink.findUnique({ where: { id: link.id }, select: { privateNotes: true } }),
   ]);
+  const row = rows.find((r) => r.studentId === studentId);
+  // Peso só com o consentimento de dados de saúde do aluno.
+  const weights = canCoachSeeWeight(userId, studentId, link, !!student?.wellbeingConsentAt)
+    ? await db.bodyWeightEntry.findMany({ where: { userId: studentId }, orderBy: { date: 'desc' }, take: 8, select: { date: true, grams: true } })
+    : null;
   return (
     <>
       <BodyHeader title={name} backHref="/coach" backLabel={t('back')} />
       <div className="mg-body-shell__main">
+        {row && <CoachStudentList rows={[row]} remind />}
         <h2 className="mg-body-section-title">{t('anamnesis')}</h2>
         <AnamnesisView studentId={studentId} profile={profile} health={health} locale={locale} />
         <h2 className="mg-body-section-title">{t('programs')}</h2>
@@ -51,6 +69,34 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
         />
         <h2 className="mg-body-section-title">{t('plannedDays')}</h2>
         <PlannedDays studentId={studentId} initial={link.plannedDays} />
+        <h2 className="mg-body-section-title">{t('history')}</h2>
+        {sessions.length ? (
+          <div className="mg-coach-programs__list">
+            {sessions.map((s) => (
+              <SessionRow key={s.id} session={s} href={`/coach/students/${studentId}/sessions/${s.id}`} />
+            ))}
+          </div>
+        ) : (
+          <p className="mg-coach-hint">{t('noHistory')}</p>
+        )}
+        <h2 className="mg-body-section-title">{t('metrics')}</h2>
+        {weights === null ? (
+          <p className="mg-coach-hint">{t('weightNoConsent')}</p>
+        ) : weights.length ? (
+          <ul className="mg-coach-weights">
+            {weights.map((w) => (
+              <li key={w.date.toISOString()}>
+                <span>{formatDayMonth(fromDbDate(w.date), locale)}</span>
+                <strong>{formatGramsAsKg(w.grams, locale)} kg</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mg-coach-hint">{t('noWeight')}</p>
+        )}
+        <h2 className="mg-body-section-title">{t('notes.title')}</h2>
+        <p className="mg-coach-hint">{t('notes.hint')}</p>
+        <CoachNotesForm studentId={studentId} initial={notes?.privateNotes ?? null} />
       </div>
     </>
   );

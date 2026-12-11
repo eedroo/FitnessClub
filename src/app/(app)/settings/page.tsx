@@ -30,6 +30,7 @@ import { intlLocale, isAppLocale } from '@/i18n/locales';
 import { isAdminEmail } from '@/lib/admin';
 import { FriendWorkoutsToggle } from '@/components/settings/FriendWorkoutsToggle';
 import { CoachApplyCard } from '@/components/coach/CoachApplyCard';
+import { CoachReminderMute } from '@/components/coach/CoachReminderMute';
 import { getCoachContext } from '@/lib/coach/server';
 
 const SECTIONS = ['profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'coach', 'privacy', 'sessions', 'danger'] as const;
@@ -78,7 +79,11 @@ export default async function SettingsPage() {
   const coachProfile = coachCtx.visible || coachCtx.profile
     ? await db.coachProfile.findUnique({ where: { userId: session.user.id }, select: { status: true, documentId: true, country: true, bio: true, rejectReason: true, seats: true } })
     : null;
-  const showCoach = coachCtx.visible || !!coachProfile;
+  const showCoach = coachCtx.visible || !!coachProfile || !!coachCtx.studentLink;
+  // Aluno com coach: silenciar o «Lembrar de treinar».
+  const muteCoach = coachCtx.studentLink
+    ? ((await db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { muteCoachReminders: true } }))?.muteCoachReminders ?? false)
+    : false;
   const sections = SECTIONS.filter((id) => (id !== 'training' || pro) && (id !== 'coach' || showCoach));
   const intl = intlLocale(isAppLocale(locale) ? locale : 'pt-PT');
   const consentedOn = user.wellbeingConsentAt
@@ -176,18 +181,21 @@ export default async function SettingsPage() {
 
           {showCoach && (
             <GlassCard id="coach" className="mg-settings__section" title={t('sections.coach')}>
-              <CoachApplyCard
-                userId={session.user.id}
-                defaultCountry={locale === 'pt-BR' ? 'BR' : 'PT'}
-                initial={{
-                  status: coachProfile?.status ?? 'NONE',
-                  hasDocument: !!coachProfile?.documentId,
-                  country: coachProfile?.country ?? null,
-                  bio: coachProfile?.bio ?? '',
-                  rejectReason: coachProfile?.rejectReason ?? null,
-                  seats: coachProfile?.seats ?? 0,
-                }}
-              />
+              {coachCtx.studentLink && <CoachReminderMute initial={muteCoach} />}
+              {(coachCtx.visible || !!coachProfile) && (
+                <CoachApplyCard
+                  userId={session.user.id}
+                  defaultCountry={locale === 'pt-BR' ? 'BR' : 'PT'}
+                  initial={{
+                    status: coachProfile?.status ?? 'NONE',
+                    hasDocument: !!coachProfile?.documentId,
+                    country: coachProfile?.country ?? null,
+                    bio: coachProfile?.bio ?? '',
+                    rejectReason: coachProfile?.rejectReason ?? null,
+                    seats: coachProfile?.seats ?? 0,
+                  }}
+                />
+              )}
             </GlassCard>
           )}
 

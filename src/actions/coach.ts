@@ -17,6 +17,8 @@ import { requestCoachProgram } from '@/lib/coach/ai';
 import { programAccess } from '@/lib/coach/programs';
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { translatorFor } from '@/i18n/translator';
+import { reminderBlock } from '@/lib/coach/reminder';
+import { toDbDate, todayInTz } from '@/lib/dates';
 
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
 const fail = (error = 'common.errors.generic') => ({ ok: false as const, error });
@@ -242,5 +244,79 @@ export async function setPlannedDays(studentId: string, days: number[]): Promise
   if (!link) return fail();
   await db.coachLink.update({ where: { id: link.id }, data: { plannedDays: [...new Set(p.data)].sort((a, b) => a - b) } });
   revalidatePath(`/coach/students/${studentId}`);
+  return ok();
+}
+
+/* ── Entrega 6: lembrete, comentários, notas privadas, alertas ── */
+
+/** «Lembrar de treinar»: 1 por aluno por dia, só se ainda não treinou hoje e não silenciou. Abre o programa do dia. */
+export async function remindStudent(studentId: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(studentId).success) return fail();
+  const link = await activeLinkWith(uid, studentId);
+  const student = await db.user.findUnique({ where: { id: studentId }, select: { timezone: true, fitnessPrefs: { select: { muteCoachReminders: true } } } });
+  if (!student) return fail();
+  const today = todayInTz(student.timezone);
+  const [cfg, trained, sent] = await Promise.all([
+    getConfig(),
+    db.fitnessSession.count({ where: { userId: studentId, endedAt: { not: null }, date: toDbDate(today) } }),
+    db.coachReminder.count({ where: { studentId, date: toDbDate(today) } }),
+  ]);
+  const block = reminderBlock({ linkActive: !!link, muted: student.fitnessPrefs?.muteCoachReminders ?? false, trainedToday: trained > 0, sentToday: sent, perDay: cfg.coach.reminderPerDay });
+  if (block) return fail(`coach.remind.errors.${block}`);
+  try {
+    await db.coachReminder.create({ data: { linkId: link!.id, studentId, date: toDbDate(today) } });
+  } catch {
+    return fail('coach.remind.errors.already_sent'); // dois cliques ao mesmo tempo: o índice único decide
+  }
+  const program = await db.fitnessProgram.findFirst({
+    where: { userId: studentId, coachLinkId: link!.id, coachDraft: false, archivedAt: null },
+    orderBy: { sentAt: 'desc' },
+    select: { id: true },
+  });
+  await notifyCoach(studentId, 'remind', program ? `/programs/${program.id}` : '/', { coach: await displayName(uid) });
+  revalidatePath('/coach');
+  return ok();
+}
+
+/** Comentário do coach a um treino do aluno (o aluno recebe um aviso e vê-o no resumo do treino). */
+export async function commentSession(sessionId: string, text: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ sessionId: z.string().min(1).max(40), text: z.string().trim().min(1).max(1000) }).safeParse({ sessionId, text });
+  if (!p.success) return fail();
+  const s = await db.fitnessSession.findUnique({ where: { id: p.data.sessionId }, select: { id: true, userId: true } });
+  if (!s) return fail();
+  const link = await activeLinkWith(uid, s.userId);
+  if (!link) return fail();
+  await db.coachComment.create({ data: { linkId: link.id, sessionId: s.id, text: p.data.text } });
+  await notifyCoach(s.userId, 'comment', `/sessions/${s.id}`, { name: await displayName(uid) });
+  revalidatePath(`/coach/students/${s.userId}/sessions/${s.id}`);
+  return ok();
+}
+
+/** Notas privadas do coach sobre o aluno (o aluno nunca as vê). */
+export async function saveCoachNotes(studentId: string, text: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ studentId: z.string().min(1).max(40), text: z.string().max(4000) }).safeParse({ studentId, text });
+  if (!p.success) return fail();
+  const link = await activeLinkWith(uid, p.data.studentId);
+  if (!link) return fail();
+  await db.coachLink.update({ where: { id: link.id }, data: { privateNotes: p.data.text.trim() || null } });
+  revalidatePath(`/coach/students/${p.data.studentId}`);
+  return ok();
+}
+
+/** Alertas configuráveis do coach (dias sem treinar, queda % nos treinos por semana). */
+export async function saveCoachAlerts(alertDays: number, alertDropPct: number): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ alertDays: z.number().int().min(1).max(60), alertDropPct: z.number().int().min(10).max(100) }).safeParse({ alertDays, alertDropPct });
+  if (!p.success) return fail();
+  const n = await db.coachProfile.updateMany({ where: { userId: uid }, data: p.data });
+  if (!n.count) return fail();
+  revalidatePath('/coach');
   return ok();
 }

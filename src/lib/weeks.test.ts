@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, monthKey, shiftWeek, weekDays, weekKey, weekStartOf, weeksOfMonth } from './weeks';
+import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, monthKey, shiftWeek, weekDays, weekKey, weekStartOf, weeksOfMonth, weekdayIndex, weekStreak } from './weeks';
 
 describe('semanas (começam ao domingo)', () => {
   it('quarta 6 de maio → domingo 3 de maio, semana 1 de maio', () => {
@@ -79,5 +79,19 @@ describe('fecho do ranking ao domingo', () => {
     expect(lastFinishedWeekStart('2026-12-06')).toBe('2026-11-29');
     // o erro antigo: shiftWeek(x, -1) avança uma semana (a semana que ainda nem começou)
     expect(shiftWeek(weekStartOf('2026-12-06'), -1)).toBe('2026-12-13');
+  });
+});
+
+describe('weekdayIndex e weekStreak (Módulo Coach)', () => {
+  it('domingo = 0, sábado = 6', () => {
+    expect(weekdayIndex('2026-12-06')).toBe(0);
+    expect(weekdayIndex('2026-12-12')).toBe(6);
+  });
+  it('conta semanas seguidas; a semana atual sem treino não quebra', () => {
+    // hoje: sexta 2026-12-11 (semana de 6/12)
+    expect(weekStreak(['2026-12-08', '2026-12-01', '2026-11-23'], '2026-12-11')).toBe(3);
+    expect(weekStreak(['2026-12-01', '2026-11-23'], '2026-12-11')).toBe(2);
+    expect(weekStreak(['2026-11-23'], '2026-12-11')).toBe(0);
+    expect(weekStreak([], '2026-12-11')).toBe(0);
   });
 });

@@ -362,3 +362,207 @@ a.mg-coach-student__name {
   align-items: flex-start;
   gap: var(--space-3);
 }
+
+/* Entrega 6: área do coach (Hoje e Alunos), ficha, comentários. */
+.mg-coach-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--fill-3);
+}
+
+.mg-coach-tabs__tab {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.mg-coach-tabs__tab--on {
+  background: var(--glass-bg-solid);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-button);
+}
+
+.mg-coach-counters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.mg-coach-counters__item {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+}
+
+.mg-coach-counters__item dt {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-coach-counters__item dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mg-coach-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-coach-list__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-coach-list__row--alert {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.mg-coach-list__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-coach-list__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mg-coach-list__name {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-coach-list__meta {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-coach-list__today {
+  color: var(--body-accent);
+  font-weight: 600;
+}
+
+.mg-coach-list__alerts,
+.mg-coach-list__actions,
+.mg-coach-remind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-coach-alert {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.mg-coach-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-coach-chips__label {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-coach-chips__chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--fill-3);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.mg-coach-chips__chip--on {
+  background: var(--body-accent);
+  color: var(--body-on-accent);
+}
+
+.mg-coach-weights {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-coach-weights li {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--separator);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-coach-weights strong {
+  color: var(--text-primary);
+}
+
+.mg-coach-notes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.mg-coach-notes .mg-input {
+  width: 100%;
+}
+
+.mg-coach-comments__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-coach-comments__item {
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--body-accent-soft);
+}
+
+.mg-coach-comments__who {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-coach-comments__text {
+  margin: var(--space-1) 0 0;
+  white-space: pre-wrap;
+  color: var(--text-primary);
+}

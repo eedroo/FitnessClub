@@ -134,3 +134,25 @@ export function sundaysBetween(from: DateISO, to: DateISO): DateISO[] {
   for (let d = dt(from); d <= dt(to); d = d.plus({ days: 7 })) out.push(iso(d));
   return out;
 }
+
+/** Dia da semana com 0 = domingo … 6 = sábado (como os dias planeados do coach). */
+export function weekdayIndex(date: DateISO): number {
+  return dt(date).weekday % 7;
+}
+
+/**
+ * Semanas seguidas com pelo menos um dia em `days`, a contar da semana de `today` para trás. A semana atual
+ * ainda a decorrer não quebra a sequência: sem treino nela, conta-se a partir da semana anterior.
+ */
+export function weekStreak(days: Iterable<DateISO>, today: DateISO): number {
+  const weeks = new Set<DateISO>();
+  for (const d of days) weeks.add(weekStartOf(d));
+  let start = weekStartOf(today);
+  if (!weeks.has(start)) start = shiftWeek(start, 1);
+  let n = 0;
+  while (weeks.has(start)) {
+    n++;
+    start = shiftWeek(start, 1);
+  }
+  return n;
+}

@@ -81,10 +81,10 @@ export async function SessionSummary({ summary, fresh, share }: { summary: Summa
   );
 }
 
-export async function SessionRow({ session }: { session: SessionListItem }) {
+export async function SessionRow({ session, href }: { session: SessionListItem; href?: string }) {
   const [t, { locale }] = await Promise.all([getTranslations('fitness.sessions'), localeTools()]);
   return (
-    <Link href={`/sessions/${session.id}`} className="mg-session-row">
+    <Link href={href ?? `/sessions/${session.id}`} className="mg-session-row">
       <span className="mg-session-row__text">
         <span className="mg-session-row__name">{session.name ?? t('free')}</span>
         <span className="mg-session-row__meta">{t('sets', { n: session.sets })}</span>

@@ -234,6 +234,14 @@
         "programUpdated": {
           "title": "Program updated",
           "body": "{name} updated the program “{program}”."
+        },
+        "remind": {
+          "title": "Time to train?",
+          "body": "{coach} wants to see you training today 💪"
+        },
+        "comment": {
+          "title": "Comment from your coach",
+          "body": "{name} commented on your workout."
         }
       }
     },
@@ -2207,7 +2215,25 @@
       "title": "Coach area",
       "inviteTitle": "Invite clients",
       "studentsTitle": "Clients",
-      "noStudents": "No clients yet. Share your link or code."
+      "noStudents": "No clients yet. Share your link or code.",
+      "tabs": {
+        "label": "Coach area",
+        "today": "Today",
+        "students": "Clients"
+      },
+      "counters": {
+        "students": "Clients",
+        "studentsValue": "{n} of {seats}",
+        "plannedToday": "Training today",
+        "trainedToday": "Trained",
+        "alerts": "Alerts"
+      },
+      "todayTitle": "For today",
+      "todayEmpty": "Nobody has a workout planned today and there are no alerts.",
+      "recentTitle": "Recent workouts",
+      "recentEmpty": "No workouts in the last few days yet.",
+      "freeWorkout": "Free workout",
+      "commented": "commented"
     },
     "entry": {
       "area": "Coach area",
@@ -2266,7 +2292,19 @@
       "back": "Clients",
       "anamnesis": "Intake form",
       "programs": "Programs",
-      "plannedDays": "Planned days"
+      "plannedDays": "Planned days",
+      "history": "History",
+      "noHistory": "No workouts yet.",
+      "metrics": "Weight",
+      "weightNoConsent": "Your client hasn't agreed to share health data, so weight isn't shown.",
+      "noWeight": "No weight entries.",
+      "notes": {
+        "title": "Private notes",
+        "hint": "Only you can see these notes.",
+        "placeholder": "Goals, conversations, things to watch…",
+        "save": "Save notes",
+        "saved": "Notes saved"
+      }
     },
     "programs": {
       "blankName": "New program",
@@ -2298,6 +2336,65 @@
       "plannedDays": "Planned days",
       "saveDays": "Save days",
       "daysSaved": "Days saved"
+    },
+    "students": {
+      "trainedToday": "Trained today",
+      "lastDays": "{n, plural, =0 {Trained today} one {Last workout # day ago} other {Last workout # days ago}}",
+      "never": "Hasn't trained yet",
+      "perWeek": "{n} this week (avg {avg})",
+      "streak": "{n, plural, =0 {no streak} one {# week streak} other {# week streak}}",
+      "planned": "Days: {days}",
+      "noPlan": "no days set",
+      "plannedToday": "training today",
+      "alerts": {
+        "inactive": "{n, plural, one {No workout for # day} other {No workout for # days}}",
+        "drop": "Training less than usual"
+      },
+      "sortLabel": "Sort",
+      "filterLabel": "Show",
+      "sort": {
+        "alerts": "Alerts",
+        "last": "Last workout",
+        "streak": "Streak",
+        "name": "Name"
+      },
+      "filter": {
+        "all": "All",
+        "alerts": "With alerts",
+        "today": "Training today"
+      },
+      "filteredEmpty": "No clients match this filter.",
+      "alertsForm": {
+        "title": "Alerts",
+        "days": "Days without training",
+        "drop": "Drop in workouts (%)",
+        "save": "Save alerts",
+        "saved": "Alerts saved.",
+        "invalid": "Days from 1 to 60 and drop from 10 to 100%."
+      }
+    },
+    "remind": {
+      "button": "Nudge to train",
+      "mute": "Mute nudges from my coach",
+      "state": {
+        "ready": "",
+        "sent": "Nudge sent today",
+        "trained": "Already trained today",
+        "muted": "Nudges muted"
+      },
+      "errors": {
+        "no_link": "You're no longer connected to this client.",
+        "muted": "Your client muted nudges.",
+        "trained": "Your client already trained today.",
+        "already_sent": "You already sent a nudge today."
+      }
+    },
+    "comments": {
+      "title": "Comments",
+      "fromCoach": "Comment from your coach",
+      "placeholder": "Write a comment about this workout…",
+      "send": "Comment",
+      "add": "Comment on this workout"
     }
   }
 }

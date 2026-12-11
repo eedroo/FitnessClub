@@ -56,6 +56,7 @@ const prefsSchema = z.object({
   keepAwake: z.boolean().optional(),
   weighInFrequency: z.enum(['OFF', 'DAILY', 'WEEKLY']).optional(),
   notifyFriendWorkouts: z.boolean().optional(),
+  muteCoachReminders: z.boolean().optional(),
 });
 
 export async function updateFitnessPrefs(patch: z.input<typeof prefsSchema>): Promise<FitnessResult> {

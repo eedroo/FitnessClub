@@ -337,6 +337,7 @@ model FitnessSession {
   notes          String?
   sets           SessionSet[]
   cheers         Cheer[]
+  coachComments  CoachComment[]
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   workout        FitnessWorkout? @relation(fields: [workoutId], references: [id], onDelete: SetNull)
 
@@ -805,6 +806,8 @@ model CoachProfile {
   reviewedAt   DateTime?
   seats        Int           @default(3) // vagas de alunos (plano do coach, à mão no admin)
   beta         Boolean       @default(false) // coach beta (módulo em beta: só coaches beta e os alunos deles)
+  alertDays    Int? // alerta «sem treinar há N dias» (null = o da config)
+  alertDropPct Int? // alerta «queda de N% nos treinos por semana» (null = o da config)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -850,11 +853,14 @@ model CoachLink {
   consentAt      DateTime?
   consentVersion String?
   plannedDays    Int[]           @default([]) // 0 = domingo … 6 = sábado (definidos pelo coach)
+  privateNotes   String? // notas privadas do coach sobre o aluno (o aluno nunca vê)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   coach          User            @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)
   student        User            @relation("LinkStudent", fields: [studentId], references: [id], onDelete: Cascade)
   invite         CoachInvite?    @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  reminders      CoachReminder[]
+  comments       CoachComment[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -901,4 +907,31 @@ model CoachAnamnesis {
   updateRequestedAt DateTime? // o coach pediu para atualizar (limpa ao responder)
   updatedAt         DateTime          @updatedAt
   user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// «Lembrar de treinar»: no máximo um por aluno por dia (dia local do aluno), e só se ainda não treinou.
+model CoachReminder {
+  id        String    @id @default(cuid())
+  linkId    String
+  studentId String
+  date      DateTime  @db.Date
+  createdAt DateTime  @default(now())
+  link      CoachLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, date])
+}
+
+// Comentário do coach a um treino feito pelo aluno (o aluno recebe um aviso e vê-o no resumo).
+model CoachComment {
+  id        String         @id @default(cuid())
+  linkId    String
+  sessionId String
+  text      String
+  createdAt DateTime       @default(now())
+  seenAt    DateTime?
+  link      CoachLink      @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  session   FitnessSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([linkId, createdAt])
 }

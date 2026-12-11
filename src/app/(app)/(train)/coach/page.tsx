@@ -3,64 +3,86 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
-import { appUrl } from '@/lib/env';
 import { bodyPage } from '@/lib/fitness/page';
 import { getCoachContext } from '@/lib/coach/server';
-import { activeStudentCount, coachInviteBlock, currentInvite } from '@/lib/coach/links';
+import { coachStudents } from '@/lib/coach/area';
+import { getConfig } from '@/lib/config/server';
+import { addDays, formatDayMonth, fromDbDate, toDbDate } from '@/lib/dates';
+import { formatClock } from '@/lib/fitness/session';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { CoachInviteCard } from '@/components/coach/CoachInviteCard';
-import { EndLinkButton } from '@/components/coach/EndLinkButton';
-import { Avatar } from '@/components/social/Avatar';
+import { CoachTabs } from '@/components/coach/CoachTabs';
+import { CoachStudentList } from '@/components/coach/CoachStudentList';
+import { AutoRefresh } from '@/components/coach/AutoRefresh';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.area');
   return { title: t('title') };
 }
 
-/** Área do coach (a partir do Eu): convidar alunos e a lista de alunos. */
+/**
+ * Área do coach › Hoje: contadores, quem tem treino planeado hoje ou alertas (com «Lembrar de treinar») e os treinos
+ * recentes para comentar. Atualiza-se só enquanto a página está aberta (intervalo da config).
+ */
 export default async function CoachAreaPage() {
-  const { userId } = await bodyPage();
+  const { userId, locale } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, tn, block, used, invite, links] = await Promise.all([
-    getTranslations('coach.area'),
-    getTranslations('fitness.nav'),
-    coachInviteBlock(userId),
-    activeStudentCount(userId),
-    currentInvite(userId),
-    db.coachLink.findMany({
-      where: { coachId: userId, status: 'ACTIVE' },
-      orderBy: { acceptedAt: 'desc' },
-      select: { id: true, studentId: true, acceptedAt: true, student: { select: { name: true, socialProfile: { select: { displayName: true, avatarUrl: true } } } } },
-    }),
-  ]);
-  const base = appUrl().replace(/\/$/, '');
+  const [t, tn, rows, cfg] = await Promise.all([getTranslations('coach.area'), getTranslations('fitness.nav'), coachStudents(userId), getConfig()]);
+  const focus = rows.filter((r) => r.stats.plannedToday || r.stats.alerts.length > 0);
+  const names = new Map(rows.map((r) => [r.studentId, r.name]));
+  const oldest = rows.reduce((m, r) => (r.today < m ? r.today : m), rows[0]?.today ?? '9999-12-31');
+  const recent = rows.length
+    ? await db.fitnessSession.findMany({
+        where: { userId: { in: rows.map((r) => r.studentId) }, endedAt: { not: null }, date: { gte: toDbDate(addDays(oldest, -2)) } },
+        orderBy: { endedAt: 'desc' },
+        take: 20,
+        select: { id: true, userId: true, date: true, startedAt: true, endedAt: true, workout: { select: { name: true } }, _count: { select: { coachComments: true } } },
+      })
+    : [];
+  const counters = [
+    { key: 'students', value: t('counters.studentsValue', { n: rows.length, seats: ctx.profile.seats }) },
+    { key: 'plannedToday', value: String(rows.filter((r) => r.stats.plannedToday).length) },
+    { key: 'trainedToday', value: String(rows.filter((r) => r.stats.trainedToday).length) },
+    { key: 'alerts', value: String(rows.filter((r) => r.stats.alerts.length > 0).length) },
+  ];
   return (
     <>
       <BodyHeader title={t('title')} backHref="/corpo" backLabel={tn('body')} />
+      <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main">
-        <GlassCard title={t('inviteTitle')}>
-          <CoachInviteCard url={`${base}/c/${invite.token}`} code={invite.code} block={block} used={used} seats={ctx.profile.seats} />
-        </GlassCard>
-        <h2 className="mg-body-section-title">{t('studentsTitle')}</h2>
-        {links.length ? (
-          <ul className="mg-program-list">
-            {links.map((l) => {
-              const name = l.student.socialProfile?.displayName || l.student.name || '—';
-              return (
-                <li key={l.id} className="mg-coach-student">
-                  <Avatar name={name} url={l.student.socialProfile?.avatarUrl ?? null} size={40} />
-                  <Link href={`/coach/students/${l.studentId}`} className="mg-coach-student__name">
-                    {name}
-                  </Link>
-                  <EndLinkButton linkId={l.id} side="coach" name={name} />
-                </li>
-              );
-            })}
+        <CoachTabs active="today" />
+        <dl className="mg-coach-counters">
+          {counters.map((c) => (
+            <div key={c.key} className="mg-coach-counters__item">
+              <dt>{t(`counters.${c.key}`)}</dt>
+              <dd>{c.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <h2 className="mg-body-section-title">{t('todayTitle')}</h2>
+        {focus.length ? <CoachStudentList rows={focus} remind /> : <p className="mg-coach-hint">{rows.length ? t('todayEmpty') : t('noStudents')}</p>}
+        <h2 className="mg-body-section-title">{t('recentTitle')}</h2>
+        {recent.length ? (
+          <ul className="mg-coach-programs__list">
+            {recent.map((s) => (
+              <li key={s.id}>
+                <Link href={`/coach/students/${s.userId}/sessions/${s.id}`} className="mg-session-row">
+                  <span className="mg-session-row__text">
+                    <span className="mg-session-row__name">{names.get(s.userId)}</span>
+                    <span className="mg-session-row__meta">
+                      {s.workout?.name ?? t('freeWorkout')}
+                      {s._count.coachComments ? ` · ${t('commented')}` : ''}
+                    </span>
+                  </span>
+                  <span className="mg-session-row__time">
+                    {formatDayMonth(fromDbDate(s.date), locale)} · {formatClock(Math.round((s.endedAt!.getTime() - s.startedAt.getTime()) / 1000))}
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         ) : (
-          <p className="mg-coach-hint">{t('noStudents')}</p>
+          <p className="mg-coach-hint">{t('recentEmpty')}</p>
         )}
       </div>
     </>
