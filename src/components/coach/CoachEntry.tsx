@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
 import { anamnesisState } from '@/lib/coach/anamnesis';
 import { unreadByLink } from '@/lib/coach/chat';
+import { aiVisibleToStudent } from '@/lib/coach/permissions';
 import { Avatar } from '@/components/social/Avatar';
 import { EndLinkButton } from './EndLinkButton';
 
@@ -23,6 +24,15 @@ export async function CoachEntry({ userId }: { userId: string }) {
   });
   if (!ctx.visible && !ctx.studentLink && !archives.length) return null;
   const t = await getTranslations('coach.entry');
+  // A última retrospetiva aprovada pelo coach (nada da IA chega aqui sem aprovação).
+  const retro = ctx.studentLink
+    ? await db.aiRequest.findFirst({
+        where: { userId, kind: 'COACH_RETRO', status: 'DONE', approvedAt: { not: null, gte: new Date(Date.now() - 14 * 86_400_000) } },
+        orderBy: { approvedAt: 'desc' },
+        select: { result: true, approvedAt: true },
+      })
+    : null;
+  const retroText = retro && aiVisibleToStudent(retro) ? (retro.result as { message?: string } | null)?.message : null;
   const unread = ctx.studentLink ? (await unreadByLink(userId, [ctx.studentLink.id])).get(ctx.studentLink.id) ?? 0 : 0;
   const coach = ctx.studentLink
     ? await db.user.findUnique({
@@ -57,6 +67,12 @@ export async function CoachEntry({ userId }: { userId: string }) {
             </span>
           </div>
           <EndLinkButton linkId={ctx.studentLink.id} side="student" name={coachName} />
+        </div>
+      )}
+      {retroText && (
+        <div className="mg-coach-comments__item">
+          <span className="mg-coach-comments__who">{t('retro', { name: coachName })}</span>
+          <p className="mg-coach-comments__text">{retroText}</p>
         </div>
       )}
       {ctx.studentLink && (

@@ -9,6 +9,9 @@ type Events = {
   'ai/insight.requested': { data: { userId: string; weekStart: string } };
   // Módulo Coach: rascunho de programa a partir da anamnese (para o coach rever).
   'ai/coach-program.requested': { data: { requestId: string } };
+  // Módulo Coach: resumo semanal do coach (com retrospetivas para aprovar) e relatório mensal de um aluno.
+  'ai/coach-weekly.requested': { data: { requestId: string } };
+  'ai/coach-monthly.requested': { data: { requestId: string } };
   // Rede social: alguém terminou um treino (avisa os amigos).
   'social/friend.trained': { data: { userId: string; sessionId: string } };
 };

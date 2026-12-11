@@ -262,6 +262,14 @@
         "ticketResolved": {
           "title": "Question resolved",
           "body": "{name} marked your question about {exercise} as resolved."
+        },
+        "weeklyReady": {
+          "title": "Weekly summary ready",
+          "body": "{n, plural, one {# recap waiting for your approval.} other {# recaps waiting for your approval.}}"
+        },
+        "retroApproved": {
+          "title": "Message from your coach",
+          "body": "{name} left you a message about your week."
         }
       }
     },
@@ -2268,7 +2276,8 @@
       "messages": "Messages with {name}",
       "messagesUnread": "Messages with {name} · {n} new",
       "archive": "Conversation with {name} (archive)",
-      "tickets": "My questions"
+      "tickets": "My questions",
+      "retro": "Weekly message from {name}"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2490,6 +2499,37 @@
         "too_long": "Videos can be up to {sec} seconds.",
         "upload": "Couldn't send. Check your connection and try again.",
         "ended": "This connection has ended, so you can't reply anymore."
+      }
+    },
+    "ai": {
+      "weeklyTitle": "Weekly summary (AI)",
+      "weeklyPending": "The AI is preparing your weekly summary…",
+      "weeklyNone": "Your weekly summary arrives on Sunday. You can also ask for it now.",
+      "generateWeekly": "Generate summary now",
+      "pendingRetros": "{n, plural, one {# recap to approve} other {# recaps to approve}}",
+      "quota": "AI this month: {used} of {limit} requests.",
+      "queued": "Request sent. It'll be ready shortly.",
+      "monthlyTitle": "Monthly report (AI)",
+      "monthlyOf": "Month {month} · only you can see this report.",
+      "monthlyPending": "The AI is preparing the report…",
+      "monthlyNone": "Last month's report arrives on the 1st. You can also ask for it now.",
+      "generateMonthly": "Generate report",
+      "errors": {
+        "quota": "You've reached this month's AI quota.",
+        "unavailable": "AI isn't available right now.",
+        "no_students": "You don't have active clients yet.",
+        "exists": "Already requested."
+      },
+      "queue": {
+        "title": "Recaps to approve",
+        "back": "Today",
+        "hint": "The AI wrote a weekly message for each client. Review it, edit if you like and approve: only then does your client get it.",
+        "empty": "Nothing to approve.",
+        "approveAll": "Approve all ({n})",
+        "approve": "Approve",
+        "discard": "Discard",
+        "week": "Week of {date}",
+        "edit": "Message for {name}"
       }
     }
   }

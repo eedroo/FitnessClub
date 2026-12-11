@@ -3,6 +3,7 @@ import { GEMINI_MODEL, hasAi } from '@/lib/ai/gemini';
 import { PROGRAM_LIMIT_DAY, PROGRAM_LIMIT_MONTH } from '@/lib/ai/server';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { AiModelTest } from '@/components/admin/AiModelTest';
+import { getConfig } from '@/lib/config/server';
 
 /** IA: estado, custo deste mês e dos últimos 30 dias, por tipo e por pessoa (só email e totais; nunca o conteúdo). */
 const usd = (micro: number) => `US$ ${(micro / 1_000_000).toFixed(micro < 10_000 ? 4 : 2)}`;
@@ -34,7 +35,19 @@ export default async function AdminAiPage() {
     take: 10,
     select: { id: true, kind: true, error: true, createdAt: true },
   });
-  const users = await db.user.findMany({ where: { id: { in: byUser.map((u) => u.userId) } }, select: { id: true, email: true } });
+  // Módulo Coach: quota mensal por coach (as retrospetivas vêm do resumo semanal e não contam à parte).
+  const [byCoach, cfg] = await Promise.all([
+    db.aiRequest.groupBy({
+      by: ['coachId'],
+      where: { coachId: { not: null }, createdAt: { gte: monthStart }, status: { not: 'FAILED' }, kind: { not: 'COACH_RETRO' } },
+      _sum: { costMicroUsd: true },
+      _count: { _all: true },
+      orderBy: { _count: { coachId: 'desc' } },
+      take: 50,
+    }),
+    getConfig(),
+  ]);
+  const users = await db.user.findMany({ where: { id: { in: [...byUser.map((u) => u.userId), ...byCoach.map((c) => c.coachId!)] } }, select: { id: true, email: true } });
   const email = new Map(users.map((u) => [u.id, u.email]));
   const kindLabel = {
     PROGRAM: 'Programas',
@@ -106,6 +119,33 @@ export default async function AdminAiPage() {
           <p className="mg-admin__note">«Inngest não configurado» = o deploy não tem a INNGEST_EVENT_KEY (falta Redeploy?); «Inngest recusou o evento» = chave errada ou de outra conta/ambiente; «sem resposta do job» = o evento chegou mas o Inngest não chega à app (protecção de deploy ou app por sincronizar).</p>
         </GlassCard>
       )}
+      <GlassCard title="Coaches: quota da IA (este mês)">
+        <p className="mg-admin__note">Quota por coach: {cfg.ai.coachMonthlyQuota} pedidos/mês (Funcionalidades › Configuração, «ai.coachMonthlyQuota»).</p>
+        {byCoach.length ? (
+          <table className="mg-admin-table">
+            <thead>
+              <tr>
+                <th>Coach</th>
+                <th className="mg-admin-table__num">Usado</th>
+                <th className="mg-admin-table__num">Custo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {byCoach.map((c) => (
+                <tr key={c.coachId}>
+                  <td>{email.get(c.coachId!) ?? c.coachId}</td>
+                  <td className="mg-admin-table__num">
+                    {c._count._all} / {cfg.ai.coachMonthlyQuota}
+                  </td>
+                  <td className="mg-admin-table__num">{usd(c._sum.costMicroUsd ?? 0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="mg-admin__note">Nenhum coach usou a IA este mês.</p>
+        )}
+      </GlassCard>
       <GlassCard title="Por pessoa (30 dias)">
         <table className="mg-admin-table">
           <thead>

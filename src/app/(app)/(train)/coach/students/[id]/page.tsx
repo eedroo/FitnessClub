@@ -18,6 +18,8 @@ import { formatGramsAsKg } from '@/lib/weight';
 import { SessionRow } from '@/components/body/SessionSummary';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { CoachNotesForm } from '@/components/coach/CoachNotesForm';
+import { CoachAiButton } from '@/components/coach/CoachAiButton';
+import { generateMonthlyReport } from '@/actions/coach-ai';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.student');
@@ -48,6 +50,11 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
     db.coachLink.findUnique({ where: { id: link.id }, select: { privateNotes: true } }),
   ]);
   const row = rows.find((r) => r.studentId === studentId);
+  const [ta, monthly] = await Promise.all([
+    getTranslations('coach.ai'),
+    db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
+  ]);
+  const report = monthly?.status === 'DONE' ? (monthly.result as { report: string; focus: string[] }) : null;
   // Peso só com o consentimento de dados de saúde do aluno.
   const weights = canCoachSeeWeight(userId, studentId, link, !!student?.wellbeingConsentAt)
     ? await db.bodyWeightEntry.findMany({ where: { userId: studentId }, orderBy: { date: 'desc' }, take: 8, select: { date: true, grams: true } })
@@ -93,6 +100,25 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
           </ul>
         ) : (
           <p className="mg-coach-hint">{t('noWeight')}</p>
+        )}
+        {coachAiAvailable() && (
+          <>
+            <h2 className="mg-body-section-title">{ta('monthlyTitle')}</h2>
+            {report ? (
+              <>
+                <p className="mg-coach-hint">{ta('monthlyOf', { month: monthly!.weekStart ? fromDbDate(monthly!.weekStart).slice(0, 7) : '' })}</p>
+                <p className="mg-coach-ai__summary">{report.report}</p>
+                <ul className="mg-coach-ai__list">
+                  {report.focus.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mg-coach-hint">{monthly?.status === 'PENDING' ? ta('monthlyPending') : ta('monthlyNone')}</p>
+            )}
+            {monthly?.status !== 'PENDING' && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
+          </>
         )}
         <h2 className="mg-body-section-title">{t('notes.title')}</h2>
         <p className="mg-coach-hint">{t('notes.hint')}</p>

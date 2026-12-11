@@ -262,6 +262,14 @@
         "ticketResolved": {
           "title": "Dúvida resolvida",
           "body": "{name} marcou como resolvida a dúvida sobre {exercise}."
+        },
+        "weeklyReady": {
+          "title": "Resumo da semana pronto",
+          "body": "{n, plural, one {# retrospetiva à espera da tua aprovação.} other {# retrospetivas à espera da tua aprovação.}}"
+        },
+        "retroApproved": {
+          "title": "Mensagem do teu coach",
+          "body": "{name} deixou-te uma mensagem sobre a tua semana."
         }
       }
     },
@@ -2268,7 +2276,8 @@
       "messages": "Mensagens com {name}",
       "messagesUnread": "Mensagens com {name} · {n, plural, one {# nova} other {# novas}}",
       "archive": "Conversa com {name} (arquivo)",
-      "tickets": "As minhas dúvidas"
+      "tickets": "As minhas dúvidas",
+      "retro": "Mensagem da semana de {name}"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2490,6 +2499,37 @@
         "too_long": "O vídeo pode ter no máximo {sec} segundos.",
         "upload": "Não foi possível enviar. Verifica a ligação e tenta outra vez.",
         "ended": "A ligação terminou: já não é possível responder."
+      }
+    },
+    "ai": {
+      "weeklyTitle": "Resumo da semana (IA)",
+      "weeklyPending": "A IA está a preparar o resumo da semana…",
+      "weeklyNone": "O resumo da semana chega ao domingo. Também o podes pedir agora.",
+      "generateWeekly": "Gerar resumo agora",
+      "pendingRetros": "{n, plural, one {# retrospetiva para aprovar} other {# retrospetivas para aprovar}}",
+      "quota": "IA este mês: {used} de {limit} pedidos.",
+      "queued": "Pedido enviado. Fica pronto daqui a pouco.",
+      "monthlyTitle": "Relatório do mês (IA)",
+      "monthlyOf": "Mês {month} · só tu vês este relatório.",
+      "monthlyPending": "A IA está a preparar o relatório…",
+      "monthlyNone": "O relatório do mês anterior chega no dia 1. Também o podes pedir agora.",
+      "generateMonthly": "Gerar relatório",
+      "errors": {
+        "quota": "Chegaste à quota de IA deste mês.",
+        "unavailable": "A IA não está disponível agora.",
+        "no_students": "Ainda não tens alunos ativos.",
+        "exists": "Já foi pedido."
+      },
+      "queue": {
+        "title": "Retrospetivas para aprovar",
+        "back": "Hoje",
+        "hint": "A IA escreveu uma mensagem da semana para cada aluno. Revê, edita se quiseres e aprova: só depois o aluno a recebe.",
+        "empty": "Nada para aprovar.",
+        "approveAll": "Aprovar todas ({n})",
+        "approve": "Aprovar",
+        "discard": "Descartar",
+        "week": "Semana de {date}",
+        "edit": "Mensagem para {name}"
       }
     }
   }

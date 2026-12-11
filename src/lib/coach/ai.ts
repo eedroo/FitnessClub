@@ -22,7 +22,8 @@ import { displayName, notifyCoach } from './notify';
 export async function coachAiQuota(coachId: string, now = new Date()): Promise<{ used: number; limit: number; allowed: boolean }> {
   const cfg = await getConfig();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const used = await db.aiRequest.count({ where: { coachId, createdAt: { gte: start }, status: { not: 'FAILED' } } });
+  // As retrospetivas por aluno vêm da mesma chamada do resumo semanal: não contam à parte.
+  const used = await db.aiRequest.count({ where: { coachId, createdAt: { gte: start }, status: { not: 'FAILED' }, kind: { not: 'COACH_RETRO' } } });
   return { used, limit: cfg.ai.coachMonthlyQuota, allowed: used < cfg.ai.coachMonthlyQuota };
 }
 

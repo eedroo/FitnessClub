@@ -13,6 +13,7 @@ import { BodyHeader } from '@/components/body/BodyHeader';
 import { CoachTabs } from '@/components/coach/CoachTabs';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
+import { CoachWeeklyCard } from '@/components/coach/CoachWeeklyCard';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.area');
@@ -66,6 +67,7 @@ export default async function CoachAreaPage() {
             </div>
           ))}
         </dl>
+        {rows.length > 0 && <CoachWeeklyCard coachId={userId} names={names} />}
         <h2 className="mg-body-section-title">{t('todayTitle')}</h2>
         {focus.length ? <CoachStudentList rows={focus} remind /> : <p className="mg-coach-hint">{rows.length ? t('todayEmpty') : t('noStudents')}</p>}
         <h2 className="mg-body-section-title">{t('recentTitle')}</h2>

@@ -687,3 +687,31 @@ a.mg-coach-student__name {
   color: var(--danger);
   font-size: var(--text-sm);
 }
+
+/* Entrega 9: IA assistente do coach. */
+.mg-coach-ai__summary {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--text-primary);
+}
+
+.mg-coach-ai__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-retro-queue {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.mg-retro-queue .mg-input {
+  width: 100%;
+}

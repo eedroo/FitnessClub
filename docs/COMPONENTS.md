@@ -399,3 +399,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **TicketReply** (client) — responder (texto e foto; o aluno também vídeo) e «Marcar como resolvida».
 - **TicketThread** (server) — pergunta e respostas com foto/vídeo privados (reusa `mg-chat__*`).
 - **TicketList** (server) — fila do coach e «As minhas dúvidas». `CoachTabs` ganhou «Dúvidas»; `SessionExerciseCard` ganhou `askHref` (`mg-session-ex__ask`).
+- **CoachWeeklyCard** (server) — Hoje: resumo da semana da IA, retrospetivas por aprovar e quota. `mg-coach-ai__*`.
+- **RetroQueue** (client) — fila de aprovação das retrospetivas (editar, aprovar, descartar, aprovar todas). `mg-retro-queue`.
+- **CoachAiButton** (client) — pede um resumo/relatório à IA (action ligada no servidor).

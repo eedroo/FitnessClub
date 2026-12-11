@@ -1,7 +1,7 @@
 import { serve } from 'inngest/next';
 import { inngest } from '@/inngest/client';
 import { fitnessRestAlert } from '@/inngest/functions/fitnessRestAlert';
-import { aiCoachProgram, aiInsight, aiInsightCron, aiProgram } from '@/inngest/functions/ai';
+import { aiCoachMonthly, aiCoachMonthlyCron, aiCoachProgram, aiCoachWeekly, aiCoachWeeklyCron, aiInsight, aiInsightCron, aiProgram } from '@/inngest/functions/ai';
 import { leagueWeekly } from '@/inngest/functions/leagues';
 import { botsDaily } from '@/inngest/functions/bots';
 import { friendTrained } from '@/inngest/functions/social';
@@ -12,5 +12,5 @@ export const maxDuration = 300;
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [fitnessRestAlert, aiProgram, aiCoachProgram, aiInsight, aiInsightCron, leagueWeekly, botsDaily, friendTrained],
+  functions: [fitnessRestAlert, aiProgram, aiCoachProgram, aiCoachWeekly, aiCoachMonthly, aiCoachWeeklyCron, aiCoachMonthlyCron, aiInsight, aiInsightCron, leagueWeekly, botsDaily, friendTrained],
 });

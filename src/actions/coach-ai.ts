@@ -1,0 +1,89 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
+import { auth } from '@/auth';
+import { db } from '@/lib/db';
+import { canCoachRead } from '@/lib/coach/permissions';
+import { displayName, notifyCoach } from '@/lib/coach/notify';
+import { requestCoachMonthly, requestCoachWeekly, type AssistantRequestResult } from '@/lib/coach/assistant-server';
+
+/** IA assistente do coach: pedir o resumo/relatório e a fila de aprovação das retrospetivas. */
+type Result = { ok: true } | { ok: false; error: string };
+const fail = (error = 'common.errors.generic') => ({ ok: false as const, error });
+
+async function me(): Promise<string | null> {
+  return (await auth())?.user?.id ?? null;
+}
+
+const asResult = (r: AssistantRequestResult): Result => (r === 'queued' || r === 'exists' ? { ok: true } : fail(`coach.ai.errors.${r}`));
+
+export async function generateWeeklyNow(): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const r = asResult(await requestCoachWeekly(uid));
+  revalidatePath('/coach');
+  return r;
+}
+
+export async function generateMonthlyReport(studentId: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(studentId).success) return fail();
+  const r = asResult(await requestCoachMonthly(uid, studentId));
+  revalidatePath(`/coach/students/${studentId}`);
+  return r;
+}
+
+/** Retrospetiva pendente deste coach, com o vínculo ainda ativo. */
+async function pendingRetro(coachId: string, id: string) {
+  const r = await db.aiRequest.findFirst({ where: { id, coachId, kind: 'COACH_RETRO', status: 'DONE', approvedAt: null }, select: { id: true, userId: true, result: true } });
+  if (!r) return null;
+  const link = await db.coachLink.findFirst({ where: { coachId, studentId: r.userId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
+  return canCoachRead(coachId, r.userId, link) ? r : null;
+}
+
+async function approve(coachId: string, id: string, text?: string): Promise<boolean> {
+  const r = await pendingRetro(coachId, id);
+  if (!r) return false;
+  const original = (r.result as { message?: string } | null)?.message;
+  const message = text?.trim() || original;
+  if (!message) return false;
+  await db.aiRequest.update({ where: { id }, data: { approvedAt: new Date(), result: { message, edited: message !== original } as Prisma.InputJsonValue } });
+  await notifyCoach(r.userId, 'retroApproved', '/corpo', { name: await displayName(coachId) }, 'coach-retro');
+  return true;
+}
+
+/** Aprovar (com o texto revisto pelo coach): só agora o aluno vê a mensagem. */
+export async function approveRetro(id: string, text: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ id: z.string().min(1).max(40), text: z.string().max(600) }).safeParse({ id, text });
+  if (!p.success) return fail();
+  if (!(await approve(uid, p.data.id, p.data.text))) return fail();
+  revalidatePath('/coach/ai');
+  return { ok: true };
+}
+
+/** «Aprovar todas» (com os textos que o coach editou no ecrã; as outras como estão). */
+export async function approveAllRetros(edits: Record<string, string> = {}): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.record(z.string().max(40), z.string().max(600)).safeParse(edits);
+  if (!p.success) return fail();
+  const pending = await db.aiRequest.findMany({ where: { coachId: uid, kind: 'COACH_RETRO', status: 'DONE', approvedAt: null }, select: { id: true } });
+  for (const r of pending) await approve(uid, r.id, p.data[r.id]);
+  revalidatePath('/coach/ai');
+  return { ok: true };
+}
+
+export async function discardRetro(id: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(id).success) return fail();
+  const n = await db.aiRequest.updateMany({ where: { id, coachId: uid, kind: 'COACH_RETRO', approvedAt: null }, data: { status: 'DISCARDED' } });
+  if (!n.count) return fail();
+  revalidatePath('/coach/ai');
+  return { ok: true };
+}
