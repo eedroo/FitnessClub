@@ -349,3 +349,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Página da sessão com a miniatura quadrada do exercício, como na lista do treino.
 - Modelo «Mobilidade, flexibilidade e ginástica» só para admins (`templatesFor`, `templateAllowed`).
 - Perfil de treino: «Dias fixos» ou «Só a frequência» (`TrainingProfile.daysPerWeek`, migração aditiva `20261212000000_profile_days_per_week`); `weeklyFrequency()` é a fonte única do número de treinos por semana.
+
+### R2 — o meu coach e perfil de coach
+- No Eu, «O meu coach» é retrátil (`<details>`): fechado mostra o coach, a seta e o número de mensagens novas; aberto, Mensagens, As minhas dúvidas e Ver perfil do coach. A anamnese por responder continua sempre à vista.
+- Perfil de coach em `/coaches/[id]` (bio e galeria); vê o próprio coach e quem tem ou teve vínculo com consentimento (`canViewCoachProfile`, testado). «Encerrar vínculo» passou para o fundo do perfil, discreto; Definições › Coach tem o atalho «Perfil do meu coach».
+- Galeria até 4 fotos públicas (`CoachProfile.gallery`) só para coaches com plano pago (`CoachProfile.paid`, à mão em Admin › Coaches; ainda sem pagamentos) — `galleryAllowed`, testado. Aparece também no ecrã do convite. Migração aditiva `20261212010000_coach_profile_gallery`.

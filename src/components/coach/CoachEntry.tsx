@@ -1,17 +1,16 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { ChevronRight, ShieldCheck } from 'lucide-react';
+import { ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
 import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
 import { anamnesisState } from '@/lib/coach/anamnesis';
 import { unreadByLink } from '@/lib/coach/chat';
 import { aiVisibleToStudent } from '@/lib/coach/permissions';
 import { Avatar } from '@/components/social/Avatar';
-import { EndLinkButton } from './EndLinkButton';
 
 /**
- * No Eu: «Área do coach» para quem é coach (com o módulo visível) e «O meu coach» para quem tem vínculo ativo,
- * com «Terminar ligação». Com o módulo visível e sem coach, o atalho «Tenho um código».
+ * No Eu: «Área do coach» para quem é coach (com o módulo visível) e «O meu coach» (retrátil) para quem tem vínculo
+ * ativo, com mensagens, dúvidas e o perfil do coach (onde fica «Terminar ligação», de forma discreta). Com o módulo visível e sem coach, o atalho «Tenho um código».
  */
 export async function CoachEntry({ userId }: { userId: string }) {
   const ctx = await getCoachContext(userId);
@@ -53,39 +52,49 @@ export async function CoachEntry({ userId }: { userId: string }) {
         </Link>
       )}
       {ctx.studentLink && coach && (
-        <div className="mg-coach-entry__mine">
-          <Avatar name={coachName} url={coach.socialProfile?.avatarUrl ?? null} size={44} />
-          <div className="mg-coach-entry__who">
-            <span className="mg-coach-entry__label">{t('myCoach')}</span>
-            <span className="mg-coach-entry__title">
-              {coachName}{' '}
-              {coach.coachProfile?.status === 'VERIFIED' && (
-                <span className="mg-coach-badge">
-                  <ShieldCheck size={12} aria-hidden="true" /> {t('verified')}
-                </span>
-              )}
+        // Retrátil: fechado mostra o coach e um sinal de que abre (seta e mensagens novas); aberto, os atalhos.
+        <details className="mg-coach-entry__mine">
+          <summary className="mg-coach-entry__summary">
+            <Avatar name={coachName} url={coach.socialProfile?.avatarUrl ?? null} size={44} />
+            <span className="mg-coach-entry__who">
+              <span className="mg-coach-entry__label">{t('myCoach')}</span>
+              <span className="mg-coach-entry__title">
+                {coachName}{' '}
+                {coach.coachProfile?.status === 'VERIFIED' && (
+                  <span className="mg-coach-badge">
+                    <ShieldCheck size={12} aria-hidden="true" /> {t('verified')}
+                  </span>
+                )}
+              </span>
             </span>
+            {unread > 0 && (
+              <span className="mg-coach-entry__count" aria-label={t('messagesUnread', { name: coachName, n: unread })}>
+                {unread}
+              </span>
+            )}
+            <ChevronDown size={18} className="mg-coach-entry__chevron" aria-hidden="true" />
+          </summary>
+          <div className="mg-coach-entry__links">
+            <Link href={`/chat/${ctx.studentLink.id}`} className="mg-coach-entry__link">
+              <span>{unread ? t('messagesUnread', { name: coachName, n: unread }) : t('messages', { name: coachName })}</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
+            <Link href="/tickets" className="mg-coach-entry__link">
+              <span>{t('tickets')}</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
+            <Link href={`/coaches/${ctx.studentLink.coachId}`} className="mg-coach-entry__link">
+              <span>{t('profile')}</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
           </div>
-          <EndLinkButton linkId={ctx.studentLink.id} side="student" name={coachName} />
-        </div>
+        </details>
       )}
       {retroText && (
         <div className="mg-coach-comments__item">
           <span className="mg-coach-comments__who">{t('retro', { name: coachName })}</span>
           <p className="mg-coach-comments__text">{retroText}</p>
         </div>
-      )}
-      {ctx.studentLink && (
-        <Link href={`/chat/${ctx.studentLink.id}`} className="mg-coach-entry__row">
-          <span className="mg-coach-entry__title">{unread ? t('messagesUnread', { name: coachName, n: unread }) : t('messages', { name: coachName })}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      )}
-      {ctx.studentLink && (
-        <Link href="/tickets" className="mg-coach-entry__row">
-          <span className="mg-coach-entry__title">{t('tickets')}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
       )}
       {archives.map((a) => (
         <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-entry__row">

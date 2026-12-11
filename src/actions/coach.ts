@@ -10,9 +10,10 @@ import { getConfig } from '@/lib/config/server';
 import { acceptInvite, endLink, renewInvite } from '@/lib/coach/links';
 import { normalizeInviteCode } from '@/lib/coach/invite-code';
 import { anamnesisHealthSchema } from '@/lib/coach/anamnesis';
-import { canCoachRead } from '@/lib/coach/permissions';
+import { canCoachRead, galleryAllowed } from '@/lib/coach/permissions';
 import { displayName, notifyCoach } from '@/lib/coach/notify';
 import { onAnamnesisCompleted } from '@/lib/coach/drafts';
+import { MAX_POST_IMAGES, ownBlobUrl } from '@/lib/media/blob';
 import { isAdminEmail } from '@/lib/admin';
 import { requestCoachProgram } from '@/lib/coach/ai';
 import { programAccess } from '@/lib/coach/programs';
@@ -76,6 +77,20 @@ export async function saveCoachBio(bio: string): Promise<Result> {
   if (!p.success) return fail();
   await db.coachProfile.updateMany({ where: { userId: uid }, data: { bio: p.data || null } });
   revalidatePath('/settings');
+  return ok();
+}
+
+/** Galeria do perfil de coach (plano pago): até 4 fotos públicas já enviadas para `posts/<eu>/…`. */
+export async function saveCoachGallery(urls: string[]): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.array(z.string().url().max(600)).max(MAX_POST_IMAGES).safeParse(urls);
+  if (!p.success || !p.data.every((u) => ownBlobUrl(u, uid, 'posts'))) return fail('coach.gallery.errors.invalid');
+  const prof = await db.coachProfile.findUnique({ where: { userId: uid }, select: { paid: true } });
+  if (!prof || !galleryAllowed(prof.paid, p.data, MAX_POST_IMAGES)) return fail('coach.gallery.errors.plan');
+  await db.coachProfile.update({ where: { userId: uid }, data: { gallery: p.data } });
+  revalidatePath('/settings');
+  revalidatePath(`/coaches/${uid}`);
   return ok();
 }
 

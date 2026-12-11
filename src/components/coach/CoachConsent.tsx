@@ -14,6 +14,7 @@ export interface ConsentCoach {
   avatarUrl: string | null;
   verified: boolean;
   bio: string | null;
+  gallery?: string[];
 }
 
 /**
@@ -57,6 +58,14 @@ export function CoachConsent({
         )}
         {coach.bio && <p className="mg-coach-consent__bio">{coach.bio}</p>}
       </div>
+      {!!coach.gallery?.length && (
+        <div className="mg-coach-profile__gallery">
+          {coach.gallery.map((url) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={url} src={url} alt="" loading="lazy" decoding="async" className="mg-coach-profile__photo" />
+          ))}
+        </div>
+      )}
       <p className="mg-coach-consent__lead">{t('lead', { name: coach.name })}</p>
       <h3 className="mg-body-section-title">{t('seesTitle')}</h3>
       <ul className="mg-coach-consent__list">

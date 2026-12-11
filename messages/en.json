@@ -114,7 +114,8 @@
       "text": "Metrics, users, Premium requests, bots, notifications and AI.",
       "open": "Open admin"
     },
-    "friendWorkouts": "Notify me when a friend trains"
+    "friendWorkouts": "Notify me when a friend trains",
+    "coachProfileLink": "My coach's profile"
   },
   "validation": {
     "required": "This field is required.",
@@ -2281,7 +2282,8 @@
       "messagesUnread": "Messages with {name} · {n} new",
       "archive": "Conversation with {name} (archive)",
       "tickets": "My questions",
-      "retro": "Weekly message from {name}"
+      "retro": "Weekly message from {name}",
+      "profile": "View coach profile"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2535,6 +2537,26 @@
         "discard": "Discard",
         "week": "Week of {date}",
         "edit": "Message for {name}"
+      }
+    },
+    "profile": {
+      "title": "Coach profile",
+      "back": "Back",
+      "verified": "Verified",
+      "noBio": "This coach hasn't written a bio yet.",
+      "gallery": "Coach photos",
+      "edit": "Edit bio and photos",
+      "endHint": "Don't want coaching anymore? You keep all your history and the programs you received."
+    },
+    "gallery": {
+      "title": "Profile photos",
+      "hint": "Up to 4 photos your clients see on your profile and invite.",
+      "save": "Save photos",
+      "paidOnly": "The profile photo gallery is part of the paid coach plan.",
+      "view": "View my coach profile",
+      "errors": {
+        "invalid": "Couldn't save these photos.",
+        "plan": "The gallery is only available on the paid coach plan."
       }
     }
   },

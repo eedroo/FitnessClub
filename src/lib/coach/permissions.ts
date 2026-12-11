@@ -37,6 +37,20 @@ export function canReadChatArchive(viewerId: string, link: LinkFacts | null | un
   return !!link && link.status !== 'INVITED' && link.consentAt !== null && (link.coachId === viewerId || link.studentId === viewerId);
 }
 
+/**
+ * Perfil de coach (bio, galeria): o próprio coach e quem tem ou teve vínculo com ele (com consentimento).
+ * Quem só tem o convite vê os mesmos dados no ecrã do convite.
+ */
+export function canViewCoachProfile(viewerId: string, coachId: string, links: LinkFacts[]): boolean {
+  if (viewerId === coachId) return true;
+  return links.some((l) => l.coachId === coachId && l.studentId === viewerId && l.consentAt !== null && l.status !== 'INVITED');
+}
+
+/** Galeria do perfil de coach: só com plano pago, até `max` fotos, sem repetidas. */
+export function galleryAllowed(paid: boolean, urls: string[], max: number): boolean {
+  return paid ? urls.length <= max && new Set(urls).size === urls.length : urls.length === 0;
+}
+
 export type InviteBlock = 'not_coach' | 'pending' | 'rejected' | 'full' | 'module_off';
 
 /** Pode convidar alunos? Só verificado, com o módulo visível e com vagas livres. */

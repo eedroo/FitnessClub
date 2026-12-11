@@ -1,0 +1,2 @@
+ALTER TABLE "CoachProfile" ADD COLUMN "paid" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "CoachProfile" ADD COLUMN "gallery" TEXT[] DEFAULT ARRAY[]::TEXT[];

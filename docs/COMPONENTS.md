@@ -404,3 +404,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachAiButton** (client) — pede um resumo/relatório à IA (action ligada no servidor).
 - **FeatureRequestForm** (client) — «Pedir funcionalidade»: categoria em chips e texto; usado em Definições e na área do coach. `mg-feature-request`.
 - **AdminRequestStatus** (client) — Admin › Pedidos: muda o estado de um pedido. `mg-admin-request__*`.
+- **CoachProfileView** (server) — perfil de coach: foto, selo, bio e galeria. `mg-coach-profile__*`.
+- **CoachGalleryForm** (client) — Definições › Coach: até 4 fotos do perfil (plano pago) e «Ver o meu perfil de coach». `mg-coach-gallery`.
+- `CoachEntry` ficou retrátil (`mg-coach-entry__summary`, `__links`, `__count`); `EndLinkButton` ganhou `subtle` e `afterHref`.

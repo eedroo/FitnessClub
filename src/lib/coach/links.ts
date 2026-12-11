@@ -52,7 +52,7 @@ export async function inspectInvite(token: string, studentId: string) {
       id: true,
       revokedAt: true,
       coachId: true,
-      coach: { select: { name: true, socialProfile: { select: { displayName: true, avatarUrl: true } }, coachProfile: { select: { status: true, bio: true, country: true } } } },
+      coach: { select: { name: true, socialProfile: { select: { displayName: true, avatarUrl: true } }, coachProfile: { select: { status: true, bio: true, country: true, gallery: true } } } },
     },
   });
   if (!invite || invite.revokedAt) return { invite: null, problem: 'invalid' as InviteProblem, current: null };

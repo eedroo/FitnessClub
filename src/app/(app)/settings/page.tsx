@@ -30,6 +30,7 @@ import { intlLocale, isAppLocale } from '@/i18n/locales';
 import { isAdminEmail } from '@/lib/admin';
 import { FriendWorkoutsToggle } from '@/components/settings/FriendWorkoutsToggle';
 import { CoachApplyCard } from '@/components/coach/CoachApplyCard';
+import { CoachGalleryForm } from '@/components/coach/CoachGalleryForm';
 import { CoachReminderMute } from '@/components/coach/CoachReminderMute';
 import { FeatureRequestForm } from '@/components/feedback/FeatureRequestForm';
 import { getCoachContext } from '@/lib/coach/server';
@@ -78,7 +79,7 @@ export default async function SettingsPage() {
   // Módulo Coach: o cartão aparece com o módulo visível (beta: coaches beta) ou a quem já tem perfil de coach.
   const coachCtx = await getCoachContext(session.user.id);
   const coachProfile = coachCtx.visible || coachCtx.profile
-    ? await db.coachProfile.findUnique({ where: { userId: session.user.id }, select: { status: true, documentId: true, country: true, bio: true, rejectReason: true, seats: true } })
+    ? await db.coachProfile.findUnique({ where: { userId: session.user.id }, select: { status: true, documentId: true, country: true, bio: true, rejectReason: true, seats: true, paid: true, gallery: true } })
     : null;
   const showCoach = coachCtx.visible || !!coachProfile || !!coachCtx.studentLink;
   // Aluno com coach: silenciar o «Lembrar de treinar».
@@ -183,6 +184,11 @@ export default async function SettingsPage() {
           {showCoach && (
             <GlassCard id="coach" className="mg-settings__section" title={t('sections.coach')}>
               {coachCtx.studentLink && <CoachReminderMute initial={muteCoach} />}
+              {coachCtx.studentLink && (
+                <Link href={`/coaches/${coachCtx.studentLink.coachId}`} className="mg-btn mg-btn--subtle">
+                  {t('coachProfileLink')}
+                </Link>
+              )}
               {(coachCtx.visible || !!coachProfile) && (
                 <CoachApplyCard
                   userId={session.user.id}
@@ -197,6 +203,7 @@ export default async function SettingsPage() {
                   }}
                 />
               )}
+              {coachProfile && <CoachGalleryForm userId={session.user.id} paid={coachProfile.paid} initial={coachProfile.gallery} />}
             </GlassCard>
           )}
 

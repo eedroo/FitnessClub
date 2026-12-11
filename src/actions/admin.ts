@@ -284,6 +284,16 @@ export async function setCoachBeta(id: string, beta: boolean): Promise<AdminResu
   return { ok: true };
 }
 
+/** Coach pago (plano à mão, sem pagamentos): desbloqueia a galeria de fotos do perfil. */
+export async function setCoachPaid(id: string, paid: boolean): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z.object({ userId, paid: z.boolean() }).safeParse({ userId: id, paid });
+  if (!p.success) return { ok: false, error: 'Dados inválidos.' };
+  await db.coachProfile.updateMany({ where: { userId: p.data.userId }, data: { paid: p.data.paid } });
+  revalidatePath('/admin/coaches');
+  return { ok: true };
+}
+
 /** Acrescentar um coach pelo email (fica pendente e beta; o admin pode verificar logo, mesmo sem documento). */
 export async function addCoachByEmail(email: string): Promise<AdminResult> {
   await requireAdmin();

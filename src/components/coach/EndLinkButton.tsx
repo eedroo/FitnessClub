@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { endCoachLink } from '@/actions/coach';
 import { Button } from '@/components/ui/Button';
 
-/** Terminar a ligação (aluno ou coach), com confirmação que explica o que acontece. */
-export function EndLinkButton({ linkId, side, name }: { linkId: string; side: 'student' | 'coach'; name: string }) {
+/** Terminar a ligação (aluno ou coach), com confirmação que explica o que acontece. `subtle`: botão discreto (perfil do coach). */
+export function EndLinkButton({ linkId, side, name, subtle = false, afterHref }: { linkId: string; side: 'student' | 'coach'; name: string; subtle?: boolean; afterHref?: string }) {
   const t = useTranslations('coach.end');
   const te = useTranslations();
   const router = useRouter();
@@ -16,13 +16,14 @@ export function EndLinkButton({ linkId, side, name }: { linkId: string; side: 's
   return (
     <>
       <Button
-        variant="danger"
+        variant={subtle ? 'ghost' : 'danger'}
         loading={pending}
         onClick={() => {
           if (!window.confirm(t(`confirm.${side}`, { name }))) return;
           start(async () => {
             const res = await endCoachLink(linkId);
             if (!res.ok) return setError(te(res.error));
+            if (afterHref) router.push(afterHref);
             router.refresh();
           });
         }}

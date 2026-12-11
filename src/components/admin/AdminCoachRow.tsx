@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { addCoachByEmail, reviewCoach, setCoachBeta, setCoachSeats } from '@/actions/admin';
+import { addCoachByEmail, reviewCoach, setCoachBeta, setCoachPaid, setCoachSeats } from '@/actions/admin';
 import { Button } from '@/components/ui/Button';
 
 export interface AdminCoach {
@@ -14,6 +14,7 @@ export interface AdminCoach {
   rejectReason: string | null;
   seats: number;
   beta: boolean;
+  paid: boolean;
   students: number;
   documentUrl: string | null; // link assinado que expira
   documentName: string | null;
@@ -38,6 +39,7 @@ export function AdminCoachRow({ coach }: { coach: AdminCoach }) {
       <strong>
         {coach.name} · {STATUS[coach.status]}
         {coach.beta ? ' · beta' : ''}
+        {coach.paid ? ' · pago' : ''}
       </strong>
       <span className="mg-admin__note">
         {coach.email} · {coach.country ?? 'sem país'} · {coach.students}/{coach.seats} alunos
@@ -74,6 +76,9 @@ export function AdminCoachRow({ coach }: { coach: AdminCoach }) {
         </Button>
         <Button variant="subtle" disabled={pending} onClick={() => run(() => setCoachBeta(coach.userId, !coach.beta))}>
           {coach.beta ? 'Tirar do beta' : 'Marcar beta'}
+        </Button>
+        <Button variant="subtle" disabled={pending} onClick={() => run(() => setCoachPaid(coach.userId, !coach.paid))}>
+          {coach.paid ? 'Tirar plano pago' : 'Marcar plano pago'}
         </Button>
       </div>
       {msg && (

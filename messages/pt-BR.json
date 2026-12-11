@@ -114,7 +114,8 @@
       "text": "Métricas, usuários, pedidos de Premium, bots, notificações e IA.",
       "open": "Abrir a administração"
     },
-    "friendWorkouts": "Avisar quando um amigo treinar"
+    "friendWorkouts": "Avisar quando um amigo treinar",
+    "coachProfileLink": "Perfil do meu coach"
   },
   "validation": {
     "required": "Campo obrigatório.",
@@ -2281,7 +2282,8 @@
       "messagesUnread": "Mensagens com {name} · {n, plural, one {# nova} other {# novas}}",
       "archive": "Conversa com {name} (arquivo)",
       "tickets": "Minhas dúvidas",
-      "retro": "Mensagem da semana de {name}"
+      "retro": "Mensagem da semana de {name}",
+      "profile": "Ver perfil do coach"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2535,6 +2537,26 @@
         "discard": "Descartar",
         "week": "Semana de {date}",
         "edit": "Mensagem para {name}"
+      }
+    },
+    "profile": {
+      "title": "Perfil do coach",
+      "back": "Voltar",
+      "verified": "Verificado",
+      "noBio": "Este coach ainda não escreveu a bio.",
+      "gallery": "Fotos do coach",
+      "edit": "Editar bio e fotos",
+      "endHint": "Não quer mais ser acompanhado? Você continua com todo o seu histórico e com os programas que recebeu."
+    },
+    "gallery": {
+      "title": "Fotos do perfil",
+      "hint": "Até 4 fotos que seus alunos veem no seu perfil e no convite.",
+      "save": "Salvar fotos",
+      "paidOnly": "A galeria de fotos do perfil faz parte do plano pago de coach.",
+      "view": "Ver meu perfil de coach",
+      "errors": {
+        "invalid": "Não foi possível salvar estas fotos.",
+        "plan": "A galeria só está disponível no plano pago de coach."
       }
     }
   },

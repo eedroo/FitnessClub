@@ -30,7 +30,7 @@ export default async function CoachInvitePage({ params }: { params: { token: str
         {info.invite && c ? (
           <CoachConsent
             token={token}
-            coach={{ name: name(c), avatarUrl: c.socialProfile?.avatarUrl ?? null, verified: c.coachProfile?.status === 'VERIFIED', bio: c.coachProfile?.bio ?? null }}
+            coach={{ name: name(c), avatarUrl: c.socialProfile?.avatarUrl ?? null, verified: c.coachProfile?.status === 'VERIFIED', bio: c.coachProfile?.bio ?? null, gallery: c.coachProfile?.gallery ?? [] }}
             healthConsent={!!me?.wellbeingConsentAt}
             currentCoach={info.current ? name(info.current.coach) : null}
             problem={info.problem}

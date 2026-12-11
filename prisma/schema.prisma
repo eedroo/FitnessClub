@@ -810,6 +810,8 @@ model CoachProfile {
   reviewedAt   DateTime?
   seats        Int           @default(3) // vagas de alunos (plano do coach, à mão no admin)
   beta         Boolean       @default(false) // coach beta (módulo em beta: só coaches beta e os alunos deles)
+  paid         Boolean       @default(false) // coach com plano pago (à mão no admin; ainda sem pagamentos): galeria de fotos
+  gallery      String[]      @default([]) // até 4 fotos públicas do perfil de coach (Blob público, `posts/<coach>/…`)
   alertDays    Int? // alerta «sem treinar há N dias» (null = o da config)
   alertDropPct Int? // alerta «queda de N% nos treinos por semana» (null = o da config)
   createdAt    DateTime      @default(now())

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canViewCoachProfile,
+  galleryAllowed,
   aiVisibleToStudent,
   canChat,
   canCoachRead,
@@ -99,5 +101,27 @@ describe('IA', () => {
     expect(aiVisibleToStudent({ approvedAt: null })).toBe(false);
     expect(aiVisibleToStudent({ approvedAt: consent, discardedAt: consent })).toBe(false);
     expect(aiVisibleToStudent({ approvedAt: consent })).toBe(true);
+  });
+});
+
+describe('perfil de coach e galeria', () => {
+  const at = new Date('2026-12-01');
+  const link = (status: 'ACTIVE' | 'ENDED' | 'INVITED', consentAt: Date | null = at) => ({ coachId: 'c', studentId: 's', status, consentAt });
+  it('o próprio coach e alunos (atuais ou antigos) veem o perfil', () => {
+    expect(canViewCoachProfile('c', 'c', [])).toBe(true);
+    expect(canViewCoachProfile('s', 'c', [link('ACTIVE')])).toBe(true);
+    expect(canViewCoachProfile('s', 'c', [link('ENDED')])).toBe(true);
+  });
+  it('terceiros e convites sem consentimento não veem', () => {
+    expect(canViewCoachProfile('x', 'c', [link('ACTIVE')])).toBe(false);
+    expect(canViewCoachProfile('s', 'c', [link('INVITED', null)])).toBe(false);
+    expect(canViewCoachProfile('s', 'c', [])).toBe(false);
+  });
+  it('galeria só no plano pago, até ao máximo e sem repetidas', () => {
+    expect(galleryAllowed(false, ['a'], 4)).toBe(false);
+    expect(galleryAllowed(false, [], 4)).toBe(true);
+    expect(galleryAllowed(true, ['a', 'b', 'c', 'd'], 4)).toBe(true);
+    expect(galleryAllowed(true, ['a', 'b', 'c', 'd', 'e'], 4)).toBe(false);
+    expect(galleryAllowed(true, ['a', 'a'], 4)).toBe(false);
   });
 });
