@@ -5,7 +5,7 @@ import { dismissReport, moderate } from '@/actions/admin';
 import { Button } from '@/components/ui/Button';
 
 /** Uma denúncia: esconder o conteúdo (fecha as denúncias dele) ou fechar sem acção. Área interna, só PT-PT. */
-export function ReportActions({ reportId, target, targetId, hidden }: { reportId: string; target: 'POST' | 'COMMENT' | 'USER'; targetId: string; hidden: boolean }) {
+export function ReportActions({ reportId, target, targetId, hidden }: { reportId: string; target: 'POST' | 'COMMENT' | 'USER' | 'COACH_MESSAGE'; targetId: string; hidden: boolean }) {
   const [pending, start] = useTransition();
   return (
     <div className="mg-form__row">

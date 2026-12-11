@@ -394,3 +394,4 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **SessionCommentForm** (client) + **CoachComments** (server) — comentar um treino (coach) e ver os comentários (coach e aluno, no resumo). `mg-coach-comments__*`.
 - **CoachReminderMute** (client) — Definições › Coach: silenciar os lembretes do coach.
 - `SessionRow` ganhou `href` (histórico na ficha do coach). Peso na ficha: `mg-coach-weights`.
+- **CoachChat** (client) — chat 1:1 (`/chat/[linkId]`): lista com lida/enviada, foto privada, denunciar, compositor fixo em baixo, poll só com o ecrã aberto; arquivo só de leitura depois do fim. `mg-chat__*`.

@@ -43,6 +43,9 @@ export async function CoachStudentList({ rows, remind = false, end = false }: { 
             )}
             {(remind || end) && (
               <div className="mg-coach-list__actions">
+                <Link href={`/chat/${r.linkId}`} className="mg-coach-chips__chip">
+                  {r.unread ? t('messagesUnread', { n: r.unread }) : t('messages')}
+                </Link>
                 {remind && <RemindButton studentId={r.studentId} state={state} />}
                 {end && <EndLinkButton linkId={r.linkId} side="coach" name={r.name} />}
               </div>

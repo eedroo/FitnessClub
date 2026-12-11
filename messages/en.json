@@ -242,6 +242,14 @@
         "comment": {
           "title": "Comment from your coach",
           "body": "{name} commented on your workout."
+        },
+        "chat": {
+          "title": "{name}",
+          "body": "{text}"
+        },
+        "chatMany": {
+          "title": "{name}",
+          "body": "{n} new messages"
         }
       }
     },
@@ -2241,7 +2249,10 @@
       "verified": "Verified",
       "haveCode": "I have a coach code",
       "anamnesis": "Fill in {name}'s intake form",
-      "anamnesisUpdate": "{name} asked you to update your intake form"
+      "anamnesisUpdate": "{name} asked you to update your intake form",
+      "messages": "Messages with {name}",
+      "messagesUnread": "Messages with {name} · {n} new",
+      "archive": "Conversation with {name} (archive)"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2371,7 +2382,10 @@
         "save": "Save alerts",
         "saved": "Alerts saved.",
         "invalid": "Days from 1 to 60 and drop from 10 to 100%."
-      }
+      },
+      "messages": "Messages",
+      "messagesUnread": "{n, plural, one {# new message} other {# new messages}}",
+      "archives": "Archived conversations"
     },
     "remind": {
       "button": "Nudge to train",
@@ -2395,6 +2409,29 @@
       "placeholder": "Write a comment about this workout…",
       "send": "Comment",
       "add": "Comment on this workout"
+    },
+    "chat": {
+      "title": "Messages",
+      "back": "Back",
+      "empty": "No messages yet. Say hi to {name}.",
+      "hidden": "Message hidden by moderation.",
+      "photo": "Photo",
+      "read": "read",
+      "sent": "sent",
+      "report": "Report",
+      "reportConfirm": "Report this message to the team? Only this message is sent for review.",
+      "addPhoto": "Send photo",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "archived": "This connection has ended. The conversation is kept read-only.",
+      "errors": {
+        "upload": "Couldn't send the photo.",
+        "no_access": "You don't have access to this conversation.",
+        "archived": "This connection has ended, so you can't write anymore.",
+        "limit": "You've reached today's message limit.",
+        "empty": "Write a message or pick a photo.",
+        "photo": "This photo isn't valid or is too large."
+      }
     }
   }
 }

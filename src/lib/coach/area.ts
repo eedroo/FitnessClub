@@ -2,6 +2,7 @@ import 'server-only';
 import { db } from '@/lib/db';
 import { addDays, fromDbDate, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
 import { getConfig } from '@/lib/config/server';
+import { unreadByLink } from './chat';
 import { sortAndFilter, studentStats, type StudentFilter, type StudentSort, type StudentStats } from './stats';
 
 /**
@@ -18,6 +19,7 @@ export interface StudentRow {
   stats: StudentStats;
   remindedToday: boolean;
   muted: boolean;
+  unread: number; // mensagens do aluno por ler
 }
 
 const LOOKBACK_DAYS = 42;
@@ -43,9 +45,10 @@ export async function coachStudents(coachId: string, opts: { sort?: StudentSort;
   const ids = links.map((l) => l.studentId);
   const now = new Date();
   const from = toDbDate(addDays(todayInTz('UTC', now), -LOOKBACK_DAYS - 1));
-  const [sessions, reminders] = await Promise.all([
+  const [sessions, reminders, unread] = await Promise.all([
     db.fitnessSession.findMany({ where: { userId: { in: ids }, endedAt: { not: null }, date: { gte: from } }, select: { userId: true, date: true } }),
     db.coachReminder.findMany({ where: { studentId: { in: ids }, date: { gte: from } }, select: { studentId: true, date: true } }),
+    unreadByLink(coachId, links.map((l) => l.id)),
   ]);
   const daysOf = new Map<string, DateISO[]>();
   for (const s of sessions) daysOf.set(s.userId, [...(daysOf.get(s.userId) ?? []), fromDbDate(s.date)]);
@@ -67,6 +70,7 @@ export async function coachStudents(coachId: string, opts: { sort?: StudentSort;
       }),
       remindedToday: reminders.some((r) => r.studentId === l.studentId && fromDbDate(r.date) === today),
       muted: l.student.fitnessPrefs?.muteCoachReminders ?? false,
+      unread: unread.get(l.id) ?? 0,
     };
   });
   return sortAndFilter(rows, opts.sort ?? 'alerts', opts.filter ?? 'all');

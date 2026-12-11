@@ -1,4 +1,5 @@
 import 'server-only';
+import { canReadChatArchive } from '@/lib/coach/permissions';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -84,10 +85,11 @@ export async function canAccessMedia(viewer: { id: string; email?: string | null
   return mediaSharedWith(viewer.id, m);
 }
 
-/** Anexos partilhados (chat e chamados): preenchido nas entregas do chat e dos chamados. */
+/** Anexos partilhados: a foto do chat abre para quem pode ler a conversa (também o arquivo, depois do fim). */
 async function mediaSharedWith(viewerId: string, m: Pick<MediaFile, 'id' | 'ownerId' | 'kind'>): Promise<boolean> {
-  void viewerId;
-  void m;
-  void db;
+  if (m.kind === 'CHAT') {
+    const msg = await db.coachMessage.findFirst({ where: { mediaId: m.id, hiddenAt: null }, select: { link: { select: { coachId: true, studentId: true, status: true, consentAt: true } } } });
+    return !!msg && canReadChatArchive(viewerId, msg.link);
+  }
   return false;
 }

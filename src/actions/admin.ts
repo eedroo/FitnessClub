@@ -148,12 +148,13 @@ export async function testAiModel(model: string): Promise<AiModelTest> {
 // ─── Moderação da comunidade (Fase C) ────────────────────────────────────────────────────────────
 
 /** Esconder ou voltar a mostrar um post ou comentário denunciado e fechar as denúncias dele. */
-export async function moderate(target: 'POST' | 'COMMENT', id: string, hide: boolean): Promise<AdminResult> {
+export async function moderate(target: 'POST' | 'COMMENT' | 'COACH_MESSAGE', id: string, hide: boolean): Promise<AdminResult> {
   await requireAdmin();
-  const p = z.object({ target: z.enum(['POST', 'COMMENT']), id: z.string().min(1).max(191) }).safeParse({ target, id });
+  const p = z.object({ target: z.enum(['POST', 'COMMENT', 'COACH_MESSAGE']), id: z.string().min(1).max(191) }).safeParse({ target, id });
   if (!p.success) return { ok: false, error: 'Dados inválidos.' };
   const data = { hiddenAt: hide ? new Date() : null };
   if (p.data.target === 'POST') await db.post.updateMany({ where: { id: p.data.id }, data });
+  else if (p.data.target === 'COACH_MESSAGE') await db.coachMessage.updateMany({ where: { id: p.data.id }, data });
   else await db.postComment.updateMany({ where: { id: p.data.id }, data });
   await db.report.updateMany({ where: { target: p.data.target, targetId: p.data.id, resolvedAt: null }, data: { resolvedAt: new Date() } });
   revalidatePath('/admin/reports');

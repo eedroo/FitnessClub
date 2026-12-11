@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { db } from '@/lib/db';
 import { appUrl } from '@/lib/env';
 import { bodyPage } from '@/lib/fitness/page';
 import { getCoachContext } from '@/lib/coach/server';
@@ -27,7 +28,7 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
   if (!ctx.profile || !ctx.visible) notFound();
   const sort: StudentSort = (STUDENT_SORTS as string[]).includes(searchParams.sort ?? '') ? (searchParams.sort as StudentSort) : 'alerts';
   const filter: StudentFilter = (STUDENT_FILTERS as string[]).includes(searchParams.filter ?? '') ? (searchParams.filter as StudentFilter) : 'all';
-  const [t, ta, tn, rows, block, used, invite, alerts] = await Promise.all([
+  const [t, ta, tn, rows, block, used, invite, alerts, archives] = await Promise.all([
     getTranslations('coach.students'),
     getTranslations('coach.area'),
     getTranslations('fitness.nav'),
@@ -36,6 +37,13 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
     activeStudentCount(userId),
     currentInvite(userId),
     coachAlertSettings(userId),
+    // Conversas de vínculos terminados (arquivo só de leitura).
+    db.coachLink.findMany({
+      where: { coachId: userId, status: 'ENDED', consentAt: { not: null }, messages: { some: {} } },
+      orderBy: { endedAt: 'desc' },
+      take: 20,
+      select: { id: true, student: { select: { name: true, socialProfile: { select: { displayName: true } } } } },
+    }),
   ]);
   const base = appUrl().replace(/\/$/, '');
   const href = (p: { sort?: string; filter?: string }) => `/coach/students?sort=${p.sort ?? sort}&filter=${p.filter ?? filter}`;
@@ -60,6 +68,18 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
         <GlassCard title={ta('inviteTitle')}>
           <CoachInviteCard url={`${base}/c/${invite.token}`} code={invite.code} block={block} used={used} seats={ctx.profile.seats} />
         </GlassCard>
+        {archives.length > 0 && (
+          <>
+            <h2 className="mg-body-section-title">{t('archives')}</h2>
+            <div className="mg-coach-chips">
+              {archives.map((a) => (
+                <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-chips__chip">
+                  {a.student.socialProfile?.displayName || a.student.name || '—'}
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
         <GlassCard title={t('alertsForm.title')}>
           <CoachAlertsForm initial={alerts} />
         </GlassCard>

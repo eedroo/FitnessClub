@@ -4,6 +4,7 @@ import { ChevronRight, ShieldCheck } from 'lucide-react';
 import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
 import { anamnesisState } from '@/lib/coach/anamnesis';
+import { unreadByLink } from '@/lib/coach/chat';
 import { Avatar } from '@/components/social/Avatar';
 import { EndLinkButton } from './EndLinkButton';
 
@@ -13,8 +14,16 @@ import { EndLinkButton } from './EndLinkButton';
  */
 export async function CoachEntry({ userId }: { userId: string }) {
   const ctx = await getCoachContext(userId);
-  if (!ctx.visible && !ctx.studentLink) return null;
+  // Conversas de vínculos já terminados (arquivo só de leitura), como aluno.
+  const archives = await db.coachLink.findMany({
+    where: { studentId: userId, status: 'ENDED', consentAt: { not: null }, messages: { some: {} } },
+    orderBy: { endedAt: 'desc' },
+    take: 5,
+    select: { id: true, coach: { select: { name: true, socialProfile: { select: { displayName: true } } } } },
+  });
+  if (!ctx.visible && !ctx.studentLink && !archives.length) return null;
   const t = await getTranslations('coach.entry');
+  const unread = ctx.studentLink ? (await unreadByLink(userId, [ctx.studentLink.id])).get(ctx.studentLink.id) ?? 0 : 0;
   const coach = ctx.studentLink
     ? await db.user.findUnique({
         where: { id: ctx.studentLink.coachId },
@@ -50,6 +59,18 @@ export async function CoachEntry({ userId }: { userId: string }) {
           <EndLinkButton linkId={ctx.studentLink.id} side="student" name={coachName} />
         </div>
       )}
+      {ctx.studentLink && (
+        <Link href={`/chat/${ctx.studentLink.id}`} className="mg-coach-entry__row">
+          <span className="mg-coach-entry__title">{unread ? t('messagesUnread', { name: coachName, n: unread }) : t('messages', { name: coachName })}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      )}
+      {archives.map((a) => (
+        <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-entry__row">
+          <span className="mg-coach-entry__title">{t('archive', { name: a.coach.socialProfile?.displayName || a.coach.name || '—' })}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      ))}
       {ctx.studentLink && anamnesis !== 'done' && (
         <Link href="/anamnesis" className="mg-coach-entry__row mg-coach-entry__row--todo">
           <span className="mg-coach-entry__title">{anamnesis === 'requested' ? t('anamnesisUpdate', { name: coachName }) : t('anamnesis', { name: coachName })}</span>

@@ -242,6 +242,14 @@
         "comment": {
           "title": "Comentário do teu coach",
           "body": "{name} comentou o teu treino."
+        },
+        "chat": {
+          "title": "{name}",
+          "body": "{text}"
+        },
+        "chatMany": {
+          "title": "{name}",
+          "body": "{n} mensagens novas"
         }
       }
     },
@@ -2241,7 +2249,10 @@
       "verified": "Verificado",
       "haveCode": "Tenho um código de coach",
       "anamnesis": "Responder à anamnese de {name}",
-      "anamnesisUpdate": "{name} pediu para atualizares a anamnese"
+      "anamnesisUpdate": "{name} pediu para atualizares a anamnese",
+      "messages": "Mensagens com {name}",
+      "messagesUnread": "Mensagens com {name} · {n, plural, one {# nova} other {# novas}}",
+      "archive": "Conversa com {name} (arquivo)"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2371,7 +2382,10 @@
         "save": "Guardar alertas",
         "saved": "Alertas guardados.",
         "invalid": "Dias de 1 a 60 e queda de 10 a 100%."
-      }
+      },
+      "messages": "Mensagens",
+      "messagesUnread": "{n, plural, one {# mensagem nova} other {# mensagens novas}}",
+      "archives": "Conversas arquivadas"
     },
     "remind": {
       "button": "Lembrar de treinar",
@@ -2395,6 +2409,29 @@
       "placeholder": "Escreve um comentário sobre este treino…",
       "send": "Comentar",
       "add": "Comentar este treino"
+    },
+    "chat": {
+      "title": "Mensagens",
+      "back": "Voltar",
+      "empty": "Ainda não há mensagens. Escreve a {name}.",
+      "hidden": "Mensagem escondida pela moderação.",
+      "photo": "Foto",
+      "read": "lida",
+      "sent": "enviada",
+      "report": "Denunciar",
+      "reportConfirm": "Denunciar esta mensagem à equipa? Só a mensagem é enviada para revisão.",
+      "addPhoto": "Enviar foto",
+      "placeholder": "Escreve uma mensagem…",
+      "send": "Enviar",
+      "archived": "A ligação terminou. A conversa fica guardada só para leitura.",
+      "errors": {
+        "upload": "Não foi possível enviar a foto.",
+        "no_access": "Não tens acesso a esta conversa.",
+        "archived": "A ligação terminou: já não é possível escrever.",
+        "limit": "Chegaste ao limite de mensagens por hoje.",
+        "empty": "Escreve uma mensagem ou escolhe uma foto.",
+        "photo": "Esta foto não é válida ou é demasiado grande."
+      }
     }
   }
 }

@@ -611,6 +611,7 @@ enum ReportTarget {
   POST
   COMMENT
   USER
+  COACH_MESSAGE // mensagem do chat do Módulo Coach
 }
 
 model Report {
@@ -861,6 +862,7 @@ model CoachLink {
   invite         CoachInvite?    @relation(fields: [inviteId], references: [id], onDelete: SetNull)
   reminders      CoachReminder[]
   comments       CoachComment[]
+  messages       CoachMessage[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -875,15 +877,16 @@ enum MediaKind {
 // Ficheiros privados (Vercel Blob privado). O URL do Blob nunca sai do servidor: o cliente recebe
 // links /api/media/<id> assinados que expiram, e cada pedido volta a verificar a permissão.
 model MediaFile {
-  id          String    @id @default(cuid())
+  id          String         @id @default(cuid())
   ownerId     String
   kind        MediaKind
   url         String // URL do Blob (ou `local:` em desenvolvimento)
   contentType String
   size        Int
   name        String?
-  createdAt   DateTime  @default(now())
-  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages    CoachMessage[]
 
   @@index([ownerId])
 }
@@ -934,4 +937,21 @@ model CoachComment {
 
   @@index([sessionId])
   @@index([linkId, createdAt])
+}
+
+// Chat 1:1 do vínculo (texto e fotos). Só se escreve com o vínculo ativo; depois fica como arquivo só de leitura.
+model CoachMessage {
+  id        String     @id @default(cuid())
+  linkId    String
+  senderId  String
+  text      String?
+  mediaId   String? // MediaFile CHAT (foto)
+  createdAt DateTime   @default(now())
+  readAt    DateTime?
+  hiddenAt  DateTime? // escondida pela moderação
+  link      CoachLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  media     MediaFile? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+
+  @@index([linkId, createdAt])
+  @@index([senderId, createdAt])
 }
