@@ -2,7 +2,8 @@ import 'server-only';
 import { cache } from 'react';
 import { db } from '@/lib/db';
 import { COACH_FLAG } from './flag';
-import { coachModuleVisible } from './permissions';
+import { notFound } from 'next/navigation';
+import { canCoachRead, coachModuleVisible } from './permissions';
 
 /**
  * Contexto do Módulo Coach para quem está a ver (uma leitura por pedido): o perfil de coach, o vínculo ativo
@@ -21,3 +22,16 @@ export const getCoachContext = cache(async (userId: string) => {
   const visible = coachModuleVisible(rollout, { isBetaCoach: !!profile?.beta, hasBetaCoach: !!studentLink?.coach.coachProfile?.beta });
   return { rollout, visible, profile, studentLink };
 });
+
+/**
+ * Página do coach sobre um aluno: só com vínculo ativo entre os dois e consentimento (senão 404, sem revelar nada).
+ * Lê de novo a cada pedido: um vínculo terminado corta o acesso logo.
+ */
+export async function requireStudentAccess(coachId: string, studentId: string) {
+  const link = await db.coachLink.findFirst({
+    where: { coachId, studentId, status: 'ACTIVE' },
+    select: { id: true, coachId: true, studentId: true, status: true, consentAt: true, plannedDays: true, acceptedAt: true },
+  });
+  if (!canCoachRead(coachId, studentId, link)) notFound();
+  return link!;
+}

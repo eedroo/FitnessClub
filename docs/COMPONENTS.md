@@ -379,3 +379,5 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachInviteCard** (client) — Área do coach: código, link, copiar/partilhar, gerar novo (revoga o anterior), vagas usadas; bloqueado com mensagem se pendente/recusado/plano cheio. `mg-coach-invite__*`.
 - **EndLinkButton** (client) — terminar a ligação (aluno ou coach) com confirmação que explica a tabela de fim.
 - **CoachEntry** (server) — no Eu: «Área do coach», «O meu coach» (com selo e terminar) ou «Tenho um código». `mg-coach-entry__*`.
+- **AnamnesisForm** (client) — `/anamnesis` (aluno com coach ativo; abre logo depois de aceitar o convite): as perguntas do perfil de treino (`ProfileStep`) e a secção de saúde privada (lesões/dores, limitações, condições, liberação médica sim/não/não sei, observações). `mg-anamnesis-health__*`.
+- **AnamnesisView** (server) + **RequestAnamnesisButton** (client) — ficha do aluno (`/coach/students/[id]`): saúde em destaque quando há algo a ter em conta (`mg-anamnesis-view__health--flag`), perfil de treino, «Pedir atualização».

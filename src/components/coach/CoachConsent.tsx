@@ -90,7 +90,7 @@ export function CoachConsent({
             start(async () => {
               const res = await acceptCoachInvite(token);
               if (!res.ok) return setError(te(res.error));
-              router.push('/corpo');
+              router.push('/anamnesis');
               router.refresh();
             })
           }

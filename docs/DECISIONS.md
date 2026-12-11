@@ -292,3 +292,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Quem abre o link sem conta (ou a meio das boas-vindas) vai para o registo com um cookie `fc_coach_invite` (7 dias); no fim das boas-vindas, a página inicial devolve-o ao ecrã de consentimento, que apaga o cookie.
 - Aceitar grava `consentAt` e `consentVersion` (`coach.consentVersion` na configuração). Se o aluno já tinha coach, o vínculo anterior termina primeiro (um coach ativo de cada vez).
 - Terminar (qualquer lado, com confirmação) aplica a tabela de fim: o aluno fica com tudo e os programas prescritos ficam só de leitura; o coach fica com cópias arquivadas dos programas que fez; rascunhos não enviados saem da conta do aluno; acesso, Pro do vínculo e chat terminam no mesmo instante (as regras leem o estado do vínculo); a vaga liberta-se; a outra parte é avisada. Apagar a conta termina os vínculos antes de apagar.
+
+### Entrega 4 — anamnese
+- A anamnese = o perfil de treino que já existia (as mesmas perguntas das boas-vindas) + `CoachAnamnesis` (saúde: lesões ou dores, limitações de movimento, condições, liberação médica SIM/NÃO/NÃO SEI, observações). Uma por aluno: fica guardada e o aluno pode atualizá-la; só o coach com vínculo ativo a lê. As respostas de saúde nunca entram nos dados enviados à IA.
+- Depois de aceitar o convite, o aluno vai direto para `/anamnesis`; no Eu aparece «Responder à anamnese» até responder (ou quando o coach pede atualização). Responder avisa o coach; «Pedir atualização» avisa o aluno.
+- A ficha do coach (`/coach/students/[id]`) verifica o vínculo ativo e o consentimento em cada pedido (404 sem eles).

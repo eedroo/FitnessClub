@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { ChevronRight, ShieldCheck } from 'lucide-react';
 import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
+import { anamnesisState } from '@/lib/coach/anamnesis';
 import { Avatar } from '@/components/social/Avatar';
 import { EndLinkButton } from './EndLinkButton';
 
@@ -21,6 +22,9 @@ export async function CoachEntry({ userId }: { userId: string }) {
       })
     : null;
   const coachName = coach?.socialProfile?.displayName || coach?.name || '—';
+  const anamnesis = ctx.studentLink
+    ? anamnesisState(await db.coachAnamnesis.findUnique({ where: { userId }, select: { completedAt: true, updateRequestedAt: true } }))
+    : 'done';
   return (
     <div className="mg-coach-entry">
       {ctx.profile && ctx.visible && (
@@ -45,6 +49,12 @@ export async function CoachEntry({ userId }: { userId: string }) {
           </div>
           <EndLinkButton linkId={ctx.studentLink.id} side="student" name={coachName} />
         </div>
+      )}
+      {ctx.studentLink && anamnesis !== 'done' && (
+        <Link href="/anamnesis" className="mg-coach-entry__row mg-coach-entry__row--todo">
+          <span className="mg-coach-entry__title">{anamnesis === 'requested' ? t('anamnesisUpdate', { name: coachName }) : t('anamnesis', { name: coachName })}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
       )}
       {!ctx.studentLink && !ctx.profile && ctx.visible && (
         <Link href="/c" className="mg-coach-entry__row">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
@@ -50,7 +51,9 @@ export default async function CoachAreaPage() {
               return (
                 <li key={l.id} className="mg-coach-student">
                   <Avatar name={name} url={l.student.socialProfile?.avatarUrl ?? null} size={40} />
-                  <span className="mg-coach-student__name">{name}</span>
+                  <Link href={`/coach/students/${l.studentId}`} className="mg-coach-student__name">
+                    {name}
+                  </Link>
                   <EndLinkButton linkId={l.id} side="coach" name={name} />
                 </li>
               );

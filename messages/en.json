@@ -214,6 +214,14 @@
         "ended": {
           "title": "Connection ended",
           "body": "{name} ended the connection."
+        },
+        "anamnesisDone": {
+          "title": "Intake form answered",
+          "body": "{name} filled in the intake form."
+        },
+        "anamnesisRequest": {
+          "title": "Update your intake form",
+          "body": "{name} asked you to update your intake form."
         }
       }
     },
@@ -2192,7 +2200,58 @@
       "area": "Coach area",
       "myCoach": "My coach",
       "verified": "Verified",
-      "haveCode": "I have a coach code"
+      "haveCode": "I have a coach code",
+      "anamnesis": "Fill in {name}'s intake form",
+      "anamnesisUpdate": "{name} asked you to update your intake form"
+    },
+    "anamnesis": {
+      "title": "Intake form",
+      "intro": "Answer so {name} can build your training. It takes about 3 minutes and you can update it anytime.",
+      "healthTitle": "Health",
+      "healthPrivate": "Only {name} sees these answers. They're never sent to AI.",
+      "fields": {
+        "injuries": "Current injuries or pain",
+        "limitations": "Movement limitations",
+        "conditions": "Health conditions",
+        "clearance": "Do you have medical clearance to train?",
+        "notes": "Anything else"
+      },
+      "placeholders": {
+        "injuries": "E.g. left knee pain when squatting",
+        "limitations": "E.g. can't raise my arm overhead",
+        "conditions": "E.g. controlled high blood pressure, asthma",
+        "notes": "Anything you think your coach should know"
+      },
+      "clearance": {
+        "YES": "Yes",
+        "NO": "No",
+        "UNKNOWN": "Not sure"
+      },
+      "submit": "Send to coach",
+      "savedTitle": "Intake form sent",
+      "savedText": "{name} has been notified.",
+      "errors": {
+        "invalid": "Please check your answers."
+      },
+      "view": {
+        "goals": "Goals",
+        "level": "Level",
+        "equipment": "Equipment",
+        "days": "Days",
+        "minutes": "Duration",
+        "wishes": "Requests",
+        "avoid": "Avoid",
+        "none": "Nothing noted",
+        "missing": "Hasn't filled in the intake form yet.",
+        "requested": "You asked for an update; waiting for a reply.",
+        "request": "Ask for an update",
+        "requestSent": "Request sent"
+      }
+    },
+    "student": {
+      "title": "Client",
+      "back": "Clients",
+      "anamnesis": "Intake form"
     }
   }
 }

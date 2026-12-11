@@ -237,3 +237,73 @@
 .mg-coach-entry__title {
   font-weight: var(--weight-semibold);
 }
+
+.mg-coach-entry__row--todo {
+  border-color: var(--body-accent);
+  background: var(--body-accent-soft);
+}
+
+a.mg-coach-student__name {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+/* Anamnese: secção de saúde (aluno) e ficha (coach) */
+.mg-anamnesis-health__title,
+.mg-anamnesis-view__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-anamnesis-health__private {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mg-anamnesis-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-anamnesis-view__health {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+}
+
+.mg-anamnesis-view__health--flag {
+  border-color: var(--system-orange);
+  background: var(--danger-bg);
+}
+
+.mg-anamnesis-view__health--flag .mg-anamnesis-view__title {
+  color: var(--system-orange);
+}
+
+.mg-anamnesis-view__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.mg-anamnesis-view__list dt {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.mg-anamnesis-view__list dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}

@@ -214,6 +214,14 @@
         "ended": {
           "title": "Ligação terminada",
           "body": "{name} terminou a ligação."
+        },
+        "anamnesisDone": {
+          "title": "Anamnese respondida",
+          "body": "{name} respondeu à anamnese."
+        },
+        "anamnesisRequest": {
+          "title": "Atualiza a anamnese",
+          "body": "{name} pediu-te para atualizares a anamnese."
         }
       }
     },
@@ -2192,7 +2200,58 @@
       "area": "Área do coach",
       "myCoach": "O meu coach",
       "verified": "Verificado",
-      "haveCode": "Tenho um código de coach"
+      "haveCode": "Tenho um código de coach",
+      "anamnesis": "Responder à anamnese de {name}",
+      "anamnesisUpdate": "{name} pediu para atualizares a anamnese"
+    },
+    "anamnesis": {
+      "title": "Anamnese",
+      "intro": "Responde para {name} montar o teu treino. Demora uns 3 minutos e podes atualizar quando quiseres.",
+      "healthTitle": "Saúde",
+      "healthPrivate": "Só {name} vê estas respostas. Nunca são enviadas para a IA.",
+      "fields": {
+        "injuries": "Lesões ou dores atuais",
+        "limitations": "Limitações de movimento",
+        "conditions": "Condições de saúde",
+        "clearance": "Tens liberação médica para treinar?",
+        "notes": "Outras observações"
+      },
+      "placeholders": {
+        "injuries": "Ex.: dor no joelho esquerdo ao agachar",
+        "limitations": "Ex.: não consigo levantar o braço acima da cabeça",
+        "conditions": "Ex.: hipertensão controlada, asma",
+        "notes": "O que achares importante o coach saber"
+      },
+      "clearance": {
+        "YES": "Sim",
+        "NO": "Não",
+        "UNKNOWN": "Não sei"
+      },
+      "submit": "Enviar ao coach",
+      "savedTitle": "Anamnese enviada",
+      "savedText": "Avisámos {name}.",
+      "errors": {
+        "invalid": "Confirma as respostas."
+      },
+      "view": {
+        "goals": "Objetivos",
+        "level": "Nível",
+        "equipment": "Equipamento",
+        "days": "Dias",
+        "minutes": "Duração",
+        "wishes": "Pedidos",
+        "avoid": "Evitar",
+        "none": "Nada indicado",
+        "missing": "Ainda não respondeu à anamnese.",
+        "requested": "Pediste uma atualização; à espera da resposta.",
+        "request": "Pedir atualização",
+        "requestSent": "Pedido enviado"
+      }
+    },
+    "student": {
+      "title": "Aluno",
+      "back": "Alunos",
+      "anamnesis": "Anamnese"
     }
   }
 }

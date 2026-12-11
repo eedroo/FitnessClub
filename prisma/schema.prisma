@@ -113,6 +113,7 @@ model User {
   coachInvites      CoachInvite[]
   coachLinks        CoachLink[]        @relation("LinkCoach")
   mediaFiles        MediaFile[]
+  anamnesis         CoachAnamnesis?
   studentLinks      CoachLink[]        @relation("LinkStudent")
 }
 
@@ -871,4 +872,25 @@ model MediaFile {
   owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   @@index([ownerId])
+}
+
+enum MedicalClearance {
+  YES
+  NO
+  UNKNOWN
+}
+
+// Anamnese para o coach: o perfil de treino (TrainingProfile) + esta secção de saúde. As respostas de saúde
+// só o coach com vínculo ativo vê; nunca vão para a IA.
+model CoachAnamnesis {
+  userId            String            @id
+  injuries          String? // lesões ou dores atuais
+  limitations       String? // limitações de movimento
+  conditions        String? // condições de saúde
+  clearance         MedicalClearance? // liberação médica para treinar
+  notes             String? // observações livres
+  completedAt       DateTime?
+  updateRequestedAt DateTime? // o coach pediu para atualizar (limpa ao responder)
+  updatedAt         DateTime          @updatedAt
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
