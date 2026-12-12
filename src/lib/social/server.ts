@@ -2,6 +2,7 @@ import 'server-only';
 import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { hiddenBotIds } from '@/lib/bots/server';
+import { levelsFor } from '@/lib/gamification/server';
 import { handleBase, workoutSnapshotSchema, type Visibility, type WorkoutSnapshot } from './rules';
 
 /** Leitura da rede social (Fase C). Toda a filtragem por amizade, bloqueio e moderação acontece aqui, no servidor. */
@@ -57,7 +58,7 @@ export async function blockedIds(userId: string): Promise<Set<string>> {
 
 export interface PostView {
   id: string;
-  author: { id: string; handle: string; displayName: string; avatarUrl: string | null; isBot: boolean };
+  author: { id: string; handle: string; displayName: string; avatarUrl: string | null; isBot: boolean; level?: number };
   text: string | null;
   images: string[];
   /** Fotos e anexo em carrossel (capa = foto, a seguir o anexo editorial). */
@@ -100,6 +101,12 @@ function toView(p: PostRow, viewerId: string, liked: Set<string>): PostView | nu
   };
 }
 
+/** Nível de cada autor (para a moldura do avatar no feed). */
+async function withLevels(posts: PostView[]): Promise<PostView[]> {
+  const levels = await levelsFor([...new Set(posts.map((p) => p.author.id))]);
+  return posts.map((p) => ({ ...p, author: { ...p.author, level: levels.get(p.author.id) ?? 1 } }));
+}
+
 async function likedBy(viewerId: string, ids: string[]): Promise<Set<string>> {
   if (!ids.length) return new Set();
   const rows = await db.postLike.findMany({ where: { userId: viewerId, postId: { in: ids } }, select: { postId: true } });
@@ -126,7 +133,7 @@ export async function getFeed(viewerId: string, opts: { before?: Date; take?: nu
     include: POST_INCLUDE,
   });
   const liked = await likedBy(viewerId, rows.map((r) => r.id));
-  return rows.map((r) => toView(r, viewerId, liked)).filter((p): p is PostView => !!p);
+  return withLevels(rows.map((r) => toView(r, viewerId, liked)).filter((p): p is PostView => !!p));
 }
 
 /** Posts de uma pessoa que quem vê pode ver. */
@@ -141,7 +148,7 @@ export async function getPostsBy(viewerId: string, authorId: string, take = 30):
     include: POST_INCLUDE,
   });
   const liked = await likedBy(viewerId, rows.map((r) => r.id));
-  return rows.map((r) => toView(r, viewerId, liked)).filter((p): p is PostView => !!p);
+  return withLevels(rows.map((r) => toView(r, viewerId, liked)).filter((p): p is PostView => !!p));
 }
 
 export interface CommentView {

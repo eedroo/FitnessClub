@@ -31,7 +31,7 @@ export function PostCard({ post, locale, link = true }: { post: PostView; locale
     <article className="mg-post" aria-label={t('by', { name: post.author.displayName })}>
       <header className="mg-post__head">
         <Link href={`/u/${post.author.handle}`} className="mg-post__author">
-          <Avatar name={post.author.displayName} url={post.author.avatarUrl} />
+          <Avatar name={post.author.displayName} url={post.author.avatarUrl} level={post.author.level} />
           <span className="mg-post__who">
             <span className="mg-post__name">{post.author.displayName}</span>
             <span className="mg-post__meta">

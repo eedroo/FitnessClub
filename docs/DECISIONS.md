@@ -380,3 +380,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - O paywall passa a estar ligado por omissão (`paywall.enabled: true`). Com o plano grátis, é recusado criar além de `freePrograms` programas próprios, `freeWorkoutsPerProgram` treinos por programa próprio e `freeCustomExercises` exercícios personalizados (`freeLimitHit`). Programas do coach e da biblioteca não contam. A IA continua só no Premium (rollout `ai` = PREMIUM). O gráfico de meses e a progressão limitada ficam por fazer.
 - Aviso do plano (`PlanNotice`) no Início e no Hoje do coach, até «Entendido» (`FitnessPrefs.planNoticeAt`). Mostra grátis com os limites, ou Premium e de onde vem (coach), e para coaches o plano de coach.
 - Os modelos prontos (PPL, corpo inteiro, superior/inferior, alongamentos, mobilidade) passam a ser só do admin. Os coaches usam a biblioteca. A migração `20261213010000_coach_library_plan_notice` é aditiva.
+
+### R7 — moldura de nível nos avatares
+- No feed e no perfil, o avatar leva uma moldura pela faixa do nível (`avatarFrame` em `src/lib/gamification/art.ts`, testada): 1–9 bronze, 10–24 prata, 25–49 ouro, 50–99 platina, 100+ diamante. Leva também o número do nível num selo pequeno. O nível dos autores do feed vem de `levelsFor`, numa consulta por página.
+- Por agora a moldura é feita em CSS (anel com a cor da faixa; o diamante brilha). Quando houver arte, ficam cinco PNG/WebP transparentes de 512 px em `public/game/frames/frame-<faixa>.webp` e liga-se `AVATAR_FRAME_ART`. A imagem fica por cima do avatar, a 130 % do tamanho.

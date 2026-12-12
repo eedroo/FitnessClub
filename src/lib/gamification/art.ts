@@ -26,3 +26,22 @@ export function achievementArt(a: { kind: 'badge'; id: string } | { kind: 'level
   if (a.kind === 'level') return levelFrame(a.level);
   return `/game/tier-${a.tier}.webp`;
 }
+
+/**
+ * Moldura do avatar por nível (feed e perfil). Faixas: 1–9 bronze, 10–24 prata, 25–49 ouro, 50–99 platina, 100+ diamante.
+ * Por agora é desenhada em CSS; com `AVATAR_FRAME_ART` ligado, usa a imagem `public/game/frames/frame-<faixa>.webp`
+ * (anel transparente de 512 px, avatar no centro a 78 % do diâmetro).
+ */
+export const AVATAR_FRAMES = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const;
+export type AvatarFrame = (typeof AVATAR_FRAMES)[number];
+export const AVATAR_FRAME_ART = false;
+
+export function avatarFrame(level: number): AvatarFrame {
+  if (level >= 100) return 'diamond';
+  if (level >= 50) return 'platinum';
+  if (level >= 25) return 'gold';
+  if (level >= 10) return 'silver';
+  return 'bronze';
+}
+
+export const avatarFrameArt = (frame: AvatarFrame) => `/game/frames/frame-${frame}.webp`;

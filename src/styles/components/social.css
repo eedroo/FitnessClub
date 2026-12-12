@@ -800,3 +800,48 @@ a.mg-level__seal {
   color: var(--text-secondary);
   text-align: center;
 }
+
+/* Moldura do avatar por nível (bronze, prata, ouro, platina, diamante); a imagem, quando existir, fica por cima */
+.mg-avatar-frame {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--system-bg), 0 0 0 4px var(--frame-ring, var(--separator));
+}
+
+.mg-avatar-frame--bronze { --frame-ring: var(--system-orange); }
+.mg-avatar-frame--silver { --frame-ring: var(--system-gray); }
+.mg-avatar-frame--gold { --frame-ring: var(--gold-500); }
+.mg-avatar-frame--platinum { --frame-ring: var(--system-teal); }
+
+.mg-avatar-frame--diamond {
+  --frame-ring: var(--system-indigo);
+  box-shadow: 0 0 0 2px var(--system-bg), 0 0 0 4px var(--system-indigo), 0 0 12px 2px var(--system-indigo);
+}
+
+.mg-avatar-frame__art {
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  pointer-events: none;
+}
+
+.mg-avatar-frame__level {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--system-bg);
+  border-radius: var(--radius-pill);
+  background: var(--frame-ring, var(--separator));
+  color: var(--text-on-gold);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  line-height: 14px;
+  text-align: center;
+}

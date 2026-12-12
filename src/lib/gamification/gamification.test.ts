@@ -121,3 +121,10 @@ describe('padrões de força: exercícios da biblioteca, nunca alongamentos', ()
     expect(strengthLevel('Plank', { e1rmGrams: null, maxReps: null, maxSec: 75 }, null)).toMatchObject({ tier: 'silver', by: 'sec', next: 90 });
   });
 });
+
+describe('avatarFrame', () => {
+  it('faixa da moldura do avatar pelo nível', async () => {
+    const { avatarFrame } = await import('./art');
+    expect([1, 9, 10, 24, 25, 49, 50, 99, 100, 140].map(avatarFrame)).toEqual(['bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'platinum', 'platinum', 'diamond', 'diamond']);
+  });
+});

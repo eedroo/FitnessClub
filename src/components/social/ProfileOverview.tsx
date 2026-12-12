@@ -62,7 +62,7 @@ export async function ProfileOverview({
   return (
     <>
       <section className="mg-profile-head">
-        <Avatar name={profile.displayName} url={profile.avatarUrl ?? null} size={72} />
+        <Avatar name={profile.displayName} url={profile.avatarUrl ?? null} size={72} level={game.summary.level} />
         <div className="mg-profile-head__text">
           <p className="mg-profile-head__name">{profile.displayName}</p>
           <p className="mg-profile-head__handle">@{profile.handle}</p>
