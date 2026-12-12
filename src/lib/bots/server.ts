@@ -8,7 +8,7 @@ import { translatorFor } from '@/i18n/translator';
 import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
 import { recomputeExercisePrs } from '@/lib/fitness/queries';
 import { XP, xpForLevel } from '@/lib/gamification/xp';
-import { levelsFor } from '@/lib/gamification/server';
+import { computeLevels, markGameDirty } from '@/lib/gamification/server';
 import { notifyFriendsTrained } from '@/lib/social/friendWorkout';
 import { BOTS, nextSets, rng, startingKg, trainsToday, type BotDef, type Progress } from './roster';
 
@@ -144,6 +144,7 @@ async function logSession(
     data: { userId: bot.id, workoutId: workout.id, date: toDbDate(date), startedAt, endedAt, sets: { create: rows.map((s) => ({ ...s, userId: bot.id, restSec: 90 })) } },
     select: { id: true },
   });
+  await markGameDirty(bot.id);
   return { id: session.id, sets: rows.length, startedAt, endedAt };
 }
 
@@ -188,12 +189,14 @@ async function keepLevel(userId: string, def: BotDef, exerciseIds: string[]): Pr
   };
   await recompute();
   const weekAgo = toDbDate(addDays(todayInTz(TZ), -7));
-  for (let guard = 0; guard < 60 && ((await levelsFor([userId])).get(userId) ?? 1) > def.level; guard++) {
+  // Cálculo direto (sem guardar) dentro do ciclo; no fim o guardado fica por recalcular.
+  for (let guard = 0; guard < 60 && ((await computeLevels([userId])).get(userId) ?? 1) > def.level; guard++) {
     const oldest = await db.fitnessSession.findFirst({ where: { userId, date: { lt: weekAgo } }, orderBy: { startedAt: 'asc' }, select: { id: true } });
     if (!oldest) break;
     await db.fitnessSession.delete({ where: { id: oldest.id } });
     await recompute();
   }
+  await markGameDirty(userId);
 }
 
 // ─── Criar ───────────────────────────────────────────────────────────────────────────────────────

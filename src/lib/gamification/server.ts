@@ -7,6 +7,8 @@ import { badgeStates, type BadgeId, type BadgeState } from './badges';
 import { cheerXp, counts, sessionXp, weekGoal, XP, xpSummary, type XpSession, type XpSummary } from './xp';
 import type { WeekStat } from '@/lib/social/groups';
 import { STRENGTH_STANDARDS, mergeBest, strengthLevel, type StrengthBest, type StrengthLevel } from './strength';
+import { gameFresh } from './stored';
+import type { Prisma, UserGame as GameRow } from '@prisma/client';
 
 /** Parabéns recebidos por treino (id da sessão → quantos). */
 async function cheersBySession(where: { toUserId: string | { in: string[] } } | { sessionId: { in: string[] } }): Promise<Map<string, number>> {
@@ -52,13 +54,51 @@ export interface Gamification {
   badges: BadgeState[];
 }
 
-export async function getGamification(userId: string): Promise<Gamification> {
+/** Calcula do zero a partir das sessões (pesado: lê o histórico todo). Só o guardado em `UserGame` o chama. */
+async function computeGamification(userId: string): Promise<Gamification & { today: string }> {
   const [user, profile, sessions] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
     db.trainingProfile.findUnique({ where: { userId }, select: { trainingDays: true, daysPerWeek: true } }),
     xpSessions(userId),
   ]);
-  return compute(sessions, todayInTz(user?.timezone ?? 'Europe/Lisbon'), (profile && weeklyFrequency(profile)) || null);
+  const today = todayInTz(user?.timezone ?? 'Europe/Lisbon');
+  return { ...compute(sessions, today, (profile && weeklyFrequency(profile)) || null), today };
+}
+
+/**
+ * Algo que conta para o XP mudou (treino terminado, séries editadas, recordes, atividade, parabéns recebido, dias
+ * planeados): o guardado fica por recalcular na próxima leitura. Barato (um UPDATE); chamar em cada escrita dessas.
+ */
+export async function markGameDirty(userIds: string | string[]): Promise<void> {
+  const ids = Array.isArray(userIds) ? userIds : [userIds];
+  if (ids.length) await db.userGame.updateMany({ where: { userId: { in: ids } }, data: { dirty: true } });
+}
+
+/** Recalcula e guarda (ou devolve o guardado, se ainda vale). */
+async function storedGame(userId: string, row?: GameRow | null, tz?: string): Promise<Gamification> {
+  const current = row === undefined ? await db.userGame.findUnique({ where: { userId } }) : row;
+  if (current) {
+    const zone = tz ?? (await db.user.findUnique({ where: { id: userId }, select: { timezone: true } }))?.timezone ?? 'Europe/Lisbon';
+    if (gameFresh(current, weekStartOf(todayInTz(zone)), new Date())) {
+      return { summary: current.summary as unknown as XpSummary, badges: current.badges as unknown as BadgeState[] };
+    }
+  }
+  const g = await computeGamification(userId);
+  const data = {
+    level: g.summary.level,
+    xp: g.summary.xp,
+    summary: g.summary as unknown as Prisma.InputJsonValue,
+    badges: g.badges as unknown as Prisma.InputJsonValue,
+    weekStart: toDbDate(weekStartOf(g.today)),
+    dirty: false,
+    computedAt: new Date(),
+  };
+  await db.userGame.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+  return { summary: g.summary, badges: g.badges };
+}
+
+export async function getGamification(userId: string): Promise<Gamification> {
+  return storedGame(userId);
 }
 
 /** O que uma sessão rendeu: o XP dela e os emblemas ganhos com ela (para o resumo da sessão). */
@@ -149,7 +189,34 @@ export async function weekStats(userIds: string[], weekStart: string): Promise<W
  * Nível (XP de sempre) de várias pessoas de uma vez, com as mesmas regras de `getGamification` (para o ranking por
  * ligas): poucas consultas para todas, em vez de uma série por pessoa.
  */
+/** Nível de várias pessoas (feed, ranking): o guardado; só quem está por recalcular é calculado (e guardado). */
 export async function levelsFor(userIds: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const ids = [...new Set(userIds)];
+  if (!ids.length) return out;
+  const [rows, users] = await Promise.all([
+    db.userGame.findMany({ where: { userId: { in: ids } } }),
+    db.user.findMany({ where: { id: { in: ids } }, select: { id: true, timezone: true } }),
+  ]);
+  const byId = new Map(rows.map((r) => [r.userId, r]));
+  const now = new Date();
+  const stale: { id: string; tz: string }[] = [];
+  for (const u of users) {
+    const r = byId.get(u.id);
+    if (r && gameFresh(r, weekStartOf(todayInTz(u.timezone)), now)) out.set(u.id, r.level);
+    else stale.push({ id: u.id, tz: u.timezone });
+  }
+  // Poucos de cada vez: no arranque (sem nada guardado) não abrir dezenas de leituras pesadas em paralelo.
+  for (let i = 0; i < stale.length; i += 4) {
+    const batch = stale.slice(i, i + 4);
+    const games = await Promise.all(batch.map((u) => storedGame(u.id, null, u.tz)));
+    batch.forEach((u, k) => out.set(u.id, games[k]!.summary.level));
+  }
+  return out;
+}
+
+/** Cálculo antigo, em lote, só do nível (sem guardar). Mantido para comparação nos testes manuais. */
+export async function computeLevels(userIds: string[]): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   if (!userIds.length) return out;
   const [users, profiles, sessions, prs, activities] = await Promise.all([

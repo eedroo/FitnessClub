@@ -80,6 +80,7 @@ model User {
   featureOverrides  FeatureOverride[]
   // Treino e peso
   fitnessPrefs      FitnessPrefs?
+  game              UserGame?
   customExercises   Exercise[]
   fitnessPrograms   FitnessProgram[]
   fitnessSessions   FitnessSession[]
@@ -1038,4 +1039,18 @@ model FeatureRequest {
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
+}
+
+/// Nível, XP e emblemas já calculados (lidos pelo feed, perfil, início e ranking). Recalcula-se só quando algo que
+/// conta para o XP muda (`dirty`), quando a semana vira ou ao fim de 24 h; a fonte da verdade continuam a ser as sessões.
+model UserGame {
+  userId     String   @id
+  level      Int      @default(1)
+  xp         Int      @default(0)
+  summary    Json
+  badges     Json
+  weekStart  DateTime @db.Date
+  dirty      Boolean  @default(false)
+  computedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

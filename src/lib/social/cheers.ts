@@ -5,6 +5,7 @@ import { cheerXp, XP } from '@/lib/gamification/xp';
 import { pushToUser } from '@/lib/notifications/send';
 import { cheerNotification } from '@/lib/notifications/content';
 import { blockedIds, friendIds } from './server';
+import { markGameDirty } from '@/lib/gamification/server';
 
 /**
  * Parabéns por um treino. Quem recebe o aviso «Fulana treinou» toca nele e dá os parabéns: confetes de um lado, +5 XP
@@ -51,6 +52,7 @@ export async function giveCheer(viewerId: string, sessionId: string): Promise<'s
   if (target.already) return 'already';
   try {
     await db.cheer.create({ data: { fromUserId: viewerId, toUserId: target.friend.id, sessionId } });
+    await markGameDirty(target.friend.id);
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') return 'already';
     throw err;

@@ -3,7 +3,6 @@ import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { hiddenBotIds } from '@/lib/bots/server';
 import { levelsFor } from '@/lib/gamification/server';
-import { unstable_cache } from 'next/cache';
 import { handleBase, workoutSnapshotSchema, type Visibility, type WorkoutSnapshot } from './rules';
 
 /** Leitura da rede social (Fase C). Toda a filtragem por amizade, bloqueio e moderação acontece aqui, no servidor. */
@@ -102,17 +101,10 @@ function toView(p: PostRow, viewerId: string, liked: Set<string>): PostView | nu
   };
 }
 
-/**
- * Nível de cada autor (para a moldura do avatar no feed). O cálculo lê o histórico todo de cada autor, por isso fica
- * em cache 30 minutos para o mesmo conjunto de autores (a moldura pode atrasar um pouco a subir de nível).
- */
-const cachedLevels = (ids: string[]) =>
-  unstable_cache(async () => Object.fromEntries(await levelsFor(ids)) as Record<string, number>, ['feed-levels-v1', ...ids], { revalidate: 1800 })();
-
+/** Nível de cada autor (para a moldura do avatar no feed): lido do guardado em `UserGame`. */
 async function withLevels(posts: PostView[]): Promise<PostView[]> {
-  const ids = [...new Set(posts.map((p) => p.author.id))].sort();
-  const levels = ids.length ? await cachedLevels(ids) : {};
-  return posts.map((p) => ({ ...p, author: { ...p.author, level: levels[p.author.id] ?? 1 } }));
+  const levels = await levelsFor(posts.map((p) => p.author.id));
+  return posts.map((p) => ({ ...p, author: { ...p.author, level: levels.get(p.author.id) ?? 1 } }));
 }
 
 async function likedBy(viewerId: string, ids: string[]): Promise<Set<string>> {

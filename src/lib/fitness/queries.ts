@@ -8,6 +8,7 @@ import { exerciseInstructions, exerciseName, type ExerciseNames } from './librar
 import { autoEndAt, restFor } from './session';
 import { recomputePrs, sessionTotals, type SessionTotals } from './progress';
 import type { ActiveSessionView, ExerciseHistoryGroup, ExerciseView, LastPerformance, SessionSetView } from './types';
+import { markGameDirty } from '@/lib/gamification/server';
 
 /** Leituras dos treinos. Só lêem (excepto fechar uma sessão esquecida há mais de 6 h). */
 
@@ -167,6 +168,8 @@ async function closeIfStale(s: { id: string; startedAt: Date }, now: Date): Prom
   const end = autoEndAt({ startedAt: s.startedAt, lastSetAt: lastSet?.completedAt ?? null, now });
   if (!end) return false;
   await db.fitnessSession.update({ where: { id: s.id }, data: { endedAt: end, restEndsAt: null } });
+  const owner = await db.fitnessSession.findUnique({ where: { id: s.id }, select: { userId: true } });
+  if (owner) await markGameDirty(owner.userId);
   return true;
 }
 
@@ -223,6 +226,7 @@ export async function recomputeExercisePrs(userId: string, exerciseId: string): 
   const changed = sets.filter((s) => !same(s.prKinds, next[s.id] ?? []));
   if (changed.length) {
     await db.$transaction(changed.map((s) => db.sessionSet.update({ where: { id: s.id }, data: { prKinds: next[s.id] ?? [] } })));
+    await markGameDirty(userId);
   }
   return next;
 }

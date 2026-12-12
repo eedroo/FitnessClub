@@ -8,6 +8,7 @@ import { toDbDate, todayInTz } from '@/lib/dates';
 import { parseKgToGrams } from '@/lib/weight';
 import { WEIGHT_LIMITS } from '@/lib/body/weight';
 import { trainingProfileSchema, type TrainingProfileInput } from '@/lib/fitness/profile';
+import { markGameDirty } from '@/lib/gamification/server';
 
 export type ProfileResult = { ok: true } | { ok: false; error: string };
 
@@ -35,6 +36,7 @@ export async function saveTrainingProfile(input: TrainingProfileInput & { weight
   }
 
   await db.trainingProfile.upsert({ where: { userId: uid }, create: { userId: uid, ...p.data }, update: p.data });
+  await markGameDirty(uid); // os dias planeados mudam a meta semanal
   if (grams !== null) {
     const user = await db.user.findUnique({ where: { id: uid }, select: { timezone: true, wellbeingConsentAt: true } });
     if (user?.wellbeingConsentAt) {

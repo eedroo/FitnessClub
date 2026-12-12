@@ -11,6 +11,7 @@ import { getEntitlements } from '@/lib/entitlements/server';
 import { aiProgramSchema } from '@/lib/ai/program';
 import { trainingProfileSchema, type TrainingProfileData, type TrainingProfileInput } from '@/lib/fitness/profile';
 import { AI_JOB_TIMEOUT_MS, buildWeekFacts, dispatchAi, getAiAccess, programQuota, runInsight, runProgramRequest } from '@/lib/ai/server';
+import { markGameDirty } from '@/lib/gamification/server';
 
 /**
  * Acções da IA (Fase B). A IA só corre em jobs do Inngest; aqui só se criam pedidos, se guarda o resultado e o
@@ -89,6 +90,7 @@ async function startProgram(id: string, brief: TrainingProfileData): Promise<Res
   if (pending) return { ok: true, data: { id: pending.id } };
   if (!(await programQuota(id)).allowed) return fail('ai.errors.limit');
   await db.trainingProfile.upsert({ where: { userId: id }, create: { userId: id, ...brief }, update: brief });
+  await markGameDirty(id); // os dias planeados mudam a meta semanal
   const req = await db.aiRequest.create({ data: { userId: id, kind: 'PROGRAM', facts: brief as unknown as Prisma.InputJsonValue }, select: { id: true } });
   await dispatchAi({ name: 'ai/program.requested', data: { requestId: req.id } }, () => runProgramRequest(req.id), req.id);
   return { ok: true, data: { id: req.id } };

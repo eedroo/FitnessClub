@@ -7,6 +7,7 @@ import { db } from '@/lib/db';
 import { requireFeature } from '@/lib/entitlements/server';
 import { addDays, compareDates, localDateTimeUtc, toDbDate, todayInTz } from '@/lib/dates';
 import { activitySchema, type ActivityInput } from '@/lib/activities/types';
+import { markGameDirty } from '@/lib/gamification/server';
 
 /** Atividades (outros treinos, como no app Saúde): registar, editar e apagar. Recurso `pro`, Zod e verificação de dono. */
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
@@ -50,6 +51,7 @@ export async function saveActivity(input: ActivityInput & { id?: string }): Prom
   } else {
     saved = await db.activity.create({ data: { userId, ...data }, select: { id: true } });
   }
+  await markGameDirty(userId);
   revalidatePath('/', 'layout');
   return { ok: true, data: saved };
 }
@@ -60,6 +62,7 @@ export async function deleteActivity(input: string): Promise<Result> {
   const ok = id.safeParse(input);
   if (!ok.success) return fail();
   await db.activity.deleteMany({ where: { id: ok.data, userId } });
+  await markGameDirty(userId);
   revalidatePath('/', 'layout');
   return { ok: true };
 }

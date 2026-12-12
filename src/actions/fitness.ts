@@ -15,6 +15,7 @@ import { findTemplate } from '@/lib/fitness/templates';
 import { getFitnessPrefs, recomputeExercisePrs, usableExercise } from '@/lib/fitness/queries';
 import { validateSet } from '@/lib/fitness/session';
 import { activeSession, endSessionFor, logSetFor, sendRestEvent, type SetPayload } from '@/lib/fitness/write';
+import { markGameDirty } from '@/lib/gamification/server';
 
 /**
  * Acções dos treinos. Todas: sessão, `requireFeature('pro')` (sem acesso → 404), Zod e
@@ -401,6 +402,7 @@ export async function updateSet(setId: string, patch: z.input<typeof setPatchSch
     data: { reps: next.reps ?? null, weightGrams: next.weightGrams ?? null, durationSec: next.durationSec ?? null },
   });
   await recomputeExercisePrs(uid, set.exerciseId);
+  await markGameDirty(uid);
   refresh();
   return ok();
 }
@@ -413,6 +415,7 @@ export async function deleteSet(setId: string): Promise<FitnessResult> {
   if (!set) return ok();
   await db.sessionSet.deleteMany({ where: { id: setId, userId: uid } });
   await recomputeExercisePrs(uid, set.exerciseId);
+  await markGameDirty(uid);
   refresh();
   return ok();
 }
