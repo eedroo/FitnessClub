@@ -172,7 +172,7 @@ Só para os emails em `ADMIN_EMAILS` (`requireAdmin()` em `lib/admin.ts`; os out
 | `UserPlanForm` | client | `admin.css` | `mg-admin-form` | plano FREE/PREMIUM, origem MANUAL/GIFT, data de fim opcional → `setUserPlan` |
 | `FeatureOverrideRow` | client | `admin.css` | `mg-admin-row` | por funcionalidade: seguir regra · forçar ligado · forçar desligado → `setFeatureOverride` |
 | `FeatureRolloutRow` | client | `admin.css` | `mg-admin-row` | interruptor de uma funcionalidade: HIDDEN · PREMIUM · ALL, nº de excepções → `setFeatureRollout`; `premiumLabel="Beta"` no módulo coach |
-| `AdminConfigForm` | client | `admin.css` | `mg-admin-config__input` | configuração do app em JSON (só o que muda; o resto são os valores por omissão de `lib/config`) → `saveAppConfig` |
+| `AdminConfigForm` | client | `admin.css` | `mg-admin-config__group`, `__title`, `__row`, `__label`, `__hint`, `__value`, `__input`, `__unit`, `__check` | configuração do app em formulário por grupos (números com unidade e interruptores, com o valor por omissão ao lado; campos em `lib/config/fields.ts`) → `saveAppConfig` (guarda só o que muda) |
 
 ### Premium — F12 (`src/components/premium/`)
 
@@ -242,7 +242,7 @@ Peso diário com média semanal, objectivo em linguagem neutra, recordes e evolu
 | `BodyWeightCard` | server | `weight-card.css` | `mg-weight-card`, `__value`, `__delta` | último peso e média da semana com a diferença (seta neutra) → `/weight` |
 | `MuscleMap` | client | `muscle-map.css` | `mg-muscle-map`, `__views`, `__view`, `__shape--{just,mid,rested,neutral}`, `__glow`, `__legend` | SVG próprio (formas de `mapShapes.ts`) frente e costas, com gradiente, cantos suaves, brilho a pulsar nos músculos acabados de treinar e teclado; cores `--recovery-just`, `--recovery-mid`, `--recovery-rested`; tocar num músculo abre a `MuscleExercisesSheet` |
 | `MuscleExercisesSheet` | client | `muscle-map.css` | `mg-muscle-sheet` | últimos exercícios do músculo, com data e link |
-| `WeightChart` | client | `weight-chart.css` | `mg-weight-chart`, `__point`, `__trend`, `__goal`, `__axis`, `__tip` | SVG responsivo: pontos diários vazios ligados por uma linha que passa por cada pesagem, linha tracejada do alvo, 4 a 5 marcas por eixo; toque num ponto mostra data e kg; selector M · 6M · A (`SegmentedControl`); períodos Semana (por defeito), Mês e 6 meses |
+| `WeightChart` | client | `weight-chart.css` | `mg-weight-chart`, `__point`, `__trend`, `__goal`, `__axis`, `__tip` | SVG responsivo: pontos diários vazios ligados por uma linha que passa por cada pesagem, linha tracejada do alvo, 4 a 5 marcas por eixo; toque num ponto mostra data e kg; selector M · 6M · A (`SegmentedControl`); períodos Semana (por defeito), Mês e 6 meses; `limitMonths` (plano grátis) mostra o aviso `__limit` |
 | `WeightEntrySheet` | client | `weight-entry.css` | `mg-weight-entry` | folha (`dialog`): data (hoje por defeito), kg com teclado decimal, "Guardar"; abre sozinha com `?new=1` |
 | `WeighInPrompt` | client | `weight-entry.css` | `mg-weight-entry` | lembrete de pesagem (diário ou semanal) ao abrir a app: peso de hoje pré-preenchido com o último, "Registar" ou "Agora não" (não volta a perguntar neste período, neste dispositivo); nunca durante um treino |
 | `WeightList` | client | `weight-entry.css` | `mg-weight-list`, `__row`, `__delete` | registos (data e kg), deslizar para a esquerda (ou botão) para apagar |
@@ -252,7 +252,7 @@ Peso diário com média semanal, objectivo em linguagem neutra, recordes e evolu
 | `CompareBlock` | server | — | — | na página do exercício: a última sessão contra a anterior, em `CompareCard` |
 | `CompareCard` | server/client | `compare.css` | `mg-compare`, `__head`, `__grid`, `__cell`, `__bar`, `__label`, `__value`, `__delta`, `--up` | cartão "Comparado com a anterior": grelha 2×2 (séries, reps, volume, kg por rep), cada uma com barra de cor, nome, valor e variação com ▲/▼ e % (▲ em verde quando sobe; o resto neutro); também em cada exercício da sessão, contra a última vez, assim que há uma série |
 | `NotesCard` | client | `notes.css` | `mg-notes`, `__head`, `__title`, `__ai`, `__text`, `__empty`, `__input`, `__actions` | notas do programa, do treino ou do exercício (pessoais; marca "IA" quando geradas pela IA); Editar → caixa de texto (até 4000) → `saveNotes`; vazio apaga. As do exercício aparecem também na sessão (`mg-session-ex__note`) |
-| `ExerciseProgressChart` | client | `ex-chart.css` | `mg-ex-chart` | SVG de linha por sessão; selector melhor peso · e1RM · volume |
+| `ExerciseProgressChart` | client | `ex-chart.css` | `mg-ex-chart` | SVG de linha por sessão; selector melhor peso · e1RM · volume; `limitMonths` (plano grátis) mostra o aviso `mg-weight-chart__limit` |
 | `ExerciseRecords` | server | `ex-records.css` | `mg-ex-records`, `__row` | melhor peso, melhor e1RM, máx. reps por peso, com datas |
 | `PrTrophy` | client | `pr.css` | `mg-pr`, `--fresh` | troféu dourado (`--pr-gold`); animação curta só sem `prefers-reduced-motion` |
 

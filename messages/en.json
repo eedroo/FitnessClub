@@ -1272,6 +1272,9 @@
       "legendLow": "under 10",
       "note": "The main muscle counts the full set; a secondary muscle counts half.",
       "empty": "No exercises with sets yet."
+    },
+    "charts": {
+      "freeLimit": "On the free plan you see the last {n} months."
     }
   },
   "shell": {
@@ -2269,7 +2272,7 @@
       "blocked": {
         "pending": "Your verification is under review. You can invite clients once it's approved.",
         "rejected": "Verification was declined: you can't invite new clients. Your current clients stay connected.",
-        "full": "Your plan is full. End a connection or ask for more seats to invite.",
+        "full": "Your plan is full. The free plan includes 1 client; end a connection or upgrade to invite more.",
         "module_off": "The coach module isn't available for your account.",
         "not_coach": "Request verification in Settings first."
       }
@@ -2559,7 +2562,7 @@
       "weeklyNone": "Your weekly summary arrives on Sunday. You can also ask for it now.",
       "generateWeekly": "Generate summary now",
       "pendingRetros": "{n, plural, one {# recap to approve} other {# recaps to approve}}",
-      "quota": "AI this month: {used} of {limit} requests.",
+      "quota": "AI-generated programs this month: {used} of {limit}. Summaries and reports don't count.",
       "queued": "Request sent. It'll be ready shortly.",
       "monthlyTitle": "Monthly report (AI)",
       "monthlyOf": "Month {month} · only you can see this report.",
@@ -2582,7 +2585,8 @@
         "discard": "Discard",
         "week": "Week of {date}",
         "edit": "Message for {name}"
-      }
+      },
+      "monthlyFailed": "The last request failed and didn't count. You can ask again."
     },
     "profile": {
       "title": "Coach profile",
@@ -2800,7 +2804,8 @@
       "submit": "Generate draft",
       "errors": {
         "pending": "A draft is already being prepared for this client."
-      }
+      },
+      "lastFailed": "The last request failed and didn't use up a generation."
     },
     "library": {
       "hintFree": "Template programs to assign by level. On the free plan: {used} of {max}.",
@@ -2853,9 +2858,11 @@
       "freeAi": "AI (generated programs and weekly recaps) is Premium",
       "premiumText": "Unlimited programs, workouts and exercises, plus AI.",
       "premiumCoach": "It comes from your coach: while you're connected, everything is unlimited.",
-      "coachFree": "As a coach on the free plan: up to {library} library programs and {ai} AI generations a month.",
-      "coachPaid": "As a coach on the paid plan: unlimited library and up to {ai} AI requests a month.",
-      "ok": "Got it"
+      "coachFree": "As a coach on the free plan: {seats} client, up to {ai} AI-generated programs a month (weekly summary and monthly report included) and {library} library programs. For more clients or more AI, upgrade to the paid plan.",
+      "coachPaid": "As a coach on the paid plan: clients per your plan, unlimited library and up to {ai} AI-generated programs a month.",
+      "ok": "Got it",
+      "freeCharts": "Charts with the last {n} months",
+      "premiumTextNoAi": "Unlimited programs, workouts, exercises and history."
     }
   }
 }

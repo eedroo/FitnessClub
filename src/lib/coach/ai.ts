@@ -11,7 +11,7 @@ import { callValidated, dispatchAi, usage } from '@/lib/ai/server';
 import { COACH_PROGRAM_RESPONSE_SCHEMA, COACH_PROGRAM_SYSTEM, aiProgramSchema, checkAiProgram, fakeCoachProgram, pickCandidates, programPrompt, type AiProgram, type CandidateExercise } from '@/lib/ai/program';
 import { briefPromptLines, briefSchema, profileWithBrief, type Brief } from './brief';
 import { canCoachRead } from './permissions';
-import { coachLimits } from '@/lib/entitlements/limits';
+import { AI_PENDING_STALE_MS, coachLimits, countsForQuota } from '@/lib/entitlements/limits';
 import { displayName, notifyCoach } from './notify';
 
 /**
@@ -20,18 +20,25 @@ import { displayName, notifyCoach } from './notify';
  * de treino (objetivos, nível, equipamento, músculos, dias, minutos, pedidos); nada de dietas nem suplementos.
  */
 
-/** Pedidos de IA do coach neste mês (UTC) e a quota da configuração. */
-export async function coachAiQuota(coachId: string, now = new Date()): Promise<{ used: number; limit: number; allowed: boolean }> {
+/**
+ * Gerações de programa pela IA neste mês (UTC) e a quota do plano. Resumos semanais e relatórios mensais não contam.
+ * Só gastam tentativa as concluídas e as que ainda estão a correr; as falhadas não contam, e uma pendente há mais
+ * de 15 minutos (a função morreu sem gravar) passa a falhada aqui mesmo, para nunca prender uma tentativa.
+ */
+export async function coachAiQuota(coachId: string, now = new Date()): Promise<{ used: number; limit: number; allowed: boolean; lastFailed: boolean }> {
   const cfg = await getConfig();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  // As retrospetivas por aluno vêm da mesma chamada do resumo semanal: não contam à parte.
-  const [used, profile] = await Promise.all([
-    db.aiRequest.count({ where: { coachId, createdAt: { gte: start }, status: { not: 'FAILED' }, kind: { not: 'COACH_RETRO' } } }),
+  await db.aiRequest.updateMany({
+    where: { coachId, status: 'PENDING', createdAt: { lt: new Date(now.getTime() - AI_PENDING_STALE_MS) } },
+    data: { status: 'FAILED', error: 'timeout', finishedAt: now },
+  });
+  const [rows, profile] = await Promise.all([
+    db.aiRequest.findMany({ where: { coachId, kind: 'COACH_PROGRAM', createdAt: { gte: start } }, select: { status: true, createdAt: true }, orderBy: { createdAt: 'desc' } }),
     db.coachProfile.findUnique({ where: { userId: coachId }, select: { paid: true } }),
   ]);
-  // Coach sem plano pago: poucas gerações por mês (config); com plano pago, a quota geral.
+  const used = rows.filter((r) => countsForQuota(r, now)).length;
   const limit = coachLimits(!!profile?.paid, cfg).aiPerMonth;
-  return { used, limit, allowed: used < limit };
+  return { used, limit, allowed: used < limit, lastFailed: rows[0]?.status === 'FAILED' };
 }
 
 export function coachAiAvailable(): boolean {

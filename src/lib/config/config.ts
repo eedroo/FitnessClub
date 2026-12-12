@@ -26,11 +26,13 @@ export interface AppConfig {
     panelPollSec: number; // painéis do coach só com o ecrã aberto
     freeLibraryPrograms: number; // coach sem plano pago: programas na biblioteca
     freeAiPerMonth: number; // coach sem plano pago: gerações de programa pela IA por mês
+    freeSeats: number; // coach sem plano pago: alunos ativos
     mediaLinkTtlSec: number; // validade dos links privados de fotos, vídeos e documentos
     documentMaxBytes: number;
   };
   ai: {
-    coachMonthlyQuota: number; // pedidos de IA por coach por mês
+    coachMonthlyQuota: number; // coach com plano pago: gerações de programa pela IA por mês
+    usersEnabled: boolean; // IA para os utilizadores (programa e análises); desligado: só o coach usa IA
   };
 }
 
@@ -60,9 +62,11 @@ export const DEFAULT_CONFIG: AppConfig = {
     documentMaxBytes: 10 * 1024 * 1024,
     freeLibraryPrograms: 2,
     freeAiPerMonth: 3,
+    freeSeats: 1,
   },
   ai: {
-    coachMonthlyQuota: 120,
+    coachMonthlyQuota: 60,
+    usersEnabled: false,
   },
 };
 

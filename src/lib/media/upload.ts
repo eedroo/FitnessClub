@@ -5,8 +5,11 @@ import { privatePath } from './private-path';
 
 /**
  * No browser: reduz a foto (lado maior 1600 px; avatares 512 px) para WebP e envia-a directamente para o Blob.
- * Fotos do iPhone (HEIC) chegam já como JPEG ao escolher na galeria; o canvas trata do resto.
+ * Fotos do iPhone (HEIC) chegam já como JPEG ao escolher na galeria; o canvas trata do resto. Menos bytes guardados
+ * e, sobretudo, menos transferência do Blob a cada visualização (a parte que mais pesa na fatura).
  */
+const QUALITY = 0.8;
+
 async function shrink(file: Blob, max: number): Promise<Blob> {
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file;
@@ -18,10 +21,12 @@ async function shrink(file: Blob, max: number): Promise<Blob> {
   canvas.height = h;
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, w, h);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/webp', 0.85));
+  const webp = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/webp', QUALITY));
   // Safari antigo não gera WebP: JPEG.
-  if (blob && blob.type === 'image/webp') return blob;
-  return (await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.85))) ?? file;
+  const out = webp && webp.type === 'image/webp' ? webp : await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', QUALITY));
+  // Já pequena e bem comprimida: fica a original (não engordar com a recompressão).
+  if (!out || (scale === 1 && out.size >= file.size && /^image\/(jpeg|webp)$/.test(file.type))) return file;
+  return out;
 }
 
 export async function uploadPhoto(file: Blob, kind: MediaKind, userId: string): Promise<string> {

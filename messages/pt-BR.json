@@ -1272,6 +1272,9 @@
       "legendLow": "menos de 10",
       "note": "O músculo principal conta a série inteira; o secundário conta meia.",
       "empty": "Ainda não tem exercícios com séries definidas."
+    },
+    "charts": {
+      "freeLimit": "No plano grátis você vê os últimos {n} meses."
     }
   },
   "shell": {
@@ -2269,7 +2272,7 @@
       "blocked": {
         "pending": "Sua verificação está em análise. Você pode convidar alunos assim que for aprovada.",
         "rejected": "A verificação foi recusada: você não pode convidar novos alunos. Os que você já tem continuam vinculados.",
-        "full": "Seu plano está lotado. Encerre um vínculo ou peça mais vagas para convidar.",
+        "full": "Seu plano está cheio. No plano grátis você tem 1 aluno; encerre um vínculo ou assine o plano pago para convidar mais.",
         "module_off": "O módulo de coach não está disponível para sua conta.",
         "not_coach": "Peça primeiro a verificação nas Configurações."
       }
@@ -2559,7 +2562,7 @@
       "weeklyNone": "O resumo da semana chega no domingo. Você também pode pedir agora.",
       "generateWeekly": "Gerar resumo agora",
       "pendingRetros": "{n, plural, one {# retrospectiva para aprovar} other {# retrospectivas para aprovar}}",
-      "quota": "IA neste mês: {used} de {limit} pedidos.",
+      "quota": "Programas gerados pela IA neste mês: {used} de {limit}. Resumos e relatórios não contam.",
       "queued": "Pedido enviado. Fica pronto em instantes.",
       "monthlyTitle": "Relatório do mês (IA)",
       "monthlyOf": "Mês {month} · só você vê este relatório.",
@@ -2582,7 +2585,8 @@
         "discard": "Descartar",
         "week": "Semana de {date}",
         "edit": "Mensagem para {name}"
-      }
+      },
+      "monthlyFailed": "O último pedido falhou e não contou. Você pode pedir de novo."
     },
     "profile": {
       "title": "Perfil do coach",
@@ -2800,7 +2804,8 @@
       "submit": "Gerar rascunho",
       "errors": {
         "pending": "Já tem um rascunho sendo preparado para essa pessoa."
-      }
+      },
+      "lastFailed": "O último pedido falhou e não gastou nenhuma geração."
     },
     "library": {
       "hintFree": "Programas-modelo pra atribuir por nível. No plano grátis: {used} de {max}.",
@@ -2853,9 +2858,11 @@
       "freeAi": "A IA (programa gerado e retrospectiva) é do Premium",
       "premiumText": "Programas, treinos e exercícios sem limite, e a IA.",
       "premiumCoach": "Vem do seu coach: enquanto vocês estiverem conectados, você tem tudo sem limite.",
-      "coachFree": "Como coach, no plano grátis: até {library} programas na biblioteca e {ai} gerações pela IA por mês.",
-      "coachPaid": "Como coach, no plano pago: biblioteca sem limite e até {ai} pedidos à IA por mês.",
-      "ok": "Entendi"
+      "coachFree": "Como coach, no plano grátis: {seats} aluno, até {ai} programas gerados pela IA por mês (resumo semanal e relatório mensal incluídos) e {library} programas na biblioteca. Para ter mais alunos ou mais IA, assine o plano pago.",
+      "coachPaid": "Como coach, no plano pago: alunos conforme o seu plano, biblioteca sem limite e até {ai} programas gerados pela IA por mês.",
+      "ok": "Entendi",
+      "freeCharts": "Gráficos com os últimos {n} meses",
+      "premiumTextNoAi": "Programas, treinos, exercícios e histórico sem limite."
     }
   }
 }

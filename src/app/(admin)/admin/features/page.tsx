@@ -4,7 +4,8 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { FeatureRolloutRow } from '@/components/admin/FeatureRolloutRow';
 import { COACH_FLAG } from '@/lib/coach/flag';
 import { CONFIG_KEY } from '@/lib/config/server';
-import { mergeConfig } from '@/lib/config/config';
+import { DEFAULT_CONFIG, mergeConfig } from '@/lib/config/config';
+import { CONFIG_GROUPS, formValues } from '@/lib/config/fields';
 import { AdminConfigForm } from '@/components/admin/AdminConfigForm';
 
 /** Interruptores globais (efeito imediato, sem novo deploy) e nº de excepções por funcionalidade. */
@@ -37,16 +38,9 @@ export default async function AdminFeaturesPage() {
         <FeatureRolloutRow featureKey={COACH_FLAG} rollout={rollout.get(COACH_FLAG) ?? 'HIDDEN'} overrides={0} premiumLabel="Beta" />
       </GlassCard>
       <h2 className="mg-admin__title">Configuração</h2>
-      <p className="mg-admin__note">
-        Limites do grátis (paywall ligado por omissão; para desligar, enabled: false), vagas por omissão, limites do chat e dos chamados, quota de IA por coach. Escreve só o que muda; o resto
-        segue os valores por omissão (em baixo).
-      </p>
+      <p className="mg-admin__note">Muda um valor e guarda: vale logo para toda a gente. Precisas de mudar outra coisa? Pede e acrescenta-se aqui.</p>
       <GlassCard>
-        <AdminConfigForm initial={JSON.stringify(stored ?? {}, null, 2)} />
-        <details>
-          <summary className="mg-admin__note">Valores efetivos</summary>
-          <pre className="mg-admin-config__input">{JSON.stringify(mergeConfig(stored), null, 2)}</pre>
-        </details>
+        <AdminConfigForm groups={CONFIG_GROUPS} initial={formValues(mergeConfig(stored))} defaults={formValues(DEFAULT_CONFIG)} />
       </GlassCard>
     </>
   );

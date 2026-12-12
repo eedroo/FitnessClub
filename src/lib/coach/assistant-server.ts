@@ -7,7 +7,7 @@ import { dbToAppLocale } from '@/i18n/locales';
 import { exerciseName } from '@/lib/fitness/library';
 import { callValidated, dispatchAi, usage } from '@/lib/ai/server';
 import { coachStudents } from './area';
-import { coachAiAvailable, coachAiQuota } from './ai';
+import { coachAiAvailable } from './ai';
 import { canCoachRead } from './permissions';
 import { notifyCoach } from './notify';
 import {
@@ -46,7 +46,6 @@ export async function requestCoachWeekly(coachId: string): Promise<AssistantRequ
   if (!active) return 'no_students';
   const existing = await db.aiRequest.findUnique({ where: { userId_kind_weekStart: { userId: coachId, kind: 'COACH_WEEKLY', weekStart: toDbDate(weekStart) } }, select: { id: true, status: true } });
   if (existing && existing.status !== 'FAILED') return 'exists';
-  if (!(await coachAiQuota(coachId)).allowed) return 'quota';
   const row = existing
     ? await db.aiRequest.update({ where: { id: existing.id }, data: { status: 'PENDING', error: null, finishedAt: null }, select: { id: true } })
     : await db.aiRequest.create({ data: { userId: coachId, coachId, kind: 'COACH_WEEKLY', weekStart: toDbDate(weekStart) }, select: { id: true } });
@@ -117,8 +116,8 @@ export async function requestCoachMonthly(coachId: string, studentId: string, mo
   const start = toDbDate(`${m}-01`);
   const key = { userId_kind_weekStart: { userId: studentId, kind: 'COACH_MONTHLY' as const, weekStart: start } };
   const existing = await db.aiRequest.findUnique({ where: key, select: { id: true, status: true } });
-  if (existing?.status === 'PENDING') return 'exists';
-  if (!(await coachAiQuota(coachId)).allowed) return 'quota';
+  // Um por aluno e por mês: só se repete quando o anterior falhou (uma falha não gasta a vez do coach).
+  if (existing && existing.status !== 'FAILED') return 'exists';
   const data = { coachId, status: 'PENDING' as const, error: null, finishedAt: null, facts: { linkId: link!.id } };
   const row = await db.aiRequest.upsert({ where: key, create: { userId: studentId, kind: 'COACH_MONTHLY', weekStart: start, ...data }, update: data, select: { id: true } });
   await dispatchAi({ name: 'ai/coach-monthly.requested', data: { requestId: row.id } }, () => runCoachMonthly(row.id), row.id);

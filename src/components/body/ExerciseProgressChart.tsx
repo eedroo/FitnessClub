@@ -13,8 +13,15 @@ const H = 180;
 const PAD = { l: 40, r: 8, t: 10, b: 22 };
 
 /** Evolução por sessão: melhor peso, e1RM ou volume. */
-export function ExerciseProgressChart({ sessions }: { sessions: { date: DateISO; bestWeightGrams: number | null; e1rmGrams: number | null; volumeGrams: number }[] }) {
+export function ExerciseProgressChart({
+  sessions,
+  limitMonths = null,
+}: {
+  sessions: { date: DateISO; bestWeightGrams: number | null; e1rmGrams: number | null; volumeGrams: number }[];
+  limitMonths?: number | null;
+}) {
   const t = useTranslations('fitness.progress');
+  const tc = useTranslations('fitness.charts');
   const raw = useLocale();
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
   const kg = (g: number) => formatGramsAsKg(g, intlLocale(locale));
@@ -60,6 +67,7 @@ export function ExerciseProgressChart({ sessions }: { sessions: { date: DateISO;
           ))}
         </svg>
       )}
+      {limitMonths !== null && <p className="mg-weight-chart__limit">{tc('freeLimit', { n: limitMonths })}</p>}
     </div>
   );
 }

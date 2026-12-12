@@ -30,14 +30,15 @@ export async function PlanNotice({ userId }: { userId: string }) {
           <li>{t('freePrograms', { n: cfg.paywall.freePrograms })}</li>
           <li>{t('freeWorkouts', { n: cfg.paywall.freeWorkoutsPerProgram })}</li>
           <li>{t('freeExercises', { n: cfg.paywall.freeCustomExercises })}</li>
-          <li>{t('freeAi')}</li>
+          <li>{t('freeCharts', { n: cfg.paywall.freeChartMonths })}</li>
+          {cfg.ai.usersEnabled && <li>{t('freeAi')}</li>}
         </ul>
       ) : (
-        <p className="mg-plan-notice__text">{t(source === 'coach' ? 'premiumCoach' : 'premiumText')}</p>
+        <p className="mg-plan-notice__text">{t(source === 'coach' ? 'premiumCoach' : cfg.ai.usersEnabled ? 'premiumText' : 'premiumTextNoAi')}</p>
       )}
       {limits && (
         <p className="mg-plan-notice__text">
-          {limits.library === null ? t('coachPaid', { ai: limits.aiPerMonth }) : t('coachFree', { library: limits.library, ai: limits.aiPerMonth })}
+          {limits.library === null ? t('coachPaid', { ai: limits.aiPerMonth }) : t('coachFree', { library: limits.library, ai: limits.aiPerMonth, seats: limits.seats ?? 0 })}
         </p>
       )}
       <PlanNoticeDismiss label={t('ok')} />

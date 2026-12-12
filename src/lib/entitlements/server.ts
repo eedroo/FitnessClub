@@ -6,7 +6,8 @@ import { buildEntitlements, type Entitlements } from './entitlements';
 import type { ProGrantSource } from '@prisma/client';
 import { FEATURES, isFeatureKey, type FeatureKey } from './features';
 import { activeProSources } from './pro';
-import { freeLimitReached, type FreeLimit } from './limits';
+import { chartFrom, chartMonthsLimit, freeLimitReached, withUserAi, type FreeLimit } from './limits';
+import type { DateISO } from '@/lib/dates';
 import { getConfig } from '@/lib/config/server';
 
 /**
@@ -19,11 +20,12 @@ export interface UserEntitlements extends Entitlements {
 }
 
 export const getEntitlements = cache(async (userId: string): Promise<UserEntitlements> => {
-  const [grants, link, flags, overrides] = await Promise.all([
+  const [grants, link, flags, overrides, cfg] = await Promise.all([
     db.proGrant.findMany({ where: { userId, revokedAt: null }, select: { source: true, startsAt: true, endsAt: true, revokedAt: true } }),
     db.coachLink.findFirst({ where: { studentId: userId, status: 'ACTIVE', consentAt: { not: null } }, select: { id: true } }),
     db.featureFlag.findMany({ select: { key: true, rollout: true } }),
     db.featureOverride.findMany({ where: { userId }, select: { key: true, enabled: true } }),
+    getConfig(),
   ]);
   // O plano vem da camada de direitos (4 fontes); `User.plan` fica só como espelho para o admin.
   const sources = activeProSources(grants, !!link, new Date());
@@ -37,7 +39,9 @@ export const getEntitlements = cache(async (userId: string): Promise<UserEntitle
   const offered = Object.fromEntries(
     (Object.keys(ent.features) as FeatureKey[]).map((k) => [k, ent.features[k] || (rollout.get(k) ?? FEATURES[k].defaultRollout) !== 'HIDDEN']),
   ) as Record<FeatureKey, boolean>;
-  return { ...ent, proSources: sources, offered };
+  // IA dos utilizadores desligada na configuração (`ai.usersEnabled`): some de todo, mesmo no Premium. O coach não usa isto.
+  const switched = withUserAi({ features: ent.features, offered }, cfg.ai.usersEnabled);
+  return { ...ent, ...switched, proSources: sources };
 });
 
 /** A verificação que conta (páginas e actions premium): sem direito → `notFound()`. */
@@ -62,4 +66,11 @@ export async function freeLimitHit(userId: string, kind: FreeLimit, programId?: 
     count = await db.fitnessWorkout.count({ where: { programId, archivedAt: null } });
   }
   return freeLimitReached(kind, ent.plan, count, cfg.paywall);
+}
+
+/** Histórico dos gráficos: no plano grátis (com paywall), só os últimos `freeChartMonths` meses até `today`. */
+export async function chartWindow(userId: string, today: DateISO): Promise<{ from: DateISO | null; months: number | null }> {
+  const [ent, cfg] = await Promise.all([getEntitlements(userId), getConfig()]);
+  const months = chartMonthsLimit(ent.plan, cfg.paywall);
+  return { from: months === null ? null : chartFrom(today, months), months };
 }

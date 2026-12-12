@@ -2,6 +2,8 @@ import 'server-only';
 import { cache } from 'react';
 import { db } from '@/lib/db';
 import { COACH_FLAG } from './flag';
+import { getConfig } from '@/lib/config/server';
+import { coachSeats } from '@/lib/entitlements/limits';
 import { notFound } from 'next/navigation';
 import { canCoachRead, coachModeActive, coachModuleVisible } from './permissions';
 
@@ -22,7 +24,10 @@ export const getCoachContext = cache(async (userId: string) => {
   const rollout = flag?.rollout ?? 'HIDDEN';
   const visible = coachModuleVisible(rollout, { isBetaCoach: !!profile?.beta, hasBetaCoach: !!studentLink?.coach.coachProfile?.beta });
   const coachMode = coachModeActive(!!prefs?.coachMode, !!profile, visible);
-  return { rollout, visible, profile, studentLink, coachMode };
+  // Vagas efetivas: sem plano pago, o limite grátis (1 aluno) corta as do perfil.
+  const cfg = profile ? await getConfig() : null;
+  const seated = profile && cfg ? { ...profile, seats: coachSeats(profile, cfg) } : profile;
+  return { rollout, visible, profile: seated, studentLink, coachMode };
 });
 
 /**

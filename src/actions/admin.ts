@@ -1,12 +1,14 @@
 'use server';
 
 import { z } from 'zod';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin';
 import { FEATURE_KEYS } from '@/lib/entitlements/features';
 import { COACH_FLAG } from '@/lib/coach/flag';
-import { CONFIG_KEY, getConfig } from '@/lib/config/server';
+import { CONFIG_KEY, CONFIG_TAG, getConfig } from '@/lib/config/server';
+import { configFromForm } from '@/lib/config/fields';
+import type { Prisma } from '@prisma/client';
 import { notifyCoach } from '@/lib/coach/notify';
 import { generateJson } from '@/lib/ai/gemini';
 import { pushToUser } from '@/lib/notifications/send';
@@ -229,18 +231,17 @@ export async function aiUserAction(id: string, action: 'reset' | 'retry'): Promi
 }
 
 
-/** Configuração do app (limites e valores do Módulo Coach): guarda só JSON válido; chaves desconhecidas são ignoradas na leitura. */
-export async function saveAppConfig(json: string): Promise<AdminResult> {
+/** Configuração do app pelo formulário do admin: valida cada campo e guarda só o que difere dos valores por omissão. */
+export async function saveAppConfig(input: Record<string, number | boolean>): Promise<AdminResult> {
   await requireAdmin();
-  if (json.length > 20_000) return { ok: false, error: 'Texto demasiado longo.' };
-  let value: unknown;
-  try {
-    value = JSON.parse(json || '{}');
-  } catch {
-    return { ok: false, error: 'JSON inválido.' };
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return { ok: false, error: 'Tem de ser um objecto JSON.' };
-  await db.appSetting.upsert({ where: { key: CONFIG_KEY }, create: { key: CONFIG_KEY, value: value as object }, update: { value: value as object } });
+  const p = z.record(z.string().max(80), z.union([z.number(), z.boolean()])).safeParse(input);
+  if (!p.success || Object.keys(p.data).length > 200) return { ok: false, error: 'Dados inválidos.' };
+  const current = await db.appSetting.findUnique({ where: { key: CONFIG_KEY } });
+  const res = configFromForm(p.data, current?.value ?? null);
+  if (!res.value) return { ok: false, error: res.error };
+  const value = res.value as Prisma.InputJsonValue;
+  await db.appSetting.upsert({ where: { key: CONFIG_KEY }, create: { key: CONFIG_KEY, value }, update: { value } });
+  revalidateTag(CONFIG_TAG);
   revalidatePath('/admin/features');
   return { ok: true };
 }

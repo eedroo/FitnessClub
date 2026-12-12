@@ -201,7 +201,7 @@ export default async function SettingsPage() {
                     country: coachProfile?.country ?? null,
                     bio: coachProfile?.bio ?? '',
                     rejectReason: coachProfile?.rejectReason ?? null,
-                    seats: coachProfile?.seats ?? 0,
+                    seats: coachCtx.profile?.seats ?? 0,
                   }}
                 />
               )}

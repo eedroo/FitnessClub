@@ -8,7 +8,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Fotos de perfil e das publicações no Vercel Blob (store público) pelo next/image.
-  images: { remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }] },
+  // As fotos no Blob nunca mudam (cada envio tem URL novo): a versão otimizada fica 30 dias em cache em vez de 60 s,
+  // o que corta a transferência do Blob e as otimizações de imagem.
+  images: { remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }], minimumCacheTTL: 2592000, formats: ['image/webp'] },
   // src/instrumentation.ts valida o env no arranque (Next 14 precisa desta flag).
   experimental: {
     instrumentationHook: true,

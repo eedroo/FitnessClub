@@ -14,6 +14,8 @@ import { getExerciseProgress } from '@/lib/body/queries';
 import { ExerciseTabs } from '@/components/body/ExerciseTabs';
 import { CompareBlock } from '@/components/body/CompareBlock';
 import { ExerciseProgressChart } from '@/components/body/ExerciseProgressChart';
+import { chartWindow } from '@/lib/entitlements/server';
+import { compareDates, todayInTz } from '@/lib/dates';
 import { ExerciseRecords } from '@/components/body/ExerciseRecords';
 import { getStrengthBests } from '@/lib/gamification/server';
 import { strengthLevel } from '@/lib/gamification/strength';
@@ -49,6 +51,8 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
     getCoachContext(userId),
   ]);
   const hasHistory = history.length > 0;
+  const win = await chartWindow(userId, todayInTz(user?.timezone ?? 'UTC'));
+  const chartSessions = win.from ? progress.sessions.filter((s) => compareDates(s.date, win.from!) >= 0) : progress.sessions;
   const sameMeasure = hasHistory && detail ? (await listExercises(userId, locale)).filter((e) => e.measure === detail.view.measure) : [];
   const best = strength.best[id];
   const strengthLvl = best ? strengthLevel(id, best, strength.bodyGrams) : null;
@@ -90,7 +94,8 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
           }
           progress={
             <ExerciseProgressChart
-              sessions={progress.sessions.map((s) => ({ date: s.date, bestWeightGrams: s.bestWeightGrams, e1rmGrams: s.summary.bestE1rmGrams, volumeGrams: s.summary.volumeGrams }))}
+              limitMonths={win.months}
+              sessions={chartSessions.map((s) => ({ date: s.date, bestWeightGrams: s.bestWeightGrams, e1rmGrams: s.summary.bestE1rmGrams, volumeGrams: s.summary.volumeGrams }))}
             />
           }
           records={<ExerciseRecords records={progress.records} />}

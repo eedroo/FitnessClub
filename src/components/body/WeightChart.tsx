@@ -23,8 +23,9 @@ function ticks(min: number, max: number): number[] {
 }
 
 /** Gráfico do peso: as pesagens ligadas por uma linha que passa por cada ponto e a linha do alvo; toque mostra data e kg. */
-export function WeightChart({ points, today, targetGrams }: { points: WeightPoint[]; today: DateISO; targetGrams: number | null }) {
+export function WeightChart({ points, today, targetGrams, limitMonths = null }: { points: WeightPoint[]; today: DateISO; targetGrams: number | null; limitMonths?: number | null }) {
   const t = useTranslations('body.weight');
+  const tc = useTranslations('fitness.charts');
   const raw = useLocale();
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
   const kg = (g: number) => formatGramsAsKg(g, intlLocale(locale));
@@ -110,6 +111,7 @@ export function WeightChart({ points, today, targetGrams }: { points: WeightPoin
       <p className="mg-weight-chart__tip" aria-live="polite">
         {cur ? t('pointTip', { date: formatDayMonth(cur.date, locale), kg: kg(cur.grams) }) : t('chartHint')}
       </p>
+      {limitMonths !== null && <p className="mg-weight-chart__limit">{tc('freeLimit', { n: limitMonths })}</p>}
     </div>
   );
 }

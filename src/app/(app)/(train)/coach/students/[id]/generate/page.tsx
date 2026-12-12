@@ -7,6 +7,7 @@ import { bodyPage } from '@/lib/fitness/page';
 import { requireStudentAccess } from '@/lib/coach/server';
 import { displayName } from '@/lib/coach/notify';
 import { coachAiAvailable, coachAiQuota } from '@/lib/coach/ai';
+import { AI_PENDING_STALE_MS } from '@/lib/entitlements/limits';
 import { anamnesisState, healthFlags } from '@/lib/coach/anamnesis';
 import { suggestBrief } from '@/lib/coach/brief';
 import { toProfileData } from '@/lib/fitness/profile';
@@ -32,7 +33,7 @@ export default async function CoachGeneratePage({ params }: { params: { id: stri
     db.trainingProfile.findUnique({ where: { userId: studentId } }),
     db.coachAnamnesis.findUnique({ where: { userId: studentId } }),
     coachAiQuota(userId),
-    db.aiRequest.count({ where: { coachId: userId, userId: studentId, kind: 'COACH_PROGRAM', status: 'PENDING' } }),
+    db.aiRequest.count({ where: { coachId: userId, userId: studentId, kind: 'COACH_PROGRAM', status: 'PENDING', createdAt: { gte: new Date(Date.now() - AI_PENDING_STALE_MS) } } }),
   ]);
   const available = coachAiAvailable();
   const suggestion = suggestBrief(toProfileData(profileRow));
@@ -57,6 +58,7 @@ export default async function CoachGeneratePage({ params }: { params: { id: stri
         )}
         <p className="mg-coach-hint">{available ? t('quota', { used: quota.used, limit: quota.limit }) : t('noAi')}</p>
         {pending > 0 && <p className="mg-coach-status mg-coach-status--pending">{t('pending')}</p>}
+        {pending === 0 && quota.lastFailed && <p className="mg-coach-hint">{t('lastFailed')}</p>}
         {available && !quota.allowed && <p className="mg-coach-status mg-coach-status--rejected">{t('quotaOut')}</p>}
         <CoachBriefForm studentId={studentId} suggestion={suggestion} disabled={blocked} />
       </div>

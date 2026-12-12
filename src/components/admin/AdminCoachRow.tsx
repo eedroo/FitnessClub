@@ -42,7 +42,7 @@ export function AdminCoachRow({ coach }: { coach: AdminCoach }) {
         {coach.paid ? ' · pago' : ''}
       </strong>
       <span className="mg-admin__note">
-        {coach.email} · {coach.country ?? 'sem país'} · {coach.students}/{coach.seats} alunos
+        {coach.email} · {coach.country ?? 'sem país'} · {coach.students}/{coach.seats} alunos{coach.paid ? '' : ' (grátis: 1 aluno até ser pago)'}
         {coach.submittedAt ? ` · enviado ${coach.submittedAt}` : ''}
       </span>
       {coach.bio && <span className="mg-admin__note">{coach.bio}</span>}

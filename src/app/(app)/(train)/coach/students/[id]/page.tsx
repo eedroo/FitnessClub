@@ -17,7 +17,7 @@ import { coachAiAvailable } from '@/lib/coach/ai';
 import { coachStudents } from '@/lib/coach/area';
 import { canCoachSeeWeight } from '@/lib/coach/permissions';
 import { listSessions } from '@/lib/fitness/queries';
-import { formatDayMonth, fromDbDate } from '@/lib/dates';
+import { addDays, formatDayMonth, fromDbDate, todayInTz } from '@/lib/dates';
 import { formatGramsAsKg } from '@/lib/weight';
 import { SessionRow } from '@/components/body/SessionSummary';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
@@ -56,11 +56,16 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
   const row = rows.find((r) => r.studentId === studentId);
   const flagged = healthFlags(health);
   const anamnesisKey = `anamnesisState.${anamnesisState(health)}`;
-  const [ta, monthly] = await Promise.all([
+  const [ta, monthly, me] = await Promise.all([
     getTranslations('coach.ai'),
     db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
   ]);
   const report = monthly?.status === 'DONE' ? (monthly.result as { report: string; focus: string[] }) : null;
+  // Um relatório por aluno e por mês: o botão some quando o do mês anterior já está feito (ou a ser feito).
+  const today = todayInTz(me?.timezone ?? 'UTC');
+  const lastMonth = addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7);
+  const monthlyTaken = !!monthly?.weekStart && monthly.status !== 'FAILED' && fromDbDate(monthly.weekStart).slice(0, 7) >= lastMonth;
   // Peso só com o consentimento de dados de saúde do aluno.
   const weights = canCoachSeeWeight(userId, studentId, link, !!student?.wellbeingConsentAt)
     ? await db.bodyWeightEntry.findMany({ where: { userId: studentId }, orderBy: { date: 'desc' }, take: 8, select: { date: true, grams: true } })
@@ -131,9 +136,9 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
                 </ul>
               </>
             ) : (
-              <p className="mg-coach-hint">{monthly?.status === 'PENDING' ? ta('monthlyPending') : ta('monthlyNone')}</p>
+              <p className="mg-coach-hint">{monthly?.status === 'PENDING' ? ta('monthlyPending') : monthly?.status === 'FAILED' ? ta('monthlyFailed') : ta('monthlyNone')}</p>
             )}
-            {monthly?.status !== 'PENDING' && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
+            {!monthlyTaken && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
           </>
         )}
         <h2 className="mg-body-section-title">{t('notes.title')}</h2>

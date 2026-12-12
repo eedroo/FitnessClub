@@ -8,6 +8,8 @@ import { isAppLocale, intlLocale } from '@/i18n/locales';
 import { WellbeingConsentCard } from '@/components/account/WellbeingConsentCard';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { WeightChart } from '@/components/body/WeightChart';
+import { chartWindow } from '@/lib/entitlements/server';
+import { compareDates } from '@/lib/dates';
 import { WeightEntrySheet } from '@/components/body/WeightEntrySheet';
 import { WeightList } from '@/components/body/WeightList';
 import { BodyGoalCard } from '@/components/body/BodyGoalCard';
@@ -38,6 +40,8 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
   }
   const loc = intlLocale(isAppLocale(raw) ? raw : 'pt-PT');
   const d = await getWeightData(userId);
+  const win = await chartWindow(userId, d.today);
+  const chartPoints = win.from ? d.points.filter((p) => compareDates(p.date, win.from!) >= 0) : d.points;
   const kg = (g: number) => formatGramsAsKg(g, loc);
   return (
     <>
@@ -51,7 +55,7 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
           )}
           {d.thisWeekAvg != null && <span className="mg-weight-card__delta">{t('fromWeighIns', { n: d.thisWeekCount })}</span>}
         </section>
-        <WeightChart points={d.points} today={d.today} targetGrams={d.goal?.targetGrams ?? null} />
+        <WeightChart points={chartPoints} today={d.today} targetGrams={d.goal?.targetGrams ?? null} limitMonths={win.months} />
         <div className="mg-body-sheet__actions">
           <WeightEntrySheet today={d.today} autoOpen={searchParams.new === '1'} lastKg={d.last ? kg(d.last.grams) : ''} />
           <BodyGoalSheet

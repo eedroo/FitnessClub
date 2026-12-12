@@ -1,6 +1,7 @@
 import 'server-only';
 import { db } from '@/lib/db';
 import { getConfig } from '@/lib/config/server';
+import { coachSeats } from '@/lib/entitlements/limits';
 import { COACH_FLAG } from './flag';
 import { coachModuleVisible, inviteBlock, type InviteBlock } from './permissions';
 import { newInviteCode, newInviteToken } from './invite-code';
@@ -13,13 +14,14 @@ export function activeStudentCount(coachId: string): Promise<number> {
 
 /** Pode este coach convidar agora? `null` = sim; senão o motivo (pendente, recusado, plano cheio, módulo desligado). */
 export async function coachInviteBlock(coachId: string): Promise<InviteBlock | null> {
-  const [profile, flag, students] = await Promise.all([
-    db.coachProfile.findUnique({ where: { userId: coachId }, select: { status: true, seats: true, beta: true } }),
+  const [profile, flag, students, cfg] = await Promise.all([
+    db.coachProfile.findUnique({ where: { userId: coachId }, select: { status: true, seats: true, beta: true, paid: true } }),
     db.featureFlag.findUnique({ where: { key: COACH_FLAG }, select: { rollout: true } }),
     activeStudentCount(coachId),
+    getConfig(),
   ]);
   const visible = coachModuleVisible(flag?.rollout ?? 'HIDDEN', { isBetaCoach: !!profile?.beta, hasBetaCoach: false });
-  return inviteBlock(profile, students, visible);
+  return inviteBlock(profile ? { ...profile, seats: coachSeats(profile, cfg) } : null, students, visible);
 }
 
 /** O convite atual do coach (cria um se não houver). Reutilizável até ser revogado. */
