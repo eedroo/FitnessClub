@@ -367,3 +367,9 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Fora do modo coach, a área do coach continua com separadores: Hoje, Alunos, Programas e Mensagens (as dúvidas estão dentro de Mensagens).
 - Programas: rascunhos por enviar, alunos que pediram programa e ainda não têm, pedidos à IA em curso e os últimos enviados, sem entrar na ficha.
 - A anamnese tem página própria (`/coach/students/[id]/anamnesis`); na ficha fica um cartão com o estado e o aviso de saúde.
+
+### R5 — geração de programas pelo coach
+- Acabou o rascunho automático da IA quando a anamnese chega. O aviso ao coach leva a «Gerar programa» (`/coach/students/[id]/generate`): cartão da anamnese, aviso quando há notas de saúde (a IA continua sem as receber), quota do mês e um briefing com divisão, treinos por semana, minutos, ênfase, músculos em foco (no mapa) e notas para a IA.
+- Cada pergunta traz uma sugestão e o porquê, calculados por regras a partir da anamnese (`suggestBrief` em `src/lib/coach/brief.ts`, testado). Assim é instantâneo e não gasta quota; o coach decide. O briefing vai em `AiRequest.facts.brief` e sobrepõe-se ao perfil no prompt. «Pedir outro» reutiliza o mesmo briefing.
+- O rascunho do coach traz um guia em seis cartões (`FitnessProgram.guide`): visão geral, estrutura e lógica, sobrecarga progressiva, séries por músculo, descanso e aquecimento, substituições. Cada exercício traz também o porquê (`WorkoutItem.coachWhy`), que só o coach vê. A migração `20261213000000_coach_program_guide` é aditiva. O coach edita o guia antes de enviar.
+- As séries semanais por músculo calculam-se a partir dos treinos reais (`weeklySetsByMuscle`: primário conta a série inteira, secundário meia; faixas < 10, 10–20, > 20) e mostram-se no mapa muscular e numa tabela. O aluno vê o guia antes dos treinos; o coach vê também o volume em qualquer programa que esteja a planear.

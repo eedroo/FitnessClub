@@ -8,7 +8,8 @@ import { toProfileData, type TrainingProfileData } from '@/lib/fitness/profile';
 import type { ExerciseNames } from '@/lib/fitness/library';
 import { hasAi, isFakeAi } from '@/lib/ai/gemini';
 import { callValidated, dispatchAi, usage } from '@/lib/ai/server';
-import { AI_PROGRAM_RESPONSE_SCHEMA, PROGRAM_SYSTEM, aiProgramSchema, checkAiProgram, fakeProgram, pickCandidates, programPrompt, type AiProgram, type CandidateExercise } from '@/lib/ai/program';
+import { COACH_PROGRAM_RESPONSE_SCHEMA, COACH_PROGRAM_SYSTEM, aiProgramSchema, checkAiProgram, fakeCoachProgram, pickCandidates, programPrompt, type AiProgram, type CandidateExercise } from '@/lib/ai/program';
+import { briefPromptLines, briefSchema, profileWithBrief, type Brief } from './brief';
 import { canCoachRead } from './permissions';
 import { displayName, notifyCoach } from './notify';
 
@@ -46,12 +47,12 @@ export function aiSafeProfile(p: TrainingProfileData): TrainingProfileData {
   };
 }
 
-/** Pede um rascunho de programa (anamnese respondida ou «Pedir outro»). Devolve false sem IA ou sem quota. */
-export async function requestCoachProgram(linkId: string): Promise<boolean> {
+/** Pede um rascunho de programa com o briefing do coach (ou «Pedir outro»). Devolve false sem IA ou sem quota. */
+export async function requestCoachProgram(linkId: string, brief?: Brief): Promise<boolean> {
   const link = await db.coachLink.findUnique({ where: { id: linkId }, select: { id: true, coachId: true, studentId: true, status: true, consentAt: true } });
   if (!link || !canCoachRead(link.coachId, link.studentId, link) || !coachAiAvailable()) return false;
   if (!(await coachAiQuota(link.coachId)).allowed) return false;
-  const row = await db.aiRequest.create({ data: { userId: link.studentId, coachId: link.coachId, kind: 'COACH_PROGRAM', facts: { linkId: link.id } }, select: { id: true } });
+  const row = await db.aiRequest.create({ data: { userId: link.studentId, coachId: link.coachId, kind: 'COACH_PROGRAM', facts: { linkId: link.id, ...(brief ? { brief } : {}) } as Prisma.InputJsonValue }, select: { id: true } });
   await dispatchAi({ name: 'ai/coach-program.requested', data: { requestId: row.id } }, () => runCoachProgram(row.id), row.id);
   return true;
 }
@@ -63,7 +64,9 @@ export async function runCoachProgram(requestId: string): Promise<'done' | 'fail
     await db.aiRequest.update({ where: { id: requestId }, data: { status: 'FAILED', error: error.slice(0, 500), finishedAt: new Date(), ...extra } });
     return 'failed' as const;
   };
-  const linkId = (req.facts as { linkId?: string } | null)?.linkId;
+  const facts = req.facts as { linkId?: string; brief?: unknown } | null;
+  const linkId = facts?.linkId;
+  const brief = facts?.brief ? briefSchema.safeParse(facts.brief) : null;
   const link = linkId
     ? await db.coachLink.findUnique({ where: { id: linkId }, select: { id: true, coachId: true, studentId: true, status: true, consentAt: true } })
     : null;
@@ -78,7 +81,8 @@ export async function runCoachProgram(requestId: string): Promise<'done' | 'fail
     }),
   ]);
   const locale = dbToAppLocale(student?.locale ?? 'PT_PT');
-  const profile = aiSafeProfile(toProfileData(profileRow));
+  const base = aiSafeProfile(toProfileData(profileRow));
+  const profile = brief?.success ? profileWithBrief(base, brief.data) : base;
   const preferred = new Set(FITNESS_TEMPLATES.flatMap((t) => t.workouts.flatMap((w) => w.items.map((i) => i.exerciseId))));
   const candidates = pickCandidates(
     library.map(
@@ -99,12 +103,12 @@ export async function runCoachProgram(requestId: string): Promise<'done' | 'fail
   if (candidates.length < 4) return fail('poucos exercícios para o equipamento escolhido');
   const res = await callValidated(
     {
-      system: `${PROGRAM_SYSTEM}\n\nThis is a DRAFT for a certified coach, who will review and edit it before the client sees it.`,
-      prompt: programPrompt(profile, candidates, locale),
-      schema: AI_PROGRAM_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
+      system: COACH_PROGRAM_SYSTEM,
+      prompt: programPrompt(profile, candidates, locale, brief?.success ? briefPromptLines(brief.data) : []),
+      schema: COACH_PROGRAM_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
       temperature: 0.5,
       thinkingBudget: 2048,
-      fake: () => fakeProgram(candidates, locale),
+      fake: () => fakeCoachProgram(candidates, locale),
     },
     (raw) => {
       const c = checkAiProgram(raw, candidates);
@@ -139,6 +143,7 @@ export async function createDraft(program: AiProgram, link: { id: string; coachI
       kind: parsed.kind,
       notes: parsed.notes || null,
       notesByAi: !!parsed.notes,
+      guide: parsed.guide ? (parsed.guide as Prisma.InputJsonValue) : undefined,
       order: (agg._max.order ?? -1) + 1,
       workouts: {
         create: parsed.workouts.map((w, wi) => ({
@@ -160,6 +165,7 @@ export async function createDraft(program: AiProgram, link: { id: string; coachI
                 restSec: i.restSec ?? null,
                 // A dica da IA fica no item (do coach para o aluno), não nas notas pessoais do aluno.
                 notes: [i.note, i.cue].filter(Boolean).join(' ').slice(0, 280) || null,
+                coachWhy: i.why ? i.why.slice(0, 500) : null,
               })),
           },
         })),

@@ -36,7 +36,7 @@ export function CoachPrograms({
   const [error, setError] = useState<string | null>(null);
   const [asked, setAsked] = useState(aiPending);
 
-  const create = (mode: 'ai' | 'blank' | 'template') =>
+  const create = (mode: 'blank' | 'template') =>
     start(async () => {
       const res = await coachNewProgram(studentId, mode, mode === 'template' ? template : undefined);
       if (!res.ok) return setError(te(res.error));
@@ -68,9 +68,9 @@ export function CoachPrograms({
       {asked && <p className="mg-coach-hint">{t('aiPending')}</p>}
       <div className="mg-coach-programs__new">
         {aiAvailable && (
-          <Button className="mg-btn--body" loading={pending} disabled={asked} onClick={() => create('ai')}>
+          <Link href={`/coach/students/${studentId}/generate`} className="mg-btn mg-btn--primary mg-btn--body">
             {t('newAi')}
-          </Button>
+          </Link>
         )}
         <Button variant="ghost" disabled={pending} onClick={() => create('blank')}>
           {t('newBlank')}

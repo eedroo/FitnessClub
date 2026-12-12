@@ -26,6 +26,7 @@ export interface WorkoutItemView {
   notes?: string | null;
   /** Dica do coach gravada no próprio item (programas prescritos). */
   itemNote?: string | null;
+  coachWhy?: string | null; // só na vista do coach
   /** Nível de força neste exercício (só os exercícios com padrão). */
   tier?: StrengthTierName | null;
   lastDoneAt: string | null;
@@ -121,6 +122,11 @@ export function WorkoutItemRow({
           {item.tier && <StrengthTier tier={item.tier} compact />}
           <span className="mg-workout-item__target">{target(item, item.restSec)}</span>
           {item.notes && <span className="mg-workout-item__note">{item.notes}</span>}
+          {item.coachWhy && (
+            <span className="mg-workout-item__why">
+              <strong>{t('coachWhy')}</strong> {item.coachWhy}
+            </span>
+          )}
           {ago && <span className="mg-workout-item__last">{ago}</span>}
         </span>
         {!readOnly && <ReorderButtons ids={ids} index={index} onReorder={(order) => reorderWorkoutItems(workoutId, order)} />}

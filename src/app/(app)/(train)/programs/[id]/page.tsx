@@ -11,6 +11,11 @@ import { NotesCard } from '@/components/body/NotesCard';
 import { programAccess } from '@/lib/coach/programs';
 import { displayName } from '@/lib/coach/notify';
 import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
+import { ProgramGuide } from '@/components/body/ProgramGuide';
+import { ProgramGuideForm } from '@/components/coach/ProgramGuideForm';
+import { db } from '@/lib/db';
+import { programGuideSchema } from '@/lib/ai/program';
+import { weeklySetsByMuscle } from '@/lib/fitness/volume';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -33,6 +38,16 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
   ]);
   if (!program) notFound();
   const readOnly = !access.canEdit;
+  const guide = program.guide ? programGuideSchema.safeParse(program.guide) : null;
+  const guideData = guide?.success ? guide.data : null;
+  // Séries semanais por músculo: no guia (aluno e coach) e sempre para o coach, que está a planear.
+  const items = guideData || coachView
+    ? await db.workoutItem.findMany({
+        where: { workout: { programId: program.id, archivedAt: null } },
+        select: { targetSets: true, exercise: { select: { primaryMuscles: true, secondaryMuscles: true } } },
+      })
+    : [];
+  const volume = items.length ? weeklySetsByMuscle(items.map((i) => ({ sets: i.targetSets, primary: i.exercise.primaryMuscles, secondary: i.exercise.secondaryMuscles }))) : null;
   const author = access.prescribed && !coachView && program.authorId ? await displayName(program.authorId) : null;
   return (
     <>
@@ -45,6 +60,8 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
         {coachView && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
+        <ProgramGuide guide={guideData} volume={volume} byAi={coachView && !!guideData} />
+        {coachView && !readOnly && <ProgramGuideForm programId={program.id} initial={guideData} />}
         <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
         <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />
         {!readOnly && <WorkoutForm programId={program.id} />}

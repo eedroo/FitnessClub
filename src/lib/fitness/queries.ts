@@ -91,7 +91,7 @@ export async function getProgram(userId: string, id: string, opts: { includeDraf
   const p = await db.fitnessProgram.findFirst({
     where: { id, userId, archivedAt: null, ...(opts.includeDraft ? {} : { coachDraft: false }) },
     select: {
-      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true, coachDraft: true, sentAt: true,
+      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true, coachDraft: true, sentAt: true, guide: true,
       workouts: {
         where: { archivedAt: null },
         orderBy: { order: 'asc' },
@@ -152,6 +152,8 @@ export async function getWorkout(userId: string, id: string, locale: AppLocale, 
       // A dica do coach (no item) vem primeiro; senão a nota pessoal.
       notes: i.notes ?? noteOf.get(i.exerciseId) ?? null,
       itemNote: i.notes,
+      // Porquê da IA para este exercício: só na vista do coach (o aluno nunca recebe o campo).
+      coachWhy: opts.includeDraft ? i.coachWhy : null,
       lastDoneAt: last.get(i.exerciseId)?.toISOString() ?? null,
     })),
   };

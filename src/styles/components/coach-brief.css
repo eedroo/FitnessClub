@@ -1,0 +1,396 @@
+/* Briefing do coach (CoachBriefForm), guia do programa (ProgramGuide, ProgramGuideForm) e volume por músculo (MuscleVolume) */
+
+.mg-brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mg-brief__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-brief__title {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-brief__title + * {
+  clear: both;
+}
+
+.mg-brief__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-brief__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mg-brief__option--on {
+  border-color: var(--body-accent);
+  background: var(--body-accent-soft);
+}
+
+.mg-brief__option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-brief__option-label {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-brief__option-desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.mg-brief__badge {
+  flex-shrink: 0;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--body-accent);
+  color: var(--body-on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-brief__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mg-brief__chip {
+  position: relative;
+  min-width: 44px;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--fill-3);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.mg-brief__chip--suggested {
+  border-color: var(--body-accent);
+}
+
+.mg-brief__chip--on {
+  background: var(--body-accent);
+  color: var(--body-on-accent);
+}
+
+.mg-brief__why {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.mg-brief__why svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--body-accent);
+}
+
+.mg-brief__why strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-brief__hint,
+.mg-brief__chosen {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-brief__chosen {
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.mg-brief__map {
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.mg-brief__notes {
+  width: 100%;
+  resize: vertical;
+}
+
+.mg-brief__warn {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.mg-brief__warn svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--danger);
+}
+
+/* Guia do programa em cartões */
+.mg-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-guide__card {
+  padding: var(--space-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-guide__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-guide__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+}
+
+.mg-guide__text,
+.mg-guide__list {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.mg-guide__list {
+  padding-left: var(--space-5);
+}
+
+.mg-guide__list li + li {
+  margin-top: var(--space-1);
+}
+
+.mg-guide-form {
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+}
+
+.mg-guide-form__summary {
+  padding: var(--space-3) var(--space-4);
+  color: var(--body-accent);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.mg-guide-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.mg-guide-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-guide-form__field textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.mg-guide-form__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+/* Séries semanais por músculo */
+.mg-volume {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-volume__map {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.mg-volume__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-volume__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: var(--space-2);
+  border-radius: var(--radius-pill);
+}
+
+.mg-volume__dot--good { background: var(--recovery-just); }
+.mg-volume__dot--low { background: var(--recovery-mid); opacity: 0.55; }
+
+.mg-volume__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.mg-volume__caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-volume__table thead th {
+  padding-bottom: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  color: var(--text-tertiary);
+}
+
+.mg-volume__row th,
+.mg-volume__row td {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--separator);
+  vertical-align: middle;
+}
+
+.mg-volume__row th {
+  width: 40%;
+  font-weight: var(--weight-regular);
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.mg-volume__row td {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-volume__row--selected th {
+  color: var(--body-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-volume__bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
+}
+
+.mg-volume__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--recovery-just);
+}
+
+.mg-volume__fill--low { background: var(--recovery-mid); opacity: 0.55; }
+.mg-volume__fill--high { background: var(--system-orange); }
+
+.mg-volume__value {
+  min-width: 32px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-volume__note {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--text-tertiary);
+}
+
+/* Porquê do exercício (só o coach vê) */
+.mg-workout-item__why {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--body-accent-soft);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.mg-workout-item__why strong {
+  color: var(--body-accent);
+  font-weight: var(--weight-semibold);
+}

@@ -386,6 +386,10 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **PlannedDays** (client) — ficha do aluno: dias planeados (reusa `mg-profile-step__day`). `mg-coach-days`.
 - `WorkoutItems`/`WorkoutItemRow`/`WorkoutList`/`NotesCard` ganharam `readOnly` (programa prescrito, visto pelo aluno) e `coachNote` (campo «Dica para o aluno» no item).
 - **CoachTabs** (server) — separadores Hoje / Alunos da área do coach. `mg-coach-tabs__*`.
+- **CoachBriefForm** (client) — briefing antes de a IA gerar: opções com «Sugestão» e o porquê, mapa para os músculos em foco. `mg-brief__*` em `coach-brief.css`.
+- **ProgramGuide** — guia do programa em cartões, antes dos treinos. `mg-guide__*`.
+- **ProgramGuideForm** (client) — o coach edita os seis cartões do guia. `mg-guide-form__*`.
+- **MuscleVolume** (client) — mapa muscular e tabela de séries semanais por músculo. `mg-volume__*`.
 - **AutoRefresh** (client) — `router.refresh()` de N em N segundos só com a página visível (sem polling em segundo plano).
 - **CoachStudentList** (server) — linhas de aluno com indicadores, alertas (`mg-coach-alert`), lembrete e terminar ligação. `mg-coach-list__*`. Contadores de Hoje: `mg-coach-counters__*`; ordenar/filtrar: `mg-coach-chips__*`.
 - **RemindButton** (client) — «Lembrar de treinar» com o estado do dia (enviado, já treinou, silenciado).

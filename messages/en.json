@@ -219,7 +219,7 @@
         },
         "anamnesisDone": {
           "title": "Intake form answered",
-          "body": "{name} filled in the intake form."
+          "body": "{name} filled in the intake form and wants a program. Open the brief to generate a draft."
         },
         "anamnesisRequest": {
           "title": "Update your intake form",
@@ -227,7 +227,7 @@
         },
         "draftReady": {
           "title": "Draft ready",
-          "body": "{name} answered the intake form — draft ready."
+          "body": "The draft for {name} is ready to review."
         },
         "programSent": {
           "title": "New program from your coach",
@@ -876,7 +876,8 @@
       "lastDays": "{n, plural, =0 {done today} one {# day ago} other {# days ago}}",
       "lastWeeks": "{n, plural, one {# week ago} other {# weeks ago}}",
       "replace": "Swap",
-      "coachNote": "Tip for the client"
+      "coachNote": "Tip for the client",
+      "coachWhy": "Why (only you see this):"
     },
     "picker": {
       "title": "Choose exercises",
@@ -1240,6 +1241,34 @@
       "hint": "For when you logged sets on the wrong exercise (e.g. barbell lunge instead of dumbbell). Only changes your account.",
       "confirm": "Move to this one",
       "sure": "Move all sets from “{from}” to “{to}”? Records will be recalculated."
+    },
+    "guide": {
+      "label": "Program guide",
+      "title": "Before you start",
+      "byAi": "Drafted by AI from your brief. Review and adjust before sending.",
+      "sections": {
+        "overview": "Overview",
+        "structure": "Structure and rationale",
+        "overload": "Progressive overload",
+        "volume": "Weekly sets per muscle",
+        "restWarmup": "Rest and warm-up",
+        "substitutions": "Swapping exercises"
+      },
+      "edit": "Edit the guide",
+      "add": "Write a guide",
+      "formHint": "Your client reads these cards before the workouts. Empty ones are hidden.",
+      "save": "Save guide",
+      "saved": "Guide saved."
+    },
+    "volume": {
+      "caption": "Sets per week, counting each workout once",
+      "muscle": "Muscle",
+      "perWeek": "Sets/week",
+      "sets": "{n} sets per week",
+      "legendGood": "10 or more",
+      "legendLow": "under 10",
+      "note": "The main muscle counts the full set; a secondary muscle counts half.",
+      "empty": "No exercises with sets yet."
     }
   },
   "shell": {
@@ -2383,7 +2412,7 @@
       "workoutsCount": "{n, plural, one {# workout} other {# workouts}}",
       "empty": "No programs for this client yet.",
       "aiPending": "The AI is preparing the draft. We'll let you know when it's ready.",
-      "newAi": "AI draft",
+      "newAi": "Generate with AI",
       "newBlank": "Start from scratch",
       "template": "Template",
       "newTemplate": "Use template",
@@ -2672,6 +2701,101 @@
       "noMessages": "No messages yet",
       "photo": "Photo",
       "you": "You: {text}"
+    },
+    "generate": {
+      "title": "Generate a program",
+      "intro": "Answer these questions before the AI drafts a program for {name}. Each one comes with a suggestion based on the intake form; the call is yours.",
+      "anamnesis": "Intake form",
+      "anamnesisState": {
+        "missing": "Not filled in yet",
+        "requested": "Waiting for the update",
+        "done": "View answers"
+      },
+      "healthWarn": "The intake form has health notes. The AI never sees them: keep them in mind in the notes below (no personal details) and when you review the draft.",
+      "quota": "{used} of {limit} generations used this month.",
+      "quotaOut": "You've reached this month's generation limit.",
+      "noAi": "AI isn't available right now.",
+      "pending": "A draft is already being prepared for this client.",
+      "suggested": "Suggested",
+      "split": {
+        "title": "Split",
+        "options": {
+          "full_body": "Full body",
+          "upper_lower": "Upper / lower",
+          "ppl": "Push / pull / legs",
+          "body_part": "Body-part split"
+        },
+        "desc": {
+          "full_body": "Every major muscle group in each session.",
+          "upper_lower": "Alternates upper-body and lower-body days.",
+          "ppl": "Chest, shoulders, triceps · back, biceps · legs.",
+          "body_part": "One or two groups a day, more volume per session."
+        }
+      },
+      "days": {
+        "title": "Workouts per week",
+        "aria": "{n, plural, one {# workout} other {# workouts}} per week"
+      },
+      "minutes": {
+        "title": "Minutes per workout",
+        "value": "{n} min"
+      },
+      "emphasis": {
+        "title": "Emphasis",
+        "options": {
+          "strength": "Strength",
+          "hypertrophy": "Hypertrophy",
+          "endurance": "Endurance",
+          "general": "General fitness"
+        },
+        "desc": {
+          "strength": "Fewer reps and heavier loads on the main lifts.",
+          "hypertrophy": "Moderate reps and enough weekly volume.",
+          "endurance": "Higher reps and short rests.",
+          "general": "A balance of strength, muscle and conditioning."
+        }
+      },
+      "focus": {
+        "title": "Focus muscles",
+        "hint": "Tap the map to pick up to 5. They get more weekly sets.",
+        "on": "focus",
+        "off": "no focus",
+        "none": "Balanced, no particular focus"
+      },
+      "notes": {
+        "label": "Notes for the AI",
+        "placeholder": "E.g. avoid barbell squats; add core work at the end.",
+        "hint": "These go to the AI exactly as written: don't include names or health details."
+      },
+      "why": {
+        "split": {
+          "fewDays": "With {n, plural, one {# workout} other {# workouts}} a week, full body trains every muscle several times a week.",
+          "fourDays": "With 4 workouts, upper/lower gives each muscle two sessions a week and time to recover.",
+          "beginnerMany": "With {n} workouts at beginner level, upper/lower repeats the basic lifts more often, which helps build technique.",
+          "manyDays": "With {n} workouts, push/pull/legs spreads the volume and hits each muscle twice a week."
+        },
+        "days": {
+          "fromAnamnesis": "The intake form says {n, plural, one {# workout} other {# workouts}} a week.",
+          "noDays": "The intake form doesn't say how many days; 3 is a good starting point."
+        },
+        "minutes": {
+          "fromAnamnesis": "The intake form says about {n} minutes per workout.",
+          "noMinutes": "No time given in the intake form; 60 minutes is enough for a full session."
+        },
+        "emphasis": {
+          "goal": "The main goal in the intake form is {goal}.",
+          "fatLoss": "For fat loss, keeping muscle with hypertrophy training works best.",
+          "noGoal": "With no specific goal, a balanced program is the safest choice."
+        },
+        "focus": {
+          "fromAnamnesis": "These are the muscles they picked in the intake form.",
+          "balanced": "No muscles picked in the intake form, so volume stays balanced."
+        }
+      },
+      "submit": "Generate draft",
+      "errors": {
+        "pending": "A draft is already being prepared for this client."
+      }
     }
   },
   "requests": {

@@ -60,13 +60,24 @@ const itemSchema = z.object({
   note: z.string().trim().max(700).nullable().optional(),
   /** Respostas antigas traziam a dica à parte; junta-se à nota. */
   cue: z.string().trim().max(300).nullable().optional(),
+  /** Só no rascunho do coach: porquê deste exercício, nesta ordem e desta forma (o aluno não vê). */
+  why: z.string().trim().max(500).nullable().optional(),
 });
+
+/** Guia do programa em cartões (rascunho do coach): o aluno lê-os antes dos treinos. */
+export const GUIDE_SECTIONS = ['overview', 'structure', 'overload', 'volume', 'restWarmup', 'substitutions'] as const;
+export type GuideSection = (typeof GUIDE_SECTIONS)[number];
+export const programGuideSchema = z.object(
+  Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, z.string().trim().max(1500).default('')])) as Record<GuideSection, z.ZodDefault<z.ZodString>>,
+);
+export type ProgramGuide = z.infer<typeof programGuideSchema>;
 
 export const aiProgramSchema = z.object({
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().max(240).nullable().optional(),
   kind: z.enum(['STRENGTH', 'STRETCH', 'MIXED']),
   notes: z.string().trim().max(6000).nullable().optional(),
+  guide: programGuideSchema.nullable().optional(),
   workouts: z
     .array(
       z.object({
@@ -123,6 +134,40 @@ export const AI_PROGRAM_RESPONSE_SCHEMA = {
   required: ['name', 'kind', 'notes', 'workouts'],
   propertyOrdering: ['name', 'description', 'kind', 'notes', 'workouts'],
 } as const;
+
+/** Esquema da resposta para o rascunho do coach: guia em cartões no lugar das notas e o porquê de cada exercício. */
+export const COACH_PROGRAM_RESPONSE_SCHEMA = {
+  ...AI_PROGRAM_RESPONSE_SCHEMA,
+  properties: {
+    ...AI_PROGRAM_RESPONSE_SCHEMA.properties,
+    guide: {
+      type: 'OBJECT',
+      properties: Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, { type: 'STRING' }])),
+      required: [...GUIDE_SECTIONS],
+      propertyOrdering: [...GUIDE_SECTIONS],
+    },
+    workouts: {
+      ...AI_PROGRAM_RESPONSE_SCHEMA.properties.workouts,
+      items: {
+        ...AI_PROGRAM_RESPONSE_SCHEMA.properties.workouts.items,
+        properties: {
+          ...AI_PROGRAM_RESPONSE_SCHEMA.properties.workouts.items.properties,
+          items: {
+            type: 'ARRAY',
+            items: {
+              ...AI_PROGRAM_RESPONSE_SCHEMA.properties.workouts.items.properties.items.items,
+              properties: { ...AI_PROGRAM_RESPONSE_SCHEMA.properties.workouts.items.properties.items.items.properties, why: { type: 'STRING' } },
+              required: ['exerciseId', 'sets', 'restSec', 'note', 'why'],
+              propertyOrdering: ['exerciseId', 'sets', 'repsMin', 'repsMax', 'sec', 'restSec', 'note', 'why'],
+            },
+          },
+        },
+      },
+    },
+  },
+  required: ['name', 'kind', 'guide', 'workouts'],
+  propertyOrdering: ['name', 'description', 'kind', 'guide', 'workouts'],
+};
 
 export type ProgramCheck = { ok: true; program: AiProgram; dropped: number } | { ok: false; reason: string };
 
@@ -198,10 +243,34 @@ export const PROGRAM_SYSTEM = [
   'Never give medical, diet or supplement advice. Keep a neutral, encouraging tone.',
 ].join('\n');
 
+/** Instruções do rascunho do coach: as mesmas regras de treino, mas guia em cartões e o porquê de cada exercício. */
+export const COACH_PROGRAM_SYSTEM = [
+  PROGRAM_SYSTEM.split('\n\nPROGRAMME "notes"')[0],
+  '',
+  'This is a DRAFT for a certified coach, who will review and edit it before the client sees it. Follow the coach\'s brief.',
+  '',
+  'PROGRAMME "guide" — six short cards the client reads before the workouts (plain text, "- " bullets allowed, no headings inside):',
+  '- "overview": 2–3 sentences: who this is for (level, equipment, workouts per week, minutes) and how the plan serves the goals.',
+  '- "structure": why this split, why this exercise order (compounds first), the rep ranges and why.',
+  '- "overload": RIR target in plain words; double progression (add reps to the top of the range on all sets, then load: about +1–2.5 kg upper, +2.5–5 kg lower); what to do after a 2-week stall.',
+  '- "volume": starting weekly sets per muscle group, higher for focus muscles, and how to adjust (+2 if recovering but not progressing; −2 to −4 if fatigue lingers). The app shows the computed table next to it: do not list every muscle.',
+  '- "restWarmup": rest for compounds vs accessories, and a short warm-up routine.',
+  '- "substitutions": how to swap an exercise (same movement pattern) if equipment is busy or something hurts.',
+  'Leave "notes" empty.',
+  '',
+  'WORKOUT "notes" — 2–4 sentences: the goal of the day, why this order, what to focus on.',
+  '',
+  'EXERCISE "note" (the client sees it) — 1–2 short sentences: effort (RIR) and how to progress, then one technique cue. Never restate sets, reps or rest.',
+  'EXERCISE "why" (only the coach sees it) — 1–2 sentences explaining why this exercise was chosen for this person, why in this position of the workout and why this rep range/rest. Be concrete.',
+  '',
+  'Never give medical, diet or supplement advice. Keep a neutral, encouraging tone.',
+].join('\n');
+
 export function programPrompt(
   profile: TrainingProfileData,
   candidates: CandidateExercise[],
   locale: string,
+  extra: string[] = [],
 ): string {
   const days = profile.trainingDays.length
     ? profile.trainingDays.map((d) => WEEKDAYS[d]).join(', ')
@@ -224,6 +293,7 @@ export function programPrompt(
     `- minutes per session: ${profile.sessionMinutes ?? 60}`,
     `- wishes (their words, may be in another language): ${profile.wishes ?? '-'}`,
     `- avoid / limitations (their words): ${profile.avoid ?? '-'}`,
+    ...(extra.length ? ['', ...extra] : []),
     '',
     'Catalogue (id | name | primary muscles | equipment | category | measure):',
     ...lines,
@@ -257,5 +327,46 @@ export function fakeProgram(candidates: CandidateExercise[], locale: string): Ai
       ? 'Programa de três dias para o teu nível.\n\nEstrutura e lógica\n- Exercícios compostos primeiro, acessórios depois.\n\nSobrecarga progressiva\n- A maioria das séries a 1–2 RIR (repetições em reserva).\n- Soma uma repetição de cada vez até ao topo do intervalo em todas as séries; aí sobe a carga.\n\nAquecimento\n- 5–10 minutos e duas séries leves no primeiro exercício.'
       : 'A three-day programme for your level.\n\nStructure and rationale\n- Compounds first, accessories after.\n\nProgressive overload\n- Most sets at 1–2 RIR (reps in reserve).\n- Add one rep at a time until the top of the range on every set, then add load.\n\nWarm-up\n- 5–10 minutes and two light sets on the first exercise.',
     workouts: [workout('A', 0), workout('B', 4), workout('C', 8)],
+  };
+}
+
+/** Resposta falsa do rascunho do coach: a mesma, com guia em cartões e o porquê de cada exercício. */
+export function fakeCoachProgram(candidates: CandidateExercise[], locale: string): AiProgram {
+  const base = fakeProgram(candidates, locale);
+  const pt = locale !== 'en';
+  const guide = pt
+    ? {
+        overview: 'Três treinos por semana para o teu nível, com o tempo e o equipamento que tens.',
+        structure: 'Corpo inteiro em cada treino: compostos primeiro, quando estás mais fresco, e acessórios depois.',
+        overload: '- A maioria das séries a 1–2 RIR.\n- Soma repetições até ao topo do intervalo em todas as séries; depois sobe a carga.',
+        volume: 'Começa com 10–12 séries por semana nos grupos grandes e um pouco mais nos músculos em foco.',
+        restWarmup: '- 2–3 min nos compostos, 60–90 s nos acessórios.\n- 5–10 min de aquecimento e duas séries leves no primeiro exercício.',
+        substitutions: 'Se a máquina estiver ocupada ou algo doer, troca por um exercício com o mesmo padrão de movimento.',
+      }
+    : {
+        overview: 'Three workouts a week for your level, with the time and equipment you have.',
+        structure: 'Full body each session: compounds first while fresh, accessories after.',
+        overload: '- Most sets at 1–2 RIR.\n- Add reps to the top of the range on all sets, then add load.',
+        volume: 'Start at 10–12 weekly sets for the big groups and a bit more for focus muscles.',
+        restWarmup: '- 2–3 min on compounds, 60–90 s on accessories.\n- 5–10 min warm-up and two light sets on the first exercise.',
+        substitutions: 'If a machine is busy or something hurts, swap for an exercise with the same movement pattern.',
+      };
+  return {
+    ...base,
+    notes: null,
+    guide,
+    workouts: base.workouts.map((w) => ({
+      ...w,
+      items: w.items.map((i, n) => ({
+        ...i,
+        why: pt
+          ? n === 0
+            ? 'Composto principal no início, quando há mais energia; 6–10 reps equilibram força e volume para este nível.'
+            : 'Acessório depois dos compostos para somar volume sem cansar a técnica dos principais.'
+          : n === 0
+            ? 'Main compound first, when energy is highest; 6–10 reps balance strength and volume for this level.'
+            : 'Accessory after the compounds to add volume without tiring the technique of the main lifts.',
+      })),
+    })),
   };
 }

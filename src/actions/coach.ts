@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
@@ -16,6 +17,8 @@ import { onAnamnesisCompleted } from '@/lib/coach/drafts';
 import { MAX_POST_IMAGES, ownBlobUrl } from '@/lib/media/blob';
 import { isAdminEmail } from '@/lib/admin';
 import { requestCoachProgram } from '@/lib/coach/ai';
+import { briefSchema, type Brief } from '@/lib/coach/brief';
+import { programGuideSchema, type ProgramGuide } from '@/lib/ai/program';
 import { programAccess } from '@/lib/coach/programs';
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { translatorFor } from '@/i18n/translator';
@@ -232,13 +235,46 @@ export async function coachNewProgram(studentId: string, mode: 'ai' | 'blank' | 
   return { ok: true, data: { programId } };
 }
 
-/** «Pedir outro»: descarta este rascunho e pede um novo à IA. */
+/** «Gerar com IA» depois do briefing do coach (divisão, dias, minutos, ênfase, foco e notas). */
+export async function coachGenerateProgram(studentId: string, brief: Brief): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const id = z.string().min(1).max(40).safeParse(studentId);
+  const b = briefSchema.safeParse(brief);
+  if (!id.success || !b.success) return fail();
+  const link = await activeLinkWith(uid, id.data);
+  if (!link) return fail();
+  const pending = await db.aiRequest.count({ where: { coachId: uid, userId: id.data, kind: 'COACH_PROGRAM', status: 'PENDING' } });
+  if (pending) return fail('coach.generate.errors.pending');
+  if (!(await requestCoachProgram(link.id, b.data))) return fail('coach.programs.errors.ai');
+  revalidatePath(`/coach/students/${id.data}`);
+  revalidatePath('/coach/programs');
+  return ok();
+}
+
+/** O coach revê o guia do programa (cartões que o aluno lê antes dos treinos). */
+export async function saveProgramGuide(programId: string, guide: ProgramGuide): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const g = programGuideSchema.safeParse(guide);
+  if (!g.success || typeof programId !== 'string') return fail();
+  const p = await coachProgram(uid, programId.slice(0, 40));
+  if (!p) return fail();
+  const empty = Object.values(g.data).every((v) => !v);
+  await db.fitnessProgram.update({ where: { id: p.id }, data: { guide: empty ? Prisma.DbNull : g.data } });
+  revalidatePath(`/programs/${p.id}`);
+  return ok();
+}
+
+/** «Pedir outro»: descarta este rascunho e pede um novo à IA (com o mesmo briefing). */
 export async function regenerateDraft(programId: string): Promise<Result> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
   const p = await coachProgram(uid, programId);
   if (!p?.coachDraft) return fail();
-  if (!(await requestCoachProgram(p.coachLinkId!))) return fail('coach.programs.errors.ai');
+  const prev = await db.aiRequest.findFirst({ where: { coachId: uid, userId: p.userId, kind: 'COACH_PROGRAM', result: { path: ['programId'], equals: p.id } }, select: { facts: true } });
+  const brief = briefSchema.safeParse((prev?.facts as { brief?: unknown } | null)?.brief);
+  if (!(await requestCoachProgram(p.coachLinkId!, brief.success ? brief.data : undefined))) return fail('coach.programs.errors.ai');
   await db.fitnessProgram.delete({ where: { id: p.id } });
   revalidatePath(`/coach/students/${p.userId}`);
   return ok();

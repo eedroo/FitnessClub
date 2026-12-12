@@ -75,7 +75,7 @@ async function main() {
         data: custom.map((e) => ({ ...e, ownerId: uid, names: e.names ?? {}, instructions: e.instructions ?? undefined })),
         skipDuplicates: true,
       });
-      await tx.fitnessProgram.createMany({ data: programs.map(({ workouts: _w, ...p }) => ({ ...p, userId: uid })), skipDuplicates: true });
+      await tx.fitnessProgram.createMany({ data: programs.map(({ workouts: _w, guide, ...p }) => ({ ...p, guide: guide ?? undefined, userId: uid })), skipDuplicates: true });
       await tx.fitnessWorkout.createMany({ data: workouts.map(({ items: _i, ...w }) => ({ ...w, userId: uid })), skipDuplicates: true });
       await tx.workoutItem.createMany({ data: items, skipDuplicates: true });
       await tx.fitnessSession.createMany({

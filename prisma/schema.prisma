@@ -284,6 +284,8 @@ model FitnessProgram {
   coachLinkId  String?
   coachDraft   Boolean          @default(false)
   sentAt       DateTime? // enviado ao aluno pelo coach
+  // Guia do programa em cartões (visão geral, estrutura, sobrecarga, volume, descanso e aquecimento, substituições).
+  guide        Json?
   order        Int
   archivedAt   DateTime?
   createdAt    DateTime         @default(now())
@@ -320,6 +322,7 @@ model WorkoutItem {
   targetSec     Int? // exercícios DURATION
   restSec       Int? // sobrepõe o descanso por defeito
   notes         String?
+  coachWhy      String? // porquê deste exercício aqui (da IA, só o coach vê)
   workout       FitnessWorkout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
   exercise      Exercise       @relation(fields: [exerciseId], references: [id])
 

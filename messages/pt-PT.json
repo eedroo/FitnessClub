@@ -219,7 +219,7 @@
         },
         "anamnesisDone": {
           "title": "Anamnese respondida",
-          "body": "{name} respondeu à anamnese."
+          "body": "{name} respondeu à anamnese e quer um programa. Abre o briefing para gerar o rascunho."
         },
         "anamnesisRequest": {
           "title": "Atualiza a anamnese",
@@ -227,7 +227,7 @@
         },
         "draftReady": {
           "title": "Rascunho pronto",
-          "body": "{name} respondeu à anamnese — rascunho pronto."
+          "body": "O rascunho para {name} está pronto para rever."
         },
         "programSent": {
           "title": "Novo programa do teu coach",
@@ -876,7 +876,8 @@
       "lastDays": "{n, plural, =0 {feito hoje} one {há # dia} other {há # dias}}",
       "lastWeeks": "{n, plural, one {há # semana} other {há # semanas}}",
       "replace": "Trocar",
-      "coachNote": "Dica para o aluno"
+      "coachNote": "Dica para o aluno",
+      "coachWhy": "Porquê (só tu vês):"
     },
     "picker": {
       "title": "Escolher exercícios",
@@ -1240,6 +1241,34 @@
       "hint": "Para quando registaste as séries no exercício errado (ex.: passada com barra em vez de com halteres). Só muda a tua conta.",
       "confirm": "Mover para este",
       "sure": "Mover todas as séries de «{from}» para «{to}»? Os recordes são recalculados."
+    },
+    "guide": {
+      "label": "Guia do programa",
+      "title": "Antes de começar",
+      "byAi": "Preparado pela IA a partir do teu briefing. Revê e ajusta antes de enviar.",
+      "sections": {
+        "overview": "Visão geral",
+        "structure": "Estrutura e lógica",
+        "overload": "Sobrecarga progressiva",
+        "volume": "Séries semanais por músculo",
+        "restWarmup": "Descanso e aquecimento",
+        "substitutions": "Substituir exercícios"
+      },
+      "edit": "Editar o guia",
+      "add": "Escrever um guia",
+      "formHint": "O aluno lê estes cartões antes dos treinos. Os que ficarem vazios não aparecem.",
+      "save": "Guardar guia",
+      "saved": "Guia guardado."
+    },
+    "volume": {
+      "caption": "Séries por semana, contando cada treino uma vez",
+      "muscle": "Músculo",
+      "perWeek": "Séries/semana",
+      "sets": "{n} séries por semana",
+      "legendGood": "10 ou mais",
+      "legendLow": "menos de 10",
+      "note": "O músculo principal conta a série inteira; o secundário conta meia.",
+      "empty": "Ainda não há exercícios com séries definidas."
     }
   },
   "shell": {
@@ -2383,7 +2412,7 @@
       "workoutsCount": "{n, plural, one {# treino} other {# treinos}}",
       "empty": "Ainda não há programas para este aluno.",
       "aiPending": "A IA está a preparar o rascunho. Avisamos-te quando estiver pronto.",
-      "newAi": "Rascunho pela IA",
+      "newAi": "Gerar com IA",
       "newBlank": "Começar do zero",
       "template": "Modelo",
       "newTemplate": "Usar modelo",
@@ -2672,6 +2701,101 @@
       "noMessages": "Ainda sem mensagens",
       "photo": "Foto",
       "you": "Tu: {text}"
+    },
+    "generate": {
+      "title": "Gerar programa",
+      "intro": "Responde a estas perguntas antes de a IA preparar o rascunho para {name}. Cada uma traz uma sugestão a partir da anamnese; a decisão é tua.",
+      "anamnesis": "Anamnese",
+      "anamnesisState": {
+        "missing": "Ainda não preenchida",
+        "requested": "À espera da atualização",
+        "done": "Ver respostas"
+      },
+      "healthWarn": "A anamnese tem notas de saúde. A IA não as recebe: tem-nas em conta nas notas abaixo (sem dados pessoais) e ao rever o rascunho.",
+      "quota": "{used} de {limit} gerações usadas este mês.",
+      "quotaOut": "Chegaste ao limite de gerações deste mês.",
+      "noAi": "A IA não está disponível de momento.",
+      "pending": "Já há um rascunho a ser preparado para esta pessoa.",
+      "suggested": "Sugestão",
+      "split": {
+        "title": "Divisão",
+        "options": {
+          "full_body": "Corpo inteiro",
+          "upper_lower": "Superior / inferior",
+          "ppl": "Empurrar / puxar / pernas",
+          "body_part": "Por grupo muscular"
+        },
+        "desc": {
+          "full_body": "Todos os grandes grupos em cada treino.",
+          "upper_lower": "Alterna treinos de tronco e de pernas.",
+          "ppl": "Peito, ombros e tríceps · costas e bíceps · pernas.",
+          "body_part": "Um ou dois grupos por dia, mais volume por sessão."
+        }
+      },
+      "days": {
+        "title": "Treinos por semana",
+        "aria": "{n, plural, one {# treino} other {# treinos}} por semana"
+      },
+      "minutes": {
+        "title": "Minutos por treino",
+        "value": "{n} min"
+      },
+      "emphasis": {
+        "title": "Ênfase",
+        "options": {
+          "strength": "Força",
+          "hypertrophy": "Hipertrofia",
+          "endurance": "Resistência",
+          "general": "Condição geral"
+        },
+        "desc": {
+          "strength": "Menos repetições e mais carga nos principais.",
+          "hypertrophy": "Repetições moderadas e volume semanal suficiente.",
+          "endurance": "Mais repetições e descansos curtos.",
+          "general": "Equilíbrio entre força, músculo e condição."
+        }
+      },
+      "focus": {
+        "title": "Músculos em foco",
+        "hint": "Toca no mapa para escolher até 5. Recebem mais séries por semana.",
+        "on": "em foco",
+        "off": "sem foco",
+        "none": "Equilibrado, sem foco especial"
+      },
+      "notes": {
+        "label": "Notas para a IA",
+        "placeholder": "Ex.: evitar agachamento com barra; incluir trabalho de core no fim.",
+        "hint": "Seguem para a IA tal como as escreves: não incluas nomes nem dados de saúde."
+      },
+      "why": {
+        "split": {
+          "fewDays": "Com {n, plural, one {# treino} other {# treinos}} por semana, corpo inteiro treina cada músculo várias vezes por semana.",
+          "fourDays": "Com 4 treinos, superior/inferior dá a cada músculo duas sessões por semana e tempo para recuperar.",
+          "beginnerMany": "Com {n} treinos e nível iniciante, superior/inferior repete os movimentos base mais vezes, o que ajuda a aprender a técnica.",
+          "manyDays": "Com {n} treinos, empurrar/puxar/pernas distribui o volume e permite treinar cada músculo duas vezes por semana."
+        },
+        "days": {
+          "fromAnamnesis": "Na anamnese indicou {n, plural, one {# treino} other {# treinos}} por semana.",
+          "noDays": "A anamnese não diz quantos dias; 3 é um bom ponto de partida."
+        },
+        "minutes": {
+          "fromAnamnesis": "Na anamnese indicou cerca de {n} minutos por treino.",
+          "noMinutes": "Sem tempo indicado na anamnese; 60 minutos chegam para um treino completo."
+        },
+        "emphasis": {
+          "goal": "O objetivo principal na anamnese é {goal}.",
+          "fatLoss": "Para perder gordura, manter a massa muscular com treino de hipertrofia é o mais eficaz.",
+          "noGoal": "Sem objetivo específico, um programa equilibrado é o mais seguro."
+        },
+        "focus": {
+          "fromAnamnesis": "São os músculos que escolheu na anamnese.",
+          "balanced": "Não escolheu músculos na anamnese; o volume fica equilibrado."
+        }
+      },
+      "submit": "Gerar rascunho",
+      "errors": {
+        "pending": "Já há um rascunho a ser preparado para esta pessoa."
+      }
     }
   },
   "requests": {
