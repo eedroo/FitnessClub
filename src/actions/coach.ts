@@ -167,6 +167,17 @@ export async function setCoachGoal(wantsProgram: boolean): Promise<Result> {
   return count ? ok() : fail();
 }
 
+/** Modo coach (só interface): a navegação passa a ser a do coach. Só para quem tem perfil de coach. */
+export async function setCoachMode(on: boolean): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.boolean().safeParse(on).success) return fail();
+  if (on && !(await db.coachProfile.findUnique({ where: { userId: uid }, select: { userId: true } }))) return fail();
+  await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, coachMode: on }, update: { coachMode: on } });
+  revalidatePath('/', 'layout');
+  return ok();
+}
+
 /** O coach pede ao aluno para atualizar a anamnese (o aluno recebe um aviso). */
 export async function requestAnamnesisUpdate(studentId: string): Promise<Result> {
   const uid = await me();

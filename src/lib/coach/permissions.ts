@@ -51,6 +51,11 @@ export function galleryAllowed(paid: boolean, urls: string[], max: number): bool
   return paid ? urls.length <= max && new Set(urls).size === urls.length : urls.length === 0;
 }
 
+/** Modo coach (só interface): pedido nas Definições, com perfil de coach e o módulo visível para a pessoa. */
+export function coachModeActive(pref: boolean, hasCoachProfile: boolean, moduleVisible: boolean): boolean {
+  return pref && hasCoachProfile && moduleVisible;
+}
+
 export type InviteBlock = 'not_coach' | 'pending' | 'rejected' | 'full' | 'module_off';
 
 /** Pode convidar alunos? Só verificado, com o módulo visível e com vagas livres. */

@@ -1,0 +1,1 @@
+ALTER TABLE "FitnessPrefs" ADD COLUMN "coachMode" BOOLEAN NOT NULL DEFAULT false;

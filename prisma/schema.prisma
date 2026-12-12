@@ -262,6 +262,7 @@ model FitnessPrefs {
   tourDoneAt           DateTime? // tour de boas-vindas do app visto (ou saltado)
   notifyFriendWorkouts Boolean          @default(true) // aviso quando um amigo treina
   muteCoachReminders   Boolean          @default(false) // silenciar o «Lembrar de treinar» do coach
+  coachMode            Boolean          @default(false) // modo coach: a navegação do app passa a ser a do coach (só muda a interface)
   badgesSeen           String[]         @default([]) // emblemas já celebrados (o pop-up mostra só os novos)
   badgesSeenAt         DateTime? // última verificação; null = ainda não (os emblemas que já tinha não dão pop-up)
   onboardedAt          DateTime?

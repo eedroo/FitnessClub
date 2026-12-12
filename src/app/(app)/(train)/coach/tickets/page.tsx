@@ -43,10 +43,10 @@ export default async function CoachTicketsPage({ searchParams }: { searchParams:
   const count = (s: TicketStatus) => counts.find((c) => c.status === s)?._count._all ?? 0;
   return (
     <>
-      <BodyHeader title={ta('title')} backHref="/corpo" backLabel={tn('body')} />
+      <BodyHeader title={t('title')} backHref="/coach/inbox" backLabel={tn('body')} />
       <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main">
-        <CoachTabs active="tickets" />
+        <CoachTabs active="inbox" hidden={ctx.coachMode} />
         <div className="mg-coach-chips" role="group" aria-label={t('title')}>
           {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((k) => (
             <Link key={k} href={`/coach/tickets?status=${k}`} className={k === key ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'} aria-current={k === key ? 'true' : undefined}>

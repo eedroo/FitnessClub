@@ -60,9 +60,9 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
   );
   return (
     <>
-      <BodyHeader title={ta('title')} backHref="/corpo" backLabel={tn('body')} />
+      <BodyHeader title={ta('title')} backHref={ctx.coachMode ? undefined : '/corpo'} backLabel={tn('body')} />
       <div className="mg-body-shell__main">
-        <CoachTabs active="students" />
+        <CoachTabs active="students" hidden={ctx.coachMode} />
         {chips(t('sortLabel'), STUDENT_SORTS, sort, 'sort')}
         {chips(t('filterLabel'), STUDENT_FILTERS, filter, 'filter')}
         {rows.length ? <CoachStudentList rows={rows} end /> : <p className="mg-coach-hint">{used ? t('filteredEmpty') : ta('noStudents')}</p>}

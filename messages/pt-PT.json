@@ -2352,7 +2352,13 @@
         "saved": "Notas guardadas"
       },
       "goalProgram": "Quer um programa novo feito por ti.",
-      "goalFollow": "Quer que acompanhes os treinos que já faz."
+      "goalFollow": "Quer que acompanhes os treinos que já faz.",
+      "anamnesisState": {
+        "missing": "Ainda não preenchida",
+        "requested": "Pediste uma atualização",
+        "done": "Preenchida · toca para ver"
+      },
+      "anamnesisFlag": "Saúde"
     },
     "programs": {
       "blankName": "Novo programa",
@@ -2628,6 +2634,44 @@
         "questions": "As minhas dúvidas",
         "profile": "Ver perfil do coach"
       }
+    },
+    "nav": {
+      "label": "Área do coach",
+      "today": "Hoje",
+      "students": "Alunos",
+      "programs": "Programas",
+      "inbox": "Mensagens",
+      "me": "Eu"
+    },
+    "mode": {
+      "legend": "Como usas a app",
+      "user": "Para mim",
+      "coach": "Como coach",
+      "hint": "No modo coach, a barra de baixo passa a ter Hoje, Alunos, Programas e Mensagens. Os teus treinos e o teu coach continuam em «Eu». Voltas atrás aqui, na roda dentada."
+    },
+    "programsPage": {
+      "title": "Programas",
+      "empty": "Nada por enviar nem pedidos em curso.",
+      "toSend": "Por enviar",
+      "toSendHint": "Rascunhos que só tu vês. Revê e envia quando estiverem prontos.",
+      "waiting": "Pediram um programa",
+      "waitingMeta": "Anamnese preenchida, ainda sem programa",
+      "aiPending": "A IA está a preparar",
+      "aiPendingMeta": "O rascunho aparece aqui quando estiver pronto",
+      "recent": "Enviados recentemente",
+      "workouts": "{n, plural, one {# treino} other {# treinos}}",
+      "draft": "Rascunho",
+      "sent": "Enviado"
+    },
+    "inbox": {
+      "title": "Mensagens",
+      "tickets": "Dúvidas sobre exercícios",
+      "ticketsOpen": "{n, plural, one {# à espera de resposta} other {# à espera de resposta}}",
+      "ticketsNone": "Nenhuma à espera",
+      "conversations": "Conversas",
+      "noMessages": "Ainda sem mensagens",
+      "photo": "Foto",
+      "you": "Tu: {text}"
     }
   },
   "requests": {

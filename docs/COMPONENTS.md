@@ -409,4 +409,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - `CoachEntry` ficou retrátil (`mg-coach-entry__summary`, `__links`, `__count`); `EndLinkButton` ganhou `subtle` e `afterHref`.
 - **CoachOnboarding** (client) — arranque com coach (`/coach-start`): convite, escolha, anamnese, mensagem e animação; retoma no passo certo. `mg-coach-start__*`.
 - **CoachExplainer** (client) — animação «o que muda com um coach» em cinco cenas tipo stories, feita em CSS. `mg-explainer__*` em `coach-explainer.css`.
+- **CoachModeSwitch** (client) — interruptor «Para mim / Como coach» nas Definições; muda a barra de baixo para a do coach.
+- **CoachTabs** — separadores Hoje, Alunos, Programas e Mensagens da área do coach; escondidos no modo coach. Lista de mensagens: `mg-coach-inbox__*`; cartão da anamnese na ficha: `mg-coach-anamnesis-card`.
 - `AnamnesisForm` ganhou `onboarding` (nome público e descanso, fecha as boas-vindas) e `onSaved`; `CoachConsent` ganhou `onAccepted`/`onDecline`. Ficha: `mg-coach-goal`.

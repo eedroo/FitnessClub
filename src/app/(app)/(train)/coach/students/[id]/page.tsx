@@ -5,7 +5,9 @@ import { bodyPage } from '@/lib/fitness/page';
 import { requireStudentAccess } from '@/lib/coach/server';
 import { displayName } from '@/lib/coach/notify';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { AnamnesisView } from '@/components/coach/AnamnesisView';
+import Link from 'next/link';
+import { ChevronRight, ClipboardList } from 'lucide-react';
+import { anamnesisState, healthFlags } from '@/lib/coach/anamnesis';
 import { CoachPrograms } from '@/components/coach/CoachPrograms';
 import { PlannedDays } from '@/components/coach/PlannedDays';
 import { templatesFor } from '@/lib/fitness/templates';
@@ -52,6 +54,8 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
     db.coachLink.findUnique({ where: { id: link.id }, select: { privateNotes: true } }),
   ]);
   const row = rows.find((r) => r.studentId === studentId);
+  const flagged = healthFlags(health);
+  const anamnesisKey = `anamnesisState.${anamnesisState(health)}`;
   const [ta, monthly] = await Promise.all([
     getTranslations('coach.ai'),
     db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
@@ -69,8 +73,15 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
         {link.wantsProgram !== null && (
           <p className={`mg-coach-goal${link.wantsProgram ? ' mg-coach-goal--program' : ''}`}>{t(link.wantsProgram ? 'goalProgram' : 'goalFollow')}</p>
         )}
-        <h2 className="mg-body-section-title">{t('anamnesis')}</h2>
-        <AnamnesisView studentId={studentId} profile={profile} health={health} locale={locale} />
+        <Link href={`/coach/students/${studentId}/anamnesis`} className="mg-workout-row mg-coach-anamnesis-card">
+          <ClipboardList size={22} aria-hidden="true" />
+          <span className="mg-workout-row__text">
+            <span className="mg-workout-row__name">{t('anamnesis')}</span>
+            <span className="mg-workout-row__meta">{t(anamnesisKey)}</span>
+          </span>
+          {flagged && <span className="mg-coach-status mg-coach-status--rejected">{t('anamnesisFlag')}</span>}
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
         <h2 className="mg-body-section-title">{t('programs')}</h2>
         <CoachPrograms
           studentId={studentId}

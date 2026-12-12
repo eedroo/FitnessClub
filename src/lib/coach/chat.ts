@@ -55,3 +55,13 @@ export async function unreadByLink(viewerId: string, linkIds: string[]): Promise
   const rows = await db.coachMessage.groupBy({ by: ['linkId'], where: { linkId: { in: linkIds }, senderId: { not: viewerId }, readAt: null }, _count: { _all: true } });
   return new Map(rows.map((r) => [r.linkId, r._count._all]));
 }
+
+/** Por ver na caixa do coach: mensagens dos alunos ativos ainda não lidas + dúvidas abertas (número no separador). */
+export async function coachInboxCount(coachId: string): Promise<number> {
+  const active = { coachId, status: 'ACTIVE' as const, consentAt: { not: null } };
+  const [messages, tickets] = await Promise.all([
+    db.coachMessage.count({ where: { link: active, senderId: { not: coachId }, readAt: null, hiddenAt: null } }),
+    db.coachTicket.count({ where: { status: 'OPEN', link: active } }),
+  ]);
+  return messages + tickets;
+}

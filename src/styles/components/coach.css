@@ -875,3 +875,53 @@ button.mg-coach-chips__chip {
 .mg-coach-start__message svg {
   color: var(--success);
 }
+
+/* Modo coach › Mensagens: dúvidas no topo e conversas (por ler a negrito, com contador). */
+.mg-coach-inbox__tickets {
+  margin-bottom: var(--space-2);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-coach-inbox__row {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-coach-inbox__row--unread .mg-workout-row__name,
+.mg-coach-inbox__row--unread .mg-workout-row__meta {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-coach-inbox__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.mg-coach-inbox__time {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.mg-coach-inbox__count {
+  min-width: 22px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--body-accent);
+  color: var(--body-on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 22px;
+  text-align: center;
+}
+
+/* Ficha › cartão que abre a anamnese */
+.mg-coach-anamnesis-card {
+  color: var(--text-primary);
+  text-decoration: none;
+}

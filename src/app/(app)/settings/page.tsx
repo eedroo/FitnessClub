@@ -31,6 +31,7 @@ import { isAdminEmail } from '@/lib/admin';
 import { FriendWorkoutsToggle } from '@/components/settings/FriendWorkoutsToggle';
 import { CoachApplyCard } from '@/components/coach/CoachApplyCard';
 import { CoachGalleryForm } from '@/components/coach/CoachGalleryForm';
+import { CoachModeSwitch } from '@/components/coach/CoachModeSwitch';
 import { CoachReminderMute } from '@/components/coach/CoachReminderMute';
 import { FeatureRequestForm } from '@/components/feedback/FeatureRequestForm';
 import { getCoachContext } from '@/lib/coach/server';
@@ -183,6 +184,7 @@ export default async function SettingsPage() {
 
           {showCoach && (
             <GlassCard id="coach" className="mg-settings__section" title={t('sections.coach')}>
+              {coachProfile && coachCtx.visible && <CoachModeSwitch initial={coachCtx.coachMode} />}
               {coachCtx.studentLink && <CoachReminderMute initial={muteCoach} />}
               {coachCtx.studentLink && (
                 <Link href={`/coaches/${coachCtx.studentLink.coachId}`} className="mg-btn mg-btn--subtle">

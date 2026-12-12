@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { INVITE_COOKIE } from '@/auth.config';
+import { getCoachContext } from '@/lib/coach/server';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
 import { countCustomExercises, getTrainingProfile, listPrograms } from '@/lib/fitness/queries';
@@ -31,6 +32,8 @@ export default async function BodyHome() {
   // Convite de coach aberto antes de ter conta: volta ao ecrã de consentimento (que apaga o cookie).
   const pendingInvite = cookies().get(INVITE_COOKIE)?.value;
   if (pendingInvite && /^[\w-]{10,80}$/.test(pendingInvite)) redirect(`/c/${pendingInvite}`);
+  // Modo coach: a página inicial é o Hoje do coach (para treinar, volta-se ao modo pessoal nas Definições).
+  if ((await getCoachContext(userId)).coachMode) redirect('/coach');
   const [t, ti, ta, ta2, programs, custom, profile, ai, insight, game] = await Promise.all([
     getTranslations('fitness'),
     getTranslations('ai.insights'),

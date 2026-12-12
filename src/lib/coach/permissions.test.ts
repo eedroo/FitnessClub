@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  coachModeActive,
   canViewCoachProfile,
   galleryAllowed,
   aiVisibleToStudent,
@@ -123,5 +124,14 @@ describe('perfil de coach e galeria', () => {
     expect(galleryAllowed(true, ['a', 'b', 'c', 'd'], 4)).toBe(true);
     expect(galleryAllowed(true, ['a', 'b', 'c', 'd', 'e'], 4)).toBe(false);
     expect(galleryAllowed(true, ['a', 'a'], 4)).toBe(false);
+  });
+});
+
+describe('modo coach', () => {
+  it('só com o pedido, perfil de coach e módulo visível', () => {
+    expect(coachModeActive(true, true, true)).toBe(true);
+    expect(coachModeActive(false, true, true)).toBe(false);
+    expect(coachModeActive(true, false, true)).toBe(false);
+    expect(coachModeActive(true, true, false)).toBe(false);
   });
 });

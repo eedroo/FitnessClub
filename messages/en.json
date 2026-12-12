@@ -2352,7 +2352,13 @@
         "saved": "Notes saved"
       },
       "goalProgram": "Wants a new program from you.",
-      "goalFollow": "Wants you to follow the training they already do."
+      "goalFollow": "Wants you to follow the training they already do.",
+      "anamnesisState": {
+        "missing": "Not filled in yet",
+        "requested": "You asked for an update",
+        "done": "Filled in · tap to view"
+      },
+      "anamnesisFlag": "Health"
     },
     "programs": {
       "blankName": "New program",
@@ -2628,6 +2634,44 @@
         "questions": "My questions",
         "profile": "View coach profile"
       }
+    },
+    "nav": {
+      "label": "Coach area",
+      "today": "Today",
+      "students": "Clients",
+      "programs": "Programs",
+      "inbox": "Messages",
+      "me": "Me"
+    },
+    "mode": {
+      "legend": "How you use the app",
+      "user": "For me",
+      "coach": "As a coach",
+      "hint": "In coach mode, the bottom bar shows Today, Clients, Programs and Messages. Your own training and your coach stay under Me. Switch back here, under the gear."
+    },
+    "programsPage": {
+      "title": "Programs",
+      "empty": "Nothing to send and no requests in progress.",
+      "toSend": "To send",
+      "toSendHint": "Drafts only you can see. Review them and send when ready.",
+      "waiting": "Asked for a program",
+      "waitingMeta": "Intake form done, no program yet",
+      "aiPending": "AI is drafting",
+      "aiPendingMeta": "The draft shows up here when it's ready",
+      "recent": "Recently sent",
+      "workouts": "{n, plural, one {# workout} other {# workouts}}",
+      "draft": "Draft",
+      "sent": "Sent"
+    },
+    "inbox": {
+      "title": "Messages",
+      "tickets": "Exercise questions",
+      "ticketsOpen": "{n, plural, one {# waiting for a reply} other {# waiting for a reply}}",
+      "ticketsNone": "None waiting",
+      "conversations": "Conversations",
+      "noMessages": "No messages yet",
+      "photo": "Photo",
+      "you": "You: {text}"
     }
   },
   "requests": {

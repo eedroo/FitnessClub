@@ -2,19 +2,23 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, CircleUserRound, History, ListChecks, Users } from 'lucide-react';
+import { CalendarDays, CircleUserRound, ClipboardList, History, LayoutDashboard, ListChecks, MessageCircle, Users } from 'lucide-react';
 
 const ICONS = [Users, ListChecks, History, CalendarDays, CircleUserRound];
+/** Ícones por nome (o modo coach usa outros separadores). */
+const NAMED = { today: LayoutDashboard, students: Users, programs: ClipboardList, inbox: MessageCircle, me: CircleUserRound } as const;
+export type NavIcon = keyof typeof NAMED;
 
 /** Navegação: Feed · Treinos · Sessões · Dia · Eu (a biblioteca de exercícios abre-se a partir dos treinos). */
-export function BodyNav({ label, items }: { label: string; items: { href: string; label: string; match: string[] }[] }) {
+export function BodyNav({ label, items }: { label: string; items: { href: string; label: string; match: string[]; icon?: NavIcon; badge?: number }[] }) {
   const pathname = usePathname();
   const isActive = (match: string[]) =>
-    match.some((m) => (m === '/' ? pathname === '/' : pathname === m || pathname.startsWith(`${m}/`)));
+    // `/x$` = só a própria página (Hoje do coach não acende nas subpáginas).
+    match.some((m) => (m === '/' ? pathname === '/' : m.endsWith('$') ? pathname === m.slice(0, -1) : pathname === m || pathname.startsWith(`${m}/`)));
   return (
     <nav className="mg-body-nav" aria-label={label}>
       {items.map((item, i) => {
-        const Icon = ICONS[i] ?? ListChecks;
+        const Icon = item.icon ? NAMED[item.icon] : (ICONS[i] ?? ListChecks);
         const active = isActive(item.match);
         return (
           <Link
@@ -25,6 +29,7 @@ export function BodyNav({ label, items }: { label: string; items: { href: string
             data-tour={`nav:${item.href}`}
           >
             <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+            {!!item.badge && <span className="mg-body-nav__badge">{item.badge > 99 ? '99+' : item.badge}</span>}
             {item.label}
           </Link>
         );

@@ -360,3 +360,10 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Conta que já usa o app: convite → escolha «Acompanhar o que já faço» ou «Quero um programa novo» (`CoachLink.wantsProgram`, migração aditiva `20261212020000_coach_link_goal`) → anamnese → animação → Eu (sem tour). O rascunho automático da IA só se pede a quem quer programa novo; o aviso ao coach diz o que o aluno quer e a ficha mostra-o.
 - O middleware, o registo e o login levam a `/coach-start` enquanto houver convite à espera (cookie); o cookie só se apaga no fim do arranque ou ao recusar. Voltar ao link a meio retoma o arranque.
 - Animação feita em código (`CoachExplainer`), não em vídeo: pesa quase nada, sai nas três línguas e nos dois temas, mostra o nome e a foto do coach, avança sozinha como stories, deixa saltar e respeita o movimento reduzido.
+
+### R4 — modo coach
+- Definições › Coach tem um interruptor «Para mim / Como coach» (`FitnessPrefs.coachMode`, migração aditiva `20261212030000_coach_mode`; regra `coachModeActive` em `permissions.ts`). Só conta com perfil de coach e o módulo visível.
+- No modo coach a barra de baixo passa a Hoje (`/coach`), Alunos, Programas (`/coach/programs`), Mensagens (`/coach/inbox`, com número de mensagens por ler + dúvidas abertas) e Eu. A raiz `/` leva a `/coach`. Os separadores de cima da área do coach somem (a barra faz esse papel) e as páginas de topo mostram a roda dentada, por onde se volta ao modo normal. Os treinos próprios e o coach do próprio coach continuam em Eu; só muda a interface.
+- Fora do modo coach, a área do coach continua com separadores: Hoje, Alunos, Programas e Mensagens (as dúvidas estão dentro de Mensagens).
+- Programas: rascunhos por enviar, alunos que pediram programa e ainda não têm, pedidos à IA em curso e os últimos enviados, sem entrar na ficha.
+- A anamnese tem página própria (`/coach/students/[id]/anamnesis`); na ficha fica um cartão com o estado e o aviso de saúde.

@@ -55,10 +55,10 @@ export default async function CoachAreaPage() {
   ];
   return (
     <>
-      <BodyHeader title={t('title')} backHref="/corpo" backLabel={tn('body')} />
+      <BodyHeader title={t('title')} backHref={ctx.coachMode ? undefined : '/corpo'} backLabel={tn('body')} />
       <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main">
-        <CoachTabs active="today" />
+        <CoachTabs active="today" hidden={ctx.coachMode} />
         <dl className="mg-coach-counters">
           {counters.map((c) => (
             <div key={c.key} className="mg-coach-counters__item">

@@ -2352,7 +2352,13 @@
         "saved": "Notas salvas"
       },
       "goalProgram": "Quer um programa novo feito por você.",
-      "goalFollow": "Quer que você acompanhe os treinos que já faz."
+      "goalFollow": "Quer que você acompanhe os treinos que já faz.",
+      "anamnesisState": {
+        "missing": "Ainda não preenchida",
+        "requested": "Você pediu uma atualização",
+        "done": "Preenchida · toque pra ver"
+      },
+      "anamnesisFlag": "Saúde"
     },
     "programs": {
       "blankName": "Novo programa",
@@ -2628,6 +2634,44 @@
         "questions": "Minhas dúvidas",
         "profile": "Ver perfil do coach"
       }
+    },
+    "nav": {
+      "label": "Área do coach",
+      "today": "Hoje",
+      "students": "Alunos",
+      "programs": "Programas",
+      "inbox": "Mensagens",
+      "me": "Eu"
+    },
+    "mode": {
+      "legend": "Como você usa o app",
+      "user": "Pra mim",
+      "coach": "Como coach",
+      "hint": "No modo coach, a barra de baixo passa a mostrar Hoje, Alunos, Programas e Mensagens. Seus treinos e seu coach continuam em \"Eu\". Pra voltar, é só vir aqui na engrenagem."
+    },
+    "programsPage": {
+      "title": "Programas",
+      "empty": "Nada pra enviar nem pedidos em andamento.",
+      "toSend": "Pra enviar",
+      "toSendHint": "Rascunhos que só você vê. Revise e envie quando estiverem prontos.",
+      "waiting": "Pediram um programa",
+      "waitingMeta": "Anamnese preenchida, ainda sem programa",
+      "aiPending": "A IA está preparando",
+      "aiPendingMeta": "O rascunho aparece aqui quando ficar pronto",
+      "recent": "Enviados recentemente",
+      "workouts": "{n, plural, one {# treino} other {# treinos}}",
+      "draft": "Rascunho",
+      "sent": "Enviado"
+    },
+    "inbox": {
+      "title": "Mensagens",
+      "tickets": "Dúvidas sobre exercícios",
+      "ticketsOpen": "{n, plural, one {# esperando resposta} other {# esperando resposta}}",
+      "ticketsNone": "Nenhuma esperando",
+      "conversations": "Conversas",
+      "noMessages": "Ainda sem mensagens",
+      "photo": "Foto",
+      "you": "Você: {text}"
     }
   },
   "requests": {
