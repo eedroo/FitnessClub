@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { INVITE_COOKIE } from '@/auth.config';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { getFitnessPrefs, getTrainingProfile } from '@/lib/fitness/queries';
@@ -23,6 +25,8 @@ export default async function WelcomePage() {
   const session = await auth();
   if (!session?.user) redirect('/login');
   if (session.user.onboarded) redirect('/');
+  // Convite de coach à espera: o arranque com coach substitui estas boas-vindas.
+  if (cookies().get(INVITE_COOKIE)?.value) redirect('/coach-start');
   const [t, tc, prefs, profile, user] = await Promise.all([
     getTranslations('fitness'),
     getTranslations('common'),

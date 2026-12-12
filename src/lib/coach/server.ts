@@ -30,7 +30,7 @@ export const getCoachContext = cache(async (userId: string) => {
 export async function requireStudentAccess(coachId: string, studentId: string) {
   const link = await db.coachLink.findFirst({
     where: { coachId, studentId, status: 'ACTIVE' },
-    select: { id: true, coachId: true, studentId: true, status: true, consentAt: true, plannedDays: true, acceptedAt: true },
+    select: { id: true, coachId: true, studentId: true, status: true, consentAt: true, plannedDays: true, acceptedAt: true, wantsProgram: true },
   });
   if (!canCoachRead(coachId, studentId, link)) notFound();
   return link!;

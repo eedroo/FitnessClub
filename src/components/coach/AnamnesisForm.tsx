@@ -2,10 +2,14 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { CircleCheck } from 'lucide-react';
 import { saveTrainingProfile } from '@/actions/profile';
 import { saveAnamnesis } from '@/actions/coach';
+import { completeFitnessOnboarding } from '@/actions/fitness';
+import { saveSocialProfile } from '@/actions/social';
+import { TextInput } from '@/components/ui/TextInput';
 import type { TrainingProfileData } from '@/lib/fitness/profile';
 import type { AnamnesisHealth } from '@/lib/coach/anamnesis';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +18,13 @@ import { ProfileStep, type ProfileStepId } from '@/components/profile/ProfileSte
 
 const STEPS: ProfileStepId[] = ['goals', 'level', 'weight', 'equipment', 'focus', 'days', 'wishes'];
 const HEALTH = ['injuries', 'limitations', 'conditions'] as const;
+const RESTS = [60, 90, 120, 180];
+
+/** Conta nova a chegar pelo coach: a anamnese faz também de boas-vindas (nome público e descanso entre séries). */
+export interface AnamnesisOnboarding {
+  initialPublic: { handle: string; displayName: string };
+  initialRest: number;
+}
 
 /**
  * Anamnese para o coach: o perfil de treino (as mesmas perguntas das boas-vindas) e a secção de saúde, marcada como
@@ -24,11 +35,16 @@ export function AnamnesisForm({
   initialProfile,
   initialHealth,
   weightAllowed,
+  onboarding,
+  onSaved,
 }: {
   coachName: string;
   initialProfile: TrainingProfileData;
   initialHealth: AnamnesisHealth;
   weightAllowed: boolean;
+  onboarding?: AnamnesisOnboarding;
+  /** No arranque com coach: segue para o passo seguinte em vez de voltar ao Eu. */
+  onSaved?: () => void;
 }) {
   const t = useTranslations();
   const ta = useTranslations('coach.anamnesis');
@@ -38,15 +54,30 @@ export function AnamnesisForm({
   const [weightKg, setWeightKg] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const { update } = useSession();
+  const tw = useTranslations('fitness.welcome');
+  const [pub, setPub] = useState(onboarding?.initialPublic ?? { handle: '', displayName: '' });
+  const [rest, setRest] = useState(onboarding?.initialRest ?? 90);
   const [pending, start] = useTransition();
 
   const save = () =>
     start(async () => {
       setError(null);
+      if (onboarding) {
+        const s = await saveSocialProfile({ handle: pub.handle, displayName: pub.displayName, bio: null });
+        if (!s.ok) return setError(t(s.error));
+      }
       const p = await saveTrainingProfile({ ...profile, weightKg });
       if (!p.ok) return setError(t(p.error));
       const h = await saveAnamnesis(health);
       if (!h.ok) return setError(t(h.error));
+      if (onboarding) {
+        // Fecha as boas-vindas do app (sem modelo: o programa vem do coach) e o token passa a `onboarded`.
+        const o = await completeFitnessOnboarding({ defaultRestSec: rest, restAlert: true, templateId: null, weighInFrequency: 'OFF' });
+        if (!o.ok) return setError(t(o.error));
+        await update({});
+      }
+      if (onSaved) return onSaved();
       setSaved(true);
       setTimeout(() => {
         router.push('/corpo');
@@ -57,11 +88,49 @@ export function AnamnesisForm({
   return (
     <div className="mg-profile-form">
       <p className="mg-body-welcome__text">{ta('intro', { name: coachName })}</p>
+      {onboarding && (
+        <div className="mg-card mg-profile-form__card">
+          <section className="mg-body-welcome__step">
+            <h2 className="mg-body-welcome__title">{tw('profileTitle')}</h2>
+            <p className="mg-body-welcome__text">{tw('profileText')}</p>
+            <label className="mg-activity-form__field">
+              {tw('profileHandle')}
+              <TextInput value={pub.handle} maxLength={21} autoCapitalize="none" spellCheck={false} onChange={(e) => setPub({ ...pub, handle: e.target.value })} />
+            </label>
+            <label className="mg-activity-form__field">
+              {tw('profileName')}
+              <TextInput value={pub.displayName} maxLength={40} onChange={(e) => setPub({ ...pub, displayName: e.target.value })} />
+            </label>
+          </section>
+        </div>
+      )}
       {STEPS.map((id) => (
         <div key={id} className="mg-card mg-profile-form__card">
           <ProfileStep id={id} value={profile} onChange={setProfile} weightKg={weightKg} onWeightKg={setWeightKg} weightAllowed={weightAllowed} />
         </div>
       ))}
+      {onboarding && (
+        <div className="mg-card mg-profile-form__card">
+          <section className="mg-body-welcome__step">
+            <h2 className="mg-body-welcome__title">{tw('restTitle')}</h2>
+            <div className="mg-body-welcome__options" role="radiogroup" aria-label={tw('restTitle')}>
+              {RESTS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={rest === s}
+                  className={rest === s ? 'mg-body-welcome__option mg-body-welcome__option--active' : 'mg-body-welcome__option'}
+                  onClick={() => setRest(s)}
+                >
+                  <strong>{tw('seconds', { n: s })}</strong>
+                </button>
+              ))}
+            </div>
+            <p className="mg-body-welcome__text">{tw('restHint')}</p>
+          </section>
+        </div>
+      )}
       <div className="mg-card mg-profile-form__card mg-anamnesis-health">
         <h2 className="mg-anamnesis-health__title">{ta('healthTitle')}</h2>
         {HEALTH.map((k) => (

@@ -407,3 +407,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachProfileView** (server) — perfil de coach: foto, selo, bio e galeria. `mg-coach-profile__*`.
 - **CoachGalleryForm** (client) — Definições › Coach: até 4 fotos do perfil (plano pago) e «Ver o meu perfil de coach». `mg-coach-gallery`.
 - `CoachEntry` ficou retrátil (`mg-coach-entry__summary`, `__links`, `__count`); `EndLinkButton` ganhou `subtle` e `afterHref`.
+- **CoachOnboarding** (client) — arranque com coach (`/coach-start`): convite, escolha, anamnese, mensagem e animação; retoma no passo certo. `mg-coach-start__*`.
+- **CoachExplainer** (client) — animação «o que muda com um coach» em cinco cenas tipo stories, feita em CSS. `mg-explainer__*` em `coach-explainer.css`.
+- `AnamnesisForm` ganhou `onboarding` (nome público e descanso, fecha as boas-vindas) e `onSaved`; `CoachConsent` ganhou `onAccepted`/`onDecline`. Ficha: `mg-coach-goal`.

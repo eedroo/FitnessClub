@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
 import { bodyPage } from '@/lib/fitness/page';
@@ -21,6 +22,8 @@ export default async function CoachInvitePage({ params }: { params: { token: str
     inspectInvite(token, userId),
     db.user.findUnique({ where: { id: userId }, select: { wellbeingConsentAt: true } }),
   ]);
+  // Já ligado a este coach (ex.: voltou ao link a meio do arranque): retoma o arranque com coach.
+  if (info.problem === 'same_coach') redirect('/coach-start');
   const c = info.invite?.coach;
   const name = (u: { name: string | null; socialProfile: { displayName: string } | null } | undefined) => u?.socialProfile?.displayName || u?.name || '—';
   return (

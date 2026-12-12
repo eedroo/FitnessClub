@@ -22,17 +22,18 @@ export const authConfig = {
       const { pathname } = request.nextUrl;
       const user = auth?.user;
       const isAuthPage = AUTH_PAGES.includes(pathname);
-      const isOnboarding = pathname === '/welcome';
+      const isOnboarding = pathname === '/welcome' || pathname === '/coach-start';
+      const hasInvite = !!request.cookies.get(INVITE_COOKIE)?.value;
       const isApi = pathname.startsWith('/api/');
 
       // O blog é público (captação), com sessão ou sem.
       if (PUBLIC_PAGES.includes(pathname) || pathname === '/blog' || pathname.startsWith('/blog/')) return true;
 
       // Convite de coach (/c/<token>) sem conta ou a meio das boas-vindas: guarda o convite num cookie e segue para
-      // o registo; depois das boas-vindas, a página inicial devolve a pessoa ao convite.
+      // o registo e depois para o arranque com coach (`/coach-start`), em vez das boas-vindas do app.
       const invite = /^\/c\/([\w-]{10,80})$/.exec(pathname)?.[1];
       if (invite && (!user || !user.onboarded)) {
-        const res = NextResponse.redirect(new URL(user ? '/welcome' : '/register', request.nextUrl));
+        const res = NextResponse.redirect(new URL(user ? '/coach-start' : '/register', request.nextUrl));
         res.cookies.set(INVITE_COOKIE, invite, { path: '/', maxAge: 7 * 86400, sameSite: 'lax' });
         return res;
       }
@@ -46,7 +47,10 @@ export const authConfig = {
       }
 
       if (!user.onboarded) {
-        if (isOnboarding || isApi) return true;
+        if (isApi) return true;
+        // Com convite à espera, o arranque com coach substitui as boas-vindas (que só abrem se recusar o convite).
+        if (hasInvite) return pathname === '/coach-start' ? true : NextResponse.redirect(new URL('/coach-start', request.nextUrl));
+        if (isOnboarding) return true;
         return NextResponse.redirect(new URL('/welcome', request.nextUrl));
       }
 

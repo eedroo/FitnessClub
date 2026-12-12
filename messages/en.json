@@ -272,6 +272,10 @@
         "retroApproved": {
           "title": "Message from your coach",
           "body": "{name} left you a message about your week."
+        },
+        "anamnesisDoneFollow": {
+          "title": "Intake form completed",
+          "body": "{name} completed the intake form and wants you to follow the training they already do."
         }
       }
     },
@@ -2346,7 +2350,9 @@
         "placeholder": "Goals, conversations, things to watch…",
         "save": "Save notes",
         "saved": "Notes saved"
-      }
+      },
+      "goalProgram": "Wants a new program from you.",
+      "goalFollow": "Wants you to follow the training they already do."
     },
     "programs": {
       "blankName": "New program",
@@ -2557,6 +2563,70 @@
       "errors": {
         "invalid": "Couldn't save these photos.",
         "plan": "The gallery is only available on the paid coach plan."
+      }
+    },
+    "start": {
+      "title": "Get started with your coach",
+      "choiceTitle": "What do you want from {name}?",
+      "choiceText": "You can change your mind later by talking to your coach.",
+      "choiceFollow": "Follow what I already do",
+      "choiceFollowText": "Keep your own programs; {name} sees your workouts, comments and answers questions.",
+      "choiceProgram": "I want a new program",
+      "choiceProgramText": "{name} reviews your intake form and builds a program for you.",
+      "sentTitle": "Intake form sent to {name}",
+      "sentText": "{name} will review your answers and send you a training program. We'll let you know when it arrives.",
+      "sentChat": "{name} may also start a chat with you about your intake form.",
+      "continue": "Continue"
+    },
+    "explainer": {
+      "roledesc": "walkthrough",
+      "label": "What changes with {name}",
+      "skip": "Skip",
+      "next": "Next",
+      "done": "Get started",
+      "scenes": {
+        "connect": {
+          "title": "You now train with {name}",
+          "text": "From today, someone is following your training, right here in the app."
+        },
+        "plan": {
+          "title": "A program built for you",
+          "text": "{name} reviews your intake form and sends you a program. It shows up in Workouts, ready to go."
+        },
+        "follow": {
+          "title": "{name} follows what you already do",
+          "text": "You keep your own programs. {name} sees your workouts and helps you progress."
+        },
+        "train": {
+          "title": "Train as usual",
+          "text": "Every workout you finish reaches {name}, who can leave a comment."
+        },
+        "ask": {
+          "title": "Questions and messages",
+          "text": "Every exercise has “Ask my coach”, with a photo or video, plus a direct chat with {name}."
+        },
+        "find": {
+          "title": "It's all in “My coach”",
+          "text": "On the Me tab, tap {name}'s card to open messages, questions and their profile."
+        }
+      },
+      "art": {
+        "workout": "Workout {w}",
+        "exercises": "{n} exercises",
+        "byCoach": "By {name}",
+        "myProgram": "My program {n}",
+        "mine": "Your usual workouts",
+        "watching": "{name} is following",
+        "squat": "Squat",
+        "set": "{kg, number} kg × {reps}",
+        "comment": "Nice! Add 2.5 kg next time.",
+        "bench": "Barbell bench press",
+        "askCoach": "Ask my coach",
+        "question": "Is my grip too wide?",
+        "answer": "Bring it in a hand's width. Watch the video.",
+        "messages": "Messages",
+        "questions": "My questions",
+        "profile": "View coach profile"
       }
     }
   },

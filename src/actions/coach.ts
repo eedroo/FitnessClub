@@ -158,6 +158,15 @@ export async function saveAnamnesis(input: z.input<typeof anamnesisHealthSchema>
   return ok();
 }
 
+/** O aluno diz o que quer do coach: um programa novo ou acompanhamento do que já faz (arranque com coach). */
+export async function setCoachGoal(wantsProgram: boolean): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.boolean().safeParse(wantsProgram).success) return fail();
+  const { count } = await db.coachLink.updateMany({ where: { studentId: uid, status: 'ACTIVE', consentAt: { not: null } }, data: { wantsProgram } });
+  return count ? ok() : fail();
+}
+
 /** O coach pede ao aluno para atualizar a anamnese (o aluno recebe um aviso). */
 export async function requestAnamnesisUpdate(studentId: string): Promise<Result> {
   const uid = await me();

@@ -1,0 +1,171 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Check, ChevronDown, Eye, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Avatar } from '@/components/social/Avatar';
+import { Button } from '@/components/ui/Button';
+
+const SCENES = ['connect', 'plan', 'train', 'ask', 'find'] as const;
+type Scene = (typeof SCENES)[number];
+const SCENE_MS = 5200;
+
+/**
+ * Animação «o que muda com um coach» (código, não vídeo: leve, nas três línguas e nos dois temas, com o nome e a
+ * foto do coach). Cinco cenas como stories: avançam sozinhas, tocar à direita/esquerda muda, «Saltar» acaba.
+ * `follow`: o aluno quis acompanhamento do que já faz (a cena do programa muda). Com movimento reduzido, sem animação.
+ */
+export function CoachExplainer({
+  coach,
+  me,
+  follow,
+  onDone,
+}: {
+  coach: { name: string; avatarUrl: string | null };
+  me: { name: string; avatarUrl: string | null };
+  follow: boolean;
+  onDone: () => void;
+}) {
+  const t = useTranslations('coach.explainer');
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const last = i === SCENES.length - 1;
+  const go = useCallback((n: number) => setI(Math.max(0, Math.min(SCENES.length - 1, n))), []);
+
+  useEffect(() => {
+    if (paused || last) return;
+    const id = window.setTimeout(() => go(i + 1), SCENE_MS);
+    return () => window.clearTimeout(id);
+  }, [i, paused, last, go]);
+
+  const scene: Scene = SCENES[i]!;
+  const key = scene === 'plan' && follow ? 'follow' : scene;
+  return (
+    <div className="mg-explainer" role="region" aria-roledescription={t('roledesc')} aria-label={t('label', { name: coach.name })}>
+      <div className="mg-explainer__bars" aria-hidden="true">
+        {SCENES.map((s, n) => (
+          <span key={s} className="mg-explainer__bar">
+            <span
+              className={`mg-explainer__fill${n < i ? ' mg-explainer__fill--done' : n === i ? ' mg-explainer__fill--now' : ''}${paused ? ' mg-explainer__fill--paused' : ''}`}
+              style={n === i ? { animationDuration: `${SCENE_MS}ms` } : undefined}
+            />
+          </span>
+        ))}
+      </div>
+      <button type="button" className="mg-explainer__skip" onClick={onDone}>
+        {t('skip')}
+      </button>
+
+      <div
+        key={i}
+        className="mg-explainer__stage"
+        onPointerDown={() => setPaused(true)}
+        onPointerUp={(e) => {
+          setPaused(false);
+          const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+          go(e.clientX - r.left < r.width / 3 ? i - 1 : i + 1);
+        }}
+        onPointerLeave={() => setPaused(false)}
+      >
+        <div className="mg-explainer__art" aria-hidden="true">
+          {scene === 'connect' && (
+            <div className="mg-explainer__connect">
+              <span className="mg-explainer__pop">
+                <Avatar name={me.name} url={me.avatarUrl} size={72} />
+              </span>
+              <span className="mg-explainer__line" />
+              <span className="mg-explainer__pop mg-explainer__pop--late">
+                <Avatar name={coach.name} url={coach.avatarUrl} size={72} />
+              </span>
+            </div>
+          )}
+          {scene === 'plan' && !follow && (
+            <div className="mg-explainer__stack">
+              {['A', 'B', 'C'].map((w, n) => (
+                <div key={w} className="mg-explainer__card mg-explainer__slide" style={{ animationDelay: `${300 + n * 260}ms` }}>
+                  <strong>{t('art.workout', { w })}</strong>
+                  <span>{t('art.exercises', { n: 5 + n })}</span>
+                </div>
+              ))}
+              <span className="mg-explainer__chip mg-explainer__slide" style={{ animationDelay: '1200ms' }}>
+                <ShieldCheck size={14} /> {t('art.byCoach', { name: coach.name })}
+              </span>
+            </div>
+          )}
+          {scene === 'plan' && follow && (
+            <div className="mg-explainer__stack">
+              {[0, 1].map((n) => (
+                <div key={n} className="mg-explainer__card mg-explainer__slide" style={{ animationDelay: `${300 + n * 300}ms` }}>
+                  <strong>{t('art.myProgram', { n: n + 1 })}</strong>
+                  <span>{t('art.mine')}</span>
+                </div>
+              ))}
+              <span className="mg-explainer__chip mg-explainer__slide" style={{ animationDelay: '1000ms' }}>
+                <Eye size={14} /> {t('art.watching', { name: coach.name })}
+              </span>
+            </div>
+          )}
+          {scene === 'train' && (
+            <div className="mg-explainer__stack">
+              <div className="mg-explainer__card">
+                <strong>{t('art.squat')}</strong>
+                {[0, 1, 2].map((n) => (
+                  <span key={n} className="mg-explainer__set mg-explainer__slide" style={{ animationDelay: `${300 + n * 380}ms` }}>
+                    <Check size={14} /> {t('art.set', { kg: 60 + n * 2.5, reps: 8 })}
+                  </span>
+                ))}
+              </div>
+              <div className="mg-explainer__bubble mg-explainer__bubble--coach mg-explainer__slide" style={{ animationDelay: '1800ms' }}>
+                {t('art.comment')}
+              </div>
+            </div>
+          )}
+          {scene === 'ask' && (
+            <div className="mg-explainer__stack">
+              <div className="mg-explainer__card">
+                <strong>{t('art.bench')}</strong>
+                <span className="mg-explainer__ask">{t('art.askCoach')}</span>
+              </div>
+              <div className="mg-explainer__bubble mg-explainer__slide" style={{ animationDelay: '700ms' }}>
+                {t('art.question')}
+              </div>
+              <div className="mg-explainer__bubble mg-explainer__bubble--coach mg-explainer__slide" style={{ animationDelay: '1600ms' }}>
+                <MessageCircle size={14} /> {t('art.answer')}
+              </div>
+            </div>
+          )}
+          {scene === 'find' && (
+            <div className="mg-explainer__stack">
+              <div className="mg-explainer__card mg-explainer__mine">
+                <span className="mg-explainer__mine-head">
+                  <Avatar name={coach.name} url={coach.avatarUrl} size={32} />
+                  <strong>{coach.name}</strong>
+                  <ChevronDown size={16} className="mg-explainer__chev" />
+                </span>
+                <span className="mg-explainer__mine-links">
+                  <span>{t('art.messages')}</span>
+                  <span>{t('art.questions')}</span>
+                  <span>{t('art.profile')}</span>
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+        <h2 className="mg-explainer__title">{t(`scenes.${key}.title`, { name: coach.name })}</h2>
+        <p className="mg-explainer__text">{t(`scenes.${key}.text`, { name: coach.name })}</p>
+      </div>
+
+      <div className="mg-explainer__actions">
+        {last ? (
+          <Button block onClick={onDone}>
+            {t('done')}
+          </Button>
+        ) : (
+          <Button block variant="ghost" onClick={() => go(i + 1)}>
+            {t('next')}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

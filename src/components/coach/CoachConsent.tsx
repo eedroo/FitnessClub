@@ -27,12 +27,17 @@ export function CoachConsent({
   healthConsent,
   currentCoach,
   problem,
+  onAccepted,
+  onDecline,
 }: {
   token: string;
   coach: ConsentCoach;
   healthConsent: boolean;
   currentCoach: string | null;
   problem: string | null;
+  /** Arranque com coach (`/coach-start`): segue para o passo seguinte; o cookie do convite só se apaga no fim. */
+  onAccepted?: () => void;
+  onDecline?: () => void;
 }) {
   const t = useTranslations('coach.consent');
   const te = useTranslations();
@@ -41,9 +46,9 @@ export function CoachConsent({
   const [pending, start] = useTransition();
 
   useEffect(() => {
-    // O convite já foi aberto: o cookie de «convite à espera» deixa de ser preciso.
-    document.cookie = 'fc_coach_invite=; Max-Age=0; path=/';
-  }, []);
+    // O convite já foi aberto: o cookie de «convite à espera» deixa de ser preciso (no arranque com coach, só no fim).
+    if (!onAccepted) document.cookie = 'fc_coach_invite=; Max-Age=0; path=/';
+  }, [onAccepted]);
 
   const sees = ['workouts', 'sessions', 'programs', 'anamnesis'] as const;
   return (
@@ -103,14 +108,16 @@ export function CoachConsent({
             start(async () => {
               const res = await acceptCoachInvite(token);
               if (!res.ok) return setError(te(res.error));
-              router.push('/anamnesis');
+              if (onAccepted) return onAccepted();
+              // Quem já usa o app escolhe o que quer do coach e responde à anamnese no arranque com coach.
+              router.push('/coach-start');
               router.refresh();
             })
           }
         >
           {t('accept')}
         </Button>
-        <Button block variant="ghost" onClick={() => router.push('/')}>
+        <Button block variant="ghost" onClick={() => (onDecline ? onDecline() : router.push('/'))}>
           {t('decline')}
         </Button>
       </div>

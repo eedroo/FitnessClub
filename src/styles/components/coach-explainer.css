@@ -1,0 +1,270 @@
+/* Animação «o que muda com um coach» (CoachExplainer): cenas como stories, feitas em código. */
+.mg-explainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 70vh;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg);
+  overflow: hidden;
+}
+
+.mg-explainer__bars {
+  display: flex;
+  gap: var(--space-1);
+  padding-right: 72px;
+}
+
+.mg-explainer__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-border);
+  overflow: hidden;
+}
+
+.mg-explainer__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--body-accent);
+}
+
+.mg-explainer__fill--done {
+  width: 100%;
+}
+
+.mg-explainer__fill--now {
+  animation: mg-explainer-fill linear forwards;
+}
+
+.mg-explainer__fill--paused {
+  animation-play-state: paused;
+}
+
+.mg-explainer__skip {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  padding: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.mg-explainer__stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  touch-action: manipulation;
+  user-select: none;
+  animation: mg-explainer-in 400ms ease both;
+}
+
+.mg-explainer__art {
+  display: flex;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.mg-explainer__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+}
+
+.mg-explainer__text {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.mg-explainer__connect {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-explainer__line {
+  width: 72px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--body-accent);
+  transform-origin: left center;
+  animation: mg-explainer-draw 700ms 400ms ease both;
+}
+
+.mg-explainer__pop {
+  animation: mg-explainer-pop 500ms ease both;
+}
+
+.mg-explainer__pop--late {
+  animation-delay: 1000ms;
+}
+
+.mg-explainer__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(100%, 300px);
+}
+
+.mg-explainer__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-explainer__card span {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-explainer__slide {
+  animation: mg-explainer-slide 450ms ease both;
+}
+
+.mg-explainer__chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-explainer__set {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mg-explainer__set svg {
+  color: var(--success);
+}
+
+.mg-explainer__bubble {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: var(--space-1);
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--body-accent);
+  color: var(--body-on-accent);
+  font-size: var(--text-sm);
+}
+
+.mg-explainer__bubble--coach {
+  align-self: flex-start;
+  border: var(--border-width) solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+}
+
+.mg-explainer__ask {
+  color: var(--body-accent) !important;
+  font-weight: var(--weight-semibold);
+  animation: mg-explainer-pulse 1.2s ease-in-out 3;
+}
+
+.mg-explainer__mine-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary) !important;
+}
+
+.mg-explainer__mine-head strong {
+  flex: 1;
+}
+
+.mg-explainer__chev {
+  animation: mg-explainer-flip 400ms 900ms ease both;
+}
+
+.mg-explainer__mine-links {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: mg-explainer-open 500ms 1100ms ease both;
+}
+
+.mg-explainer__mine-links span {
+  min-height: 0;
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--glass-border);
+}
+
+.mg-explainer__actions {
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes mg-explainer-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes mg-explainer-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mg-explainer-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mg-explainer-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes mg-explainer-slide {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mg-explainer-pulse {
+  50% { opacity: 0.45; }
+}
+
+@keyframes mg-explainer-flip {
+  to { transform: rotate(180deg); }
+}
+
+@keyframes mg-explainer-open {
+  from { max-height: 0; opacity: 0; }
+  to { max-height: 160px; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-explainer *,
+  .mg-explainer__stage {
+    animation: none !important;
+  }
+
+  .mg-explainer__mine-links {
+    max-height: none;
+    opacity: 1;
+  }
+}

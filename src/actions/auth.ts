@@ -3,6 +3,7 @@
 import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { INVITE_COOKIE } from '@/auth.config';
 import { AuthError } from 'next-auth';
 import { signIn, signOut } from '@/auth';
 import { db } from '@/lib/db';
@@ -86,7 +87,8 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
   // Registo concluído (Vercel Analytics, sem propriedades); nunca impede o registo.
   await track('register_done').catch(() => undefined);
   // Lança NEXT_REDIRECT → /welcome (o middleware obriga às boas-vindas de qualquer forma).
-  await signIn('credentials', { email, password, redirectTo: '/welcome' });
+  // Com convite de coach à espera, o arranque com coach substitui as boas-vindas.
+  await signIn('credentials', { email, password, redirectTo: cookies().get(INVITE_COOKIE)?.value ? '/coach-start' : '/welcome' });
   return {};
 }
 
@@ -111,7 +113,7 @@ export async function login(_prev: AuthFormState, formData: FormData): Promise<A
   });
   if (user) setLocaleCookie(user.locale);
 
-  redirect(user?.onboardedAt ? '/' : '/welcome');
+  redirect(user?.onboardedAt ? '/' : cookies().get(INVITE_COOKIE)?.value ? '/coach-start' : '/welcome');
 }
 
 export async function logout(): Promise<void> {

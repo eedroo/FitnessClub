@@ -860,6 +860,7 @@ model CoachLink {
   consentVersion String?
   plannedDays    Int[]           @default([]) // 0 = domingo … 6 = sábado (definidos pelo coach)
   privateNotes   String? // notas privadas do coach sobre o aluno (o aluno nunca vê)
+  wantsProgram   Boolean? // o que o aluno quer: true = programa novo, false = acompanhar o que já faz, null = não disse
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   coach          User            @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)

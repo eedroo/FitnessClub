@@ -66,6 +66,9 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
       <BodyHeader title={name} backHref="/coach" backLabel={t('back')} />
       <div className="mg-body-shell__main">
         {row && <CoachStudentList rows={[row]} remind />}
+        {link.wantsProgram !== null && (
+          <p className={`mg-coach-goal${link.wantsProgram ? ' mg-coach-goal--program' : ''}`}>{t(link.wantsProgram ? 'goalProgram' : 'goalFollow')}</p>
+        )}
         <h2 className="mg-body-section-title">{t('anamnesis')}</h2>
         <AnamnesisView studentId={studentId} profile={profile} health={health} locale={locale} />
         <h2 className="mg-body-section-title">{t('programs')}</h2>

@@ -272,6 +272,10 @@
         "retroApproved": {
           "title": "Mensagem do seu coach",
           "body": "{name} deixou uma mensagem sobre a sua semana."
+        },
+        "anamnesisDoneFollow": {
+          "title": "Anamnese respondida",
+          "body": "{name} respondeu à anamnese e quer que você acompanhe os treinos que já faz."
         }
       }
     },
@@ -2346,7 +2350,9 @@
         "placeholder": "Objetivos, conversas, o que acompanhar…",
         "save": "Salvar notas",
         "saved": "Notas salvas"
-      }
+      },
+      "goalProgram": "Quer um programa novo feito por você.",
+      "goalFollow": "Quer que você acompanhe os treinos que já faz."
     },
     "programs": {
       "blankName": "Novo programa",
@@ -2557,6 +2563,70 @@
       "errors": {
         "invalid": "Não foi possível salvar estas fotos.",
         "plan": "A galeria só está disponível no plano pago de coach."
+      }
+    },
+    "start": {
+      "title": "Começar com seu coach",
+      "choiceTitle": "O que você quer de {name}?",
+      "choiceText": "Você pode mudar de ideia depois, conversando com seu coach.",
+      "choiceFollow": "Acompanhar o que já faço",
+      "choiceFollowText": "Você continua com seus programas; {name} vê seus treinos, comenta e tira dúvidas.",
+      "choiceProgram": "Quero um programa novo",
+      "choiceProgramText": "{name} analisa sua anamnese e monta um programa para você.",
+      "sentTitle": "Anamnese enviada para {name}",
+      "sentText": "{name} vai analisar suas respostas e te devolver um programa de treino. Avisamos quando chegar.",
+      "sentChat": "{name} também pode abrir uma conversa com você para falar da anamnese.",
+      "continue": "Continuar"
+    },
+    "explainer": {
+      "roledesc": "apresentação",
+      "label": "O que muda com {name}",
+      "skip": "Pular",
+      "next": "Próximo",
+      "done": "Começar",
+      "scenes": {
+        "connect": {
+          "title": "Agora você treina com {name}",
+          "text": "A partir de hoje você tem alguém acompanhando seu treino, dentro do próprio app."
+        },
+        "plan": {
+          "title": "Um programa feito para você",
+          "text": "{name} analisa a anamnese e envia o programa. Ele aparece em Treinos, pronto para usar."
+        },
+        "follow": {
+          "title": "{name} acompanha o que você já faz",
+          "text": "Você continua com seus programas. {name} vê seus treinos e te ajuda a evoluir."
+        },
+        "train": {
+          "title": "Treine como sempre",
+          "text": "Cada treino que você termina chega para {name}, que pode deixar um comentário."
+        },
+        "ask": {
+          "title": "Dúvidas e mensagens",
+          "text": "Em cada exercício você tem «Dúvida para o coach», com foto ou vídeo, e uma conversa direta com {name}."
+        },
+        "find": {
+          "title": "Tudo em «Meu coach»",
+          "text": "Na aba Eu, toque no cartão de {name} para abrir as mensagens, as dúvidas e o perfil."
+        }
+      },
+      "art": {
+        "workout": "Treino {w}",
+        "exercises": "{n} exercícios",
+        "byCoach": "Feito por {name}",
+        "myProgram": "Meu programa {n}",
+        "mine": "Seus treinos de sempre",
+        "watching": "{name} acompanha",
+        "squat": "Agachamento",
+        "set": "{kg, number} kg × {reps}",
+        "comment": "Boa! Na próxima, sobe 2,5 kg.",
+        "bench": "Supino com barra",
+        "askCoach": "Dúvida para o coach",
+        "question": "A pegada está aberta demais?",
+        "answer": "Fecha um palmo. Olha o vídeo.",
+        "messages": "Mensagens",
+        "questions": "Minhas dúvidas",
+        "profile": "Ver perfil do coach"
       }
     }
   },
