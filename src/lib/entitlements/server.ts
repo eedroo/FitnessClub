@@ -6,6 +6,8 @@ import { buildEntitlements, type Entitlements } from './entitlements';
 import type { ProGrantSource } from '@prisma/client';
 import { FEATURES, isFeatureKey, type FeatureKey } from './features';
 import { activeProSources } from './pro';
+import { freeLimitReached, type FreeLimit } from './limits';
+import { getConfig } from '@/lib/config/server';
 
 /**
  * Direitos da pessoa, lidos da base em cada pedido (nunca do JWT): uma mudança de plano tem efeito logo.
@@ -42,4 +44,22 @@ export const getEntitlements = cache(async (userId: string): Promise<UserEntitle
 export async function requireFeature(userId: string, key: FeatureKey): Promise<void> {
   const ent = await getEntitlements(userId);
   if (!ent.features[key]) notFound();
+}
+
+/**
+ * O plano grátis já chegou ao limite para criar mais um programa, treino (num programa próprio) ou exercício
+ * personalizado? Programas do coach e a biblioteca do coach não contam.
+ */
+export async function freeLimitHit(userId: string, kind: FreeLimit, programId?: string): Promise<boolean> {
+  const [ent, cfg] = await Promise.all([getEntitlements(userId), getConfig()]);
+  if (!cfg.paywall.enabled || ent.plan !== 'FREE') return false;
+  let count = 0;
+  if (kind === 'programs') count = await db.fitnessProgram.count({ where: { userId, archivedAt: null, authorId: null, library: false } });
+  else if (kind === 'exercises') count = await db.exercise.count({ where: { ownerId: userId, source: 'CUSTOM', archivedAt: null } });
+  else {
+    const p = programId ? await db.fitnessProgram.findUnique({ where: { id: programId }, select: { userId: true, authorId: true, library: true } }) : null;
+    if (!p || p.userId !== userId || p.authorId || p.library) return false;
+    count = await db.fitnessWorkout.count({ where: { programId, archivedAt: null } });
+  }
+  return freeLimitReached(kind, ent.plan, count, cfg.paywall);
 }

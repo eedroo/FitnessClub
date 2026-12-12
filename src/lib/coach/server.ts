@@ -12,7 +12,7 @@ import { canCoachRead, coachModeActive, coachModuleVisible } from './permissions
 export const getCoachContext = cache(async (userId: string) => {
   const [flag, profile, studentLink, prefs] = await Promise.all([
     db.featureFlag.findUnique({ where: { key: COACH_FLAG }, select: { rollout: true } }),
-    db.coachProfile.findUnique({ where: { userId }, select: { status: true, seats: true, beta: true, country: true } }),
+    db.coachProfile.findUnique({ where: { userId }, select: { status: true, seats: true, beta: true, country: true, paid: true } }),
     db.coachLink.findFirst({
       where: { studentId: userId, status: 'ACTIVE', consentAt: { not: null } },
       select: { id: true, coachId: true, studentId: true, status: true, consentAt: true, plannedDays: true, coach: { select: { coachProfile: { select: { beta: true } } } } },

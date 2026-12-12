@@ -394,3 +394,106 @@
   color: var(--body-accent);
   font-weight: var(--weight-semibold);
 }
+
+/* Biblioteca do coach (CoachLibrary, LibraryTools) */
+.mg-library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-library__level {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-library__level-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.mg-library__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-library__assign,
+.mg-library__new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mg-library__assign .mg-input,
+.mg-library__new .mg-input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.mg-library__bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-library__level-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-library__level-field .mg-input {
+  flex: 1;
+}
+
+/* Aviso do plano (PlanNotice) */
+.mg-plan-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-plan-notice--premium {
+  border-color: var(--gold-500);
+  background: var(--gold-gradient-soft);
+}
+
+.mg-plan-notice__eyebrow {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.mg-plan-notice__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-plan-notice__text,
+.mg-plan-notice__list {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.mg-plan-notice__list {
+  padding-left: var(--space-5);
+}

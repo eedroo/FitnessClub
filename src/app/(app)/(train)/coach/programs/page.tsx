@@ -9,6 +9,9 @@ import { coachStudents } from '@/lib/coach/area';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { CoachTabs } from '@/components/coach/CoachTabs';
 import { Avatar } from '@/components/social/Avatar';
+import { CoachLibrary } from '@/components/coach/CoachLibrary';
+import { getConfig } from '@/lib/config/server';
+import { coachLimits } from '@/lib/entitlements/limits';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.nav');
@@ -23,12 +26,18 @@ export default async function CoachProgramsPage() {
   const { userId } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, ta, tn, rows] = await Promise.all([
+  const [t, tn, rows, library, cfg] = await Promise.all([
     getTranslations('coach.programsPage'),
-    getTranslations('coach.area'),
     getTranslations('fitness.nav'),
     coachStudents(userId),
+    db.fitnessProgram.findMany({
+      where: { userId, library: true, archivedAt: null },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, level: true, _count: { select: { workouts: { where: { archivedAt: null } } } } },
+    }),
+    getConfig(),
   ]);
+  const limits = coachLimits(ctx.profile.paid, cfg);
   const linkIds = rows.map((r) => r.linkId);
   const byLink = new Map(rows.map((r) => [r.linkId, r]));
   const byStudent = new Map(rows.map((r) => [r.studentId, r]));
@@ -79,7 +88,7 @@ export default async function CoachProgramsPage() {
       <BodyHeader title={t('title')} backHref={ctx.coachMode ? undefined : '/corpo'} backLabel={tn('body')} />
       <div className="mg-body-shell__main">
         <CoachTabs active="programs" hidden={ctx.coachMode} />
-        {empty && <p className="mg-coach-hint">{rows.length ? t('empty') : ta('noStudents')}</p>}
+        {empty && <p className="mg-coach-hint">{t('empty')}</p>}
         {drafts.length > 0 && (
           <>
             <h2 className="mg-body-section-title">{t('toSend')}</h2>
@@ -107,6 +116,13 @@ export default async function CoachProgramsPage() {
             <ul className="mg-coach-programs__list">{sent.map((p) => program(p, false))}</ul>
           </>
         )}
+        <h2 className="mg-body-section-title">{t('library')}</h2>
+        <CoachLibrary
+          rows={library.map((l) => ({ id: l.id, name: l.name, level: l.level, workouts: l._count.workouts }))}
+          students={rows.map((r) => ({ id: r.studentId, name: r.name }))}
+          used={library.length}
+          max={limits.library}
+        />
       </div>
     </>
   );

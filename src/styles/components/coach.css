@@ -427,7 +427,7 @@ a.mg-coach-student__name {
 /* Entrega 6: área do coach (Hoje e Alunos), ficha, comentários. */
 .mg-coach-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-1);
   padding: var(--space-1);
   border-radius: var(--radius-pill);
@@ -435,9 +435,12 @@ a.mg-coach-student__name {
 }
 
 .mg-coach-tabs__tab {
-  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  padding: var(--space-2) var(--space-1);
   border-radius: var(--radius-pill);
   text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-secondary);

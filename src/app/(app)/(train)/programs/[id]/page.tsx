@@ -13,6 +13,7 @@ import { displayName } from '@/lib/coach/notify';
 import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
 import { ProgramGuide } from '@/components/body/ProgramGuide';
 import { ProgramGuideForm } from '@/components/coach/ProgramGuideForm';
+import { LibraryLevelSelect, SaveToLibrary } from '@/components/coach/LibraryTools';
 import { db } from '@/lib/db';
 import { programGuideSchema } from '@/lib/ai/program';
 import { weeklySetsByMuscle } from '@/lib/fitness/volume';
@@ -41,7 +42,8 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
   const guide = program.guide ? programGuideSchema.safeParse(program.guide) : null;
   const guideData = guide?.success ? guide.data : null;
   // Séries semanais por músculo: no guia (aluno e coach) e sempre para o coach, que está a planear.
-  const items = guideData || coachView
+  const library = program.library;
+  const items = guideData || coachView || library
     ? await db.workoutItem.findMany({
         where: { workout: { programId: program.id, archivedAt: null } },
         select: { targetSets: true, exercise: { select: { primaryMuscles: true, secondaryMuscles: true } } },
@@ -53,18 +55,20 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
     <>
       <BodyHeader
         title={program.name}
-        backHref={coachView ? `/coach/students/${access.ownerId}` : '/'}
-        backLabel={coachView ? tc('backToStudent') : t('nav.workouts')}
+        backHref={coachView ? `/coach/students/${access.ownerId}` : library ? '/coach/programs' : '/'}
+        backLabel={coachView ? tc('backToStudent') : library ? tc('backToLibrary') : t('nav.workouts')}
       />
       <div className="mg-body-shell__main">
         {coachView && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
+        {library && <LibraryLevelSelect programId={program.id} level={program.level} />}
         <ProgramGuide guide={guideData} volume={volume} byAi={coachView && !!guideData} />
-        {coachView && !readOnly && <ProgramGuideForm programId={program.id} initial={guideData} />}
+        {(coachView || library) && !readOnly && <ProgramGuideForm programId={program.id} initial={guideData} />}
         <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
         <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />
         {!readOnly && <WorkoutForm programId={program.id} />}
+        {coachView && !readOnly && <SaveToLibrary programId={program.id} defaultLevel="BEGINNER" />}
         {!readOnly && <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} canArchive={!coachView} />}
       </div>
     </>

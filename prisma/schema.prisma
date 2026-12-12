@@ -267,6 +267,7 @@ model FitnessPrefs {
   badgesSeenAt         DateTime? // última verificação; null = ainda não (os emblemas que já tinha não dão pop-up)
   onboardedAt          DateTime?
   user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planNoticeAt DateTime? // aviso do plano (grátis/premium) visto
 }
 
 model FitnessProgram {
@@ -286,6 +287,9 @@ model FitnessProgram {
   sentAt       DateTime? // enviado ao aluno pelo coach
   // Guia do programa em cartões (visão geral, estrutura, sobrecarga, volume, descanso e aquecimento, substituições).
   guide        Json?
+  // Biblioteca do coach: programa-modelo do coach (dono = coach), para atribuir aos alunos por nível. Fora das listas.
+  library      Boolean          @default(false)
+  level        String? // BEGINNER | INTERMEDIATE | ADVANCED (só na biblioteca)
   order        Int
   archivedAt   DateTime?
   createdAt    DateTime         @default(now())

@@ -1013,7 +1013,10 @@
       "missing-duration": "Informe o tempo.",
       "out-of-range": "Esse valor está fora do intervalo.",
       "notes": "As notas podem ter até 4000 caracteres.",
-      "moveMeasure": "Só dá para mover para um exercício que se mede da mesma forma (carga e reps, só reps, ou tempo)."
+      "moveMeasure": "Só dá para mover para um exercício que se mede da mesma forma (carga e reps, só reps, ou tempo).",
+      "freePrograms": "No plano grátis você pode ter até 2 programas seus. Arquive um ou peça o Premium.",
+      "freeWorkouts": "No plano grátis cada programa tem até 5 treinos.",
+      "freeExercises": "No plano grátis você pode ter até 10 exercícios personalizados."
     },
     "day": {
       "title": "Dia",
@@ -2418,7 +2421,8 @@
       "newTemplate": "Usar modelo",
       "plannedDays": "Dias planejados",
       "saveDays": "Salvar dias",
-      "daysSaved": "Dias salvos"
+      "daysSaved": "Dias salvos",
+      "backToLibrary": "Programas"
     },
     "students": {
       "trainedToday": "Treinou hoje",
@@ -2690,7 +2694,8 @@
       "recent": "Enviados recentemente",
       "workouts": "{n, plural, one {# treino} other {# treinos}}",
       "draft": "Rascunho",
-      "sent": "Enviado"
+      "sent": "Enviado",
+      "library": "Biblioteca"
     },
     "inbox": {
       "title": "Mensagens",
@@ -2796,6 +2801,26 @@
       "errors": {
         "pending": "Já tem um rascunho sendo preparado para essa pessoa."
       }
+    },
+    "library": {
+      "hintFree": "Programas-modelo pra atribuir por nível. No plano grátis: {used} de {max}.",
+      "hintPaid": "Programas-modelo pra atribuir por nível.",
+      "empty": "Você ainda não tem programas na biblioteca. Crie um aqui ou salve um que você fez pra um aluno.",
+      "workouts": "{n, plural, one {# treino} other {# treinos}}",
+      "assignTo": "Atribuir a",
+      "assign": "Atribuir",
+      "name": "Nome do programa",
+      "namePlaceholder": "Novo programa da biblioteca",
+      "level": "Nível",
+      "create": "Criar",
+      "full": "Você chegou ao limite da biblioteca no plano grátis.",
+      "programHint": "Programa da sua biblioteca: só você vê. Atribua a um aluno em Programas.",
+      "save": "Salvar na biblioteca",
+      "saveButton": "Salvar cópia",
+      "saved": "Salvo na biblioteca.",
+      "errors": {
+        "limit": "Você chegou ao limite da biblioteca no plano grátis."
+      }
     }
   },
   "requests": {
@@ -2814,6 +2839,23 @@
     "errors": {
       "invalid": "Escreva pelo menos 10 caracteres e escolha uma categoria.",
       "limit": "Você já mandou muitos pedidos hoje. Volte amanhã."
+    }
+  },
+  "plan": {
+    "notice": {
+      "label": "Seu plano",
+      "eyebrow": "Seu plano",
+      "freeTitle": "Você está no plano Grátis",
+      "premiumTitle": "Você tem o Premium",
+      "freePrograms": "Até {n} programas seus",
+      "freeWorkouts": "Até {n} treinos por programa",
+      "freeExercises": "Até {n} exercícios personalizados",
+      "freeAi": "A IA (programa gerado e retrospectiva) é do Premium",
+      "premiumText": "Programas, treinos e exercícios sem limite, e a IA.",
+      "premiumCoach": "Vem do seu coach: enquanto vocês estiverem conectados, você tem tudo sem limite.",
+      "coachFree": "Como coach, no plano grátis: até {library} programas na biblioteca e {ai} gerações pela IA por mês.",
+      "coachPaid": "Como coach, no plano pago: biblioteca sem limite e até {ai} pedidos à IA por mês.",
+      "ok": "Entendi"
     }
   }
 }

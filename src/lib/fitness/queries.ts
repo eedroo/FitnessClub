@@ -79,7 +79,7 @@ export async function usableExercise(userId: string, id: string): Promise<Exerci
 
 export async function listPrograms(userId: string) {
   const rows = await db.fitnessProgram.findMany({
-    where: { userId, archivedAt: null, coachDraft: false },
+    where: { userId, archivedAt: null, coachDraft: false, library: false },
     orderBy: { order: 'asc' },
     select: { id: true, name: true, description: true, kind: true, _count: { select: { workouts: { where: { archivedAt: null } } } } },
   });
@@ -91,7 +91,7 @@ export async function getProgram(userId: string, id: string, opts: { includeDraf
   const p = await db.fitnessProgram.findFirst({
     where: { id, userId, archivedAt: null, ...(opts.includeDraft ? {} : { coachDraft: false }) },
     select: {
-      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true, coachDraft: true, sentAt: true, guide: true,
+      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true, coachDraft: true, sentAt: true, guide: true, library: true, level: true,
       workouts: {
         where: { archivedAt: null },
         orderBy: { order: 'asc' },

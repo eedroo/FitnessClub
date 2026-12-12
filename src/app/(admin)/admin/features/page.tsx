@@ -38,7 +38,7 @@ export default async function AdminFeaturesPage() {
       </GlassCard>
       <h2 className="mg-admin__title">Configuração</h2>
       <p className="mg-admin__note">
-        Limites do grátis (paywall desligado), vagas por omissão, limites do chat e dos chamados, quota de IA por coach. Escreve só o que muda; o resto
+        Limites do grátis (paywall ligado por omissão; para desligar, enabled: false), vagas por omissão, limites do chat e dos chamados, quota de IA por coach. Escreve só o que muda; o resto
         segue os valores por omissão (em baixo).
       </p>
       <GlassCard>

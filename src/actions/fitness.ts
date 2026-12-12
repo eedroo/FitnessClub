@@ -9,7 +9,7 @@ import { editableItem, editableProgram, editableWorkout } from '@/lib/coach/prog
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { isAdminEmail } from '@/lib/admin';
 import { toDbDate, todayInTz } from '@/lib/dates';
-import { getEntitlements, requireFeature } from '@/lib/entitlements/server';
+import { freeLimitHit, getEntitlements, requireFeature } from '@/lib/entitlements/server';
 import { translatorFor } from '@/i18n/translator';
 import { findTemplate } from '@/lib/fitness/templates';
 import { getFitnessPrefs, recomputeExercisePrs, usableExercise } from '@/lib/fitness/queries';
@@ -106,6 +106,7 @@ export async function createProgram(input: z.input<typeof programSchema>): Promi
   if (!uid) return fail('common.errors.unauthorized');
   const p = programSchema.safeParse(input);
   if (!p.success) return fail('fitness.errors.name');
+  if (await freeLimitHit(uid, 'programs')) return fail('fitness.errors.freePrograms');
   const order = await nextOrder('program', { userId: uid });
   const program = await db.fitnessProgram.create({
     data: { userId: uid, name: p.data.name, description: p.data.description, kind: (p.data.kind ?? 'STRENGTH') as ProgramKind, order },
@@ -148,6 +149,7 @@ export async function copyTemplate(templateId: string): Promise<FitnessResult<{ 
   const uid = await userId();
   if (!uid) return fail('common.errors.unauthorized');
   if (!z.string().max(40).safeParse(templateId).success) return fail();
+  if (await freeLimitHit(uid, 'programs')) return fail('fitness.errors.freePrograms');
   const created = await copyTemplateFor(uid, templateId, {}, isAdminEmail((await auth())?.user?.email));
   if (!created) return fail();
   refresh();
@@ -165,6 +167,7 @@ export async function createWorkout(programId: string, input: z.input<typeof wor
   if (!id.safeParse(programId).success || !p.success) return fail('fitness.errors.name');
   const program = await editableProgram(uid, programId);
   if (!program) return fail();
+  if (await freeLimitHit(uid, 'workouts', programId)) return fail('fitness.errors.freeWorkouts');
   const order = await nextOrder('workout', { programId });
   // O treino pertence ao dono do programa (o aluno, quando quem edita é o coach).
   const w = await db.fitnessWorkout.create({ data: { programId, userId: program.ownerId, name: p.data.name, notes: p.data.notes, order }, select: { id: true } });
@@ -297,6 +300,7 @@ export async function createCustomExercise(input: z.input<typeof customSchema>):
   if (!uid) return fail('common.errors.unauthorized');
   const p = customSchema.safeParse(input);
   if (!p.success) return fail('fitness.errors.name');
+  if (await freeLimitHit(uid, 'exercises')) return fail('fitness.errors.freeExercises');
   const { name, measure, primaryMuscles, equipment } = p.data;
   const e = await db.exercise.create({
     data: {
@@ -581,6 +585,16 @@ export async function completeTour(): Promise<FitnessResult> {
   if (!uid) return fail('common.errors.unauthorized');
   const now = new Date();
   await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, tourDoneAt: now }, update: { tourDoneAt: now } });
+  return ok();
+}
+
+/** Aviso do plano visto («Entendido»): não volta a aparecer. */
+export async function dismissPlanNotice(): Promise<FitnessResult> {
+  const uid = await userId();
+  if (!uid) return fail('common.errors.unauthorized');
+  const now = new Date();
+  await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, planNoticeAt: now }, update: { planNoticeAt: now } });
+  revalidatePath('/', 'layout');
   return ok();
 }
 

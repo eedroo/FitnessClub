@@ -8,6 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
 import { countCustomExercises, getTrainingProfile, listPrograms } from '@/lib/fitness/queries';
 import { templatesFor } from '@/lib/fitness/templates';
+import { PlanNotice } from '@/components/body/PlanNotice';
 import { isAdminEmail } from '@/lib/admin';
 import { auth } from '@/auth';
 import { BodyHeader } from '@/components/body/BodyHeader';
@@ -72,6 +73,7 @@ export default async function BodyHome() {
       <BodyHeader title={t('title')} />
       <div className="mg-body-shell__main">
         {/* Cabeçalho: nível e barra de XP. Depois: programas, novo programa, os meus exercícios e a retrospectiva. */}
+        <PlanNotice userId={userId} />
         <LevelCard summary={game.summary} href="/achievements" />
         {aiReady && (
           <Link href={`/ai/program/${aiReady.id}`} className="mg-program-form__ai-link">

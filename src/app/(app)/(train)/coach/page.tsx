@@ -11,6 +11,7 @@ import { addDays, formatDayMonth, fromDbDate, toDbDate } from '@/lib/dates';
 import { formatClock } from '@/lib/fitness/session';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { CoachTabs } from '@/components/coach/CoachTabs';
+import { PlanNotice } from '@/components/body/PlanNotice';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { CoachWeeklyCard } from '@/components/coach/CoachWeeklyCard';
@@ -59,6 +60,7 @@ export default async function CoachAreaPage() {
       <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main">
         <CoachTabs active="today" hidden={ctx.coachMode} />
+        <PlanNotice userId={userId} />
         <dl className="mg-coach-counters">
           {counters.map((c) => (
             <div key={c.key} className="mg-coach-counters__item">

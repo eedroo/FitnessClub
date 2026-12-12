@@ -1013,7 +1013,10 @@
       "missing-duration": "Enter the time.",
       "out-of-range": "That value is out of range.",
       "notes": "Notes can be up to 4,000 characters.",
-      "moveMeasure": "You can only move to an exercise measured the same way (weight and reps, reps only, or time)."
+      "moveMeasure": "You can only move to an exercise measured the same way (weight and reps, reps only, or time).",
+      "freePrograms": "On the Free plan you can have up to 2 programs of your own. Archive one or ask for Premium.",
+      "freeWorkouts": "On the Free plan each program has up to 5 workouts.",
+      "freeExercises": "On the Free plan you can have up to 10 custom exercises."
     },
     "day": {
       "title": "Day",
@@ -2418,7 +2421,8 @@
       "newTemplate": "Use template",
       "plannedDays": "Planned days",
       "saveDays": "Save days",
-      "daysSaved": "Days saved"
+      "daysSaved": "Days saved",
+      "backToLibrary": "Programs"
     },
     "students": {
       "trainedToday": "Trained today",
@@ -2690,7 +2694,8 @@
       "recent": "Recently sent",
       "workouts": "{n, plural, one {# workout} other {# workouts}}",
       "draft": "Draft",
-      "sent": "Sent"
+      "sent": "Sent",
+      "library": "Library"
     },
     "inbox": {
       "title": "Messages",
@@ -2796,6 +2801,26 @@
       "errors": {
         "pending": "A draft is already being prepared for this client."
       }
+    },
+    "library": {
+      "hintFree": "Template programs to assign by level. On the free plan: {used} of {max}.",
+      "hintPaid": "Template programs to assign by level.",
+      "empty": "No library programs yet. Create one here or save one you built for a client.",
+      "workouts": "{n, plural, one {# workout} other {# workouts}}",
+      "assignTo": "Assign to",
+      "assign": "Assign",
+      "name": "Program name",
+      "namePlaceholder": "New library program",
+      "level": "Level",
+      "create": "Create",
+      "full": "You've reached the library limit on the free plan.",
+      "programHint": "A program from your library: only you can see it. Assign it to a client from Programs.",
+      "save": "Save to library",
+      "saveButton": "Save a copy",
+      "saved": "Saved to your library.",
+      "errors": {
+        "limit": "You've reached the library limit on the free plan."
+      }
     }
   },
   "requests": {
@@ -2814,6 +2839,23 @@
     "errors": {
       "invalid": "Write at least 10 characters and pick a category.",
       "limit": "You've sent a lot of requests today. Come back tomorrow."
+    }
+  },
+  "plan": {
+    "notice": {
+      "label": "Your plan",
+      "eyebrow": "Your plan",
+      "freeTitle": "You're on the Free plan",
+      "premiumTitle": "You have Premium",
+      "freePrograms": "Up to {n} programs of your own",
+      "freeWorkouts": "Up to {n} workouts per program",
+      "freeExercises": "Up to {n} custom exercises",
+      "freeAi": "AI (generated programs and weekly recaps) is Premium",
+      "premiumText": "Unlimited programs, workouts and exercises, plus AI.",
+      "premiumCoach": "It comes from your coach: while you're connected, everything is unlimited.",
+      "coachFree": "As a coach on the free plan: up to {library} library programs and {ai} AI generations a month.",
+      "coachPaid": "As a coach on the paid plan: unlimited library and up to {ai} AI requests a month.",
+      "ok": "Got it"
     }
   }
 }

@@ -18,6 +18,8 @@ import { MAX_POST_IMAGES, ownBlobUrl } from '@/lib/media/blob';
 import { isAdminEmail } from '@/lib/admin';
 import { requestCoachProgram } from '@/lib/coach/ai';
 import { briefSchema, type Brief } from '@/lib/coach/brief';
+import { LEVELS, copyProgram, libraryCount } from '@/lib/coach/library';
+import { coachLimits } from '@/lib/entitlements/limits';
 import { programGuideSchema, type ProgramGuide } from '@/lib/ai/program';
 import { programAccess } from '@/lib/coach/programs';
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
@@ -258,11 +260,86 @@ export async function saveProgramGuide(programId: string, guide: ProgramGuide): 
   if (!uid) return fail('common.errors.unauthorized');
   const g = programGuideSchema.safeParse(guide);
   if (!g.success || typeof programId !== 'string') return fail();
-  const p = await coachProgram(uid, programId.slice(0, 40));
+  // Programa de um aluno feito por este coach, ou um da sua biblioteca.
+  const p =
+    (await coachProgram(uid, programId.slice(0, 40))) ??
+    (await db.fitnessProgram.findFirst({ where: { id: programId.slice(0, 40), userId: uid, library: true }, select: { id: true } }));
   if (!p) return fail();
   const empty = Object.values(g.data).every((v) => !v);
   await db.fitnessProgram.update({ where: { id: p.id }, data: { guide: empty ? Prisma.DbNull : g.data } });
   revalidatePath(`/programs/${p.id}`);
+  return ok();
+}
+
+// ─── Biblioteca do coach ─────────────────────────────────────────────────────────────────────────
+
+/** Ainda cabe mais um na biblioteca? (coach sem plano pago: limite da config). */
+async function libraryRoom(coachId: string): Promise<boolean> {
+  const [cfg, profile, used] = await Promise.all([getConfig(), db.coachProfile.findUnique({ where: { userId: coachId }, select: { paid: true } }), libraryCount(coachId)]);
+  const { library } = coachLimits(!!profile?.paid, cfg);
+  return library === null || used < library;
+}
+
+async function requireCoach(uid: string) {
+  const ctx = await getCoachContext(uid);
+  return !!ctx.profile && ctx.visible;
+}
+
+/** Novo programa na biblioteca (vazio), para montar e atribuir aos alunos. */
+export async function createLibraryProgram(name: string, level: string): Promise<Result<{ programId: string }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ name: z.string().trim().min(1).max(80), level: z.enum(LEVELS) }).safeParse({ name, level });
+  if (!p.success) return fail('fitness.errors.name');
+  if (!(await requireCoach(uid))) return fail();
+  if (!(await libraryRoom(uid))) return fail('coach.library.errors.limit');
+  const agg = await db.fitnessProgram.aggregate({ where: { userId: uid }, _max: { order: true } });
+  const created = await db.fitnessProgram.create({ data: { userId: uid, name: p.data.name, library: true, level: p.data.level, order: (agg._max.order ?? -1) + 1 }, select: { id: true } });
+  revalidatePath('/coach/programs');
+  return { ok: true, data: { programId: created.id } };
+}
+
+/** Guarda na biblioteca uma cópia de um programa do aluno feito por este coach. */
+export async function saveToLibrary(programId: string, level: string): Promise<Result<{ programId: string }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const lv = z.enum(LEVELS).safeParse(level);
+  if (!lv.success || typeof programId !== 'string') return fail();
+  const p = await coachProgram(uid, programId.slice(0, 40));
+  if (!p) return fail();
+  if (!(await libraryRoom(uid))) return fail('coach.library.errors.limit');
+  const id = await copyProgram(p.id, { userId: uid, authorId: null, ownerCanEdit: true, coachDraft: false, coachLinkId: null, library: true, level: lv.data });
+  if (!id) return fail();
+  revalidatePath('/coach/programs');
+  return { ok: true, data: { programId: id } };
+}
+
+/** Atribui um programa da biblioteca a um aluno: fica como rascunho para rever e enviar. */
+export async function assignLibraryProgram(programId: string, studentId: string): Promise<Result<{ programId: string }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ programId: z.string().min(1).max(40), studentId: z.string().min(1).max(40) }).safeParse({ programId, studentId });
+  if (!p.success) return fail();
+  const src = await db.fitnessProgram.findFirst({ where: { id: p.data.programId, userId: uid, library: true, archivedAt: null }, select: { id: true } });
+  const link = await activeLinkWith(uid, p.data.studentId);
+  if (!src || !link) return fail();
+  const id = await copyProgram(src.id, { userId: p.data.studentId, authorId: uid, ownerCanEdit: false, coachDraft: true, coachLinkId: link.id, library: false, level: null });
+  if (!id) return fail();
+  revalidatePath('/coach/programs');
+  revalidatePath(`/coach/students/${p.data.studentId}`);
+  return { ok: true, data: { programId: id } };
+}
+
+/** Muda o nível de um programa da biblioteca. */
+export async function setLibraryLevel(programId: string, level: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const lv = z.enum(LEVELS).safeParse(level);
+  if (!lv.success || typeof programId !== 'string') return fail();
+  const r = await db.fitnessProgram.updateMany({ where: { id: programId.slice(0, 40), userId: uid, library: true }, data: { level: lv.data } });
+  if (!r.count) return fail();
+  revalidatePath('/coach/programs');
+  revalidatePath(`/programs/${programId}`);
   return ok();
 }
 

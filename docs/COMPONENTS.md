@@ -390,6 +390,9 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **ProgramGuide** — guia do programa em cartões, antes dos treinos. `mg-guide__*`.
 - **ProgramGuideForm** (client) — o coach edita os seis cartões do guia. `mg-guide-form__*`.
 - **MuscleVolume** (client) — mapa muscular e tabela de séries semanais por músculo. `mg-volume__*`.
+- **CoachLibrary** (client) — biblioteca do coach por nível: criar, atribuir a um aluno. `mg-library__*`.
+- **LibraryTools** (client) — `LibraryLevelSelect` (nível do programa da biblioteca) e `SaveToLibrary` (guardar cópia de um programa do aluno).
+- **PlanNotice** + **PlanNoticeDismiss** (client) — aviso do plano grátis/premium e do plano de coach, até «Entendido». `mg-plan-notice__*`.
 - **AutoRefresh** (client) — `router.refresh()` de N em N segundos só com a página visível (sem polling em segundo plano).
 - **CoachStudentList** (server) — linhas de aluno com indicadores, alertas (`mg-coach-alert`), lembrete e terminar ligação. `mg-coach-list__*`. Contadores de Hoje: `mg-coach-counters__*`; ordenar/filtrar: `mg-coach-chips__*`.
 - **RemindButton** (client) — «Lembrar de treinar» com o estado do dia (enviado, já treinou, silenciado).

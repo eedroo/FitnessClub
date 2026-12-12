@@ -24,6 +24,8 @@ export interface AppConfig {
     alertDropPct: number; // queda de frequência (%) face às 4 semanas anteriores
     chatPollSec: number; // atualização do chat só com o ecrã aberto
     panelPollSec: number; // painéis do coach só com o ecrã aberto
+    freeLibraryPrograms: number; // coach sem plano pago: programas na biblioteca
+    freeAiPerMonth: number; // coach sem plano pago: gerações de programa pela IA por mês
     mediaLinkTtlSec: number; // validade dos links privados de fotos, vídeos e documentos
     documentMaxBytes: number;
   };
@@ -34,7 +36,7 @@ export interface AppConfig {
 
 export const DEFAULT_CONFIG: AppConfig = {
   paywall: {
-    enabled: false,
+    enabled: true,
     freePrograms: 2,
     freeWorkoutsPerProgram: 5,
     freeChartMonths: 3,
@@ -56,6 +58,8 @@ export const DEFAULT_CONFIG: AppConfig = {
     panelPollSec: 90,
     mediaLinkTtlSec: 3600,
     documentMaxBytes: 10 * 1024 * 1024,
+    freeLibraryPrograms: 2,
+    freeAiPerMonth: 3,
   },
   ai: {
     coachMonthlyQuota: 120,

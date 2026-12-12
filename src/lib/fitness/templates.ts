@@ -37,11 +37,9 @@ export function findTemplate(id: string): FitnessTemplate | null {
   return FITNESS_TEMPLATES.find((t) => t.id === id) ?? null;
 }
 
-/** Modelos pessoais da dona do projecto (Mobilidade + ginástica): só aparecem e só se copiam por admins. */
-const ADMIN_ONLY = new Set(['mobility']);
-
-export function templateAllowed(id: string, admin: boolean): boolean {
-  return admin || !ADMIN_ONLY.has(id);
+// Os modelos prontos eram para uso da dona do projecto: só o admin os vê (os coaches têm a sua biblioteca).
+export function templateAllowed(_id: string, admin: boolean): boolean {
+  return admin;
 }
 
 export function templatesFor(admin: boolean): FitnessTemplate[] {

@@ -11,6 +11,7 @@ import { callValidated, dispatchAi, usage } from '@/lib/ai/server';
 import { COACH_PROGRAM_RESPONSE_SCHEMA, COACH_PROGRAM_SYSTEM, aiProgramSchema, checkAiProgram, fakeCoachProgram, pickCandidates, programPrompt, type AiProgram, type CandidateExercise } from '@/lib/ai/program';
 import { briefPromptLines, briefSchema, profileWithBrief, type Brief } from './brief';
 import { canCoachRead } from './permissions';
+import { coachLimits } from '@/lib/entitlements/limits';
 import { displayName, notifyCoach } from './notify';
 
 /**
@@ -24,8 +25,13 @@ export async function coachAiQuota(coachId: string, now = new Date()): Promise<{
   const cfg = await getConfig();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   // As retrospetivas por aluno vêm da mesma chamada do resumo semanal: não contam à parte.
-  const used = await db.aiRequest.count({ where: { coachId, createdAt: { gte: start }, status: { not: 'FAILED' }, kind: { not: 'COACH_RETRO' } } });
-  return { used, limit: cfg.ai.coachMonthlyQuota, allowed: used < cfg.ai.coachMonthlyQuota };
+  const [used, profile] = await Promise.all([
+    db.aiRequest.count({ where: { coachId, createdAt: { gte: start }, status: { not: 'FAILED' }, kind: { not: 'COACH_RETRO' } } }),
+    db.coachProfile.findUnique({ where: { userId: coachId }, select: { paid: true } }),
+  ]);
+  // Coach sem plano pago: poucas gerações por mês (config); com plano pago, a quota geral.
+  const limit = coachLimits(!!profile?.paid, cfg).aiPerMonth;
+  return { used, limit, allowed: used < limit };
 }
 
 export function coachAiAvailable(): boolean {

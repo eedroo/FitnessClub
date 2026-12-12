@@ -5,13 +5,13 @@ describe('mergeConfig', () => {
   it('sem nada guardado devolve os valores por omissão', () => {
     expect(mergeConfig(null)).toEqual(DEFAULT_CONFIG);
     expect(mergeConfig(null).coach.defaultSeats).toBe(3);
-    expect(mergeConfig(null).paywall.enabled).toBe(false);
+    expect(mergeConfig(null).paywall.enabled).toBe(true);
   });
   it('aplica só chaves conhecidas e do tipo certo', () => {
-    const c = mergeConfig({ coach: { defaultSeats: 5, chatPerDay: 'x', extra: 1 }, paywall: { enabled: true }, junk: {} });
+    const c = mergeConfig({ coach: { defaultSeats: 5, chatPerDay: 'x', extra: 1 }, paywall: { enabled: false }, junk: {} });
     expect(c.coach.defaultSeats).toBe(5);
     expect(c.coach.chatPerDay).toBe(DEFAULT_CONFIG.coach.chatPerDay);
-    expect(c.paywall.enabled).toBe(true);
+    expect(c.paywall.enabled).toBe(false);
     expect((c as unknown as Record<string, unknown>).junk).toBeUndefined();
     expect((c.coach as unknown as Record<string, unknown>).extra).toBeUndefined();
   });

@@ -67,7 +67,7 @@ type Workout = { id: string; name: string; items: Item[] };
 
 async function botWorkouts(userId: string): Promise<Workout[]> {
   const program = await db.fitnessProgram.findFirst({
-    where: { userId },
+    where: { userId, library: false },
     include: { workouts: { orderBy: { order: 'asc' }, include: { items: { orderBy: { order: 'asc' }, include: { exercise: { select: { measure: true } } } } } } },
   });
   return (program?.workouts ?? []).map((w) => ({
