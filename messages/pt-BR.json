@@ -277,6 +277,10 @@
           "title": "Anamnese respondida",
           "body": "{name} respondeu à anamnese e quer que você acompanhe os treinos que já faz."
         }
+      },
+      "appBack": {
+        "title": "Voltamos 💪",
+        "body": "O FitnessClub ficou fora do ar por um tempo, mas já está tudo funcionando. Valeu pela paciência — bora treinar?"
       }
     },
     "prompt": {

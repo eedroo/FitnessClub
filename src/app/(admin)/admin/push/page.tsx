@@ -3,6 +3,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { VapidGenerator } from '@/components/admin/VapidGenerator';
 import { PushTestButton } from '@/components/admin/PushTestButton';
 import { RankingAnnounceButton, RankingCatchUpButton } from '@/components/admin/RankingAnnounceButton';
+import { AppBackButton } from '@/components/admin/AppBackButton';
 
 /** Notificações push: estado, gerar as chaves VAPID neste dispositivo e enviar um teste. */
 export default function AdminPushPage() {
@@ -36,6 +37,15 @@ export default function AdminPushPage() {
       <GlassCard title={configured ? 'Testar' : '2. Testar (depois do Redeploy)'}>
         <PushTestButton />
       </GlassCard>
+      {configured && (
+        <GlassCard title="Aviso geral">
+          <p className="mg-admin__note">
+            «Voltámos»: push a todas as pessoas com notificações ligadas, na língua de cada uma, a dizer que o app voltou a funcionar. Abre o
+            app ao tocar.
+          </p>
+          <AppBackButton />
+        </GlassCard>
+      )}
       {configured && (
         <GlassCard title="Anúncios">
           <p className="mg-admin__note">

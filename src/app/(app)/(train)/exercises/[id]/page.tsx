@@ -24,7 +24,7 @@ import { ExerciseStrength } from '@/components/gamification/ExerciseStrength';
 import { MoveHistory } from '@/components/body/MoveHistory';
 import { listExercises } from '@/lib/fitness/queries';
 import { getCoachContext } from '@/lib/coach/server';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.exercises');

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import { prefillSet } from '@/lib/fitness/session';
 import { suggestProgression } from '@/lib/fitness/progression';

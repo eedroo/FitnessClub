@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import type { XpSummary } from '@/lib/gamification/xp';

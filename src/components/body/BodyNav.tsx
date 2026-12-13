@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { usePathname } from 'next/navigation';
 import { CalendarDays, CircleUserRound, ClipboardList, History, LayoutDashboard, ListChecks, MessageCircle, Users } from 'lucide-react';
 

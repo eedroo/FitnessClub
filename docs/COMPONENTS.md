@@ -172,6 +172,8 @@ Só para os emails em `ADMIN_EMAILS` (`requireAdmin()` em `lib/admin.ts`; os out
 | `UserPlanForm` | client | `admin.css` | `mg-admin-form` | plano FREE/PREMIUM, origem MANUAL/GIFT, data de fim opcional → `setUserPlan` |
 | `FeatureOverrideRow` | client | `admin.css` | `mg-admin-row` | por funcionalidade: seguir regra · forçar ligado · forçar desligado → `setFeatureOverride` |
 | `FeatureRolloutRow` | client | `admin.css` | `mg-admin-row` | interruptor de uma funcionalidade: HIDDEN · PREMIUM · ALL, nº de excepções → `setFeatureRollout`; `premiumLabel="Beta"` no módulo coach |
+| `Link` (`ui/Link.tsx`) | servidor/cliente | — | — | `next/link` com `prefetch` desligado por omissão; é o único sítio que importa `next/link` (regra do ESLint) |
+| `AppBackButton` | client | `admin.css` | `mg-admin-form` | Admin › Notificações: aviso geral «o app voltou» por push a todos com notificações (confirma antes; não repete dentro de 12 h) → `sendAppBackAnnouncement` |
 | `AdminConfigForm` | client | `admin.css` | `mg-admin-config__group`, `__title`, `__row`, `__label`, `__hint`, `__value`, `__input`, `__unit`, `__check` | configuração do app em formulário por grupos (números com unidade e interruptores, com o valor por omissão ao lado; campos em `lib/config/fields.ts`) → `saveAppConfig` (guarda só o que muda) |
 
 ### Premium — F12 (`src/components/premium/`)

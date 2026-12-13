@@ -74,6 +74,12 @@ export function rankingLaunchNotification(locale: Locale): NotificationContent {
   return { title: t('notifications.push.rankingLaunch.title'), body: t('notifications.push.rankingLaunch.body'), url: '/ranking' };
 }
 
+/** Aviso geral (enviado pelo admin): o app voltou a funcionar depois de uma paragem. */
+export function appBackNotification(locale: Locale): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t('notifications.push.appBack.title'), body: t('notifications.push.appBack.body'), url: '/' };
+}
+
 /** Um amigo terminou um treino. */
 export function friendWorkoutNotification(
   locale: Locale,

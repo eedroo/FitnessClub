@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useFormState, useFormStatus } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { register, type AuthFormState } from '@/actions/auth';

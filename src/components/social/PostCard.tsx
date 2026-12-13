@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import { Globe2, MessageCircle, Users } from 'lucide-react';
 import type { PostView } from '@/lib/social/server';

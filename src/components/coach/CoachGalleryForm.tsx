@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import { saveCoachGallery } from '@/actions/coach';
 import { PhotoPicker } from '@/components/social/PhotoPicker';

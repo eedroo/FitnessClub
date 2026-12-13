@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
 import { ChevronRight, ClipboardList, TriangleAlert } from 'lucide-react';
 import { db } from '@/lib/db';

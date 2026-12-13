@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
 import { AmbientBackground } from '@/components/shell/AmbientBackground';
 import { MagicIcon } from '@/components/ui/MagicIcon';

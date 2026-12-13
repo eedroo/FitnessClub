@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
 import { listSessions } from '@/lib/fitness/queries';
 import { listActivities } from '@/lib/activities/queries';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { SessionList } from '@/components/body/SessionSummary';
 

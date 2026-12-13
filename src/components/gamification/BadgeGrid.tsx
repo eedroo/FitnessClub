@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import type { BadgeState } from '@/lib/gamification/badges';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { Share2 } from 'lucide-react';
 import { badgeArt } from '@/lib/gamification/art';
 

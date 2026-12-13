@@ -16,6 +16,7 @@ import { premiumActiveNotification } from '@/lib/notifications/content';
 import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
 import { createBots, deleteBots, runBotsDay, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
+import { announceAppBack } from '@/lib/notifications/broadcast';
 
 export type AdminResult = { ok: true } | { ok: false; error: string };
 
@@ -178,6 +179,12 @@ export async function sendRankingAnnouncement(): Promise<{ ok: true; people: num
   await requireAdmin();
   const r = await announceRanking();
   return { ok: true, ...r };
+}
+
+/** Aviso geral «voltámos» por push a todas as pessoas com notificações (não repete dentro de 12 h). */
+export async function sendAppBackAnnouncement(): Promise<{ ok: true; people: number; sent: number } | { ok: false; error: string }> {
+  await requireAdmin();
+  return announceAppBack();
 }
 
 /** Fecha as últimas 4 semanas do ranking que ficaram por fechar (idempotente) e avisa os vencedores da mais recente. */

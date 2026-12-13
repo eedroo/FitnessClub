@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
 import type { ActivityListItem } from '@/lib/activities/queries';
 import { effortBand } from '@/lib/activities/types';

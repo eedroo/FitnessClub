@@ -399,3 +399,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Cada escrita que muda o XP chama `markGameDirty`: treino terminado (à mão ou fechado sozinho), série editada ou apagada, recordes recalculados, atividade criada/editada/apagada, parabéns recebido, dias planeados alterados e bots. Na leitura seguinte, essa pessoa é recalculada e guardada.
 - Também se recalcula quando a semana vira (a meta semanal e as sequências dependem dela) e ao fim de 24 h, como rede de segurança (`gameFresh`, testada). Quem ainda não tem linha é calculado na primeira leitura, 4 pessoas de cada vez.
 - `sessionRewards` (o XP ganho mostrado no resumo do treino) continua a calcular na hora: é uma vez por treino.
+
+### R10 — consumo e aviso «voltámos»
+- **Sem pré-carregamento automático de links.** Medido: abrir o início fazia 11 pedidos ao servidor e o feed 16, um por link visível. Cada pedido corria a sessão, os direitos e consultas à base. Agora todos os links usam `@/components/ui/Link` (prefetch desligado; o ESLint proíbe importar `next/link` diretamente) e só o link tocado vai ao servidor.
+- A retrospectiva automática de IA não percorre ninguém enquanto `ai.usersEnabled` estiver desligado (o cron de fim de semana deixa de acordar a base à toa).
+- **Aviso geral «voltámos»** (Admin › Notificações): push a todos com notificações ligadas, sem bots, na língua de cada um. Não repete dentro de 12 h (hora guardada em `AppSetting` `broadcast:app-back`).

@@ -277,6 +277,10 @@
           "title": "Intake form completed",
           "body": "{name} completed the intake form and wants you to follow the training they already do."
         }
+      },
+      "appBack": {
+        "title": "We're back 💪",
+        "body": "FitnessClub was down for a while, but everything's working again. Thanks for your patience — ready to train?"
       }
     },
     "prompt": {

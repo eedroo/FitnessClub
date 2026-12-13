@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { db } from '@/lib/db';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { UserTable } from '@/components/admin/UserTable';

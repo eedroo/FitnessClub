@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
 import { Avatar } from '@/components/social/Avatar';
 import type { StudentRow } from '@/lib/coach/area';

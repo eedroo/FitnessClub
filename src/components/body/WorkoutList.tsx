@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import { reorderWorkouts } from '@/actions/fitness';
 import { ReorderButtons } from './ReorderButtons';

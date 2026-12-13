@@ -1,3 +1,10 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      { "paths": [{ "name": "next/link", "message": "Usa '@/components/ui/Link' (sem pré-carregamento automático, que gastava CPU e invocações)." }] }
+    ]
+  },
+  "overrides": [{ "files": ["src/components/ui/Link.tsx"], "rules": { "no-restricted-imports": "off" } }]
 }

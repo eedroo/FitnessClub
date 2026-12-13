@@ -17,6 +17,7 @@ import { sendWithReason, type AppEvent } from '@/inngest/client';
 import { AiError, costMicroUsd, generateJson, hasAi, type AiCall } from './gemini';
 import { AI_PROGRAM_RESPONSE_SCHEMA, PROGRAM_SYSTEM, checkAiProgram, fakeProgram, pickCandidates, programPrompt, type CandidateExercise } from './program';
 import { INSIGHT_RESPONSE_SCHEMA, INSIGHT_SYSTEM, checkInsight, fakeInsight, insightPrompt, weekFacts, type FactSession, type WeekFacts } from './insights';
+import { getConfig } from '@/lib/config/server';
 
 /**
  * Um programa completo leva normalmente 20–60 s. Sem resposta ao fim deste tempo (o Inngest não chegou à app, por
@@ -271,6 +272,8 @@ export const INSIGHT_LOCAL_HOUR = 9;
 
 /** Pessoas a quem cabe a retrospectiva agora (domingo, 9h no fuso delas), com sessões na semana que acabou. */
 export async function dueInsights(now: Date = new Date()): Promise<{ userId: string; weekStart: DateISO }[]> {
+  // IA dos utilizadores desligada (só o coach usa IA): nada a pedir, sem percorrer toda a gente.
+  if (!(await getConfig()).ai.usersEnabled) return [];
   const users = await db.user.findMany({
     where: { aiConsentAt: { not: null }, OR: [{ fitnessPrefs: null }, { fitnessPrefs: { aiWeeklyInsights: true } }] },
     select: { id: true, timezone: true },

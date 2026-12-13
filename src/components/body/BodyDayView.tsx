@@ -11,7 +11,7 @@ import { SetDetails } from './SetDetails';
 import { SessionRow } from './SessionSummary';
 import { StartSessionButton } from './StartSessionButton';
 import { compareTotals } from '@/lib/fitness/progress';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { ActivityRow } from '@/components/activities/ActivityRow';
 
 /** Tab Dia: faixa da semana, métricas, detalhe das séries e sessões; sem treino, "Dia de descanso". */

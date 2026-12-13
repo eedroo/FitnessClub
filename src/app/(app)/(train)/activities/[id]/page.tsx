@@ -7,7 +7,7 @@ import { todayInTz } from '@/lib/dates';
 import { getActivityForm } from '@/lib/activities/queries';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { ActivityForm } from '@/components/activities/ActivityForm';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('activities');

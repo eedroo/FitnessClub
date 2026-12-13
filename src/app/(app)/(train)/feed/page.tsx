@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import { Bell, ChevronRight, Flag, MapPin, Plus, Users } from 'lucide-react';

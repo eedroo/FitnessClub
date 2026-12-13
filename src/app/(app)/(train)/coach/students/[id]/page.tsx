@@ -5,7 +5,7 @@ import { bodyPage } from '@/lib/fitness/page';
 import { requireStudentAccess } from '@/lib/coach/server';
 import { displayName } from '@/lib/coach/notify';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { ChevronRight, ClipboardList } from 'lucide-react';
 import { anamnesisState, healthFlags } from '@/lib/coach/anamnesis';
 import { CoachPrograms } from '@/components/coach/CoachPrograms';

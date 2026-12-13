@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
 import { fromDbDate, addDays, formatDateRange, todayInTz, toDbDate } from '@/lib/dates';
