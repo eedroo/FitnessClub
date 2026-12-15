@@ -57,6 +57,8 @@ export function WorkoutItemRow({
   ids,
   index,
   onReplace,
+  onRequestSwap,
+  pendingSwap = null,
   readOnly = false,
   coachNote = false,
 }: {
@@ -66,12 +68,17 @@ export function WorkoutItemRow({
   index: number;
   /** Abre a lista para trocar este exercício por outro (mantém o alvo). */
   onReplace?: () => void;
+  /** Aluno num programa do coach: abre a lista para pedir a troca ao coach. */
+  onRequestSwap?: () => void;
+  /** Exercício já pedido para este item (à espera do coach). */
+  pendingSwap?: string | null;
   /** Programa prescrito pelo coach: o aluno vê o alvo e a dica, sem editar. */
   readOnly?: boolean;
   /** O coach a editar: mostra o campo da dica para o aluno. */
   coachNote?: boolean;
 }) {
   const t = useTranslations('fitness.workouts');
+  const ts = useTranslations('coach.swap');
   const target = useTargetText();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -131,7 +138,14 @@ export function WorkoutItemRow({
         </span>
         {!readOnly && <ReorderButtons ids={ids} index={index} onReorder={(order) => reorderWorkoutItems(workoutId, order)} />}
       </div>
-      {readOnly ? null : editing ? (
+      {readOnly && onRequestSwap ? (
+        <div className="mg-workout-item__swap">
+          {pendingSwap && <span className="mg-workout-item__swap-pending">{ts('pending', { name: pendingSwap })}</span>}
+          <Button variant="ghost" onClick={onRequestSwap}>
+            {pendingSwap ? ts('change') : ts('request')}
+          </Button>
+        </div>
+      ) : readOnly ? null : editing ? (
         <div className="mg-workout-item-form">
           {field('sets', t('targetSets'))}
           {isTime ? field('sec', t('targetSec')) : (

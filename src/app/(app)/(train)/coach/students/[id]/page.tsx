@@ -24,6 +24,8 @@ import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { CoachNotesForm } from '@/components/coach/CoachNotesForm';
 import { CoachAiButton } from '@/components/coach/CoachAiButton';
 import { generateMonthlyReport } from '@/actions/coach-ai';
+import { pendingSwapsForLink } from '@/lib/coach/swaps';
+import { CoachSwapRequests } from '@/components/coach/CoachSwapRequests';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.student');
@@ -56,10 +58,12 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
   const row = rows.find((r) => r.studentId === studentId);
   const flagged = healthFlags(health);
   const anamnesisKey = `anamnesisState.${anamnesisState(health)}`;
-  const [ta, monthly, me] = await Promise.all([
+  const [ta, monthly, me, swaps, tsw] = await Promise.all([
     getTranslations('coach.ai'),
     db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
+    pendingSwapsForLink(link.id, userId),
+    getTranslations('coach.swap'),
   ]);
   const report = monthly?.status === 'DONE' ? (monthly.result as { report: string; focus: string[] }) : null;
   // Um relatório por aluno e por mês: o botão some quando o do mês anterior já está feito (ou a ser feito).
@@ -87,6 +91,12 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
           {flagged && <span className="mg-coach-status mg-coach-status--rejected">{t('anamnesisFlag')}</span>}
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
+        {swaps.length > 0 && (
+          <>
+            <h2 className="mg-body-section-title">{tsw('title', { n: swaps.length })}</h2>
+            <CoachSwapRequests rows={swaps} />
+          </>
+        )}
         <h2 className="mg-body-section-title">{t('programs')}</h2>
         <CoachPrograms
           studentId={studentId}

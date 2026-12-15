@@ -26,6 +26,7 @@ import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { translatorFor } from '@/i18n/translator';
 import { reminderBlock } from '@/lib/coach/reminder';
 import { toDbDate, todayInTz } from '@/lib/dates';
+import { decideSwap, requestSwap } from '@/lib/coach/swaps';
 
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
 const fail = (error = 'common.errors.generic') => ({ ok: false as const, error });
@@ -467,5 +468,37 @@ export async function saveCoachAlerts(alertDays: number, alertDropPct: number): 
   const n = await db.coachProfile.updateMany({ where: { userId: uid }, data: p.data });
   if (!n.count) return fail();
   revalidatePath('/coach');
+  return ok();
+}
+
+// ─── Pedidos de troca de exercício ────────────────────────────────────────────────────────────────
+
+const swapSchema = z.object({
+  itemId: z.string().min(1).max(40),
+  exerciseId: z.string().min(1).max(191),
+  reason: z.string().trim().max(200).optional().transform((v) => v || null),
+});
+
+/** Aluno: pedir ao coach para trocar um exercício do programa dele (o coach aprova ou recusa). */
+export async function requestExerciseSwap(itemId: string, exerciseId: string, reason?: string): Promise<Result<{ status: 'sent' | 'updated' }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = swapSchema.safeParse({ itemId, exerciseId, reason });
+  if (!p.success) return fail();
+  const r = await requestSwap(uid, p.data.itemId, p.data.exerciseId, p.data.reason);
+  if (r === 'same') return fail('coach.swap.errors.same');
+  if (r === 'not_allowed') return fail('coach.swap.errors.notAllowed');
+  revalidatePath('/workouts/[id]', 'page');
+  return { ok: true, data: { status: r } };
+}
+
+/** Coach: aprovar (a troca é feita) ou recusar um pedido de troca. */
+export async function decideExerciseSwap(requestId: string, approve: boolean): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ id: z.string().min(1).max(40), approve: z.boolean() }).safeParse({ id: requestId, approve });
+  if (!p.success) return fail();
+  if (!(await decideSwap(uid, p.data.id, p.data.approve))) return fail('coach.swap.errors.gone');
+  revalidatePath('/coach/students/[id]', 'page');
   return ok();
 }

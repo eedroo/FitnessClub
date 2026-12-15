@@ -4,21 +4,32 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { MAP_MUSCLES, type MapMuscle, type Recovery } from '@/lib/body/muscles';
 import { ANTERIOR_SHAPES, POSTERIOR_SHAPES } from '@/lib/body/mapShapes';
-import { volumeBand, type VolumeBand } from '@/lib/fitness/volume';
+import { GROUP_MAP, VOLUME_GROUPS, volumeBand, type VolumeBand, type VolumeGroup, type WeeklyVolume } from '@/lib/fitness/volume';
 import { BodyView } from './MuscleMap';
 
 const MAP_STATE: Record<VolumeBand, Recovery> = { none: 'rested', low: 'recovering', good: 'just-trained', high: 'just-trained' };
+const GROUP_OF_PART = Object.fromEntries(VOLUME_GROUPS.flatMap((g) => GROUP_MAP[g].map((m) => [m, g]))) as Partial<Record<MapMuscle, VolumeGroup>>;
 
-/** Mapa muscular e tabela de séries semanais por músculo de um programa (calculadas a partir dos treinos). */
-export function MuscleVolume({ volume }: { volume: Record<MapMuscle, number> }) {
+/** Mapa muscular e tabela de séries semanais por grupo muscular de um programa (calculadas a partir dos treinos). Só o coach vê. */
+export function MuscleVolume({ volume: weekly }: { volume: WeeklyVolume }) {
   const t = useTranslations('fitness.volume');
   const tm = useTranslations('body.map');
   const locale = useLocale();
-  const [selected, setSelected] = useState<MapMuscle | null>(null);
-  const rows = MAP_MUSCLES.filter((m) => volume[m] > 0).sort((a, b) => volume[b] - volume[a]);
-  const max = Math.max(1, ...rows.map((m) => volume[m]));
+  const volume = weekly.sets;
+  const [selected, setSelected] = useState<VolumeGroup | null>(null);
+  const rows = VOLUME_GROUPS.filter((g) => volume[g] > 0).sort((a, b) => volume[b] - volume[a]);
+  const max = Math.max(1, ...rows.map((g) => volume[g]));
   const fmt = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
-  const recovery = Object.fromEntries(MAP_MUSCLES.map((m) => [m, MAP_STATE[volumeBand(volume[m])]])) as Record<MapMuscle, Recovery>;
+  const label = (g: VolumeGroup) => (g === 'shoulders' ? t('shoulders') : tm(`muscles.${g}`));
+  const partValue = (m: MapMuscle) => {
+    const g = GROUP_OF_PART[m];
+    return g ? volume[g] : 0;
+  };
+  const recovery = Object.fromEntries(MAP_MUSCLES.map((m) => [m, MAP_STATE[volumeBand(partValue(m))]])) as Record<MapMuscle, Recovery>;
+  const pick = (m: MapMuscle) => {
+    const g = GROUP_OF_PART[m] ?? null;
+    setSelected((s) => (s === g ? null : g));
+  };
   if (!rows.length) return <p className="mg-coach-hint">{t('empty')}</p>;
   return (
     <div className="mg-volume">
@@ -32,9 +43,9 @@ export function MuscleVolume({ volume }: { volume: Record<MapMuscle, number> }) 
             shapes={v.shapes}
             label={v.label}
             recovery={recovery}
-            selected={selected}
-            onPick={(m) => setSelected((s) => (s === m ? null : m))}
-            describe={(m) => `${tm(`muscles.${m}`)}: ${t('sets', { n: fmt(volume[m]) })}`}
+            selected={selected ? GROUP_MAP[selected][0]! : null}
+            onPick={pick}
+            describe={(m) => `${tm(`muscles.${m}`)}: ${t('sets', { n: fmt(partValue(m)) })}`}
           />
         ))}
       </div>
@@ -51,16 +62,16 @@ export function MuscleVolume({ volume }: { volume: Record<MapMuscle, number> }) 
           </tr>
         </thead>
         <tbody>
-          {rows.map((m) => {
-            const band = volumeBand(volume[m]);
+          {rows.map((g) => {
+            const band = volumeBand(volume[g]);
             return (
-              <tr key={m} className={selected === m ? 'mg-volume__row mg-volume__row--selected' : 'mg-volume__row'} onClick={() => setSelected((s) => (s === m ? null : m))}>
-                <th scope="row">{tm(`muscles.${m}`)}</th>
+              <tr key={g} className={selected === g ? 'mg-volume__row mg-volume__row--selected' : 'mg-volume__row'} onClick={() => setSelected((s) => (s === g ? null : g))}>
+                <th scope="row">{label(g)}</th>
                 <td>
                   <span className="mg-volume__bar">
-                    <span className={`mg-volume__fill mg-volume__fill--${band}`} style={{ width: `${(volume[m] / max) * 100}%` }} />
+                    <span className={`mg-volume__fill mg-volume__fill--${band}`} style={{ width: `${(volume[g] / max) * 100}%` }} />
                   </span>
-                  <span className="mg-volume__value">{fmt(volume[m])}</span>
+                  <span className="mg-volume__value">{fmt(volume[g])}</span>
                 </td>
               </tr>
             );
@@ -68,6 +79,7 @@ export function MuscleVolume({ volume }: { volume: Record<MapMuscle, number> }) 
         </tbody>
       </table>
       <p className="mg-volume__note">{t('note')}</p>
+      {weekly.factor < 1 && weekly.daysPerWeek && <p className="mg-volume__note">{t('scaled', { workouts: weekly.workouts, days: weekly.daysPerWeek })}</p>}
     </div>
   );
 }

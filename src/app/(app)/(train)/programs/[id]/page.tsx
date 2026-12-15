@@ -17,6 +17,7 @@ import { LibraryLevelSelect, SaveToLibrary } from '@/components/coach/LibraryToo
 import { db } from '@/lib/db';
 import { programGuideSchema } from '@/lib/ai/program';
 import { weeklySetsByMuscle } from '@/lib/fitness/volume';
+import { weeklyFrequency } from '@/lib/fitness/profile';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -41,15 +42,24 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
   const readOnly = !access.canEdit;
   const guide = program.guide ? programGuideSchema.safeParse(program.guide) : null;
   const guideData = guide?.success ? guide.data : null;
-  // Séries semanais por músculo: no guia (aluno e coach) e sempre para o coach, que está a planear.
+  // Séries semanais por músculo: só para o coach (a planear o do aluno ou na biblioteca), não para o aluno.
   const library = program.library;
-  const items = guideData || coachView || library
-    ? await db.workoutItem.findMany({
-        where: { workout: { programId: program.id, archivedAt: null } },
-        select: { targetSets: true, exercise: { select: { primaryMuscles: true, secondaryMuscles: true } } },
-      })
-    : [];
-  const volume = items.length ? weeklySetsByMuscle(items.map((i) => ({ sets: i.targetSets, primary: i.exercise.primaryMuscles, secondary: i.exercise.secondaryMuscles }))) : null;
+  const [items, ownerProfile] = coachView || library
+    ? await Promise.all([
+        db.workoutItem.findMany({
+          where: { workout: { programId: program.id, archivedAt: null } },
+          select: { targetSets: true, workoutId: true, exercise: { select: { primaryMuscles: true, secondaryMuscles: true } } },
+        }),
+        coachView ? db.trainingProfile.findUnique({ where: { userId: access.ownerId }, select: { trainingDays: true, daysPerWeek: true } }) : null,
+      ])
+    : [[], null];
+  const days = (ownerProfile && weeklyFrequency(ownerProfile)) || null;
+  const volume = items.length
+    ? weeklySetsByMuscle(
+        items.map((i) => ({ sets: i.targetSets, primary: i.exercise.primaryMuscles, secondary: i.exercise.secondaryMuscles, workoutId: i.workoutId })),
+        days,
+      )
+    : null;
   const author = access.prescribed && !coachView && program.authorId ? await displayName(program.authorId) : null;
   return (
     <>
@@ -63,7 +73,7 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
         {library && <LibraryLevelSelect programId={program.id} level={program.level} />}
-        <ProgramGuide guide={guideData} volume={volume} byAi={coachView && !!guideData} />
+        <ProgramGuide guide={guideData} volume={volume} byAi={coachView && !!guideData} collapsible={!coachView && !library} />
         {(coachView || library) && !readOnly && <ProgramGuideForm programId={program.id} initial={guideData} />}
         <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
         <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />

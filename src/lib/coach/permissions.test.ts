@@ -9,6 +9,7 @@ import {
   canCoachSeeWeight,
   canEditProgram,
   canReadChatArchive,
+  canRequestSwap,
   canViewProgram,
   coachModuleVisible,
   inviteBlock,
@@ -65,6 +66,14 @@ describe('programas', () => {
     expect(canEditProgram('ana', own, null)).toBe(true);
     expect(canEditProgram('ana', prescribed, active)).toBe(false);
     expect(canViewProgram('ana', prescribed, active)).toBe(true);
+  });
+  it('pedir troca: só o aluno, num programa do coach, com o vínculo ativo', () => {
+    expect(canRequestSwap('ana', prescribed, active)).toBe(true);
+    expect(canRequestSwap('ana', own, null)).toBe(false);
+    expect(canRequestSwap('coach', prescribed, active)).toBe(false);
+    expect(canRequestSwap('ana', { ...prescribed, coachDraft: true }, active)).toBe(false);
+    expect(canRequestSwap('ana', prescribed, { ...active, status: 'ENDED' })).toBe(false);
+    expect(canRequestSwap('ana', prescribed, { ...active, id: 'outro' })).toBe(false);
   });
   it('rascunho do coach fica invisível ao aluno', () => {
     expect(canViewProgram('ana', { ...prescribed, coachDraft: true }, active)).toBe(false);

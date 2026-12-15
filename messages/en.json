@@ -276,6 +276,18 @@
         "anamnesisDoneFollow": {
           "title": "Intake form completed",
           "body": "{name} completed the intake form and wants you to follow the training they already do."
+        },
+        "swapRequested": {
+          "title": "{name} requested a swap",
+          "body": "{from} → {to}. Tap to approve or decline."
+        },
+        "swapApproved": {
+          "title": "Swap approved",
+          "body": "{name} approved: {from} → {to}."
+        },
+        "swapRejected": {
+          "title": "Swap not approved",
+          "body": "{name} kept {from} in your workout."
         }
       },
       "appBack": {
@@ -1265,17 +1277,20 @@
       "add": "Write a guide",
       "formHint": "Your client reads these cards before the workouts. Empty ones are hidden.",
       "save": "Save guide",
-      "saved": "Guide saved."
+      "saved": "Guide saved.",
+      "sectionsCount": "{n, plural, one {# section} other {# sections}}"
     },
     "volume": {
-      "caption": "Sets per week, counting each workout once",
+      "caption": "Sets per week",
       "muscle": "Muscle",
       "perWeek": "Sets/week",
       "sets": "{n} sets per week",
       "legendGood": "10 or more",
       "legendLow": "under 10",
-      "note": "The main muscle counts the full set; a secondary muscle counts half.",
-      "empty": "No exercises with sets yet."
+      "note": "The main muscle counts the full set; a secondary one counts half. Shoulders and abs count as a single group (exercises don't separate front and rear delts).",
+      "empty": "No exercises with sets yet.",
+      "shoulders": "Shoulders",
+      "scaled": "{workouts} workouts for {days} days a week: each workout counts only the share that fits in a week."
     },
     "charts": {
       "freeLimit": "On the free plan you see the last {n} months."
@@ -2829,6 +2844,26 @@
       "saved": "Saved to your library.",
       "errors": {
         "limit": "You've reached the library limit on the free plan."
+      }
+    },
+    "swap": {
+      "request": "Request swap",
+      "change": "Change request",
+      "confirm": "Request this swap",
+      "pending": "Swap requested: {name} · waiting for your coach",
+      "sent": "Request sent to your coach.",
+      "updated": "Request updated.",
+      "title": "{n, plural, one {Swap request} other {Swap requests}}",
+      "item": "{from} → {to}",
+      "inWorkout": "In {name}",
+      "approve": "Approve",
+      "reject": "Decline",
+      "approved": "Swap made in the client's program.",
+      "rejected": "Request declined.",
+      "errors": {
+        "same": "That's already the exercise in this workout.",
+        "notAllowed": "You can't request swaps in this workout.",
+        "gone": "This request is no longer pending."
       }
     }
   },

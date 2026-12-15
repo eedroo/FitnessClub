@@ -186,6 +186,42 @@
   gap: var(--space-3);
 }
 
+/* Aluno: guia fechado por omissão (um toque abre), para chegar logo aos treinos */
+.mg-guide__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mg-guide__summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-guide__summary-meta {
+  margin-left: auto;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.mg-guide__chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast) ease;
+}
+
+.mg-guide--collapsible[open] .mg-guide__chevron {
+  transform: rotate(180deg);
+}
+
 .mg-guide__card {
   padding: var(--space-4);
   border: 1px solid var(--glass-border);
@@ -393,6 +429,54 @@
 .mg-workout-item__why strong {
   color: var(--body-accent);
   font-weight: var(--weight-semibold);
+}
+
+/* Pedido de troca de exercício: no treino do aluno (WorkoutItemRow) e na ficha do coach (CoachSwapRequests) */
+.mg-workout-item__swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-workout-item__swap-pending {
+  font-size: var(--text-sm);
+  color: var(--body-accent);
+}
+
+.mg-swaps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-swaps__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-swaps__change {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-swaps__meta {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-swaps__actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
 /* Biblioteca do coach (CoachLibrary, LibraryTools) */

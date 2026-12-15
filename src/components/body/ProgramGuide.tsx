@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Compass, Layers, Repeat, Timer, TrendingUp, BarChart3, type LucideIcon } from 'lucide-react';
-import type { MapMuscle } from '@/lib/body/muscles';
+import { ChevronDown } from 'lucide-react';
+import type { WeeklyVolume } from '@/lib/fitness/volume';
 import { GUIDE_SECTIONS, type GuideSection, type ProgramGuide as Guide } from '@/lib/ai/program';
 import { MuscleVolume } from './MuscleVolume';
 
@@ -41,15 +42,22 @@ function GuideText({ text }: { text: string }) {
  * Guia do programa em cartões, antes dos treinos: visão geral, estrutura e lógica, sobrecarga progressiva, séries por
  * músculo (com o mapa e a tabela calculados a partir dos treinos), descanso e aquecimento, substituições.
  */
-export async function ProgramGuide({ guide, volume, byAi }: { guide: Guide | null; volume: Record<MapMuscle, number> | null; byAi: boolean }) {
+export async function ProgramGuide({
+  guide,
+  volume,
+  byAi,
+  collapsible = false,
+}: {
+  guide: Guide | null;
+  volume: WeeklyVolume | null;
+  byAi: boolean;
+  /** Aluno: o guia começa fechado (um toque abre), para chegar logo aos treinos. */
+  collapsible?: boolean;
+}) {
   const t = await getTranslations('fitness.guide');
   const sections = GUIDE_SECTIONS.filter((k) => (guide?.[k] ?? '').trim() || (k === 'volume' && volume));
   if (!sections.length) return null;
-  return (
-    <section className="mg-guide" aria-label={t('label')}>
-      <h2 className="mg-body-section-title">{t('title')}</h2>
-      {byAi && <p className="mg-coach-hint">{t('byAi')}</p>}
-      {sections.map((k) => {
+  const cards = sections.map((k) => {
         const Icon = ICONS[k];
         return (
           <article key={k} className={`mg-guide__card mg-guide__card--${k}`}>
@@ -63,7 +71,24 @@ export async function ProgramGuide({ guide, volume, byAi }: { guide: Guide | nul
             {k === 'volume' && volume && <MuscleVolume volume={volume} />}
           </article>
         );
-      })}
+  });
+  if (collapsible) {
+    return (
+      <details className="mg-guide mg-guide--collapsible">
+        <summary className="mg-guide__summary">
+          <span>{t('title')}</span>
+          <span className="mg-guide__summary-meta">{t('sectionsCount', { n: sections.length })}</span>
+          <ChevronDown className="mg-guide__chevron" size={18} aria-hidden="true" />
+        </summary>
+        {cards}
+      </details>
+    );
+  }
+  return (
+    <section className="mg-guide" aria-label={t('label')}>
+      <h2 className="mg-body-section-title">{t('title')}</h2>
+      {byAi && <p className="mg-coach-hint">{t('byAi')}</p>}
+      {cards}
     </section>
   );
 }

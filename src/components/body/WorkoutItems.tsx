@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { addWorkoutItems, replaceWorkoutItem } from '@/actions/fitness';
+import { requestExerciseSwap } from '@/actions/coach';
 import type { ExerciseView } from '@/lib/fitness/types';
 import { Button } from '@/components/ui/Button';
 import { ExercisePicker } from './ExercisePicker';
@@ -16,6 +17,7 @@ export function WorkoutItems({
   exercises,
   readOnly = false,
   coachNote = false,
+  swaps,
 }: {
   workoutId: string;
   items: WorkoutItemView[];
@@ -24,11 +26,17 @@ export function WorkoutItems({
   readOnly?: boolean;
   /** O coach a editar (campo da dica para o aluno). */
   coachNote?: boolean;
+  /** Aluno num programa do coach: pode pedir trocas (item → exercício já pedido, à espera do coach). */
+  swaps?: Record<string, string>;
 }) {
   const t = useTranslations('fitness.workouts');
+  const ts = useTranslations('coach.swap');
+  const te = useTranslations();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [replacing, setReplacing] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [swapMsg, setSwapMsg] = useState<string | null>(null);
   const ids = items.map((i) => i.id);
   return (
     <>
@@ -44,11 +52,35 @@ export function WorkoutItems({
               readOnly={readOnly}
               coachNote={coachNote}
               onReplace={readOnly ? undefined : () => setReplacing(item.id)}
+              onRequestSwap={swaps ? () => setAsking(item.id) : undefined}
+              pendingSwap={swaps?.[item.id] ?? null}
             />
           ))}
         </ul>
       ) : (
         <p className="mg-body-empty">{t('noItems')}</p>
+      )}
+      {swapMsg && (
+        <p className="mg-form__status" role="status">
+          {swapMsg}
+        </p>
+      )}
+      {swaps && (
+        <ExercisePicker
+          exercises={exercises}
+          open={asking !== null}
+          multiple={false}
+          onClose={() => setAsking(null)}
+          confirmLabel={ts('confirm')}
+          onConfirm={async (sel) => {
+            if (asking && sel[0]) {
+              const res = await requestExerciseSwap(asking, sel[0]);
+              setSwapMsg(res.ok ? ts(res.data.status) : te(res.error));
+            }
+            setAsking(null);
+            router.refresh();
+          }}
+        />
       )}
       {readOnly ? null : (
         <>

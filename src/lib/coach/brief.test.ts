@@ -41,11 +41,25 @@ describe('weeklySetsByMuscle', () => {
       { sets: 4, primary: ['chest'], secondary: ['triceps', 'shoulders'] },
       { sets: 3, primary: ['triceps'], secondary: [] },
       { sets: null, primary: ['biceps'], secondary: [] },
-    ]);
+    ]).sets;
     expect(v.chest).toBe(4);
     expect(v.triceps).toBe(5);
-    expect(v['front-deltoids']).toBe(2);
+    expect(v.shoulders).toBe(2);
     expect(v.biceps).toBe(0);
     expect([volumeBand(0), volumeBand(6), volumeBand(12), volumeBand(24)]).toEqual(['none', 'low', 'good', 'high']);
+  });
+  it('ombros e abdominais contam uma vez (sem dobrar em anterior/posterior ou oblíquos)', () => {
+    const v = weeklySetsByMuscle([{ sets: 3, primary: ['shoulders', 'abdominals'], secondary: ['lats', 'middle back'] }]).sets;
+    expect(v.shoulders).toBe(3);
+    expect(v.abs).toBe(3);
+    expect(v['upper-back']).toBe(1.5);
+  });
+  it('mais treinos do que dias por semana: cada treino vale a fração da semana', () => {
+    const items = ['a', 'b', 'c', 'd', 'e', 'f'].map((w) => ({ sets: 4, primary: ['chest'], secondary: [], workoutId: w }));
+    const v = weeklySetsByMuscle(items, 4);
+    expect(v.factor).toBeCloseTo(4 / 6);
+    expect(v.sets.chest).toBe(16);
+    expect(weeklySetsByMuscle(items, 6).sets.chest).toBe(24);
+    expect(weeklySetsByMuscle(items, null).sets.chest).toBe(24);
   });
 });

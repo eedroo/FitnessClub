@@ -330,6 +330,7 @@ model WorkoutItem {
   coachWhy      String? // porquê deste exercício aqui (da IA, só o coach vê)
   workout       FitnessWorkout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
   exercise      Exercise       @relation(fields: [exerciseId], references: [id])
+  swaps         CoachSwapRequest[]
 
   @@index([workoutId])
 }
@@ -879,6 +880,7 @@ model CoachLink {
   comments       CoachComment[]
   messages       CoachMessage[]
   tickets        CoachTicket[]
+  swaps          CoachSwapRequest[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -1053,4 +1055,28 @@ model UserGame {
   dirty      Boolean  @default(false)
   computedAt DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum SwapStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Pedido do aluno para trocar um exercício de um programa do coach; o coach aprova (troca feita) ou recusa.
+model CoachSwapRequest {
+  id           String      @id @default(cuid())
+  linkId       String
+  itemId       String
+  fromExercise String // exercício no momento do pedido
+  toExercise   String
+  reason       String?
+  status       SwapStatus  @default(PENDING)
+  createdAt    DateTime    @default(now())
+  decidedAt    DateTime?
+  link         CoachLink   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  item         WorkoutItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([linkId, status])
+  @@index([itemId, status])
 }

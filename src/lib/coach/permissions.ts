@@ -101,6 +101,24 @@ export function canEditProgram(viewerId: string, p: ProgramFacts, link: (LinkFac
   return isCoachOfProgram(viewerId, p, link);
 }
 
+/**
+ * Pedir troca de exercício: o aluno dono de um programa feito pelo coach (não rascunho), com o vínculo desse programa
+ * ativo. Programas próprios trocam-se diretamente; os do coach passam pela aprovação dele.
+ */
+export function canRequestSwap(viewerId: string, p: ProgramFacts, link: (LinkFacts & { id: string }) | null | undefined): boolean {
+  return (
+    p.userId === viewerId &&
+    !p.coachDraft &&
+    !!p.coachLinkId &&
+    programAuthor(p) !== viewerId &&
+    !!link &&
+    link.id === p.coachLinkId &&
+    link.studentId === viewerId &&
+    link.coachId === programAuthor(p) &&
+    linkGrantsAccess(link)
+  );
+}
+
 function isCoachOfProgram(viewerId: string, p: ProgramFacts, link: (LinkFacts & { id: string }) | null | undefined): boolean {
   return (
     !!p.coachLinkId &&
