@@ -6,6 +6,16 @@
   gap: var(--space-1);
 }
 
+.mg-weight-entry__pick {
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.mg-weight-entry__photo:focus-within .mg-weight-entry__pick {
+  outline: 2px solid var(--body-accent);
+  outline-offset: 2px;
+}
+
 .mg-weight-entry__preview {
   width: 96px;
   aspect-ratio: 3 / 4;

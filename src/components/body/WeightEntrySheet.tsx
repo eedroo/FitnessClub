@@ -82,8 +82,11 @@ export function WeightEntrySheet({ today, autoOpen, lastKg, userId, photoHint }:
           {photoHint && <p className="mg-coach-hint">{photoHint}</p>}
           <label className="mg-weight-entry__photo">
             {t('photo')}
+            {/* O campo nativo fica escondido: o botão da app abre a câmara/galeria. */}
+            <span className="mg-btn mg-btn--subtle mg-weight-entry__pick">{photo ? t('photoChange') : t('photoPick')}</span>
             <input
               type="file"
+              className="mg-visually-hidden"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
                 const f = e.target.files?.[0] ?? null;

@@ -443,3 +443,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - **CoachFormFill** (client) — o aluno responde; obrigatórias por responder ficam marcadas. `mg-form-fill`, `__q` (`--error`), `__label`, `__req`, `__choices`, `__choice` (`--on`).
   - **FormAnswers** (server) — respostas de um formulário, pergunta a pergunta. `mg-form-answers`, `__item`, `__q`, `__a` (`--empty`).
 - **R15:** `MuscleVolume` ganhou `tableOnly` (só a tabela, sem mapa nem legenda), usado na página do treino para o coach, dentro de um `mg-guide__card`.
+- **R16** (`coach-review.css`):
+  - **SessionReviewNote** (server) — debaixo de cada exercício de um treino do aluno, só para o coach: alvo, o que a app sugeria, resultado face à faixa e próxima vez. `mg-session-review`, `__verdict` (`--in-range`, `--below`, `--above`, `--mixed`).
+  - `SessionSummary` ganhou `coach` (`studentId` e a revisão por exercício): os exercícios abrem o histórico do aluno. `SessionCommentForm` ganhou `ai` («Sugerir comentário com IA»).
+  - Ficha › Treinos › Hoje: `mg-coach-upcoming__todo` («por fazer»). Registo de peso: botão da foto `mg-weight-entry__pick` (o campo nativo fica `mg-visually-hidden`).

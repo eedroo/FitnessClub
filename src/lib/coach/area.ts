@@ -95,13 +95,15 @@ export interface UpcomingWorkout {
   avatarUrl: string | null;
   confirmed: boolean;
   workout: string | null; // treino seguinte do programa do coach (em rotação), se houver
+  /** Hoje, planeado e ainda por fazer (só com `withToday`). */
+  today?: boolean;
 }
 
 /**
  * Próximos treinos dos alunos (de amanhã até 7 dias): os dias planeados (confirmados no fecho semanal ou os
  * habituais) e, em cada um, o treino seguinte do último programa enviado pelo coach, pela ordem, depois do último feito.
  */
-export async function upcomingWorkouts(rows: StudentRow[], days = 7): Promise<UpcomingWorkout[]> {
+export async function upcomingWorkouts(rows: StudentRow[], days = 7, withToday = false): Promise<UpcomingWorkout[]> {
   if (!rows.length) return [];
   const programs = await db.fitnessProgram.findMany({
     where: { coachLinkId: { in: rows.map((r) => r.linkId) }, coachDraft: false, archivedAt: null, library: false },
@@ -126,7 +128,9 @@ export async function upcomingWorkouts(rows: StudentRow[], days = 7): Promise<Up
     const names = new Map(workouts.map((w) => [w.id, w.name]));
     // Treino planeado hoje e ainda por fazer: o seguinte da rotação é o de hoje, os próximos dias vêm depois.
     const skip = r.stats.plannedToday && !r.stats.trainedToday ? 1 : 0;
-    const next = nextWorkouts(workouts.map((w) => w.id), last.find((s) => s.userId === r.studentId)?.workoutId ?? null, upcoming.length + skip).slice(skip);
+    const all = nextWorkouts(workouts.map((w) => w.id), last.find((s) => s.userId === r.studentId)?.workoutId ?? null, upcoming.length + skip);
+    if (withToday && skip) out.push({ date: r.today, confirmed: false, today: true, studentId: r.studentId, name: r.name, avatarUrl: r.avatarUrl, workout: names.get(all[0] ?? '') ?? null });
+    const next = all.slice(skip);
     upcoming.forEach((u, i) => out.push({ ...u, studentId: r.studentId, name: r.name, avatarUrl: r.avatarUrl, workout: names.get(next[i] ?? '') ?? null }));
   }
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));

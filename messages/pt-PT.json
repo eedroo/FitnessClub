@@ -618,7 +618,9 @@
       "photoHint": "Só tu e o teu coach a veem.",
       "photoFailed": "Não foi possível enviar a foto. Tenta outra vez.",
       "photoRequested": "{name} pediu uma foto de acompanhamento.",
-      "photosLink": "Fotos de acompanhamento"
+      "photosLink": "Fotos de acompanhamento",
+      "photoPick": "Escolher foto",
+      "photoChange": "Trocar foto"
     },
     "goal": {
       "title": "Objectivo",
@@ -2581,7 +2583,9 @@
       "fromCoach": "Comentário do teu coach",
       "placeholder": "Escreve um comentário sobre este treino…",
       "send": "Comentar",
-      "add": "Comentar este treino"
+      "add": "Comentar este treino",
+      "aiDraft": "Sugerir comentário com IA",
+      "aiHint": "A IA escreve um rascunho com os números do treino e os alvos. Revê e ajusta antes de comentar."
     },
     "chat": {
       "title": "Mensagens",
@@ -2989,7 +2993,11 @@
       "allTitle": "Todos os treinos",
       "noSessions": "Ainda não há treinos.",
       "more": "Ver mais",
-      "photos": "Fotos de acompanhamento"
+      "photos": "Fotos de acompanhamento",
+      "today": "Hoje",
+      "done": "feito",
+      "todo": "por fazer",
+      "noToday": "Sem treino planeado para hoje."
     },
     "photos": {
       "ask": "Pedir foto de acompanhamento",
@@ -3129,6 +3137,23 @@
         "other": {
           "label": "Há mais alguma coisa que eu deva saber?"
         }
+      }
+    },
+    "review": {
+      "target": "Alvo",
+      "noTarget": "Sem alvo (exercício fora do treino)",
+      "planned": "A app sugeria",
+      "result": "Resultado",
+      "next": "Próxima vez",
+      "kg": "{kg} kg",
+      "inRange": "Dentro da faixa",
+      "below": "{n, plural, one {# série abaixo da faixa} other {# séries abaixo da faixa}}",
+      "above": "{n, plural, one {# série acima da faixa} other {# séries acima da faixa}}",
+      "mixed": "Fora da faixa: {below} abaixo, {above} acima",
+      "missing": "{n, plural, one {Faltou # série} other {Faltaram # séries}}",
+      "historyOf": "Histórico de {name} neste exercício.",
+      "ai": {
+        "notAllowed": "O comentário pela IA é do plano avançado."
       }
     }
   },

@@ -4,6 +4,7 @@ import {
   canViewCoachProfile,
   galleryAllowed,
   formsAllowed,
+  aiCommentAllowed,
   aiVisibleToStudent,
   canChat,
   canCoachRead,
@@ -152,5 +153,15 @@ describe('formsAllowed (R14)', () => {
     expect(formsAllowed({ paid: false, status: 'VERIFIED' })).toBe(false);
     expect(formsAllowed({ paid: true, status: 'PENDING' })).toBe(false);
     expect(formsAllowed(null)).toBe(false);
+  });
+});
+
+describe('aiCommentAllowed (R16)', () => {
+  it('só no plano avançado ou para o admin, sempre verificado', () => {
+    expect(aiCommentAllowed({ pro: true, status: 'VERIFIED' })).toBe(true);
+    expect(aiCommentAllowed({ pro: false, status: 'VERIFIED' })).toBe(false);
+    expect(aiCommentAllowed({ pro: false, status: 'VERIFIED' }, true)).toBe(true);
+    expect(aiCommentAllowed({ pro: true, status: 'PENDING' }, true)).toBe(false);
+    expect(aiCommentAllowed(null, true)).toBe(false);
   });
 });

@@ -59,6 +59,14 @@ export function formsAllowed(coach: { paid: boolean; status: string } | null | u
   return !!coach && coach.paid && coach.status === 'VERIFIED';
 }
 
+/**
+ * Comentário de treino pela IA: só no plano avançado (`pro`), com o perfil verificado. O admin tem-no sempre (para
+ * testar). Nem o plano pago de entrada o tem.
+ */
+export function aiCommentAllowed(coach: { pro: boolean; status: string } | null | undefined, isAdmin = false): boolean {
+  return !!coach && coach.status === 'VERIFIED' && (coach.pro || isAdmin);
+}
+
 /** Modo coach (só interface): pedido nas Definições, com perfil de coach e o módulo visível para a pessoa. */
 export function coachModeActive(pref: boolean, hasCoachProfile: boolean, moduleVisible: boolean): boolean {
   return pref && hasCoachProfile && moduleVisible;

@@ -104,7 +104,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
     getTranslations('coach.studentTabs'),
     getTranslations('fitness.profile.days'),
     doneVolume(studentId, addDays(studentToday, -6), studentToday),
-    row ? upcomingWorkouts([row], 7) : Promise.resolve([]),
+    row ? upcomingWorkouts([row], 7, true) : Promise.resolve([]),
     db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(nextWeek) } }, select: { days: true, answeredAt: true, note: true } }),
     db.fitnessSession.count({ where: { userId: studentId, endedAt: { not: null } } }),
     healthOk ? getWeightData(studentId) : Promise.resolve(null),
@@ -217,12 +217,39 @@ export default async function CoachStudentPage({ params, searchParams }: { param
       <CoachNotesForm studentId={studentId} initial={notes?.privateNotes ?? null} />
     </>
   );
+  const todayPlanned = upcoming.find((u) => u.today) ?? null;
+  const upcomingNext = upcoming.filter((u) => !u.today);
+  const todayDone = sessions.filter((s) => s.date === studentToday);
+  const todayLabel = `${formatWeekdayShort(studentToday, locale)} ${formatDayMonth(studentToday, locale)}`;
   const workoutsTab = (
     <>
-      <h2 className="mg-body-section-title">{tt('upcoming')}</h2>
-      {upcoming.length ? (
+      <h2 className="mg-body-section-title">{tt('today')}</h2>
+      {todayDone.length || todayPlanned ? (
         <ul className="mg-coach-upcoming">
-          {upcoming.map((u) => (
+          {todayDone.map((s) => (
+            <li key={s.id}>
+              <Link href={`/coach/students/${studentId}/sessions/${s.id}`} className="mg-coach-upcoming__row">
+                <span className="mg-coach-upcoming__day">{todayLabel}</span>
+                <span className="mg-coach-upcoming__what">{s.name ?? tf('sessions.free')}</span>
+                <span className="mg-coach-list__confirmed">{tt('done')}</span>
+              </Link>
+            </li>
+          ))}
+          {todayPlanned && (
+            <li className="mg-coach-upcoming__row">
+              <span className="mg-coach-upcoming__day">{todayLabel}</span>
+              <span className="mg-coach-upcoming__what">{todayPlanned.workout ?? tt('planned')}</span>
+              <span className="mg-coach-upcoming__todo">{tt('todo')}</span>
+            </li>
+          )}
+        </ul>
+      ) : (
+        <p className="mg-coach-hint">{tt('noToday')}</p>
+      )}
+      <h2 className="mg-body-section-title">{tt('upcoming')}</h2>
+      {upcomingNext.length ? (
+        <ul className="mg-coach-upcoming">
+          {upcomingNext.map((u) => (
             <li key={u.date} className="mg-coach-upcoming__row">
               <span className="mg-coach-upcoming__day">
                 {formatWeekdayShort(u.date, locale)} {formatDayMonth(u.date, locale)}

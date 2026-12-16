@@ -11,7 +11,7 @@ export default async function AdminCoachesPage() {
     orderBy: [{ submittedAt: 'desc' }],
     take: 200,
     select: {
-      userId: true, country: true, bio: true, status: true, rejectReason: true, seats: true, beta: true, paid: true, documentId: true, submittedAt: true,
+      userId: true, country: true, bio: true, status: true, rejectReason: true, seats: true, beta: true, paid: true, pro: true, documentId: true, submittedAt: true,
       user: { select: { name: true, email: true, socialProfile: { select: { displayName: true } }, _count: { select: { coachLinks: { where: { status: 'ACTIVE' } } } } } },
     },
   });
@@ -32,6 +32,7 @@ export default async function AdminCoachesPage() {
         seats: r.seats,
         beta: r.beta,
         paid: r.paid,
+        pro: r.pro,
         students: r.user._count.coachLinks,
         documentUrl: r.documentId ? await mediaUrl(r.documentId) : null,
         documentName: r.documentId ? (docName.get(r.documentId) ?? null) : null,

@@ -618,7 +618,9 @@
       "photoHint": "Only you and your coach can see it.",
       "photoFailed": "Couldn't upload the photo. Try again.",
       "photoRequested": "{name} asked for a progress photo.",
-      "photosLink": "Progress photos"
+      "photosLink": "Progress photos",
+      "photoPick": "Choose photo",
+      "photoChange": "Change photo"
     },
     "goal": {
       "title": "Goal",
@@ -2581,7 +2583,9 @@
       "fromCoach": "Comment from your coach",
       "placeholder": "Write a comment about this workout…",
       "send": "Comment",
-      "add": "Comment on this workout"
+      "add": "Comment on this workout",
+      "aiDraft": "Suggest a comment with AI",
+      "aiHint": "AI drafts a comment from the workout numbers and targets. Review and adjust before posting."
     },
     "chat": {
       "title": "Messages",
@@ -2989,7 +2993,11 @@
       "allTitle": "All workouts",
       "noSessions": "No workouts yet.",
       "more": "See more",
-      "photos": "Progress photos"
+      "photos": "Progress photos",
+      "today": "Today",
+      "done": "done",
+      "todo": "to do",
+      "noToday": "No workout planned for today."
     },
     "photos": {
       "ask": "Ask for a progress photo",
@@ -3129,6 +3137,23 @@
         "other": {
           "label": "Is there anything else I should know?"
         }
+      }
+    },
+    "review": {
+      "target": "Target",
+      "noTarget": "No target (exercise outside the workout)",
+      "planned": "App suggested",
+      "result": "Result",
+      "next": "Next time",
+      "kg": "{kg} kg",
+      "inRange": "In range",
+      "below": "{n, plural, one {# set below range} other {# sets below range}}",
+      "above": "{n, plural, one {# set above range} other {# sets above range}}",
+      "mixed": "Out of range: {below} below, {above} above",
+      "missing": "{n, plural, one {# set missing} other {# sets missing}}",
+      "historyOf": "{name}’s history for this exercise.",
+      "ai": {
+        "notAllowed": "AI comments are part of the advanced plan."
       }
     }
   },

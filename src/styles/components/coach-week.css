@@ -126,3 +126,10 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
+
+/* Ficha › Treinos: treino de hoje ainda por fazer. */
+.mg-coach-upcoming__todo {
+  color: var(--body-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
