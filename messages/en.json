@@ -288,6 +288,14 @@
         "swapRejected": {
           "title": "Swap not approved",
           "body": "{name} kept {from} in your workout."
+        },
+        "weekPlanAsked": {
+          "title": "Which days will you train?",
+          "body": "{coach} wants to know your training days for next week."
+        },
+        "weekPlanAnswered": {
+          "title": "Week planned",
+          "body": "{name} will train {n, plural, =0 {no days} one {# day} other {# days}} next week."
         }
       },
       "appBack": {
@@ -2327,7 +2335,11 @@
       "recentTitle": "Recent workouts",
       "recentEmpty": "No workouts in the last few days yet.",
       "freeWorkout": "Free workout",
-      "commented": "commented"
+      "commented": "commented",
+      "upcomingTitle": "Upcoming workouts",
+      "upcomingEmpty": "No workouts planned in the next 7 days.",
+      "confirmed": "confirmed",
+      "askAllHint": "At the end of the week, ask your students which days they will train: their answers show up here."
     },
     "entry": {
       "area": "Coach area",
@@ -2341,7 +2353,9 @@
       "archive": "Conversation with {name} (archive)",
       "tickets": "My questions",
       "retro": "Weekly message from {name}",
-      "profile": "View coach profile"
+      "profile": "View coach profile",
+      "openReport": "See the weekly report",
+      "weekPlan": "{name} wants to know which days you will train"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2412,7 +2426,11 @@
         "requested": "You asked for an update",
         "done": "Filled in · tap to view"
       },
-      "anamnesisFlag": "Health"
+      "anamnesisFlag": "Health",
+      "weekPlanTitle": "Week of {week}",
+      "weekPlanNone": "no days",
+      "weekPlanWaiting": "Question sent; waiting for an answer.",
+      "weekPlanHint": "Ask the student which days they will train. Without an answer, the planned days apply."
     },
     "programs": {
       "blankName": "New program",
@@ -2484,7 +2502,8 @@
       "messages": "Messages",
       "messagesUnread": "{n, plural, one {# new message} other {# new messages}}",
       "archives": "Archived conversations",
-      "requestTitle": "Request a feature"
+      "requestTitle": "Request a feature",
+      "confirmed": "confirmed by student"
     },
     "remind": {
       "button": "Nudge to train",
@@ -2603,7 +2622,8 @@
         "approve": "Approve",
         "discard": "Discard",
         "week": "Week of {date}",
-        "edit": "Message for {name}"
+        "edit": "Message for {name}",
+        "askDays": "Also ask for next week's training days"
       },
       "monthlyFailed": "The last request failed and didn't count. You can ask again."
     },
@@ -2865,6 +2885,53 @@
         "notAllowed": "You can't request swaps in this workout.",
         "gone": "This request is no longer pending."
       }
+    },
+    "weekPlan": {
+      "ask": "Ask for next week's days",
+      "askAll": "Ask everyone for next week's days",
+      "asked": "Question sent.",
+      "alreadyAnswered": "The student has already answered for that week.",
+      "askedAll": "{n, plural, =0 {Everyone had already answered.} one {Question sent to # student.} other {Question sent to # students.}}",
+      "question": "Which days will you train in the week of {week}?",
+      "questionHint": "{name} uses this to plan your week. It only applies to that week.",
+      "daysLabel": "Training days",
+      "count": "{n, plural, one {# day} other {# days}}",
+      "none": "No days picked",
+      "notePlaceholder": "Anything to tell your coach? (optional)",
+      "noteLabel": "Note for your coach",
+      "send": "Send to coach",
+      "answeredTitle": "Your days in the week of {week}"
+    },
+    "report": {
+      "title": "Weekly report",
+      "back": "Me",
+      "from": "Message from {name}",
+      "noMessage": "No message from {name} this week yet.",
+      "volumeTitle": "Sets per muscle",
+      "volumeMeta": "{sessions, plural, one {# workout} other {# workouts}} · {sets, plural, one {# set} other {# sets}}",
+      "volumeEmpty": "No sets logged on these days.",
+      "volumeCaption": "Sets done"
+    },
+    "studentTabs": {
+      "label": "Student profile",
+      "overview": "Overview",
+      "workouts": "Workouts",
+      "volume": "Volume",
+      "body": "Body",
+      "strength": "Strength",
+      "upcoming": "Upcoming workouts",
+      "planned": "Planned workout",
+      "confirmed": "confirmed",
+      "noUpcoming": "No workouts planned in the next 7 days.",
+      "allSessions": "See all workouts ({n})",
+      "volumeMeta": "{sessions, plural, one {# workout} other {# workouts}} · {sets, plural, one {# set} other {# sets}} in the last 7 days",
+      "volumeEmpty": "No sets logged in the last 7 days.",
+      "volumeCaption": "Sets done (7 days)",
+      "strengthHidden": "Strength levels depend on body weight: they show with the student's health-data consent or if they share them on their profile.",
+      "strengthEmpty": "No strength levels yet.",
+      "allTitle": "All workouts",
+      "noSessions": "No workouts yet.",
+      "more": "See more"
     }
   },
   "requests": {

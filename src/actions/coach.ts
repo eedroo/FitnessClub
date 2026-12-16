@@ -27,6 +27,8 @@ import { translatorFor } from '@/i18n/translator';
 import { reminderBlock } from '@/lib/coach/reminder';
 import { toDbDate, todayInTz } from '@/lib/dates';
 import { decideSwap, requestSwap } from '@/lib/coach/swaps';
+import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
+import { cleanDays } from '@/lib/coach/week-plan';
 
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
 const fail = (error = 'common.errors.generic') => ({ ok: false as const, error });
@@ -500,5 +502,48 @@ export async function decideExerciseSwap(requestId: string, approve: boolean): P
   if (!p.success) return fail();
   if (!(await decideSwap(uid, p.data.id, p.data.approve))) return fail('coach.swap.errors.gone');
   revalidatePath('/coach/students/[id]', 'page');
+  return ok();
+}
+
+/* ── R12: fecho semanal — «que dias vais treinar na próxima semana?» ── */
+
+/** O coach pergunta a um aluno os dias da semana seguinte (no fuso do aluno). */
+export async function askNextWeekDays(studentId: string): Promise<Result<{ status: AskResult }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(studentId).success) return fail();
+  const status = await askWeekPlan(uid, studentId);
+  if (status === 'no_link') return fail();
+  revalidatePath(`/coach/students/${studentId}`);
+  return { ok: true, data: { status } };
+}
+
+/** «Perguntar a todos»: a cada aluno ativo que ainda não respondeu para a semana seguinte. */
+export async function askNextWeekDaysAll(): Promise<Result<{ asked: number }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const links = await db.coachLink.findMany({ where: { coachId: uid, status: 'ACTIVE', consentAt: { not: null } }, select: { studentId: true } });
+  let asked = 0;
+  for (const l of links) if ((await askWeekPlan(uid, l.studentId)) === 'asked') asked++;
+  revalidatePath('/coach');
+  return { ok: true, data: { asked } };
+}
+
+/** O aluno responde (os dias valem só para essa semana) e o coach é avisado. */
+export async function answerWeekPlan(planId: string, days: number[], note: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ planId: z.string().min(1).max(40), days: z.array(z.number().int().min(0).max(6)).max(7), note: z.string().trim().max(300) }).safeParse({ planId, days, note });
+  if (!p.success) return fail();
+  const plan = await db.coachWeekPlan.findFirst({
+    where: { id: p.data.planId, link: { studentId: uid, status: 'ACTIVE', consentAt: { not: null } } },
+    select: { id: true, link: { select: { coachId: true } } },
+  });
+  if (!plan) return fail();
+  const clean = cleanDays(p.data.days);
+  await db.coachWeekPlan.update({ where: { id: plan.id }, data: { days: clean, note: p.data.note || null, answeredAt: new Date() } });
+  await notifyCoach(plan.link.coachId, 'weekPlanAnswered', `/coach/students/${uid}`, { name: await displayName(uid), n: clean.length }, `coach-week-plan-${uid}`);
+  revalidatePath('/coach-report');
+  revalidatePath('/corpo');
   return ok();
 }

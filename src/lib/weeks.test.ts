@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, monthKey, shiftWeek, weekDays, weekKey, weekStartOf, weeksOfMonth, weekdayIndex, weekStreak } from './weeks';
+import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, monthKey, shiftWeek, upcomingWeekStart, weekDays, weekKey, weekStartOf, weeksOfMonth, weekdayIndex, weekStreak } from './weeks';
 
 describe('semanas (começam ao domingo)', () => {
   it('quarta 6 de maio → domingo 3 de maio, semana 1 de maio', () => {
@@ -93,5 +93,15 @@ describe('weekdayIndex e weekStreak (Módulo Coach)', () => {
     expect(weekStreak(['2026-12-01', '2026-11-23'], '2026-12-11')).toBe(2);
     expect(weekStreak(['2026-11-23'], '2026-12-11')).toBe(0);
     expect(weekStreak([], '2026-12-11')).toBe(0);
+  });
+});
+
+describe('upcomingWeekStart (fecho semanal do coach)', () => {
+  it('ao domingo é a semana que começa nesse dia', () => {
+    expect(upcomingWeekStart('2026-12-13')).toBe('2026-12-13');
+  });
+  it('nos outros dias é a semana seguinte', () => {
+    expect(upcomingWeekStart('2026-12-14')).toBe('2026-12-20');
+    expect(upcomingWeekStart('2026-12-19')).toBe('2026-12-20');
   });
 });

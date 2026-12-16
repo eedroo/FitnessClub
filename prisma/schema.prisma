@@ -881,6 +881,7 @@ model CoachLink {
   messages       CoachMessage[]
   tickets        CoachTicket[]
   swaps          CoachSwapRequest[]
+  weekPlans      CoachWeekPlan[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -1079,4 +1080,19 @@ model CoachSwapRequest {
 
   @@index([linkId, status])
   @@index([itemId, status])
+}
+
+/// Fecho semanal: o coach pergunta «que dias vais treinar na próxima semana?» e o aluno responde. A resposta vale só
+/// para essa semana (sem resposta valem os dias habituais do vínculo).
+model CoachWeekPlan {
+  id         String    @id @default(cuid())
+  linkId     String
+  weekStart  DateTime  @db.Date // domingo da semana planeada
+  days       Int[]     @default([]) // 0 = domingo … 6 = sábado
+  note       String? // nota do aluno (opcional)
+  askedAt    DateTime  @default(now())
+  answeredAt DateTime?
+  link       CoachLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, weekStart])
 }

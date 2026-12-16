@@ -424,3 +424,10 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachModeSwitch** (client) — interruptor «Para mim / Como coach» nas Definições; muda a barra de baixo para a do coach.
 - **CoachTabs** — separadores Hoje, Alunos, Programas e Mensagens da área do coach; escondidos no modo coach. Lista de mensagens: `mg-coach-inbox__*`; cartão da anamnese na ficha: `mg-coach-anamnesis-card`.
 - `AnamnesisForm` ganhou `onboarding` (nome público e descanso, fecha as boas-vindas) e `onSaved`; `CoachConsent` ganhou `onAccepted`/`onDecline`. Ficha: `mg-coach-goal`.
+- **R12** (`coach-week.css`):
+  - **StudentTabs** (client) — separadores da ficha do aluno (Resumo, Treinos, Volume, Corpo, Força); a barra desliza na horizontal. `mg-student-tabs`, `__tab`, `__panel`.
+  - **AskWeekDaysButton** (client) — «Perguntar os dias da próxima semana» a um aluno ou a todos. `mg-week-ask`.
+  - **WeekPlanForm** (client) — formulário do aluno no relatório da semana: dias (reusa `mg-profile-step__day`) e nota. `mg-week-plan`, `__title`.
+  - Próximos treinos (Hoje e ficha): `mg-coach-upcoming`, `__group`, `__day`, `__people`, `__row`, `__what`; marca `mg-coach-list__confirmed`; dias respondidos na ficha `mg-coach-week-plan`, `__days`.
+  - Relatório da semana do aluno (`/coach-report`): `mg-coach-report__message`; no Eu a mensagem abre-o (`mg-coach-entry__report`, `__more`).
+  - `MuscleVolume` ganhou `emptyText` e `caption` (volume feito nos últimos 7 dias); `RetroQueue` ganhou o interruptor «Perguntar também os dias da próxima semana».

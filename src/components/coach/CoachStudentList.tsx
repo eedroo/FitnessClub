@@ -28,6 +28,7 @@ export async function CoachStudentList({ rows, remind = false, end = false }: { 
                 </span>
                 <span className="mg-coach-list__meta">
                   {t('planned', { days: planned })}
+                  {r.plannedConfirmed && <span className="mg-coach-list__confirmed"> · {t('confirmed')}</span>}
                   {s.plannedToday && <span className="mg-coach-list__today"> · {t('plannedToday')}</span>}
                 </span>
               </span>

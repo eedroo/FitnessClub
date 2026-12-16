@@ -26,14 +26,29 @@ import { CoachAiButton } from '@/components/coach/CoachAiButton';
 import { generateMonthlyReport } from '@/actions/coach-ai';
 import { pendingSwapsForLink } from '@/lib/coach/swaps';
 import { CoachSwapRequests } from '@/components/coach/CoachSwapRequests';
+import { StudentTabs } from '@/components/coach/StudentTabs';
+import { AskWeekDaysButton } from '@/components/coach/AskWeekDaysButton';
+import { MuscleVolume } from '@/components/body/MuscleVolume';
+import { WeightChart } from '@/components/body/WeightChart';
+import { StrengthTier } from '@/components/gamification/StrengthTier';
+import { doneVolume } from '@/lib/fitness/volume-done';
+import { upcomingWorkouts } from '@/lib/coach/area';
+import { getWeightData } from '@/lib/body/queries';
+import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
+import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
+import { formatDateRange, formatWeekdayShort, toDbDate } from '@/lib/dates';
+import { upcomingWeekStart } from '@/lib/weeks';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.student');
   return { title: t('title') };
 }
 
-/** Ficha do aluno (só com vínculo ativo e consentimento). */
-export default async function CoachStudentPage({ params }: { params: { id: string } }) {
+/**
+ * Ficha do aluno (só com vínculo ativo e consentimento), em separadores: Resumo (programas, dias, fecho semanal,
+ * relatório e notas) · Treinos (todos, e os próximos) · Volume (últimos 7 dias) · Corpo (peso, com consentimento) · Força.
+ */
+export default async function CoachStudentPage({ params, searchParams }: { params: { id: string }; searchParams: { tab?: string } }) {
   const { userId, locale } = await bodyPage();
   const studentId = params.id.slice(0, 40);
   const link = await requireStudentAccess(userId, studentId);
@@ -51,19 +66,20 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
     }),
     db.aiRequest.count({ where: { coachId: userId, kind: 'COACH_PROGRAM', status: 'PENDING', facts: { path: ['linkId'], equals: link.id } } }),
     coachStudents(userId),
-    listSessions(studentId, 10),
-    db.user.findUnique({ where: { id: studentId }, select: { wellbeingConsentAt: true } }),
+    listSessions(studentId, 30),
+    db.user.findUnique({ where: { id: studentId }, select: { wellbeingConsentAt: true, socialProfile: { select: { shareLevels: true } } } }),
     db.coachLink.findUnique({ where: { id: link.id }, select: { privateNotes: true } }),
   ]);
   const row = rows.find((r) => r.studentId === studentId);
   const flagged = healthFlags(health);
   const anamnesisKey = `anamnesisState.${anamnesisState(health)}`;
-  const [ta, monthly, me, swaps, tsw] = await Promise.all([
+  const [ta, monthly, me, swaps, tsw, tps] = await Promise.all([
     getTranslations('coach.ai'),
     db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
     pendingSwapsForLink(link.id, userId),
     getTranslations('coach.swap'),
+    getTranslations('social.profileStats'),
   ]);
   const report = monthly?.status === 'DONE' ? (monthly.result as { report: string; focus: string[] }) : null;
   // Um relatório por aluno e por mês: o botão some quando o do mês anterior já está feito (ou a ser feito).
@@ -71,89 +87,207 @@ export default async function CoachStudentPage({ params }: { params: { id: strin
   const lastMonth = addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7);
   const monthlyTaken = !!monthly?.weekStart && monthly.status !== 'FAILED' && fromDbDate(monthly.weekStart).slice(0, 7) >= lastMonth;
   // Peso só com o consentimento de dados de saúde do aluno.
-  const weights = canCoachSeeWeight(userId, studentId, link, !!student?.wellbeingConsentAt)
+  const healthOk = canCoachSeeWeight(userId, studentId, link, !!student?.wellbeingConsentAt);
+  const weights = healthOk
     ? await db.bodyWeightEntry.findMany({ where: { userId: studentId }, orderBy: { date: 'desc' }, take: 8, select: { date: true, grams: true } })
     : null;
+  // Volume feito nos últimos 7 dias (no dia local do aluno), próximos treinos, fecho semanal, peso, força.
+  const studentToday = row?.today ?? today;
+  const nextWeek = upcomingWeekStart(studentToday);
+  const [tt, td, volume, upcoming, weekPlan, sessionCount, weightData, strength, game] = await Promise.all([
+    getTranslations('coach.studentTabs'),
+    getTranslations('fitness.profile.days'),
+    doneVolume(studentId, addDays(studentToday, -6), studentToday),
+    row ? upcomingWorkouts([row], 7) : Promise.resolve([]),
+    db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(nextWeek) } }, select: { days: true, answeredAt: true, note: true } }),
+    db.fitnessSession.count({ where: { userId: studentId, endedAt: { not: null } } }),
+    healthOk ? getWeightData(studentId) : Promise.resolve(null),
+    // A força é relativa ao peso do corpo: só com o consentimento de saúde ou se o aluno a mostra no perfil.
+    healthOk || student?.socialProfile?.shareLevels ? getStrengthLevels(studentId) : Promise.resolve(null),
+    getGamification(studentId),
+  ]);
+  const tiers = (strength?.levels.filter((l) => l.tier) ?? []).sort((a, b) => b.progress - a.progress);
+  const exNames = tiers.length
+    ? new Map((await db.exercise.findMany({ where: { id: { in: tiers.map((l) => l.exerciseId) } }, select: { id: true, names: true } })).map((e) => [e.id, exerciseName(e.names as ExerciseNames, locale)]))
+    : new Map<string, string>();
+  const dayList = (days: number[]) => (days.length ? days.map((d) => td(`short.${d}`)).join(' · ') : t('weekPlanNone'));
+  const overview = (
+    <>
+      {link.wantsProgram !== null && (
+        <p className={`mg-coach-goal${link.wantsProgram ? ' mg-coach-goal--program' : ''}`}>{t(link.wantsProgram ? 'goalProgram' : 'goalFollow')}</p>
+      )}
+      <Link href={`/coach/students/${studentId}/anamnesis`} className="mg-workout-row mg-coach-anamnesis-card">
+        <ClipboardList size={22} aria-hidden="true" />
+        <span className="mg-workout-row__text">
+          <span className="mg-workout-row__name">{t('anamnesis')}</span>
+          <span className="mg-workout-row__meta">{t(anamnesisKey)}</span>
+        </span>
+        {flagged && <span className="mg-coach-status mg-coach-status--rejected">{t('anamnesisFlag')}</span>}
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+      {swaps.length > 0 && (
+        <>
+          <h2 className="mg-body-section-title">{tsw('title', { n: swaps.length })}</h2>
+          <CoachSwapRequests rows={swaps} />
+        </>
+      )}
+      <h2 className="mg-body-section-title">{t('programs')}</h2>
+      <CoachPrograms
+        studentId={studentId}
+        programs={programs.map((p) => ({ id: p.id, name: p.name, draft: p.coachDraft, workouts: p._count.workouts }))}
+        templates={templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: tf(`templates.${tpl.id}.name`) }))}
+        aiPending={aiPending > 0}
+        aiAvailable={coachAiAvailable()}
+      />
+      <h2 className="mg-body-section-title">{t('plannedDays')}</h2>
+      <PlannedDays studentId={studentId} initial={link.plannedDays} />
+      {/* Fecho semanal: os dias que o aluno disse que vai treinar na semana seguinte. */}
+      <h2 className="mg-body-section-title">{t('weekPlanTitle', { week: formatDateRange(nextWeek, addDays(nextWeek, 6), locale) })}</h2>
+      {weekPlan?.answeredAt ? (
+        <div className="mg-coach-week-plan">
+          <p className="mg-coach-week-plan__days">{dayList(weekPlan.days)}</p>
+          {weekPlan.note && <p className="mg-coach-hint">«{weekPlan.note}»</p>}
+        </div>
+      ) : (
+        <>
+          <p className="mg-coach-hint">{weekPlan ? t('weekPlanWaiting') : t('weekPlanHint')}</p>
+          <AskWeekDaysButton studentId={studentId} />
+        </>
+      )}
+      {coachAiAvailable() && (
+        <>
+          <h2 className="mg-body-section-title">{ta('monthlyTitle')}</h2>
+          {report ? (
+            <>
+              <p className="mg-coach-hint">{ta('monthlyOf', { month: monthly!.weekStart ? fromDbDate(monthly!.weekStart).slice(0, 7) : '' })}</p>
+              <p className="mg-coach-ai__summary">{report.report}</p>
+              <ul className="mg-coach-ai__list">
+                {report.focus.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mg-coach-hint">{monthly?.status === 'PENDING' ? ta('monthlyPending') : monthly?.status === 'FAILED' ? ta('monthlyFailed') : ta('monthlyNone')}</p>
+          )}
+          {!monthlyTaken && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
+        </>
+      )}
+      <h2 className="mg-body-section-title">{t('notes.title')}</h2>
+      <p className="mg-coach-hint">{t('notes.hint')}</p>
+      <CoachNotesForm studentId={studentId} initial={notes?.privateNotes ?? null} />
+    </>
+  );
+  const workoutsTab = (
+    <>
+      <h2 className="mg-body-section-title">{tt('upcoming')}</h2>
+      {upcoming.length ? (
+        <ul className="mg-coach-upcoming">
+          {upcoming.map((u) => (
+            <li key={u.date} className="mg-coach-upcoming__row">
+              <span className="mg-coach-upcoming__day">
+                {formatWeekdayShort(u.date, locale)} {formatDayMonth(u.date, locale)}
+              </span>
+              <span className="mg-coach-upcoming__what">{u.workout ?? tt('planned')}</span>
+              {u.confirmed && <span className="mg-coach-list__confirmed">{tt('confirmed')}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mg-coach-hint">{tt('noUpcoming')}</p>
+      )}
+      <h2 className="mg-body-section-title">{t('history')}</h2>
+      {sessions.length ? (
+        <div className="mg-coach-programs__list">
+          {sessions.map((s) => (
+            <SessionRow key={s.id} session={s} href={`/coach/students/${studentId}/sessions/${s.id}`} />
+          ))}
+        </div>
+      ) : (
+        <p className="mg-coach-hint">{t('noHistory')}</p>
+      )}
+      {sessionCount > sessions.length && (
+        <Link href={`/coach/students/${studentId}/sessions`} className="mg-btn mg-btn--subtle mg-btn--block">
+          {tt('allSessions', { n: sessionCount })}
+        </Link>
+      )}
+    </>
+  );
+  const volumeTab = (
+    <>
+      <p className="mg-coach-hint">
+        {formatDateRange(addDays(studentToday, -6), studentToday, locale)} · {tt('volumeMeta', { sessions: volume.sessions, sets: volume.totalSets })}
+      </p>
+      <MuscleVolume volume={volume} emptyText={tt('volumeEmpty')} caption={tt('volumeCaption')} />
+    </>
+  );
+  const bodyTab =
+    weights === null ? (
+      <p className="mg-coach-hint">{t('weightNoConsent')}</p>
+    ) : weights.length && weightData ? (
+      <>
+        <WeightChart points={weightData.points} today={weightData.today} targetGrams={weightData.goal?.targetGrams ?? null} />
+        <ul className="mg-coach-weights">
+          {weights.map((w) => (
+            <li key={w.date.toISOString()}>
+              <span>{formatDayMonth(fromDbDate(w.date), locale)}</span>
+              <strong>{formatGramsAsKg(w.grams, locale)} kg</strong>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      <p className="mg-coach-hint">{t('noWeight')}</p>
+    );
+  const strengthTab = (
+    <>
+      <ul className="mg-profile-stats">
+        {(
+          [
+            ['sessions', game.summary.sessions],
+            ['sets', game.summary.sets],
+            ['prs', game.summary.prs],
+            ['weeks', game.summary.weeks.weeks.length],
+          ] as const
+        ).map(([key, n]) => (
+          <li key={key} className="mg-profile-stats__item">
+            <span className="mg-profile-stats__value">{new Intl.NumberFormat(locale).format(n)}</span>
+            <span className="mg-profile-stats__label">{tps(key, { n })}</span>
+          </li>
+        ))}
+      </ul>
+      {strength === null ? (
+        <p className="mg-coach-hint">{tt('strengthHidden')}</p>
+      ) : tiers.length ? (
+        <ul className="mg-program-list">
+          {tiers.map((l) => (
+            <li key={l.exerciseId} className="mg-program-row">
+              <span className="mg-program-row__name">{exNames.get(l.exerciseId) ?? l.exerciseId}</span>
+              <StrengthTier tier={l.tier} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mg-coach-hint">{tt('strengthEmpty')}</p>
+      )}
+    </>
+  );
   return (
     <>
       <BodyHeader title={name} backHref="/coach" backLabel={t('back')} />
       <div className="mg-body-shell__main">
         {row && <CoachStudentList rows={[row]} remind />}
-        {link.wantsProgram !== null && (
-          <p className={`mg-coach-goal${link.wantsProgram ? ' mg-coach-goal--program' : ''}`}>{t(link.wantsProgram ? 'goalProgram' : 'goalFollow')}</p>
-        )}
-        <Link href={`/coach/students/${studentId}/anamnesis`} className="mg-workout-row mg-coach-anamnesis-card">
-          <ClipboardList size={22} aria-hidden="true" />
-          <span className="mg-workout-row__text">
-            <span className="mg-workout-row__name">{t('anamnesis')}</span>
-            <span className="mg-workout-row__meta">{t(anamnesisKey)}</span>
-          </span>
-          {flagged && <span className="mg-coach-status mg-coach-status--rejected">{t('anamnesisFlag')}</span>}
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-        {swaps.length > 0 && (
-          <>
-            <h2 className="mg-body-section-title">{tsw('title', { n: swaps.length })}</h2>
-            <CoachSwapRequests rows={swaps} />
-          </>
-        )}
-        <h2 className="mg-body-section-title">{t('programs')}</h2>
-        <CoachPrograms
-          studentId={studentId}
-          programs={programs.map((p) => ({ id: p.id, name: p.name, draft: p.coachDraft, workouts: p._count.workouts }))}
-          templates={templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: tf(`templates.${tpl.id}.name`) }))}
-          aiPending={aiPending > 0}
-          aiAvailable={coachAiAvailable()}
+        <StudentTabs
+          label={tt('label')}
+          initial={searchParams.tab}
+          tabs={[
+            { id: 'overview', label: tt('overview'), content: overview },
+            { id: 'workouts', label: tt('workouts'), content: workoutsTab },
+            { id: 'volume', label: tt('volume'), content: volumeTab },
+            { id: 'body', label: tt('body'), content: bodyTab },
+            { id: 'strength', label: tt('strength'), content: strengthTab },
+          ]}
         />
-        <h2 className="mg-body-section-title">{t('plannedDays')}</h2>
-        <PlannedDays studentId={studentId} initial={link.plannedDays} />
-        <h2 className="mg-body-section-title">{t('history')}</h2>
-        {sessions.length ? (
-          <div className="mg-coach-programs__list">
-            {sessions.map((s) => (
-              <SessionRow key={s.id} session={s} href={`/coach/students/${studentId}/sessions/${s.id}`} />
-            ))}
-          </div>
-        ) : (
-          <p className="mg-coach-hint">{t('noHistory')}</p>
-        )}
-        <h2 className="mg-body-section-title">{t('metrics')}</h2>
-        {weights === null ? (
-          <p className="mg-coach-hint">{t('weightNoConsent')}</p>
-        ) : weights.length ? (
-          <ul className="mg-coach-weights">
-            {weights.map((w) => (
-              <li key={w.date.toISOString()}>
-                <span>{formatDayMonth(fromDbDate(w.date), locale)}</span>
-                <strong>{formatGramsAsKg(w.grams, locale)} kg</strong>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mg-coach-hint">{t('noWeight')}</p>
-        )}
-        {coachAiAvailable() && (
-          <>
-            <h2 className="mg-body-section-title">{ta('monthlyTitle')}</h2>
-            {report ? (
-              <>
-                <p className="mg-coach-hint">{ta('monthlyOf', { month: monthly!.weekStart ? fromDbDate(monthly!.weekStart).slice(0, 7) : '' })}</p>
-                <p className="mg-coach-ai__summary">{report.report}</p>
-                <ul className="mg-coach-ai__list">
-                  {report.focus.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p className="mg-coach-hint">{monthly?.status === 'PENDING' ? ta('monthlyPending') : monthly?.status === 'FAILED' ? ta('monthlyFailed') : ta('monthlyNone')}</p>
-            )}
-            {!monthlyTaken && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
-          </>
-        )}
-        <h2 className="mg-body-section-title">{t('notes.title')}</h2>
-        <p className="mg-coach-hint">{t('notes.hint')}</p>
-        <CoachNotesForm studentId={studentId} initial={notes?.privateNotes ?? null} />
       </div>
     </>
   );

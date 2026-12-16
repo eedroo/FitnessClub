@@ -10,8 +10,11 @@ import { BodyView } from './MuscleMap';
 const MAP_STATE: Record<VolumeBand, Recovery> = { none: 'rested', low: 'recovering', good: 'just-trained', high: 'just-trained' };
 const GROUP_OF_PART = Object.fromEntries(VOLUME_GROUPS.flatMap((g) => GROUP_MAP[g].map((m) => [m, g]))) as Partial<Record<MapMuscle, VolumeGroup>>;
 
-/** Mapa muscular e tabela de séries semanais por grupo muscular de um programa (calculadas a partir dos treinos). Só o coach vê. */
-export function MuscleVolume({ volume: weekly }: { volume: WeeklyVolume }) {
+/**
+ * Mapa muscular e tabela de séries semanais por grupo muscular: de um programa (calculadas a partir dos treinos, só o
+ * coach vê) ou feitas nos últimos 7 dias (ficha do aluno e relatório da semana que o coach envia).
+ */
+export function MuscleVolume({ volume: weekly, emptyText, caption }: { volume: WeeklyVolume; emptyText?: string; caption?: string }) {
   const t = useTranslations('fitness.volume');
   const tm = useTranslations('body.map');
   const locale = useLocale();
@@ -30,7 +33,7 @@ export function MuscleVolume({ volume: weekly }: { volume: WeeklyVolume }) {
     const g = GROUP_OF_PART[m] ?? null;
     setSelected((s) => (s === g ? null : g));
   };
-  if (!rows.length) return <p className="mg-coach-hint">{t('empty')}</p>;
+  if (!rows.length) return <p className="mg-coach-hint">{emptyText ?? t('empty')}</p>;
   return (
     <div className="mg-volume">
       <div className="mg-muscle-map__views mg-volume__map">
@@ -54,7 +57,7 @@ export function MuscleVolume({ volume: weekly }: { volume: WeeklyVolume }) {
         <span className="mg-volume__dot mg-volume__dot--low" aria-hidden="true" /> {t('legendLow')}
       </p>
       <table className="mg-volume__table">
-        <caption className="mg-volume__caption">{t('caption')}</caption>
+        <caption className="mg-volume__caption">{caption ?? t('caption')}</caption>
         <thead>
           <tr>
             <th scope="col">{t('muscle')}</th>

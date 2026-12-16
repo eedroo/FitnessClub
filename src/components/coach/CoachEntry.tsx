@@ -6,6 +6,7 @@ import { getCoachContext } from '@/lib/coach/server';
 import { anamnesisState } from '@/lib/coach/anamnesis';
 import { unreadByLink } from '@/lib/coach/chat';
 import { aiVisibleToStudent } from '@/lib/coach/permissions';
+import { pendingWeekPlan } from '@/lib/coach/week-plan-server';
 import { Avatar } from '@/components/social/Avatar';
 
 /**
@@ -33,6 +34,8 @@ export async function CoachEntry({ userId }: { userId: string }) {
     : null;
   const retroText = retro && aiVisibleToStudent(retro) ? (retro.result as { message?: string } | null)?.message : null;
   const unread = ctx.studentLink ? (await unreadByLink(userId, [ctx.studentLink.id])).get(ctx.studentLink.id) ?? 0 : 0;
+  // Fecho semanal: o coach perguntou os dias da próxima semana e ainda não respondeu.
+  const weekPlan = ctx.studentLink ? await pendingWeekPlan(userId) : null;
   const coach = ctx.studentLink
     ? await db.user.findUnique({
         where: { id: ctx.studentLink.coachId },
@@ -91,10 +94,18 @@ export async function CoachEntry({ userId }: { userId: string }) {
         </details>
       )}
       {retroText && (
-        <div className="mg-coach-comments__item">
+        // Abre o relatório da semana (mensagem, volume da semana e, se o coach perguntou, os dias da próxima).
+        <Link href="/coach-report" className="mg-coach-comments__item mg-coach-entry__report">
           <span className="mg-coach-comments__who">{t('retro', { name: coachName })}</span>
           <p className="mg-coach-comments__text">{retroText}</p>
-        </div>
+          <span className="mg-coach-entry__more">{t('openReport')}</span>
+        </Link>
+      )}
+      {weekPlan && (
+        <Link href="/coach-report" className="mg-coach-entry__row mg-coach-entry__row--todo">
+          <span className="mg-coach-entry__title">{t('weekPlan', { name: coachName })}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
       )}
       {archives.map((a) => (
         <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-entry__row">

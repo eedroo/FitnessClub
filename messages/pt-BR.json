@@ -288,6 +288,14 @@
         "swapRejected": {
           "title": "Troca não aprovada",
           "body": "{name} manteve {from} no seu treino."
+        },
+        "weekPlanAsked": {
+          "title": "Quais dias você vai treinar?",
+          "body": "{coach} quer saber seus dias de treino da próxima semana."
+        },
+        "weekPlanAnswered": {
+          "title": "Semana planejada",
+          "body": "{name} vai treinar {n, plural, =0 {nenhum dia} one {# dia} other {# dias}} na próxima semana."
         }
       },
       "appBack": {
@@ -2327,7 +2335,11 @@
       "recentTitle": "Treinos recentes",
       "recentEmpty": "Ainda não tem treinos nos últimos dias.",
       "freeWorkout": "Treino livre",
-      "commented": "comentado"
+      "commented": "comentado",
+      "upcomingTitle": "Próximos treinos",
+      "upcomingEmpty": "Nenhum treino planejado nos próximos 7 dias.",
+      "confirmed": "confirmado",
+      "askAllHint": "No fechamento da semana, pergunte aos alunos quais dias eles vão treinar: as respostas aparecem aqui."
     },
     "entry": {
       "area": "Área do coach",
@@ -2341,7 +2353,9 @@
       "archive": "Conversa com {name} (arquivo)",
       "tickets": "Minhas dúvidas",
       "retro": "Mensagem da semana de {name}",
-      "profile": "Ver perfil do coach"
+      "profile": "Ver perfil do coach",
+      "openReport": "Ver o relatório da semana",
+      "weekPlan": "{name} quer saber quais dias você vai treinar"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2412,7 +2426,11 @@
         "requested": "Você pediu uma atualização",
         "done": "Preenchida · toque pra ver"
       },
-      "anamnesisFlag": "Saúde"
+      "anamnesisFlag": "Saúde",
+      "weekPlanTitle": "Semana de {week}",
+      "weekPlanNone": "nenhum dia",
+      "weekPlanWaiting": "Pergunta enviada; esperando a resposta.",
+      "weekPlanHint": "Pergunte ao aluno quais dias ele vai treinar. Sem resposta, valem os dias planejados."
     },
     "programs": {
       "blankName": "Novo programa",
@@ -2484,7 +2502,8 @@
       "messages": "Mensagens",
       "messagesUnread": "{n, plural, one {# mensagem nova} other {# mensagens novas}}",
       "archives": "Conversas arquivadas",
-      "requestTitle": "Pedir funcionalidade"
+      "requestTitle": "Pedir funcionalidade",
+      "confirmed": "confirmado pelo aluno"
     },
     "remind": {
       "button": "Lembrar de treinar",
@@ -2603,7 +2622,8 @@
         "approve": "Aprovar",
         "discard": "Descartar",
         "week": "Semana de {date}",
-        "edit": "Mensagem para {name}"
+        "edit": "Mensagem para {name}",
+        "askDays": "Perguntar também os dias da próxima semana"
       },
       "monthlyFailed": "O último pedido falhou e não contou. Você pode pedir de novo."
     },
@@ -2865,6 +2885,53 @@
         "notAllowed": "Não dá para pedir trocas neste treino.",
         "gone": "Este pedido não está mais pendente."
       }
+    },
+    "weekPlan": {
+      "ask": "Perguntar os dias da próxima semana",
+      "askAll": "Perguntar a todos os dias da próxima semana",
+      "asked": "Pergunta enviada.",
+      "alreadyAnswered": "O aluno já respondeu para essa semana.",
+      "askedAll": "{n, plural, =0 {Todos já tinham respondido.} one {Pergunta enviada para # aluno.} other {Pergunta enviada para # alunos.}}",
+      "question": "Quais dias você vai treinar na semana de {week}?",
+      "questionHint": "{name} usa isso para organizar a sua semana. Vale só para essa semana.",
+      "daysLabel": "Dias de treino",
+      "count": "{n, plural, one {# dia} other {# dias}}",
+      "none": "Nenhum dia escolhido",
+      "notePlaceholder": "Algum recado para o coach? (opcional)",
+      "noteLabel": "Recado para o coach",
+      "send": "Enviar para o coach",
+      "answeredTitle": "Seus dias na semana de {week}"
+    },
+    "report": {
+      "title": "Relatório da semana",
+      "back": "Eu",
+      "from": "Mensagem de {name}",
+      "noMessage": "{name} ainda não deixou mensagem nesta semana.",
+      "volumeTitle": "Séries por músculo",
+      "volumeMeta": "{sessions, plural, one {# treino} other {# treinos}} · {sets, plural, one {# série} other {# séries}}",
+      "volumeEmpty": "Nenhuma série registrada nesses dias.",
+      "volumeCaption": "Séries feitas"
+    },
+    "studentTabs": {
+      "label": "Ficha do aluno",
+      "overview": "Resumo",
+      "workouts": "Treinos",
+      "volume": "Volume",
+      "body": "Corpo",
+      "strength": "Força",
+      "upcoming": "Próximos treinos",
+      "planned": "Treino planejado",
+      "confirmed": "confirmado",
+      "noUpcoming": "Nenhum treino planejado nos próximos 7 dias.",
+      "allSessions": "Ver todos os treinos ({n})",
+      "volumeMeta": "{sessions, plural, one {# treino} other {# treinos}} · {sets, plural, one {# série} other {# séries}} nos últimos 7 dias",
+      "volumeEmpty": "Nenhuma série registrada nos últimos 7 dias.",
+      "volumeCaption": "Séries feitas (7 dias)",
+      "strengthHidden": "Os níveis de força dependem do peso: aparecem com o consentimento de saúde do aluno ou se ele os mostrar no perfil.",
+      "strengthEmpty": "Ainda sem níveis de força.",
+      "allTitle": "Todos os treinos",
+      "noSessions": "Ainda não há treinos.",
+      "more": "Ver mais"
     }
   },
   "requests": {

@@ -36,7 +36,8 @@ import { CoachReminderMute } from '@/components/coach/CoachReminderMute';
 import { FeatureRequestForm } from '@/components/feedback/FeatureRequestForm';
 import { getCoachContext } from '@/lib/coach/server';
 
-const SECTIONS = ['profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'coach', 'privacy', 'requests', 'sessions', 'danger'] as const;
+// Coach primeiro (a seguir ao cartão do admin): é onde se muda entre «Para mim» e «Como coach».
+const SECTIONS = ['coach', 'profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'privacy', 'requests', 'sessions', 'danger'] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('settings');
@@ -77,12 +78,13 @@ export default async function SettingsPage() {
 
   const pro = entitlements.features.pro;
   const prefs = pro ? await getFitnessPrefs(session.user.id) : null;
-  // Módulo Coach: o cartão aparece com o módulo visível (beta: coaches beta) ou a quem já tem perfil de coach.
+  // Módulo Coach: o cartão aparece a quem já tem perfil de coach (todos os coaches são convidados pelo admin; o pedido
+  // para virar coach fica escondido) e a quem tem coach.
   const coachCtx = await getCoachContext(session.user.id);
-  const coachProfile = coachCtx.visible || coachCtx.profile
+  const coachProfile = coachCtx.profile
     ? await db.coachProfile.findUnique({ where: { userId: session.user.id }, select: { status: true, documentId: true, country: true, bio: true, rejectReason: true, seats: true, paid: true, gallery: true } })
     : null;
-  const showCoach = coachCtx.visible || !!coachProfile || !!coachCtx.studentLink;
+  const showCoach = !!coachProfile || !!coachCtx.studentLink;
   // Aluno com coach: silenciar o «Lembrar de treinar».
   const muteCoach = coachCtx.studentLink
     ? ((await db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { muteCoachReminders: true } }))?.muteCoachReminders ?? false)
@@ -122,6 +124,33 @@ export default async function SettingsPage() {
               </div>
             </GlassCard>
           )}
+          {showCoach && (
+            <GlassCard id="coach" className="mg-settings__section" title={t('sections.coach')}>
+              {coachProfile && coachCtx.visible && <CoachModeSwitch initial={coachCtx.coachMode} />}
+              {coachCtx.studentLink && <CoachReminderMute initial={muteCoach} />}
+              {coachCtx.studentLink && (
+                <Link href={`/coaches/${coachCtx.studentLink.coachId}`} className="mg-btn mg-btn--subtle">
+                  {t('coachProfileLink')}
+                </Link>
+              )}
+              {coachProfile && (
+                <CoachApplyCard
+                  userId={session.user.id}
+                  defaultCountry={locale === 'pt-BR' ? 'BR' : 'PT'}
+                  initial={{
+                    status: coachProfile?.status ?? 'NONE',
+                    hasDocument: !!coachProfile?.documentId,
+                    country: coachProfile?.country ?? null,
+                    bio: coachProfile?.bio ?? '',
+                    rejectReason: coachProfile?.rejectReason ?? null,
+                    seats: coachCtx.profile?.seats ?? 0,
+                  }}
+                />
+              )}
+              {coachProfile && <CoachGalleryForm userId={session.user.id} paid={coachProfile.paid} initial={coachProfile.gallery} />}
+            </GlassCard>
+          )}
+
           <GlassCard id="profile" className="mg-settings__section" title={t('sections.profile')} header={entitlements.plan === 'PREMIUM' ? <PremiumBadge /> : undefined}>
             <SettingsForm part="profile" initial={formInitial} timezones={timezones} />
           </GlassCard>
@@ -181,33 +210,6 @@ export default async function SettingsPage() {
               <InstallButton />
             </div>
           </GlassCard>
-
-          {showCoach && (
-            <GlassCard id="coach" className="mg-settings__section" title={t('sections.coach')}>
-              {coachProfile && coachCtx.visible && <CoachModeSwitch initial={coachCtx.coachMode} />}
-              {coachCtx.studentLink && <CoachReminderMute initial={muteCoach} />}
-              {coachCtx.studentLink && (
-                <Link href={`/coaches/${coachCtx.studentLink.coachId}`} className="mg-btn mg-btn--subtle">
-                  {t('coachProfileLink')}
-                </Link>
-              )}
-              {(coachCtx.visible || !!coachProfile) && (
-                <CoachApplyCard
-                  userId={session.user.id}
-                  defaultCountry={locale === 'pt-BR' ? 'BR' : 'PT'}
-                  initial={{
-                    status: coachProfile?.status ?? 'NONE',
-                    hasDocument: !!coachProfile?.documentId,
-                    country: coachProfile?.country ?? null,
-                    bio: coachProfile?.bio ?? '',
-                    rejectReason: coachProfile?.rejectReason ?? null,
-                    seats: coachCtx.profile?.seats ?? 0,
-                  }}
-                />
-              )}
-              {coachProfile && <CoachGalleryForm userId={session.user.id} paid={coachProfile.paid} initial={coachProfile.gallery} />}
-            </GlassCard>
-          )}
 
           <GlassCard id="privacy" className="mg-settings__section" title={t('sections.privacy')}>
             <div className="mg-form">

@@ -7,6 +7,7 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { canCoachRead } from '@/lib/coach/permissions';
 import { displayName, notifyCoach } from '@/lib/coach/notify';
+import { askWeekPlan } from '@/lib/coach/week-plan-server';
 import { requestCoachMonthly, requestCoachWeekly, type AssistantRequestResult } from '@/lib/coach/assistant-server';
 
 /** IA assistente do coach: pedir o resumo/relatório e a fila de aprovação das retrospetivas. */
@@ -44,36 +45,38 @@ async function pendingRetro(coachId: string, id: string) {
   return canCoachRead(coachId, r.userId, link) ? r : null;
 }
 
-async function approve(coachId: string, id: string, text?: string): Promise<boolean> {
+async function approve(coachId: string, id: string, text?: string, askDays = false): Promise<boolean> {
   const r = await pendingRetro(coachId, id);
   if (!r) return false;
   const original = (r.result as { message?: string } | null)?.message;
   const message = text?.trim() || original;
   if (!message) return false;
   await db.aiRequest.update({ where: { id }, data: { approvedAt: new Date(), result: { message, edited: message !== original } as Prisma.InputJsonValue } });
-  await notifyCoach(r.userId, 'retroApproved', '/corpo', { name: await displayName(coachId) }, 'coach-retro');
+  // O relatório da semana abre em /coach-report; com «perguntar os dias», o formulário aparece logo a seguir.
+  if (askDays) await askWeekPlan(coachId, r.userId);
+  await notifyCoach(r.userId, 'retroApproved', '/coach-report', { name: await displayName(coachId) }, 'coach-retro');
   return true;
 }
 
 /** Aprovar (com o texto revisto pelo coach): só agora o aluno vê a mensagem. */
-export async function approveRetro(id: string, text: string): Promise<Result> {
+export async function approveRetro(id: string, text: string, askDays = false): Promise<Result> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
-  const p = z.object({ id: z.string().min(1).max(40), text: z.string().max(600) }).safeParse({ id, text });
+  const p = z.object({ id: z.string().min(1).max(40), text: z.string().max(600), askDays: z.boolean() }).safeParse({ id, text, askDays });
   if (!p.success) return fail();
-  if (!(await approve(uid, p.data.id, p.data.text))) return fail();
+  if (!(await approve(uid, p.data.id, p.data.text, p.data.askDays))) return fail();
   revalidatePath('/coach/ai');
   return { ok: true };
 }
 
 /** «Aprovar todas» (com os textos que o coach editou no ecrã; as outras como estão). */
-export async function approveAllRetros(edits: Record<string, string> = {}): Promise<Result> {
+export async function approveAllRetros(edits: Record<string, string> = {}, askDays = false): Promise<Result> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
   const p = z.record(z.string().max(40), z.string().max(600)).safeParse(edits);
-  if (!p.success) return fail();
+  if (!p.success || typeof askDays !== 'boolean') return fail();
   const pending = await db.aiRequest.findMany({ where: { coachId: uid, kind: 'COACH_RETRO', status: 'DONE', approvedAt: null }, select: { id: true } });
-  for (const r of pending) await approve(uid, r.id, p.data[r.id]);
+  for (const r of pending) await approve(uid, r.id, p.data[r.id], askDays);
   revalidatePath('/coach/ai');
   return { ok: true };
 }

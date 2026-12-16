@@ -310,7 +310,8 @@ export async function addCoachByEmail(email: string): Promise<AdminResult> {
   const user = await db.user.findUnique({ where: { email: p.data }, select: { id: true } });
   if (!user) return { ok: false, error: 'Não há conta com esse email.' };
   const cfg = await getConfig();
-  await db.coachProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, beta: true, seats: cfg.coach.defaultSeats }, update: { beta: true } });
+  // Coaches convidados pelo admin começam com o plano pago ativo (o admin pode desligá-lo em Admin › Coaches).
+  await db.coachProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, beta: true, paid: true, seats: cfg.coach.defaultSeats }, update: { beta: true } });
   revalidatePath('/admin/coaches');
   return { ok: true };
 }

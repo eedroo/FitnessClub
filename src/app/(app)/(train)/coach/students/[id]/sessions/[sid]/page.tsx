@@ -31,7 +31,7 @@ export default async function CoachSessionPage({ params }: { params: { id: strin
   if (!summary) notFound();
   return (
     <>
-      <BodyHeader title={summary.name ?? t('sessions.free')} backHref={`/coach/students/${studentId}`} backLabel={name} />
+      <BodyHeader title={summary.name ?? t('sessions.free')} backHref={`/coach/students/${studentId}?tab=workouts`} backLabel={name} />
       <div className="mg-body-shell__main">
         <SessionSummary summary={summary} fresh={false} />
         <CoachComments sessionId={summary.id} viewer="coach" tz={me?.timezone ?? 'UTC'} />
