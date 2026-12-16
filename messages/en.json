@@ -1341,6 +1341,7 @@
     },
     "volume": {
       "caption": "Sets per week",
+      "programCaption": "Sets per week · whole program",
       "muscle": "Muscle",
       "perWeek": "Sets/week",
       "sets": "{n} sets per week",

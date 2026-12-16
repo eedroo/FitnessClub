@@ -14,10 +14,8 @@ import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
 import { ProgramGuide } from '@/components/body/ProgramGuide';
 import { ProgramGuideForm } from '@/components/coach/ProgramGuideForm';
 import { LibraryLevelSelect, SaveToLibrary } from '@/components/coach/LibraryTools';
-import { db } from '@/lib/db';
 import { programGuideSchema } from '@/lib/ai/program';
-import { weeklySetsByMuscle } from '@/lib/fitness/volume';
-import { weeklyFrequency } from '@/lib/fitness/profile';
+import { programVolume } from '@/lib/fitness/volume-program';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -44,22 +42,7 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
   const guideData = guide?.success ? guide.data : null;
   // Séries semanais por músculo: só para o coach (a planear o do aluno ou na biblioteca), não para o aluno.
   const library = program.library;
-  const [items, ownerProfile] = coachView || library
-    ? await Promise.all([
-        db.workoutItem.findMany({
-          where: { workout: { programId: program.id, archivedAt: null } },
-          select: { targetSets: true, workoutId: true, exercise: { select: { primaryMuscles: true, secondaryMuscles: true } } },
-        }),
-        coachView ? db.trainingProfile.findUnique({ where: { userId: access.ownerId }, select: { trainingDays: true, daysPerWeek: true } }) : null,
-      ])
-    : [[], null];
-  const days = (ownerProfile && weeklyFrequency(ownerProfile)) || null;
-  const volume = items.length
-    ? weeklySetsByMuscle(
-        items.map((i) => ({ sets: i.targetSets, primary: i.exercise.primaryMuscles, secondary: i.exercise.secondaryMuscles, workoutId: i.workoutId })),
-        days,
-      )
-    : null;
+  const volume = coachView || library ? await programVolume(program.id, coachView ? access.ownerId : null) : null;
   const author = access.prescribed && !coachView && program.authorId ? await displayName(program.authorId) : null;
   return (
     <>

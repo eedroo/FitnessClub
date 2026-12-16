@@ -436,3 +436,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Tipos de pergunta:** texto curto, texto longo, número, sim/não, escolha única, várias escolhas e escala 1–5; cada uma pode ser obrigatória e ter ajuda. Regras e limites em `src/lib/coach/forms.ts` (Zod, `validateAnswers`, testado). O modelo base é guardado com os textos na língua do coach no momento da criação; depois é dele.
 - **Só coaches pagos e verificados** (`formsAllowed` em `permissions.ts`, testado). Os gratuitos não veem a página nem o botão. A anamnese da plataforma continua igual para todos.
 - **Enviar:** na ficha › Resumo, «Enviar formulário». O envio guarda uma cópia das perguntas (snapshot): mudar ou arquivar o modelo não altera o que o aluno já recebeu nem as respostas. O aluno é avisado; o formulário abre em `/forms/[id]` e fica como tarefa no Eu até responder. Responde-se uma vez; o coach é avisado e vê as respostas na ficha (`/coach/students/[id]/forms/[rid]`). Só o aluno do vínculo responde e só o coach do vínculo vê.
+
+### R15 — séries semanais dentro do treino
+- Na página de cada treino, o coach (a rever o programa de um aluno ou na biblioteca) vê a tabela «Séries semanais por músculo» do programa todo, como no guia do programa, mas só a tabela: sem o mapa muscular nem a legenda. O aluno não a vê.
+- O cálculo passou para `programVolume` (`src/lib/fitness/volume-program.ts`), usado pela página do programa e pela do treino; continua ajustado aos dias por semana do aluno.

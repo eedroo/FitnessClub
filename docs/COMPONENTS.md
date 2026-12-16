@@ -442,3 +442,4 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - **SendFormPicker** (client) — ficha › Resumo: escolhe um modelo e envia ao aluno. `mg-form-send`.
   - **CoachFormFill** (client) — o aluno responde; obrigatórias por responder ficam marcadas. `mg-form-fill`, `__q` (`--error`), `__label`, `__req`, `__choices`, `__choice` (`--on`).
   - **FormAnswers** (server) — respostas de um formulário, pergunta a pergunta. `mg-form-answers`, `__item`, `__q`, `__a` (`--empty`).
+- **R15:** `MuscleVolume` ganhou `tableOnly` (só a tabela, sem mapa nem legenda), usado na página do treino para o coach, dentro de um `mg-guide__card`.

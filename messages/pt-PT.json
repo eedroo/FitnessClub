@@ -1341,6 +1341,7 @@
     },
     "volume": {
       "caption": "Séries por semana",
+      "programCaption": "Séries por semana · programa completo",
       "muscle": "Músculo",
       "perWeek": "Séries/semana",
       "sets": "{n} séries por semana",
