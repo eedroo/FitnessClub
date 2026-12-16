@@ -5,6 +5,7 @@ import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import { prefillSet } from '@/lib/fitness/session';
 import { suggestProgression } from '@/lib/fitness/progression';
+import { formatDuration, usesMinutes } from '@/lib/fitness/duration';
 import { compareWithPrevious, summarize } from '@/lib/fitness/progress';
 import { CompareCard } from './CompareCard';
 import { ExerciseThumb } from './ExerciseThumb';
@@ -48,6 +49,7 @@ export function SessionExerciseCard({
   askHref?: string;
 }) {
   const t = useTranslations('fitness.session');
+  const tt = useTranslations('fitness.target');
   const target = useTargetText();
   const kg = useKg();
   const { exercise } = item;
@@ -56,7 +58,7 @@ export function SessionExerciseCard({
     ? item.last.sets
         .map((s) =>
           s.durationSec != null
-            ? t('secondsShort', { n: s.durationSec })
+            ? formatDuration(s.durationSec, tt)
             : s.weightGrams != null
               ? `${t('kgShort', { kg: kg(s.weightGrams) })} × ${s.reps ?? 0}`
               : String(s.reps ?? ''),
@@ -119,6 +121,7 @@ export function SessionExerciseCard({
               key={s.id}
               n={i + 1}
               measure={exercise.measure}
+              minutes={usesMinutes(exercise)}
               values={s}
               pending={s.pending}
               prKinds={s.prKinds}
@@ -130,7 +133,7 @@ export function SessionExerciseCard({
           ))}
         </ol>
       )}
-      <SetInputRow measure={exercise.measure} prefill={prefill} onDone={onLog} />
+      <SetInputRow measure={exercise.measure} minutes={usesMinutes(exercise)} prefill={prefill} onDone={onLog} />
     </article>
   );
 }

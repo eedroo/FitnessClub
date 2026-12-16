@@ -9,6 +9,7 @@ import { ActivityRow } from '@/components/activities/ActivityRow';
 import { formatClock } from '@/lib/fitness/session';
 import { compareTotals, compareWithPrevious, summarize } from '@/lib/fitness/progress';
 import { DayMetrics } from './DayMetrics';
+import { formatDuration } from '@/lib/fitness/duration';
 import { CompareCard } from './CompareCard';
 
 const vals = (s: { reps: number | null; weightGrams: number | null; durationSec: number | null }) => ({
@@ -39,7 +40,7 @@ export async function SessionSummary({
   /** Visto pelo coach: os exercícios abrem o histórico do aluno e cada um leva a revisão (alvo, sugestão, resultado). */
   coach?: { studentId: string; reviews: Record<string, React.ReactNode> };
 }) {
-  const [t, { locale, kg }] = await Promise.all([getTranslations('fitness.summary'), localeTools()]);
+  const [t, tt, { locale, kg }] = await Promise.all([getTranslations('fitness.summary'), getTranslations('fitness.target'), localeTools()]);
   const prs = summary.byExercise.reduce((n, g) => n + g.sets.filter((s) => s.prKinds.length > 0).length, 0);
   // Os mesmos mosaicos do Dia, com a variação contra a última vez do mesmo treino dentro de cada número.
   const stats = {
@@ -77,7 +78,7 @@ export async function SessionSummary({
             {sets
               .map((s) =>
                 s.durationSec != null
-                  ? t('secondsShort', { n: s.durationSec })
+                  ? formatDuration(s.durationSec, tt)
                   : s.weightGrams != null
                     ? `${t('kgValue', { kg: kg(s.weightGrams) })} × ${s.reps ?? 0}`
                     : String(s.reps ?? 0),

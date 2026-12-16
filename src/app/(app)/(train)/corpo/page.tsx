@@ -21,17 +21,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Tab Eu: o meu perfil (@, nível, emblemas, níveis de força, publicações), o corpo (peso e mapa muscular) e a evolução
- * (fotos de acompanhamento lado a lado). `?tab=photos&a=<data>&b=<data>` abre a comparação que o coach enviou.
+ * (fotos de acompanhamento lado a lado). `?a=<data>&b=<data>#evolucao` abre a comparação que o coach enviou.
  */
 export default async function BodyRoute({ searchParams }: { searchParams: { tab?: string; a?: string; b?: string } }) {
   const { userId, locale } = await bodyPage();
-  const [t, tn, profile, friends, user, muscles] = await Promise.all([
+  const [t, tn, profile, friends, user, muscles, tp] = await Promise.all([
     getTranslations('body'),
     getTranslations('fitness.nav'),
     ensureProfile(userId),
     friendIds(userId),
     db.user.findUnique({ where: { id: userId }, select: { wellbeingConsentAt: true } }),
     getMuscleData(userId, locale),
+    getTranslations('body.photos'),
   ]);
   const consent = !!user?.wellbeingConsentAt;
   const [weight, photos] = consent ? await Promise.all([getWeightData(userId), progressPhotos(userId)]) : [null, null];
@@ -48,9 +49,15 @@ export default async function BodyRoute({ searchParams }: { searchParams: { tab?
           friendsCount={friends.size}
           locale={locale}
           initialTab={searchParams.tab}
-          photos={photos ? <ProgressCompare photos={photos} mode="self" userId={userId} initial={[searchParams.a ?? '', searchParams.b ?? '']} /> : undefined}
         >
         {weight ? <BodyWeightCard data={weight} /> : <WellbeingConsentCard consentedOn={null} />}
+        {/* Evolução (fotos de acompanhamento lado a lado), dentro de Corpo, por baixo do peso. */}
+        {photos && (
+          <section id="evolucao" className="mg-progress-section" aria-label={tp('gridLabel')}>
+            <h2 className="mg-body-section-title">{t('photos.title')}</h2>
+            <ProgressCompare photos={photos} mode="self" userId={userId} initial={[searchParams.a ?? '', searchParams.b ?? '']} />
+          </section>
+        )}
         <h2 className="mg-body-section-title">{t('map.title')}</h2>
         <MuscleMap recovery={muscles.recovery} recent={muscles.recent} />
         {muscles.unassigned.length > 0 && (

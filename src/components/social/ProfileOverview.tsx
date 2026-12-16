@@ -32,7 +32,6 @@ export async function ProfileOverview({
   friendsCount,
   locale,
   children,
-  photos,
   initialTab,
 }: {
   viewerId: string;
@@ -43,8 +42,6 @@ export async function ProfileOverview({
   locale: AppLocale;
   /** Conteúdo entre o perfil e as publicações (no "Eu": o corpo). */
   children?: React.ReactNode;
-  /** No "Eu": fotos de acompanhamento e comparação. */
-  photos?: React.ReactNode;
   initialTab?: string;
 }) {
   const [t, tg, te, tps] = await Promise.all([getTranslations('social'), getTranslations('game'), getTranslations('social.edit'), getTranslations('social.profileStats')]);
@@ -106,7 +103,6 @@ export async function ProfileOverview({
           initial={initialTab}
           panels={{
             ...(children ? { body: children } : {}),
-            ...(photos ? { photos } : {}),
             posts: posts.length ? (
               posts.map((p) => <PostCard key={p.id} post={p} locale={locale} />)
             ) : (

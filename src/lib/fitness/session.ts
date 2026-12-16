@@ -63,7 +63,7 @@ export function prefillSet(i: {
   return clean({ reps: i.target.repsMin, durationSec: i.target.sec });
 }
 
-export const SET_LIMITS = { repsMax: 200, weightMaxGrams: 500_000, durationMaxSec: 3600 } as const;
+export const SET_LIMITS = { repsMax: 200, weightMaxGrams: 500_000, durationMaxSec: 4 * 3600 } as const;
 
 export type SetProblem = 'missing-reps' | 'missing-weight' | 'missing-duration' | 'out-of-range';
 

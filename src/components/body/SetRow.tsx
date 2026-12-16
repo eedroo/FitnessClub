@@ -37,9 +37,32 @@ function fromForm(measure: ExerciseMeasure, f: { reps: string; kg: string; sec: 
   }
 }
 
-/** Steppers para uma série: reps ±1 e kg ±2,5, ou segundos ±5. */
-function SetFields({ measure, form, setForm }: { measure: ExerciseMeasure; form: { reps: string; kg: string; sec: string }; setForm: (f: { reps: string; kg: string; sec: string }) => void }) {
+/** Steppers para uma série: reps ±1 e kg ±2,5, ou segundos ±5 (minutos ±1 no cardio contínuo; guarda-se em segundos). */
+function SetFields({
+  measure,
+  form,
+  setForm,
+  minutes = false,
+}: {
+  measure: ExerciseMeasure;
+  form: { reps: string; kg: string; sec: string };
+  setForm: (f: { reps: string; kg: string; sec: string }) => void;
+  minutes?: boolean;
+}) {
   const t = useTranslations('fitness.session');
+  if (measure === 'DURATION' && minutes) {
+    const value = form.sec.trim() === '' ? '' : String(Math.round(Number(form.sec) / 60));
+    return (
+      <NumberStepper
+        label={t('minutes')}
+        kind="time"
+        value={value}
+        step={1}
+        max={SET_LIMITS.durationMaxSec / 60}
+        onChange={(m) => setForm({ ...form, sec: m.trim() === '' ? '' : String(Math.round(Number(m)) * 60) })}
+      />
+    );
+  }
   if (measure === 'DURATION') {
     return <NumberStepper label={t('seconds')} kind="time" value={form.sec} step={5} max={SET_LIMITS.durationMaxSec} onChange={(sec) => setForm({ ...form, sec })} />;
   }
@@ -62,10 +85,13 @@ export function SetRow({
   prKinds = [],
   fresh = false,
   at = null,
+  minutes = false,
   onSave,
   onDelete,
 }: {
   n: number;
+  /** Cardio contínuo: editar em minutos. */
+  minutes?: boolean;
   /** Quando foi feita (ISO), para a hora na linha. */
   at?: string | null;
   measure: ExerciseMeasure;
@@ -87,7 +113,7 @@ export function SetRow({
   if (editing) {
     return (
       <li className="mg-set-edit">
-        <SetFields measure={measure} form={form} setForm={setForm} />
+        <SetFields measure={measure} form={form} setForm={setForm} minutes={minutes} />
         {error && (
           <p className="mg-set-input__error" role="alert">
             {error}
@@ -155,8 +181,10 @@ export function SetInputRow({
   measure,
   prefill,
   onDone,
+  minutes = false,
 }: {
   measure: ExerciseMeasure;
+  minutes?: boolean;
   prefill: SetValues;
   onDone: (v: SetValues) => string | null;
 }) {
@@ -170,7 +198,7 @@ export function SetInputRow({
   const setForm = (f: typeof form) => setState({ key, form: f });
   return (
     <div className="mg-set-input">
-      <SetFields measure={measure} form={form} setForm={setForm} />
+      <SetFields measure={measure} form={form} setForm={setForm} minutes={minutes} />
       {error && (
         <p className="mg-set-input__error" role="alert">
           {error}

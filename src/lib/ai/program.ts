@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CARDIO_DEFAULT, usesMinutes } from '@/lib/fitness/duration';
 import type { TrainingProfileData } from '@/lib/fitness/profile';
 
 /**
@@ -54,7 +55,7 @@ const itemSchema = z.object({
   sets: z.number().int().min(1).max(10),
   repsMin: z.number().int().min(1).max(100).nullable().optional(),
   repsMax: z.number().int().min(1).max(100).nullable().optional(),
-  sec: z.number().int().min(5).max(900).nullable().optional(),
+  sec: z.number().int().min(5).max(4 * 3600).nullable().optional(),
   restSec: z.number().int().min(0).max(600).nullable().optional(),
   /** A nota do exercício neste treino: esforço (RIR), como progredir e uma dica de técnica (séries e reps já se mostram ao lado). */
   note: z.string().trim().max(700).nullable().optional(),
@@ -193,7 +194,9 @@ export function checkAiProgram(raw: unknown, candidates: CandidateExercise[]): P
       }
       seen.add(item.exerciseId);
       if (ex.measure === 'DURATION') {
-        items.push({ ...item, repsMin: null, repsMax: null, sec: item.sec ?? 30 });
+        // Cardio contínuo (bicicleta, passadeira…) em minutos: sem tempo, 1 × 20 min.
+        const cardio = usesMinutes(ex);
+        items.push({ ...item, repsMin: null, repsMax: null, ...(cardio && item.sec == null ? { sets: CARDIO_DEFAULT.sets } : {}), sec: item.sec ?? (cardio ? CARDIO_DEFAULT.sec : 30) });
       } else {
         let min = item.repsMin ?? item.repsMax ?? 8;
         let max = item.repsMax ?? min;
@@ -225,6 +228,7 @@ export const PROGRAM_SYSTEM = [
   'Respect the session length: roughly 1 exercise per 7–9 minutes including rest. Compound lifts first, accessories after.',
   'Rep ranges suited to the goals and level (strength 3–6, hypertrophy ~5–8 for main compounds and 8–15 for accessories, endurance 12–20).',
   'For exercises measured in time ("time"), give "sec" and leave reps null; otherwise give repsMin/repsMax and leave sec null.',
+  'Continuous cardio (category cardio: bike, treadmill, elliptical, rowing, stairs, walking, running) lasts minutes, not seconds: usually 1 set with "sec" as the total time (e.g. 1200 for 20 minutes).',
   'Give more weekly volume to the focus muscles without neglecting balance. Respect what the person wants to avoid and any limitation they mention.',
   'Units: kilograms. Write ALL text in the requested language, natural and specific to this person (refer to their level, days, minutes, equipment and goals).',
   '',

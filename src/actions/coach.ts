@@ -579,6 +579,6 @@ export async function suggestComparison(studentId: string, a: string, b: string)
   if (!(await photoAccess(uid, studentId))) return fail('coach.photos.errors.noConsent');
   const n = await db.bodyWeightEntry.count({ where: { userId: studentId, photoId: { not: null }, date: { in: [toDbDate(p.data.a), toDbDate(p.data.b)] } } });
   if (n !== 2) return fail();
-  await notifyCoach(studentId, 'compareSuggested', `/corpo?tab=photos&a=${p.data.a}&b=${p.data.b}`, { coach: await displayName(uid) }, 'coach-compare');
+  await notifyCoach(studentId, 'compareSuggested', `/corpo?a=${p.data.a}&b=${p.data.b}#evolucao`, { coach: await displayName(uid) }, 'coach-compare');
   return ok();
 }

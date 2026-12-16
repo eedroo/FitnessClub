@@ -68,7 +68,7 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
           />
         </div>
         {d.goal && d.status && <BodyGoalCard goal={d.goal} status={d.status} />}
-        <Link href="/corpo?tab=photos" className="mg-btn mg-btn--subtle mg-btn--block">
+        <Link href="/corpo#evolucao" className="mg-btn mg-btn--subtle mg-btn--block">
           {t('photosLink')}
         </Link>
         <h2 className="mg-body-section-title">{t('entries')}</h2>

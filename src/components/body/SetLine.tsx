@@ -30,7 +30,16 @@ export function SetLine({
       </span>
       {seconds != null ? (
         <span className="mg-set-line__metric mg-set-line__metric--time">
-          <span className="mg-set-line__num">{seconds}</span> <span className="mg-set-line__unit">{t('seconds')}</span>
+          {seconds < 60 ? (
+            <>
+              <span className="mg-set-line__num">{seconds}</span> <span className="mg-set-line__unit">{t('seconds')}</span>
+            </>
+          ) : (
+            <>
+              <span className="mg-set-line__num">{seconds % 60 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : seconds / 60}</span>{' '}
+              <span className="mg-set-line__unit">{t('minutes')}</span>
+            </>
+          )}
         </span>
       ) : (
         <>

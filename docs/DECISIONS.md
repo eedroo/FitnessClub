@@ -455,3 +455,11 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - As ações passam a ter aspeto de botão (`ghost`): perguntar os dias, gerar relatório, lembrar de treinar, enviar formulário, criar o primeiro formulário. Antes eram só texto, com a cor do acento (quase preto) e sem fundo.
 - **«Sugerir comentário com IA»** é um cartão-botão próprio (`mg-ai-draft`): ícone, título e explicação. Enquanto escreve, mostra «A escrever o rascunho…»; com texto na caixa, passa a «Sugerir outro rascunho».
 - **Pedido dos dias sem relatório da semana:** o aviso abre `/coach-report`, e o formulário dos dias aparece agora **no topo**, haja ou não mensagem da semana aprovada. Sem relatório, por baixo vêm só as séries dos últimos 7 dias. Também fica como tarefa no Eu até o aluno responder.
+
+### R18 — Evolução dentro de Corpo e cardio em minutos
+- **Evolução deixa de ser um separador do Eu:** as fotos de acompanhamento e a comparação ficam dentro de **Corpo**, por baixo do peso (`#evolucao`). Os separadores do Eu voltam a ser Corpo · Publicações · Conquistas · Força. O aviso «comparação do coach» abre `/corpo?a=…&b=…#evolucao`; o link da página do peso abre `/corpo#evolucao`.
+- **Cardio contínuo em minutos** (`src/lib/fitness/duration.ts`, testado): os exercícios de tempo da categoria cardio (bicicleta, passadeira, elíptica, remo, escadas, caminhada, corrida, saltar à corda…) mostram-se e registam-se em minutos; o sprint no trenó (`Prowler_Sprint`) continua em segundos, tal como pranchas e alongamentos. A base continua em segundos.
+  - Alvo por defeito ao acrescentar: **1 × 20 min** (antes 3 × 30 s). Editar o alvo e registar a série: campo «Minutos» (±1).
+  - Qualquer duração de 60 s ou mais aparece em minutos («20 min», «1 min 30 s»; na linha da série «20 min» ou «1:30 min»).
+  - Limite de uma série e do alvo: 4 h (antes 1 h). A IA de programas passa a aceitar até 4 h e sabe que o cardio contínuo se dá em minutos (sem tempo, fica 1 × 20 min).
+  - Migração só de dados `20261217010000_cardio_minutes`: os itens de cardio que ainda tinham o alvo por defeito antigo (3 × 30 s) passam a 1 × 20 min; os que a pessoa mudou ficam como estão.

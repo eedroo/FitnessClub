@@ -450,3 +450,4 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **R17** (`coach-student.css`):
   - **StudentCard** (server) — bloco da ficha › Resumo: ícone, título, estado à direita (`tone`: ok, wait, alert) e conteúdo; com `fold`, abre e fecha. `mg-student-overview`, `mg-student-card` (`--fold`), `__head`, `__icon`, `__title`, `__meta` (`--ok`, `--wait`, `--alert`), `__chevron`, `__body`, `__sub`, `__divider`.
   - `SessionCommentForm`: botão da IA `mg-ai-draft`, `__icon`, `__text`, `__label`, `__hint`, `__spin` (em `coach-review.css`). `AskWeekDaysButton`, `CoachAiButton`, `RemindButton` e `SendFormPicker` passam a usar o botão `ghost`.
+- **R18:** Eu › Corpo ganhou a secção Evolução (`mg-progress-section`, em `progress-photos.css`); `ProfileTabs` perdeu o separador `photos` e `ProfileOverview` a prop `photos`. `SetRow`/`SetInputRow` ganharam `minutes` (cardio contínuo em minutos); `SetLine` mostra minutos a partir de 60 s.

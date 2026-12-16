@@ -722,14 +722,16 @@
       "publishFailed": "Couldn't post. Try again.",
       "send": "Send comparison to student",
       "sent": "Sent. The student decides whether to post it.",
-      "remove": "Remove the photo from this entry (the weight stays)"
+      "remove": "Remove the photo from this entry (the weight stays)",
+      "title": "Progress"
     }
   },
   "fitness": {
     "units": {
       "reps": "{n, plural, one {rep} other {reps}}",
       "kg": "kg",
-      "seconds": "s"
+      "seconds": "s",
+      "minutes": "min"
     },
     "muscles": {
       "abdominals": "Abs",
@@ -867,7 +869,9 @@
       "sets": "{sets} × {what}",
       "setsOnly": "{sets, plural, one {# set} other {# sets}}",
       "seconds": "{n}s",
-      "rest": "rest {n}s"
+      "rest": "rest {n}s",
+      "minutes": "{n} min",
+      "minSec": "{m} min {s} s"
     },
     "welcome": {
       "hello": "Your body, at its own pace",
@@ -954,7 +958,8 @@
       "lastWeeks": "{n, plural, one {# week ago} other {# weeks ago}}",
       "replace": "Swap",
       "coachNote": "Tip for the client",
-      "coachWhy": "Why (only you see this):"
+      "coachWhy": "Why (only you see this):",
+      "targetMin": "Minutes"
     },
     "picker": {
       "title": "Choose exercises",
@@ -1047,7 +1052,8 @@
         "text": "If you're offline, your workout is saved on this phone and sent automatically as soon as you're back online, with the time you finished. You can close the app.",
         "home": "Go to Workouts"
       },
-      "askCoach": "Ask my coach"
+      "askCoach": "Ask my coach",
+      "minutes": "Minutes"
     },
     "rest": {
       "label": "Rest",
@@ -1924,8 +1930,7 @@
       "body": "Body",
       "posts": "Posts",
       "badges": "Achievements",
-      "strength": "Strength",
-      "photos": "Progress"
+      "strength": "Strength"
     },
     "noBadges": "No badges yet.",
     "cheer": {

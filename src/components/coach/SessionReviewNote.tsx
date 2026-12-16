@@ -3,6 +3,7 @@ import { formatGramsAsKg } from '@/lib/weight';
 import { isAppLocale, intlLocale } from '@/i18n/locales';
 import type { ProgressionSuggestion } from '@/lib/fitness/progression';
 import type { ExerciseReview } from '@/lib/coach/session-review';
+import { formatDuration } from '@/lib/fitness/duration';
 
 /**
  * Só para o coach, debaixo de cada exercício de um treino do aluno: o alvo do programa, o que a app sugeria, como
@@ -22,7 +23,7 @@ export async function SessionReviewNote({ review }: { review: ExerciseReview }) 
   const tg = review.target;
   const what = tg
     ? tg.sec
-      ? tt('seconds', { n: tg.sec })
+      ? formatDuration(tg.sec, tt)
       : tg.repsMin && tg.repsMax && tg.repsMin !== tg.repsMax
         ? `${tg.repsMin}–${tg.repsMax}`
         : String(tg.repsMin ?? tg.repsMax ?? '')

@@ -16,6 +16,7 @@ import { getFitnessPrefs, recomputeExercisePrs, usableExercise } from '@/lib/fit
 import { validateSet } from '@/lib/fitness/session';
 import { activeSession, endSessionFor, logSetFor, sendRestEvent, type SetPayload } from '@/lib/fitness/write';
 import { markGameDirty } from '@/lib/gamification/server';
+import { CARDIO_DEFAULT, usesMinutes } from '@/lib/fitness/duration';
 
 /**
  * Acções dos treinos. Todas: sessão, `requireFeature('pro')` (sem acesso → 404), Zod e
@@ -214,8 +215,9 @@ async function ownWorkout(uid: string, workoutId: string) {
   return w ? { id: w.workoutId, ownerId: w.ownerId, program: { kind: w.kind as ProgramKind } } : null;
 }
 
-/** Alvo por defeito ao acrescentar: 3 × 8–12 (ou 3 × 30 s nos exercícios de tempo). */
-function defaultTarget(measure: ExerciseMeasure, kind: ProgramKind) {
+/** Alvo por defeito ao acrescentar: 3 × 8–12, 3 × 30 s nos exercícios de tempo e 1 × 20 min no cardio contínuo. */
+function defaultTarget(measure: ExerciseMeasure, kind: ProgramKind, e?: { id: string; category: string }) {
+  if (e && usesMinutes({ ...e, measure })) return { targetSets: CARDIO_DEFAULT.sets, targetSec: CARDIO_DEFAULT.sec };
   if (measure === 'DURATION') return { targetSets: kind === 'STRETCH' ? 1 : 3, targetSec: 30 };
   return { targetSets: 3, targetRepsMin: 8, targetRepsMax: 12 };
 }
@@ -228,14 +230,14 @@ export async function addWorkoutItems(workoutId: string, exerciseIds: string[]):
   if (!w) return fail();
   const exercises = await db.exercise.findMany({
     where: { id: { in: exerciseIds }, archivedAt: null, OR: [{ source: 'LIBRARY' }, { ownerId: w.ownerId }] },
-    select: { id: true, measure: true },
+    select: { id: true, measure: true, category: true },
   });
   const byId = new Map(exercises.map((e) => [e.id, e]));
   let order = await nextOrder('item', { workoutId });
   await db.workoutItem.createMany({
     data: exerciseIds.flatMap((eid) => {
       const e = byId.get(eid);
-      return e ? [{ workoutId, exerciseId: eid, order: order++, ...defaultTarget(e.measure, w.program.kind) }] : [];
+      return e ? [{ workoutId, exerciseId: eid, order: order++, ...defaultTarget(e.measure, w.program.kind, e) }] : [];
     }),
   });
   refresh();
@@ -246,7 +248,7 @@ const itemSchema = z.object({
   targetSets: z.number().int().min(1).max(20).nullable().optional(),
   targetRepsMin: z.number().int().min(1).max(200).nullable().optional(),
   targetRepsMax: z.number().int().min(1).max(200).nullable().optional(),
-  targetSec: z.number().int().min(1).max(3600).nullable().optional(),
+  targetSec: z.number().int().min(1).max(4 * 3600).nullable().optional(),
   restSec: z.number().int().min(0).max(900).nullable().optional(),
   notes: optText(280),
 });

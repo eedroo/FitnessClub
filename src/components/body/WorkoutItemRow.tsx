@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
 import { ExerciseThumb } from './ExerciseThumb';
 import { ReorderButtons } from './ReorderButtons';
+import { formatDuration, usesMinutes } from '@/lib/fitness/duration';
 
 export interface WorkoutItemView {
   id: string;
@@ -41,7 +42,7 @@ export function useTargetText() {
   return (i: { targetSets: number | null; targetRepsMin: number | null; targetRepsMax: number | null; targetSec: number | null }, rest?: number) => {
     const sets = i.targetSets ?? 1;
     const what = i.targetSec
-      ? t('seconds', { n: i.targetSec })
+      ? formatDuration(i.targetSec, t)
       : i.targetRepsMin && i.targetRepsMax && i.targetRepsMax !== i.targetRepsMin
         ? `${i.targetRepsMin}–${i.targetRepsMax}`
         : String(i.targetRepsMin ?? i.targetRepsMax ?? '');
@@ -87,11 +88,12 @@ export function WorkoutItemRow({
     sets: String(item.targetSets ?? ''),
     min: String(item.targetRepsMin ?? ''),
     max: String(item.targetRepsMax ?? ''),
-    sec: String(item.targetSec ?? ''),
+    sec: item.targetSec == null ? '' : String(usesMinutes(item.exercise) ? Math.round(item.targetSec / 60) : item.targetSec),
     rest: item.customRest === null ? '' : String(item.customRest),
   });
   const [note, setNote] = useState(item.itemNote ?? '');
   const isTime = item.exercise.measure === 'DURATION';
+  const inMinutes = usesMinutes(item.exercise);
   const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v.replace(',', '.')))) || null);
   const ago = (() => {
     if (!item.lastDoneAt) return null;
@@ -103,7 +105,7 @@ export function WorkoutItemRow({
     start(async () => {
       await updateWorkoutItem(item.id, {
         targetSets: num(form.sets),
-        ...(isTime ? { targetSec: num(form.sec) } : { targetRepsMin: num(form.min), targetRepsMax: num(form.max) }),
+        ...(isTime ? { targetSec: num(form.sec) == null ? null : num(form.sec)! * (inMinutes ? 60 : 1) } : { targetRepsMin: num(form.min), targetRepsMax: num(form.max) }),
         restSec: form.rest.trim() === '' ? null : Math.round(Number(form.rest)),
         ...(coachNote ? { notes: note.trim() || null } : {}),
       });
@@ -148,7 +150,7 @@ export function WorkoutItemRow({
       ) : readOnly ? null : editing ? (
         <div className="mg-workout-item-form">
           {field('sets', t('targetSets'))}
-          {isTime ? field('sec', t('targetSec')) : (
+          {isTime ? field('sec', inMinutes ? t('targetMin') : t('targetSec')) : (
             <>
               {field('min', t('repsMin'))}
               {field('max', t('repsMax'))}

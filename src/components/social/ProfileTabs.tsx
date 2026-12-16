@@ -3,15 +3,15 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-export type ProfileTab = 'body' | 'photos' | 'posts' | 'badges' | 'strength';
+export type ProfileTab = 'body' | 'posts' | 'badges' | 'strength';
 
 /**
- * Separadores do perfil, logo a seguir ao cabeçalho: Corpo e Evolução (só no "Eu") · Publicações · Conquistas · Força.
+ * Separadores do perfil, logo a seguir ao cabeçalho: Corpo (só no "Eu", com a Evolução das fotos) · Publicações · Conquistas · Força.
  * Abre em `initial` (se existir) ou no primeiro; o conteúdo vem do servidor.
  */
 export function ProfileTabs({ panels, initial }: { panels: Partial<Record<ProfileTab, ReactNode>>; initial?: string }) {
   const t = useTranslations('social.profileTabs');
-  const keys = (['body', 'photos', 'posts', 'badges', 'strength'] as const).filter((k) => panels[k] !== undefined);
+  const keys = (['body', 'posts', 'badges', 'strength'] as const).filter((k) => panels[k] !== undefined);
   const [tab, setTab] = useState<ProfileTab>(keys.find((k) => k === initial) ?? keys[0] ?? 'posts');
   return (
     <>
