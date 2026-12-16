@@ -436,3 +436,9 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - **RequestPhotoButton** (client) — ficha › Corpo: «Pedir foto de acompanhamento» com o estado do pedido (reusa `mg-week-ask`).
   - `WeightEntrySheet` ganhou a foto opcional (`mg-weight-entry__photo`, `__preview`) e `userId`/`photoHint`; `ProfileTabs` ganhou o separador `photos` («Evolução») e `initial`; `ProfileOverview` ganhou `photos` e `initialTab`. `story.ts` exporta `loadImage` e `token`.
 
+- **R14** (`coach-forms.css`):
+  - **CoachFormBuilder** (client) — editor de um modelo: nome, descrição, perguntas (tipo, texto, ajuda, opções, obrigatória, subir/descer/apagar), guardar, duplicar e arquivar. `mg-form-builder`, `__field`, `__list`, `__q`, `__q-head`, `__n`, `__type`, `__options`, `__option`, `__req`, `__actions`.
+  - **CoachFormsNew** (client) — «Novo a partir do modelo base» / «Novo em branco».
+  - **SendFormPicker** (client) — ficha › Resumo: escolhe um modelo e envia ao aluno. `mg-form-send`.
+  - **CoachFormFill** (client) — o aluno responde; obrigatórias por responder ficam marcadas. `mg-form-fill`, `__q` (`--error`), `__label`, `__req`, `__choices`, `__choice` (`--on`).
+  - **FormAnswers** (server) — respostas de um formulário, pergunta a pergunta. `mg-form-answers`, `__item`, `__q`, `__a` (`--empty`).

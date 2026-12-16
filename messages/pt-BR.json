@@ -308,6 +308,14 @@
         "compareSuggested": {
           "title": "Olha a sua evolução",
           "body": "{coach} colocou duas fotos suas lado a lado."
+        },
+        "formSent": {
+          "title": "Novo formulário",
+          "body": "{coach} enviou «{form}» para você."
+        },
+        "formAnswered": {
+          "title": "Formulário respondido",
+          "body": "{name} respondeu ao formulário."
         }
       },
       "appBack": {
@@ -2400,7 +2408,8 @@
       "profile": "Ver perfil do coach",
       "openReport": "Ver o relatório da semana",
       "weekPlan": "{name} quer saber quais dias você vai treinar",
-      "photoAsked": "{name} pediu uma foto de acompanhamento"
+      "photoAsked": "{name} pediu uma foto de acompanhamento",
+      "form": "{name} enviou «{form}» para você"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2783,7 +2792,9 @@
       "workouts": "{n, plural, one {# treino} other {# treinos}}",
       "draft": "Rascunho",
       "sent": "Enviado",
-      "library": "Biblioteca"
+      "library": "Biblioteca",
+      "forms": "Formulários",
+      "formsHint": "Anamnese, check-ins e avaliações do seu jeito"
     },
     "inbox": {
       "title": "Mensagens",
@@ -2985,6 +2996,138 @@
       "waiting": "Pedido enviado; esperando a foto.",
       "errors": {
         "noConsent": "O aluno não autorizou os dados de saúde, então as fotos não estão disponíveis."
+      }
+    },
+    "forms": {
+      "title": "Formulários",
+      "back": "Programas",
+      "backMe": "Eu",
+      "edit": "Editar formulário",
+      "studentTitle": "Formulário do coach",
+      "answersTitle": "Respostas",
+      "intro": "Monte seus próprios formulários (anamnese, check-ins, avaliações) e envie para os seus alunos. Comece pelo modelo base e mude o que quiser.",
+      "paidOnly": "Os formulários próprios fazem parte do plano pago de coach.",
+      "mine": "Meus formulários",
+      "empty": "Você ainda não tem formulários.",
+      "meta": "{n, plural, one {# pergunta} other {# perguntas}} · {sent, plural, =0 {nunca enviado} one {enviado # vez} other {enviado # vezes}}",
+      "newBase": "Novo a partir do modelo base",
+      "newBlank": "Novo em branco",
+      "baseName": "Anamnese",
+      "baseDescription": "Para conhecer melhor o aluno antes de montar o programa.",
+      "blankName": "Novo formulário",
+      "blankQuestion": "Pergunta 1",
+      "copyName": "{name} (cópia)",
+      "name": "Nome do formulário",
+      "description": "Descrição (o aluno vê)",
+      "type": "Tipo de resposta",
+      "types": {
+        "text": "Resposta curta",
+        "long": "Resposta longa",
+        "number": "Número",
+        "yesno": "Sim ou não",
+        "single": "Escolha única",
+        "multi": "Múltipla escolha",
+        "scale": "Escala de 1 a 5"
+      },
+      "label": "Pergunta",
+      "help": "Ajuda (opcional)",
+      "option": "Opção {n}",
+      "addOption": "+ Opção",
+      "removeOption": "Remover a opção",
+      "removeQuestion": "Apagar a pergunta",
+      "required": "Obrigatória",
+      "addQuestion": "Pergunta",
+      "scaleHint": "O aluno escolhe de 1 a 5.",
+      "save": "Salvar",
+      "saved": "Formulário salvo.",
+      "duplicate": "Duplicar",
+      "archive": "Arquivar",
+      "archiveConfirm": "Arquivar este formulário? Os que você já enviou continuam com as respostas.",
+      "pick": "Formulário para enviar",
+      "send": "Enviar para o aluno",
+      "sent": "Enviado. O aluno foi avisado.",
+      "createFirst": "Criar o primeiro formulário",
+      "stateAnswered": "Respondido",
+      "stateWaiting": "Esperando a resposta",
+      "from": "Enviado por {name}.",
+      "answered": "Você já respondeu. Obrigado!",
+      "closed": "Este formulário não aceita mais respostas.",
+      "yes": "Sim",
+      "no": "Não",
+      "noAnswer": "Sem resposta",
+      "submit": "Enviar respostas",
+      "fixErrors": "Revise as perguntas marcadas.",
+      "invalidAnswer": "Responda a esta pergunta.",
+      "scaleFill": "1 = pouco · 5 = muito",
+      "answeredOn": "Enviado em {sent} · respondido em {date}",
+      "waitingSince": "Enviado em {date}; ainda sem resposta.",
+      "errors": {
+        "paid": "Os formulários próprios são do plano pago de coach.",
+        "invalid": "Cada pergunta precisa de texto, e as de escolha de pelo menos duas opções diferentes.",
+        "closed": "Este formulário não aceita mais respostas."
+      },
+      "base": {
+        "goal": {
+          "label": "Quais são os seus objetivos?",
+          "options": {
+            "strength": "Ganhar força",
+            "hypertrophy": "Ganhar massa muscular",
+            "fatLoss": "Perder gordura",
+            "health": "Saúde e bem-estar",
+            "performance": "Desempenho em um esporte"
+          }
+        },
+        "experience": {
+          "label": "Há quanto tempo você treina com regularidade?",
+          "options": {
+            "none": "Ainda não treino",
+            "lessYear": "Menos de 1 ano",
+            "oneToThree": "1 a 3 anos",
+            "moreThree": "Mais de 3 anos"
+          }
+        },
+        "daysPerWeek": {
+          "label": "Quantos dias por semana você pode treinar?"
+        },
+        "minutes": {
+          "label": "Quantos minutos você tem por treino?"
+        },
+        "place": {
+          "label": "Onde você vai treinar?",
+          "options": {
+            "gym": "Academia",
+            "home": "Em casa",
+            "outdoor": "Ao ar livre",
+            "mixed": "Um pouco de tudo"
+          }
+        },
+        "injuries": {
+          "label": "Você tem lesões ou dores no momento?"
+        },
+        "limitations": {
+          "label": "Tem algum movimento que você não consegue ou não deve fazer?"
+        },
+        "conditions": {
+          "label": "Você tem alguma condição de saúde que eu deva saber?"
+        },
+        "medication": {
+          "label": "Você toma algum medicamento?"
+        },
+        "clearance": {
+          "label": "Você tem liberação médica para treinar?"
+        },
+        "sleep": {
+          "label": "Como você avalia o seu sono? (1 = ruim, 5 = ótimo)"
+        },
+        "stress": {
+          "label": "Qual é o seu nível de estresse? (1 = baixo, 5 = muito alto)"
+        },
+        "nutrition": {
+          "label": "Como você avalia a sua alimentação? (1 = ruim, 5 = ótima)"
+        },
+        "other": {
+          "label": "Tem mais alguma coisa que eu deva saber?"
+        }
       }
     }
   },

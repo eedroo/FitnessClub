@@ -41,6 +41,9 @@ import { upcomingWeekStart } from '@/lib/weeks';
 import { progressPhotos } from '@/lib/body/photos';
 import { ProgressCompare } from '@/components/body/ProgressCompare';
 import { RequestPhotoButton } from '@/components/coach/RequestPhotoButton';
+import { SendFormPicker } from '@/components/coach/SendFormPicker';
+import { formsAllowed } from '@/lib/coach/permissions';
+import { getCoachContext } from '@/lib/coach/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.student');
@@ -97,7 +100,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   // Volume feito nos últimos 7 dias (no dia local do aluno), próximos treinos, fecho semanal, peso, força.
   const studentToday = row?.today ?? today;
   const nextWeek = upcomingWeekStart(studentToday);
-  const [tt, td, volume, upcoming, weekPlan, sessionCount, weightData, photos, photoAsk, strength, game] = await Promise.all([
+  const [tt, td, volume, upcoming, weekPlan, sessionCount, weightData, photos, photoAsk, myForms, sentForms, strength, game, tfm] = await Promise.all([
     getTranslations('coach.studentTabs'),
     getTranslations('fitness.profile.days'),
     doneVolume(studentId, addDays(studentToday, -6), studentToday),
@@ -107,9 +110,13 @@ export default async function CoachStudentPage({ params, searchParams }: { param
     healthOk ? getWeightData(studentId) : Promise.resolve(null),
     healthOk ? progressPhotos(studentId) : Promise.resolve(null),
     db.coachLink.findUnique({ where: { id: link.id }, select: { photoRequestedAt: true } }),
+    // Formulários: os modelos do coach (plano pago) e os enviados a este aluno.
+    getCoachContext(userId).then((c) => (formsAllowed(c.profile) ? db.coachForm.findMany({ where: { coachId: userId, archivedAt: null }, orderBy: { updatedAt: 'desc' }, select: { id: true, name: true } }) : null)),
+    db.coachFormResponse.findMany({ where: { linkId: link.id }, orderBy: { sentAt: 'desc' }, take: 20, select: { id: true, name: true, answeredAt: true } }),
     // A força é relativa ao peso do corpo: só com o consentimento de saúde ou se o aluno a mostra no perfil.
     healthOk || student?.socialProfile?.shareLevels ? getStrengthLevels(studentId) : Promise.resolve(null),
     getGamification(studentId),
+    getTranslations('coach.forms'),
   ]);
   const tiers = (strength?.levels.filter((l) => l.tier) ?? []).sort((a, b) => b.progress - a.progress);
   const exNames = tiers.length
@@ -158,6 +165,33 @@ export default async function CoachStudentPage({ params, searchParams }: { param
           <p className="mg-coach-hint">{weekPlan ? t('weekPlanWaiting') : t('weekPlanHint')}</p>
           <AskWeekDaysButton studentId={studentId} />
         </>
+      )}
+      <h2 className="mg-body-section-title">{tfm('title')}</h2>
+      {myForms ? (
+        myForms.length ? (
+          <SendFormPicker studentId={studentId} forms={myForms} />
+        ) : (
+          <Link href="/coach/forms" className="mg-btn mg-btn--subtle">
+            {tfm('createFirst')}
+          </Link>
+        )
+      ) : (
+        <p className="mg-coach-hint">{tfm('paidOnly')}</p>
+      )}
+      {sentForms.length > 0 && (
+        <ul className="mg-coach-programs__list">
+          {sentForms.map((f) => (
+            <li key={f.id}>
+              <Link href={`/coach/students/${studentId}/forms/${f.id}`} className="mg-workout-row">
+                <span className="mg-workout-row__text">
+                  <span className="mg-workout-row__name">{f.name}</span>
+                  <span className="mg-workout-row__meta">{f.answeredAt ? tfm('stateAnswered') : tfm('stateWaiting')}</span>
+                </span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
       {coachAiAvailable() && (
         <>

@@ -51,6 +51,14 @@ export function galleryAllowed(paid: boolean, urls: string[], max: number): bool
   return paid ? urls.length <= max && new Set(urls).size === urls.length : urls.length === 0;
 }
 
+/**
+ * Formulários do coach (criar modelos e enviá-los): só com plano pago e verificado. O aluno responde aos que recebeu
+ * enquanto o vínculo estiver ativo.
+ */
+export function formsAllowed(coach: { paid: boolean; status: string } | null | undefined): boolean {
+  return !!coach && coach.paid && coach.status === 'VERIFIED';
+}
+
 /** Modo coach (só interface): pedido nas Definições, com perfil de coach e o módulo visível para a pessoa. */
 export function coachModeActive(pref: boolean, hasCoachProfile: boolean, moduleVisible: boolean): boolean {
   return pref && hasCoachProfile && moduleVisible;

@@ -36,6 +36,8 @@ export async function CoachEntry({ userId }: { userId: string }) {
   const unread = ctx.studentLink ? (await unreadByLink(userId, [ctx.studentLink.id])).get(ctx.studentLink.id) ?? 0 : 0;
   // Fecho semanal: o coach perguntou os dias da próxima semana e ainda não respondeu.
   const weekPlan = ctx.studentLink ? await pendingWeekPlan(userId) : null;
+  // Formulários do coach por responder.
+  const forms = ctx.studentLink ? await db.coachFormResponse.findMany({ where: { linkId: ctx.studentLink.id, answeredAt: null }, orderBy: { sentAt: 'desc' }, take: 5, select: { id: true, name: true } }) : [];
   // O coach pediu uma foto de acompanhamento.
   const photoAsked = ctx.studentLink ? !!(await db.coachLink.findUnique({ where: { id: ctx.studentLink.id }, select: { photoRequestedAt: true } }))?.photoRequestedAt : false;
   const coach = ctx.studentLink
@@ -103,6 +105,12 @@ export async function CoachEntry({ userId }: { userId: string }) {
           <span className="mg-coach-entry__more">{t('openReport')}</span>
         </Link>
       )}
+      {forms.map((f) => (
+        <Link key={f.id} href={`/forms/${f.id}`} className="mg-coach-entry__row mg-coach-entry__row--todo">
+          <span className="mg-coach-entry__title">{t('form', { name: coachName, form: f.name })}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      ))}
       {photoAsked && (
         <Link href="/weight?new=1" className="mg-coach-entry__row mg-coach-entry__row--todo">
           <span className="mg-coach-entry__title">{t('photoAsked', { name: coachName })}</span>

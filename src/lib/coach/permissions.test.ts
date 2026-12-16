@@ -3,6 +3,7 @@ import {
   coachModeActive,
   canViewCoachProfile,
   galleryAllowed,
+  formsAllowed,
   aiVisibleToStudent,
   canChat,
   canCoachRead,
@@ -142,5 +143,14 @@ describe('modo coach', () => {
     expect(coachModeActive(false, true, true)).toBe(false);
     expect(coachModeActive(true, false, true)).toBe(false);
     expect(coachModeActive(true, true, false)).toBe(false);
+  });
+});
+
+describe('formsAllowed (R14)', () => {
+  it('só coaches verificados com plano pago', () => {
+    expect(formsAllowed({ paid: true, status: 'VERIFIED' })).toBe(true);
+    expect(formsAllowed({ paid: false, status: 'VERIFIED' })).toBe(false);
+    expect(formsAllowed({ paid: true, status: 'PENDING' })).toBe(false);
+    expect(formsAllowed(null)).toBe(false);
   });
 });

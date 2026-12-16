@@ -308,6 +308,14 @@
         "compareSuggested": {
           "title": "Look how far you’ve come",
           "body": "{coach} put two of your photos side by side."
+        },
+        "formSent": {
+          "title": "New form",
+          "body": "{coach} sent you “{form}”."
+        },
+        "formAnswered": {
+          "title": "Form answered",
+          "body": "{name} answered your form."
         }
       },
       "appBack": {
@@ -2400,7 +2408,8 @@
       "profile": "View coach profile",
       "openReport": "See the weekly report",
       "weekPlan": "{name} wants to know which days you will train",
-      "photoAsked": "{name} asked for a progress photo"
+      "photoAsked": "{name} asked for a progress photo",
+      "form": "{name} sent you “{form}”"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2783,7 +2792,9 @@
       "workouts": "{n, plural, one {# workout} other {# workouts}}",
       "draft": "Draft",
       "sent": "Sent",
-      "library": "Library"
+      "library": "Library",
+      "forms": "Forms",
+      "formsHint": "Intake, check-ins and assessments your way"
     },
     "inbox": {
       "title": "Messages",
@@ -2985,6 +2996,138 @@
       "waiting": "Request sent; waiting for the photo.",
       "errors": {
         "noConsent": "The student hasn't allowed health data, so photos aren't available."
+      }
+    },
+    "forms": {
+      "title": "Forms",
+      "back": "Programs",
+      "backMe": "Me",
+      "edit": "Edit form",
+      "studentTitle": "Coach's form",
+      "answersTitle": "Answers",
+      "intro": "Build your own forms (intake, check-ins, assessments) and send them to your students. Start from the base template and change anything you like.",
+      "paidOnly": "Custom forms are part of the paid coach plan.",
+      "mine": "My forms",
+      "empty": "You don't have any forms yet.",
+      "meta": "{n, plural, one {# question} other {# questions}} · {sent, plural, =0 {never sent} one {sent once} other {sent # times}}",
+      "newBase": "New from the base template",
+      "newBlank": "New blank form",
+      "baseName": "Intake",
+      "baseDescription": "To get to know the student before building their program.",
+      "blankName": "New form",
+      "blankQuestion": "Question 1",
+      "copyName": "{name} (copy)",
+      "name": "Form name",
+      "description": "Description (the student sees it)",
+      "type": "Answer type",
+      "types": {
+        "text": "Short answer",
+        "long": "Long answer",
+        "number": "Number",
+        "yesno": "Yes or no",
+        "single": "Single choice",
+        "multi": "Multiple choice",
+        "scale": "Scale from 1 to 5"
+      },
+      "label": "Question",
+      "help": "Help text (optional)",
+      "option": "Option {n}",
+      "addOption": "+ Option",
+      "removeOption": "Remove option",
+      "removeQuestion": "Delete question",
+      "required": "Required",
+      "addQuestion": "Question",
+      "scaleHint": "The student picks from 1 to 5.",
+      "save": "Save",
+      "saved": "Form saved.",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "archiveConfirm": "Archive this form? Forms you already sent keep their answers.",
+      "pick": "Form to send",
+      "send": "Send to student",
+      "sent": "Sent. The student has been notified.",
+      "createFirst": "Create your first form",
+      "stateAnswered": "Answered",
+      "stateWaiting": "Waiting for an answer",
+      "from": "Sent by {name}.",
+      "answered": "You've already answered. Thanks!",
+      "closed": "This form no longer accepts answers.",
+      "yes": "Yes",
+      "no": "No",
+      "noAnswer": "No answer",
+      "submit": "Send answers",
+      "fixErrors": "Check the highlighted questions.",
+      "invalidAnswer": "Please answer this question.",
+      "scaleFill": "1 = a little · 5 = a lot",
+      "answeredOn": "Sent {sent} · answered {date}",
+      "waitingSince": "Sent {date}; no answer yet.",
+      "errors": {
+        "paid": "Custom forms are part of the paid coach plan.",
+        "invalid": "Every question needs text, and choice questions need at least two different options.",
+        "closed": "This form no longer accepts answers."
+      },
+      "base": {
+        "goal": {
+          "label": "What are your goals?",
+          "options": {
+            "strength": "Get stronger",
+            "hypertrophy": "Build muscle",
+            "fatLoss": "Lose fat",
+            "health": "Health and wellbeing",
+            "performance": "Sports performance"
+          }
+        },
+        "experience": {
+          "label": "How long have you been training regularly?",
+          "options": {
+            "none": "I don't train yet",
+            "lessYear": "Less than a year",
+            "oneToThree": "1 to 3 years",
+            "moreThree": "More than 3 years"
+          }
+        },
+        "daysPerWeek": {
+          "label": "How many days a week can you train?"
+        },
+        "minutes": {
+          "label": "How many minutes do you have per workout?"
+        },
+        "place": {
+          "label": "Where will you train?",
+          "options": {
+            "gym": "Gym",
+            "home": "At home",
+            "outdoor": "Outdoors",
+            "mixed": "A bit of everything"
+          }
+        },
+        "injuries": {
+          "label": "Do you have any injuries or pain right now?"
+        },
+        "limitations": {
+          "label": "Is there any movement you can't or shouldn't do?"
+        },
+        "conditions": {
+          "label": "Do you have any health condition I should know about?"
+        },
+        "medication": {
+          "label": "Do you take any medication?"
+        },
+        "clearance": {
+          "label": "Has a doctor cleared you to exercise?"
+        },
+        "sleep": {
+          "label": "How would you rate your sleep? (1 = poor, 5 = great)"
+        },
+        "stress": {
+          "label": "How stressed are you? (1 = low, 5 = very high)"
+        },
+        "nutrition": {
+          "label": "How would you rate your eating? (1 = poor, 5 = great)"
+        },
+        "other": {
+          "label": "Is there anything else I should know?"
+        }
       }
     }
   },

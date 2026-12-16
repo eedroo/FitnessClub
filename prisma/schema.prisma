@@ -117,6 +117,7 @@ model User {
   anamnesis         CoachAnamnesis?
   studentLinks      CoachLink[]        @relation("LinkStudent")
   featureRequests   FeatureRequest[]
+  coachForms        CoachForm[]
 }
 
 enum AuthTokenType {
@@ -859,32 +860,33 @@ enum LinkEndedBy {
 
 // Vínculo coach ↔ aluno. Um aluno tem no máximo um vínculo ACTIVE (índice parcial na migração).
 model CoachLink {
-  id               String             @id @default(cuid())
+  id               String              @id @default(cuid())
   coachId          String
   studentId        String
   inviteId         String?
-  status           CoachLinkStatus    @default(INVITED)
-  invitedAt        DateTime           @default(now())
+  status           CoachLinkStatus     @default(INVITED)
+  invitedAt        DateTime            @default(now())
   acceptedAt       DateTime?
   endedAt          DateTime?
   endedBy          LinkEndedBy?
   consentAt        DateTime?
   consentVersion   String?
-  plannedDays      Int[]              @default([]) // 0 = domingo … 6 = sábado (definidos pelo coach)
+  plannedDays      Int[]               @default([]) // 0 = domingo … 6 = sábado (definidos pelo coach)
   privateNotes     String? // notas privadas do coach sobre o aluno (o aluno nunca vê)
   photoRequestedAt DateTime? // o coach pediu uma foto de acompanhamento (limpa quando o aluno envia)
   wantsProgram     Boolean? // o que o aluno quer: true = programa novo, false = acompanhar o que já faz, null = não disse
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  coach            User               @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)
-  student          User               @relation("LinkStudent", fields: [studentId], references: [id], onDelete: Cascade)
-  invite           CoachInvite?       @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  coach            User                @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  student          User                @relation("LinkStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  invite           CoachInvite?        @relation(fields: [inviteId], references: [id], onDelete: SetNull)
   reminders        CoachReminder[]
   comments         CoachComment[]
   messages         CoachMessage[]
   tickets          CoachTicket[]
   swaps            CoachSwapRequest[]
   weekPlans        CoachWeekPlan[]
+  formResponses    CoachFormResponse[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -1100,4 +1102,37 @@ model CoachWeekPlan {
   link       CoachLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
   @@unique([linkId, weekStart])
+}
+
+/// Formulário do coach (modelo): perguntas próprias ou a partir do modelo base. Só coaches com plano pago.
+model CoachForm {
+  id          String              @id @default(cuid())
+  coachId     String
+  name        String
+  description String?
+  questions   Json // FormQuestion[] (src/lib/coach/forms.ts)
+  archivedAt  DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  coach       User                @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  responses   CoachFormResponse[]
+
+  @@index([coachId, archivedAt])
+}
+
+/// Um formulário enviado a um aluno: as perguntas ficam copiadas no envio (mudar o modelo não mexe nesta) e as respostas
+/// chegam aqui. Só o coach com vínculo ativo lê; o aluno vê as suas.
+model CoachFormResponse {
+  id         String     @id @default(cuid())
+  formId     String?
+  linkId     String
+  name       String
+  questions  Json
+  answers    Json?
+  sentAt     DateTime   @default(now())
+  answeredAt DateTime?
+  form       CoachForm? @relation(fields: [formId], references: [id], onDelete: SetNull)
+  link       CoachLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId, sentAt])
 }
