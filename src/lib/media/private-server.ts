@@ -1,9 +1,9 @@
 import 'server-only';
-import { canCoachRead, canReadChatArchive } from '@/lib/coach/permissions';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { canCoachRead, canCoachSeeWeight, canReadChatArchive } from '@/lib/coach/permissions';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { get } from '@vercel/blob';
+import { del, get } from '@vercel/blob';
 import type { MediaFile } from '@prisma/client';
 import { db } from '@/lib/db';
 import { isAdminEmail } from '@/lib/admin';
@@ -99,5 +99,25 @@ async function mediaSharedWith(viewerId: string, m: Pick<MediaFile, 'id' | 'owne
       (await db.coachTicketReply.findFirst({ where: { mediaId: m.id }, select: { ticket: { select: { studentId: true, link: linkSel } } } }))?.ticket;
     return !!t && (t.studentId === viewerId || canCoachRead(viewerId, t.studentId, t.link));
   }
+  if (m.kind === 'PROGRESS') {
+    // Foto de acompanhamento: o coach com vínculo ativo e o consentimento de saúde do aluno (como o peso).
+    const entry = await db.bodyWeightEntry.findFirst({ where: { photoId: m.id, userId: m.ownerId }, select: { user: { select: { wellbeingConsentAt: true } } } });
+    if (!entry) return false;
+    const link = await db.coachLink.findFirst({ where: { coachId: viewerId, studentId: m.ownerId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
+    return canCoachSeeWeight(viewerId, m.ownerId, link, !!entry.user.wellbeingConsentAt);
+  }
   return false;
 }
+
+/** Apaga o ficheiro do armazenamento (Blob ou disco) e a linha. Erros do armazenamento não impedem apagar a linha. */
+export async function deletePrivate(m: Pick<MediaFile, 'id' | 'url'>): Promise<void> {
+  if (m.url.startsWith('local:')) {
+    const key = m.url.slice(6);
+    if (!key.includes('..')) await unlink(path.join(LOCAL_DIR, key)).catch(() => undefined);
+  } else {
+    const token = m.url.includes('.private.') ? process.env.BLOB_PRIVATE_READ_WRITE_TOKEN : process.env.BLOB_READ_WRITE_TOKEN;
+    await del(m.url, { token }).catch(() => undefined);
+  }
+  await db.mediaFile.deleteMany({ where: { id: m.id } });
+}
+

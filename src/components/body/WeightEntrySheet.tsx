@@ -7,9 +7,13 @@ import { logWeight } from '@/actions/body';
 import { addDays, type DateISO } from '@/lib/dates';
 import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
+import { uploadPrivate } from '@/lib/media/upload';
 
-/** "Novo registo": data (hoje por defeito) e kg; abre sozinho com `?new=1` (lembrete de pesagem). */
-export function WeightEntrySheet({ today, autoOpen, lastKg }: { today: DateISO; autoOpen: boolean; lastKg: string }) {
+/**
+ * "Novo registo": data (hoje por defeito), kg e, opcional, uma foto de acompanhamento (privada; o coach vê-a com o
+ * consentimento de saúde). Abre sozinho com `?new=1` (lembrete de pesagem ou pedido de foto do coach).
+ */
+export function WeightEntrySheet({ today, autoOpen, lastKg, userId, photoHint }: { today: DateISO; autoOpen: boolean; lastKg: string; userId: string; photoHint?: string | null }) {
   const t = useTranslations('body.weight');
   const te = useTranslations();
   const router = useRouter();
@@ -17,6 +21,8 @@ export function WeightEntrySheet({ today, autoOpen, lastKg }: { today: DateISO; 
   const [open, setOpen] = useState(autoOpen);
   const [date, setDate] = useState(today);
   const [kg, setKg] = useState(lastKg);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -29,9 +35,19 @@ export function WeightEntrySheet({ today, autoOpen, lastKg }: { today: DateISO; 
 
   const save = () =>
     start(async () => {
-      const res = await logWeight({ date, kg });
+      let up: { url: string; contentType: string; size: number } | null = null;
+      if (photo) {
+        try {
+          up = await uploadPrivate(photo, 'PROGRESS', userId, 'progresso.jpg');
+        } catch {
+          return setError(t('photoFailed'));
+        }
+      }
+      const res = await logWeight({ date, kg, photo: up });
       if (!res.ok) return setError(te(res.error));
       setError(null);
+      setPhoto(null);
+      setPreview(null);
       setOpen(false);
       if (autoOpen) router.replace('/weight');
       router.refresh();
@@ -62,6 +78,22 @@ export function WeightEntrySheet({ today, autoOpen, lastKg }: { today: DateISO; 
               onChange={(e) => setKg(e.target.value.replace(/[^\d.,]/g, '').slice(0, 7))}
               autoFocus
             />
+          </label>
+          {photoHint && <p className="mg-coach-hint">{photoHint}</p>}
+          <label className="mg-weight-entry__photo">
+            {t('photo')}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                const f = e.target.files?.[0] ?? null;
+                setPhoto(f);
+                setPreview(f ? URL.createObjectURL(f) : null);
+              }}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- pré-visualização local (blob:) */}
+            {preview && <img src={preview} alt="" className="mg-weight-entry__preview" />}
+            <span className="mg-coach-hint">{t('photoHint')}</span>
           </label>
           {error && (
             <p className="mg-set-input__error" role="alert">

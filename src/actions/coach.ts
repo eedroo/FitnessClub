@@ -11,7 +11,7 @@ import { getConfig } from '@/lib/config/server';
 import { acceptInvite, endLink, renewInvite } from '@/lib/coach/links';
 import { normalizeInviteCode } from '@/lib/coach/invite-code';
 import { anamnesisHealthSchema } from '@/lib/coach/anamnesis';
-import { canCoachRead, galleryAllowed } from '@/lib/coach/permissions';
+import { canCoachRead, canCoachSeeWeight, galleryAllowed } from '@/lib/coach/permissions';
 import { displayName, notifyCoach } from '@/lib/coach/notify';
 import { onAnamnesisCompleted } from '@/lib/coach/drafts';
 import { MAX_POST_IMAGES, ownBlobUrl } from '@/lib/media/blob';
@@ -25,7 +25,7 @@ import { programAccess } from '@/lib/coach/programs';
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { translatorFor } from '@/i18n/translator';
 import { reminderBlock } from '@/lib/coach/reminder';
-import { toDbDate, todayInTz } from '@/lib/dates';
+import { isDateISO, toDbDate, todayInTz } from '@/lib/dates';
 import { decideSwap, requestSwap } from '@/lib/coach/swaps';
 import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
 import { cleanDays } from '@/lib/coach/week-plan';
@@ -545,5 +545,40 @@ export async function answerWeekPlan(planId: string, days: number[], note: strin
   await notifyCoach(plan.link.coachId, 'weekPlanAnswered', `/coach/students/${uid}`, { name: await displayName(uid), n: clean.length }, `coach-week-plan-${uid}`);
   revalidatePath('/coach-report');
   revalidatePath('/corpo');
+  return ok();
+}
+
+/* ── R13: fotos de acompanhamento ── */
+
+/** Vínculo ativo com o aluno e o consentimento de saúde dele (as fotos são como o peso). */
+async function photoAccess(uid: string, studentId: string) {
+  const link = await activeLinkWith(uid, studentId);
+  const student = await db.user.findUnique({ where: { id: studentId }, select: { wellbeingConsentAt: true } });
+  return link && canCoachSeeWeight(uid, studentId, link, !!student?.wellbeingConsentAt) ? link : null;
+}
+
+/** «Pedir foto de acompanhamento»: o aluno é avisado e abre o registo de peso já com a foto. */
+export async function requestProgressPhoto(studentId: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(studentId).success) return fail();
+  const link = await photoAccess(uid, studentId);
+  if (!link) return fail('coach.photos.errors.noConsent');
+  await db.coachLink.update({ where: { id: link.id }, data: { photoRequestedAt: new Date() } });
+  await notifyCoach(studentId, 'photoRequested', '/weight?new=1', { coach: await displayName(uid) }, 'coach-photo-request');
+  revalidatePath(`/coach/students/${studentId}`);
+  return ok();
+}
+
+/** O coach escolhe duas fotos e envia ao aluno a comparação (o aluno abre-a e decide se publica). */
+export async function suggestComparison(studentId: string, a: string, b: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ studentId: z.string().min(1).max(40), a: z.string().refine(isDateISO), b: z.string().refine(isDateISO) }).safeParse({ studentId, a, b });
+  if (!p.success) return fail();
+  if (!(await photoAccess(uid, studentId))) return fail('coach.photos.errors.noConsent');
+  const n = await db.bodyWeightEntry.count({ where: { userId: studentId, photoId: { not: null }, date: { in: [toDbDate(p.data.a), toDbDate(p.data.b)] } } });
+  if (n !== 2) return fail();
+  await notifyCoach(studentId, 'compareSuggested', `/corpo?tab=photos&a=${p.data.a}&b=${p.data.b}`, { coach: await displayName(uid) }, 'coach-compare');
   return ok();
 }

@@ -296,6 +296,18 @@
         "weekPlanAnswered": {
           "title": "Week planned",
           "body": "{name} will train {n, plural, =0 {no days} one {# day} other {# days}} next week."
+        },
+        "photoRequested": {
+          "title": "Progress photo",
+          "body": "{coach} asked for a progress photo with today's weight."
+        },
+        "photoSent": {
+          "title": "New photo",
+          "body": "{name} sent a progress photo."
+        },
+        "compareSuggested": {
+          "title": "Look how far you’ve come",
+          "body": "{coach} put two of your photos side by side."
         }
       },
       "appBack": {
@@ -593,7 +605,12 @@
       "chartLabel": "Weight chart with {n} entries and the 7-day trend",
       "pointTip": "{date}: {kg} kg",
       "reminder": "Weigh-in reminder",
-      "reminderTime": "Reminder time"
+      "reminderTime": "Reminder time",
+      "photo": "Progress photo (optional)",
+      "photoHint": "Only you and your coach can see it.",
+      "photoFailed": "Couldn't upload the photo. Try again.",
+      "photoRequested": "{name} asked for a progress photo.",
+      "photosLink": "Progress photos"
     },
     "goal": {
       "title": "Goal",
@@ -661,7 +678,8 @@
       "weight": "Enter your weight in kg, between 30 and 300 (e.g. 76.4).",
       "date": "Pick today or a day in the last year.",
       "goal": "Pick a direction and one of the paces.",
-      "noWeight": "Log your weight first to set a goal."
+      "noWeight": "Log your weight first to set a goal.",
+      "photo": "Couldn't save the photo. Pick a JPEG, PNG or WebP image."
     },
     "weighIn": {
       "title": "Today's weigh-in",
@@ -670,6 +688,31 @@
       "save": "Log weight",
       "skip": "Not now",
       "change": "Change the reminder in settings"
+    },
+    "photos": {
+      "emptySelf": "No photos yet. Add a photo when you log your weight so you can compare later.",
+      "emptyCoach": "This student has no progress photos yet.",
+      "pickHint": "Tap two photos to put them side by side.",
+      "pairLabel": "Comparison",
+      "gridLabel": "Progress photos",
+      "photoAlt": "Photo from {date}",
+      "before": "Before",
+      "after": "After",
+      "kg": "{kg} kg",
+      "footer": "{delta} in {days, plural, one {# day} other {# days}}",
+      "footerDays": "{days, plural, one {# day} other {# days}} apart",
+      "showWeight": "Show my weight",
+      "visibility": "Who can see it",
+      "friends": "Friends",
+      "public": "Public",
+      "textPlaceholder": "Write something (optional)",
+      "textLabel": "Post text",
+      "publish": "Post to the community",
+      "publishHint": "Once posted, you can share it to your Story from the post.",
+      "publishFailed": "Couldn't post. Try again.",
+      "send": "Send comparison to student",
+      "sent": "Sent. The student decides whether to post it.",
+      "remove": "Remove the photo from this entry (the weight stays)"
     }
   },
   "fitness": {
@@ -1870,7 +1913,8 @@
       "body": "Body",
       "posts": "Posts",
       "badges": "Achievements",
-      "strength": "Strength"
+      "strength": "Strength",
+      "photos": "Progress"
     },
     "noBadges": "No badges yet.",
     "cheer": {
@@ -2355,7 +2399,8 @@
       "retro": "Weekly message from {name}",
       "profile": "View coach profile",
       "openReport": "See the weekly report",
-      "weekPlan": "{name} wants to know which days you will train"
+      "weekPlan": "{name} wants to know which days you will train",
+      "photoAsked": "{name} asked for a progress photo"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2931,7 +2976,16 @@
       "strengthEmpty": "No strength levels yet.",
       "allTitle": "All workouts",
       "noSessions": "No workouts yet.",
-      "more": "See more"
+      "more": "See more",
+      "photos": "Progress photos"
+    },
+    "photos": {
+      "ask": "Ask for a progress photo",
+      "askAgain": "Ask again",
+      "waiting": "Request sent; waiting for the photo.",
+      "errors": {
+        "noConsent": "The student hasn't allowed health data, so photos aren't available."
+      }
     }
   },
   "requests": {

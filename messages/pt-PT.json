@@ -296,6 +296,18 @@
         "weekPlanAnswered": {
           "title": "Semana planeada",
           "body": "{name} vai treinar {n, plural, =0 {nenhum dia} one {# dia} other {# dias}} na próxima semana."
+        },
+        "photoRequested": {
+          "title": "Foto de acompanhamento",
+          "body": "{coach} pediu uma foto de acompanhamento com o teu peso de hoje."
+        },
+        "photoSent": {
+          "title": "Foto nova",
+          "body": "{name} enviou uma foto de acompanhamento."
+        },
+        "compareSuggested": {
+          "title": "Olha a tua evolução",
+          "body": "{coach} pôs duas fotos tuas lado a lado."
         }
       },
       "appBack": {
@@ -593,7 +605,12 @@
       "chartLabel": "Gráfico do peso com {n} registos e a tendência de 7 dias",
       "pointTip": "{date}: {kg} kg",
       "reminder": "Lembrete de pesagem",
-      "reminderTime": "Hora do lembrete"
+      "reminderTime": "Hora do lembrete",
+      "photo": "Foto de acompanhamento (opcional)",
+      "photoHint": "Só tu e o teu coach a veem.",
+      "photoFailed": "Não foi possível enviar a foto. Tenta outra vez.",
+      "photoRequested": "{name} pediu uma foto de acompanhamento.",
+      "photosLink": "Fotos de acompanhamento"
     },
     "goal": {
       "title": "Objectivo",
@@ -661,7 +678,8 @@
       "weight": "Escreve o peso em kg, entre 30 e 300 (por exemplo 76,4).",
       "date": "Escolhe hoje ou um dia do último ano.",
       "goal": "Escolhe a direcção e um dos ritmos.",
-      "noWeight": "Regista o peso primeiro para criar o objectivo."
+      "noWeight": "Regista o peso primeiro para criar o objectivo.",
+      "photo": "Não foi possível guardar a foto. Escolhe uma imagem JPEG, PNG ou WebP."
     },
     "weighIn": {
       "title": "Pesagem de hoje",
@@ -670,6 +688,31 @@
       "save": "Registar",
       "skip": "Agora não",
       "change": "Mudar o lembrete nas definições"
+    },
+    "photos": {
+      "emptySelf": "Ainda não há fotos. Junta uma foto ao registar o peso para depois comparares.",
+      "emptyCoach": "O aluno ainda não tem fotos de acompanhamento.",
+      "pickHint": "Toca em duas fotos para as pôr lado a lado.",
+      "pairLabel": "Comparação",
+      "gridLabel": "Fotos de acompanhamento",
+      "photoAlt": "Foto de {date}",
+      "before": "Antes",
+      "after": "Depois",
+      "kg": "{kg} kg",
+      "footer": "{delta} em {days, plural, one {# dia} other {# dias}}",
+      "footerDays": "{days, plural, one {# dia} other {# dias}} de diferença",
+      "showWeight": "Mostrar o peso",
+      "visibility": "Quem vê",
+      "friends": "Amigos",
+      "public": "Público",
+      "textPlaceholder": "Escreve algo (opcional)",
+      "textLabel": "Texto da publicação",
+      "publish": "Publicar na comunidade",
+      "publishHint": "Depois de publicar, podes partilhar no Story a partir da publicação.",
+      "publishFailed": "Não foi possível publicar. Tenta outra vez.",
+      "send": "Enviar comparação ao aluno",
+      "sent": "Enviada. O aluno decide se a publica.",
+      "remove": "Tirar a foto deste registo (o peso fica)"
     }
   },
   "fitness": {
@@ -1870,7 +1913,8 @@
       "body": "Corpo",
       "posts": "Publicações",
       "badges": "Conquistas",
-      "strength": "Força"
+      "strength": "Força",
+      "photos": "Evolução"
     },
     "noBadges": "Ainda sem emblemas.",
     "cheer": {
@@ -2355,7 +2399,8 @@
       "retro": "Mensagem da semana de {name}",
       "profile": "Ver perfil do coach",
       "openReport": "Ver o relatório da semana",
-      "weekPlan": "{name} quer saber que dias vais treinar"
+      "weekPlan": "{name} quer saber que dias vais treinar",
+      "photoAsked": "{name} pediu uma foto de acompanhamento"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2931,7 +2976,16 @@
       "strengthEmpty": "Ainda sem níveis de força.",
       "allTitle": "Todos os treinos",
       "noSessions": "Ainda não há treinos.",
-      "more": "Ver mais"
+      "more": "Ver mais",
+      "photos": "Fotos de acompanhamento"
+    },
+    "photos": {
+      "ask": "Pedir foto de acompanhamento",
+      "askAgain": "Pedir outra vez",
+      "waiting": "Pedido enviado; à espera da foto.",
+      "errors": {
+        "noConsent": "O aluno não autorizou os dados de saúde, por isso as fotos não estão disponíveis."
+      }
     }
   },
   "requests": {

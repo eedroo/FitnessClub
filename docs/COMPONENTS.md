@@ -431,3 +431,8 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - Próximos treinos (Hoje e ficha): `mg-coach-upcoming`, `__group`, `__day`, `__people`, `__row`, `__what`; marca `mg-coach-list__confirmed`; dias respondidos na ficha `mg-coach-week-plan`, `__days`.
   - Relatório da semana do aluno (`/coach-report`): `mg-coach-report__message`; no Eu a mensagem abre-o (`mg-coach-entry__report`, `__more`).
   - `MuscleVolume` ganhou `emptyText` e `caption` (volume feito nos últimos 7 dias); `RetroQueue` ganhou o interruptor «Perguntar também os dias da próxima semana».
+- **R13** (`progress-photos.css`):
+  - **ProgressCompare** (client, `src/components/body/`) — grelha das fotos de acompanhamento, duas lado a lado com peso e diferença; o próprio publica na comunidade (imagem desenhada em `src/lib/body/compare-image.ts`), o coach envia a comparação ao aluno. `mg-progress`, `__pair`, `__side`, `__img`, `__caption`, `__when`, `__kg`, `__footer`, `__publish`, `__grid`, `__thumb` (`--on`), `__thumb-meta`, `__badge`.
+  - **RequestPhotoButton** (client) — ficha › Corpo: «Pedir foto de acompanhamento» com o estado do pedido (reusa `mg-week-ask`).
+  - `WeightEntrySheet` ganhou a foto opcional (`mg-weight-entry__photo`, `__preview`) e `userId`/`photoHint`; `ProfileTabs` ganhou o separador `photos` («Evolução») e `initial`; `ProfileOverview` ganhou `photos` e `initialTab`. `story.ts` exporta `loadImage` e `token`.
+

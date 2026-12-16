@@ -26,3 +26,13 @@ describe('links privados', () => {
     expect(ownPrivateUrl('local:coach/chat/u1/f.jpg', 'u1', 'CHAT')).toBe(true);
   });
 });
+
+describe('fotos de acompanhamento (R13)', () => {
+  it('têm pasta própria e só da própria pessoa', () => {
+    expect(privatePath('PROGRESS', 'u1', 'progresso.jpg')).toBe('coach/progress/u1/progresso.jpg');
+    expect(privatePathKind('coach/progress/u1/progresso.jpg', 'u1')).toBe('PROGRESS');
+    expect(privatePathKind('coach/progress/u1/progresso.jpg', 'u2')).toBeNull();
+    expect(ownPrivateUrl('local:coach/progress/u1/progresso-ab12.jpg', 'u1', 'PROGRESS')).toBe(true);
+    expect(ownPrivateUrl('local:coach/progress/u1/progresso-ab12.jpg', 'u1', 'CHAT')).toBe(false);
+  });
+});

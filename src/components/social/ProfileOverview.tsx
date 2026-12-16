@@ -32,6 +32,8 @@ export async function ProfileOverview({
   friendsCount,
   locale,
   children,
+  photos,
+  initialTab,
 }: {
   viewerId: string;
   profile: { userId: string; handle: string; displayName: string; bio: string | null; shareLevels: boolean; avatarUrl?: string | null };
@@ -41,6 +43,9 @@ export async function ProfileOverview({
   locale: AppLocale;
   /** Conteúdo entre o perfil e as publicações (no "Eu": o corpo). */
   children?: React.ReactNode;
+  /** No "Eu": fotos de acompanhamento e comparação. */
+  photos?: React.ReactNode;
+  initialTab?: string;
 }) {
   const [t, tg, te, tps] = await Promise.all([getTranslations('social'), getTranslations('game'), getTranslations('social.edit'), getTranslations('social.profileStats')]);
   const self = rel === 'self';
@@ -98,8 +103,10 @@ export async function ProfileOverview({
       {/* Separadores: Corpo (no "Eu") · Publicações · Conquistas (resumo, emblemas, vitórias) · Força. */}
       {rel === 'blocked' ? null : (
         <ProfileTabs
+          initial={initialTab}
           panels={{
             ...(children ? { body: children } : {}),
+            ...(photos ? { photos } : {}),
             posts: posts.length ? (
               posts.map((p) => <PostCard key={p.id} post={p} locale={locale} />)
             ) : (

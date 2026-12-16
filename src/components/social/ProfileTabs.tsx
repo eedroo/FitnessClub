@@ -3,16 +3,16 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-export type ProfileTab = 'body' | 'posts' | 'badges' | 'strength';
+export type ProfileTab = 'body' | 'photos' | 'posts' | 'badges' | 'strength';
 
 /**
- * Separadores do perfil, logo a seguir ao cabeçalho: Corpo (só no "Eu") · Publicações · Conquistas · Força. Abre no
- * primeiro que existir; o conteúdo vem do servidor.
+ * Separadores do perfil, logo a seguir ao cabeçalho: Corpo e Evolução (só no "Eu") · Publicações · Conquistas · Força.
+ * Abre em `initial` (se existir) ou no primeiro; o conteúdo vem do servidor.
  */
-export function ProfileTabs({ panels }: { panels: Partial<Record<ProfileTab, ReactNode>> }) {
+export function ProfileTabs({ panels, initial }: { panels: Partial<Record<ProfileTab, ReactNode>>; initial?: string }) {
   const t = useTranslations('social.profileTabs');
-  const keys = (['body', 'posts', 'badges', 'strength'] as const).filter((k) => panels[k] !== undefined);
-  const [tab, setTab] = useState<ProfileTab>(keys[0] ?? 'posts');
+  const keys = (['body', 'photos', 'posts', 'badges', 'strength'] as const).filter((k) => panels[k] !== undefined);
+  const [tab, setTab] = useState<ProfileTab>(keys.find((k) => k === initial) ?? keys[0] ?? 'posts');
   return (
     <>
       <div className="mg-ex-tabs mg-profile-tabs" role="tablist" aria-label={t('label')}>

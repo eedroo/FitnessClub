@@ -36,6 +36,8 @@ export async function CoachEntry({ userId }: { userId: string }) {
   const unread = ctx.studentLink ? (await unreadByLink(userId, [ctx.studentLink.id])).get(ctx.studentLink.id) ?? 0 : 0;
   // Fecho semanal: o coach perguntou os dias da próxima semana e ainda não respondeu.
   const weekPlan = ctx.studentLink ? await pendingWeekPlan(userId) : null;
+  // O coach pediu uma foto de acompanhamento.
+  const photoAsked = ctx.studentLink ? !!(await db.coachLink.findUnique({ where: { id: ctx.studentLink.id }, select: { photoRequestedAt: true } }))?.photoRequestedAt : false;
   const coach = ctx.studentLink
     ? await db.user.findUnique({
         where: { id: ctx.studentLink.coachId },
@@ -99,6 +101,12 @@ export async function CoachEntry({ userId }: { userId: string }) {
           <span className="mg-coach-comments__who">{t('retro', { name: coachName })}</span>
           <p className="mg-coach-comments__text">{retroText}</p>
           <span className="mg-coach-entry__more">{t('openReport')}</span>
+        </Link>
+      )}
+      {photoAsked && (
+        <Link href="/weight?new=1" className="mg-coach-entry__row mg-coach-entry__row--todo">
+          <span className="mg-coach-entry__title">{t('photoAsked', { name: coachName })}</span>
+          <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
       {weekPlan && (

@@ -38,6 +38,9 @@ import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { formatDateRange, formatWeekdayShort, toDbDate } from '@/lib/dates';
 import { upcomingWeekStart } from '@/lib/weeks';
+import { progressPhotos } from '@/lib/body/photos';
+import { ProgressCompare } from '@/components/body/ProgressCompare';
+import { RequestPhotoButton } from '@/components/coach/RequestPhotoButton';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.student');
@@ -94,7 +97,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   // Volume feito nos últimos 7 dias (no dia local do aluno), próximos treinos, fecho semanal, peso, força.
   const studentToday = row?.today ?? today;
   const nextWeek = upcomingWeekStart(studentToday);
-  const [tt, td, volume, upcoming, weekPlan, sessionCount, weightData, strength, game] = await Promise.all([
+  const [tt, td, volume, upcoming, weekPlan, sessionCount, weightData, photos, photoAsk, strength, game] = await Promise.all([
     getTranslations('coach.studentTabs'),
     getTranslations('fitness.profile.days'),
     doneVolume(studentId, addDays(studentToday, -6), studentToday),
@@ -102,6 +105,8 @@ export default async function CoachStudentPage({ params, searchParams }: { param
     db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(nextWeek) } }, select: { days: true, answeredAt: true, note: true } }),
     db.fitnessSession.count({ where: { userId: studentId, endedAt: { not: null } } }),
     healthOk ? getWeightData(studentId) : Promise.resolve(null),
+    healthOk ? progressPhotos(studentId) : Promise.resolve(null),
+    db.coachLink.findUnique({ where: { id: link.id }, select: { photoRequestedAt: true } }),
     // A força é relativa ao peso do corpo: só com o consentimento de saúde ou se o aluno a mostra no perfil.
     healthOk || student?.socialProfile?.shareLevels ? getStrengthLevels(studentId) : Promise.resolve(null),
     getGamification(studentId),
@@ -226,6 +231,10 @@ export default async function CoachStudentPage({ params, searchParams }: { param
       <p className="mg-coach-hint">{t('weightNoConsent')}</p>
     ) : weights.length && weightData ? (
       <>
+        <h2 className="mg-body-section-title">{tt('photos')}</h2>
+        <RequestPhotoButton studentId={studentId} pending={!!photoAsk?.photoRequestedAt} />
+        <ProgressCompare photos={photos ?? []} mode="coach" userId={userId} studentId={studentId} />
+        <h2 className="mg-body-section-title">{t('metrics')}</h2>
         <WeightChart points={weightData.points} today={weightData.today} targetGrams={weightData.goal?.targetGrams ?? null} />
         <ul className="mg-coach-weights">
           {weights.map((w) => (
@@ -237,7 +246,10 @@ export default async function CoachStudentPage({ params, searchParams }: { param
         </ul>
       </>
     ) : (
-      <p className="mg-coach-hint">{t('noWeight')}</p>
+      <>
+        <p className="mg-coach-hint">{t('noWeight')}</p>
+        <RequestPhotoButton studentId={studentId} pending={!!photoAsk?.photoRequestedAt} />
+      </>
     );
   const strengthTab = (
     <>

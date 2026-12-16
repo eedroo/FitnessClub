@@ -8,6 +8,10 @@ import { addDays, compareDates, fromDbDate, isDateISO, toDbDate, todayInTz, type
 import { requireFeature } from '@/lib/entitlements/server';
 import { parseKgToGrams } from '@/lib/weight';
 import { GOAL_RATES, WEIGHT_LIMITS, last7Average } from '@/lib/body/weight';
+import { ownPrivateUrl, PRIVATE_TYPES } from '@/lib/media/private';
+import { deletePrivate } from '@/lib/media/private-server';
+import { getConfig } from '@/lib/config/server';
+import { displayName, notifyCoach } from '@/lib/coach/notify';
 
 /**
  * Peso diário, meta e lembrete de pesagem. Todas com `requireFeature('pro')` e Zod; as do peso exigem o
@@ -32,11 +36,16 @@ const refresh = () => revalidatePath('/', 'layout');
 
 const dateSchema = z.string().refine((v) => isDateISO(v), 'date');
 
-/** Peso de um dia (hoje ou até 365 dias atrás); o último registo do dia substitui. */
-export async function logWeight(input: { date: string; kg: string }): Promise<BodyResult> {
+const photoSchema = z.object({ url: z.string().min(10).max(600), contentType: z.string().max(80), size: z.number().int().positive() });
+
+/**
+ * Peso de um dia (hoje ou até 365 dias atrás); o último registo do dia substitui. Com `photo`, a foto de acompanhamento
+ * (privada, já enviada para o armazenamento) fica nesse registo e substitui a anterior; se o coach a tinha pedido, é avisado.
+ */
+export async function logWeight(input: { date: string; kg: string; photo?: z.input<typeof photoSchema> | null }): Promise<BodyResult> {
   const a = await access(true);
   if ('ok' in a) return a;
-  const p = z.object({ date: dateSchema, kg: z.string().max(10) }).safeParse(input);
+  const p = z.object({ date: dateSchema, kg: z.string().max(10), photo: photoSchema.nullable().optional() }).safeParse(input);
   if (!p.success) return fail('body.errors.weight');
   const today = todayInTz(a.tz);
   const date = p.data.date as DateISO;
@@ -48,11 +57,42 @@ export async function logWeight(input: { date: string; kg: string }): Promise<Bo
     return fail('body.errors.weight');
   }
   if (grams === null || grams < WEIGHT_LIMITS.minGrams || grams > WEIGHT_LIMITS.maxGrams) return fail('body.errors.weight');
+  const photo = p.data.photo;
+  if (photo) {
+    const cfg = await getConfig();
+    if (!ownPrivateUrl(photo.url, a.uid, 'PROGRESS') || !PRIVATE_TYPES.PROGRESS.includes(photo.contentType) || photo.size > cfg.coach.imageMaxBytes) return fail('body.errors.photo');
+  }
+  const key = { userId_date: { userId: a.uid, date: toDbDate(date) } };
+  const before = photo ? await db.bodyWeightEntry.findUnique({ where: key, select: { photo: { select: { id: true, url: true } } } }) : null;
+  const media = photo ? await db.mediaFile.create({ data: { ownerId: a.uid, kind: 'PROGRESS', url: photo.url, contentType: photo.contentType, size: photo.size, name: 'progresso' } }) : null;
   await db.bodyWeightEntry.upsert({
-    where: { userId_date: { userId: a.uid, date: toDbDate(date) } },
-    create: { userId: a.uid, date: toDbDate(date), grams },
-    update: { grams },
+    where: key,
+    create: { userId: a.uid, date: toDbDate(date), grams, photoId: media?.id ?? null },
+    update: media ? { grams, photoId: media.id } : { grams },
   });
+  if (before?.photo) await deletePrivate(before.photo);
+  if (media) {
+    // O coach pediu uma foto de acompanhamento: fica respondido e o coach é avisado.
+    const link = await db.coachLink.findFirst({ where: { studentId: a.uid, status: 'ACTIVE', consentAt: { not: null }, photoRequestedAt: { not: null } }, select: { id: true, coachId: true } });
+    if (link) {
+      await db.coachLink.update({ where: { id: link.id }, data: { photoRequestedAt: null } });
+      await notifyCoach(link.coachId, 'photoSent', `/coach/students/${a.uid}?tab=body`, { name: await displayName(a.uid) }, `coach-photo-${a.uid}`);
+    }
+  }
+  refresh();
+  return ok();
+}
+
+/** Tira a foto de um registo de peso (o peso fica) e apaga-a do armazenamento. */
+export async function removeWeightPhoto(date: string): Promise<BodyResult> {
+  const a = await access(true);
+  if ('ok' in a) return a;
+  if (!dateSchema.safeParse(date).success) return fail();
+  const e = await db.bodyWeightEntry.findUnique({ where: { userId_date: { userId: a.uid, date: toDbDate(date) } }, select: { photo: { select: { id: true, url: true } } } });
+  if (e?.photo) {
+    await db.bodyWeightEntry.update({ where: { userId_date: { userId: a.uid, date: toDbDate(date) } }, data: { photoId: null } });
+    await deletePrivate(e.photo);
+  }
   refresh();
   return ok();
 }
@@ -61,7 +101,9 @@ export async function deleteWeight(date: string): Promise<BodyResult> {
   const a = await access(true);
   if ('ok' in a) return a;
   if (!dateSchema.safeParse(date).success) return fail();
+  const e = await db.bodyWeightEntry.findUnique({ where: { userId_date: { userId: a.uid, date: toDbDate(date) } }, select: { photo: { select: { id: true, url: true } } } });
   await db.bodyWeightEntry.deleteMany({ where: { userId: a.uid, date: toDbDate(date) } });
+  if (e?.photo) await deletePrivate(e.photo);
   refresh();
   return ok();
 }
