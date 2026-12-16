@@ -2585,7 +2585,9 @@
       "send": "Comment",
       "add": "Comment on this workout",
       "aiDraft": "Suggest a comment with AI",
-      "aiHint": "AI drafts a comment from the workout numbers and targets. Review and adjust before posting."
+      "aiHint": "AI drafts a comment from the workout numbers and targets. Review and adjust before posting.",
+      "aiDrafting": "Writing the draft…",
+      "aiRedraft": "Suggest another draft"
     },
     "chat": {
       "title": "Messages",
@@ -2997,7 +2999,22 @@
       "today": "Today",
       "done": "done",
       "todo": "to do",
-      "noToday": "No workout planned for today."
+      "noToday": "No workout planned for today.",
+      "cards": {
+        "toReview": "To review",
+        "programsCount": "{n, plural, one {# program} other {# programs}}",
+        "days": "Training days",
+        "week": {
+          "answered": "Answered",
+          "waiting": "Waiting",
+          "notAsked": "Not asked"
+        },
+        "forms": "Intake and forms",
+        "formsWaiting": "{n} awaiting reply",
+        "pending": "Preparing",
+        "hasNotes": "Has notes",
+        "private": "Only you"
+      }
     },
     "photos": {
       "ask": "Ask for a progress photo",

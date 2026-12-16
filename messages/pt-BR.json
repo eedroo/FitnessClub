@@ -2585,7 +2585,9 @@
       "send": "Comentar",
       "add": "Comentar este treino",
       "aiDraft": "Sugerir comentário com IA",
-      "aiHint": "A IA escreve um rascunho com os números do treino e as metas. Revise e ajuste antes de comentar."
+      "aiHint": "A IA escreve um rascunho com os números do treino e as metas. Revise e ajuste antes de comentar.",
+      "aiDrafting": "Escrevendo o rascunho…",
+      "aiRedraft": "Sugerir outro rascunho"
     },
     "chat": {
       "title": "Mensagens",
@@ -2997,7 +2999,22 @@
       "today": "Hoje",
       "done": "feito",
       "todo": "a fazer",
-      "noToday": "Nenhum treino planejado para hoje."
+      "noToday": "Nenhum treino planejado para hoje.",
+      "cards": {
+        "toReview": "Para revisar",
+        "programsCount": "{n, plural, one {# programa} other {# programas}}",
+        "days": "Dias de treino",
+        "week": {
+          "answered": "Respondido",
+          "waiting": "Aguardando",
+          "notAsked": "Não perguntado"
+        },
+        "forms": "Anamnese e formulários",
+        "formsWaiting": "{n, plural, one {# sem resposta} other {# sem resposta}}",
+        "pending": "Preparando",
+        "hasNotes": "Com notas",
+        "private": "Só você vê"
+      }
     },
     "photos": {
       "ask": "Pedir foto de acompanhamento",

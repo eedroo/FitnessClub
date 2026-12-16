@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { commentSession } from '@/actions/coach';
 import { draftSessionComment } from '@/actions/coach-ai';
+import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 /**
@@ -22,9 +23,11 @@ export function SessionCommentForm({ sessionId, ai = false }: { sessionId: strin
   return (
     <div className="mg-coach-notes">
       {ai && (
-        <Button
-          variant="subtle"
-          loading={drafting}
+        <button
+          type="button"
+          className="mg-ai-draft"
+          disabled={drafting}
+          aria-busy={drafting}
           onClick={() =>
             startDraft(async () => {
               const res = await draftSessionComment(sessionId);
@@ -34,10 +37,15 @@ export function SessionCommentForm({ sessionId, ai = false }: { sessionId: strin
             })
           }
         >
-          {t('aiDraft')}
-        </Button>
+          <span className="mg-ai-draft__icon" aria-hidden="true">
+            <Sparkles size={18} className={drafting ? 'mg-ai-draft__spin' : undefined} />
+          </span>
+          <span className="mg-ai-draft__text">
+            <span className="mg-ai-draft__label">{drafting ? t('aiDrafting') : text.trim() ? t('aiRedraft') : t('aiDraft')}</span>
+            <span className="mg-ai-draft__hint">{t('aiHint')}</span>
+          </span>
+        </button>
       )}
-      {ai && <p className="mg-coach-hint">{t('aiHint')}</p>}
       <textarea className="mg-input mg-notes__input" rows={text.length > 200 ? 10 : 3} maxLength={1000} value={text} placeholder={t('placeholder')} onChange={(e) => setText(e.target.value)} />
       {error && (
         <p className="mg-form__status mg-form__status--error" role="alert">

@@ -55,6 +55,8 @@ export default async function CoachReportPage() {
     <>
       <BodyHeader title={t('title')} backHref="/corpo" backLabel={t('back')} />
       <div className="mg-body-shell__main">
+        {/* Pedido dos dias por responder: logo no topo (o aviso abre aqui, haja ou não relatório da semana). */}
+        {plan && <WeekPlanForm planId={plan.id} initial={plan.days} coachName={coachName} weekLabel={formatDateRange(plan.weekStart, addDays(plan.weekStart, 6), locale)} />}
         {message ? (
           <section className="mg-body-card mg-coach-report__message">
             <span className="mg-coach-comments__who">{t('from', { name: coachName })}</span>
@@ -68,9 +70,7 @@ export default async function CoachReportPage() {
           {formatDateRange(from, to, locale)} · {t('volumeMeta', { sessions: volume.sessions, sets: volume.totalSets })}
         </p>
         <MuscleVolume volume={volume} emptyText={t('volumeEmpty')} caption={t('volumeCaption')} />
-        {plan ? (
-          <WeekPlanForm planId={plan.id} initial={plan.days} coachName={coachName} weekLabel={formatDateRange(plan.weekStart, addDays(plan.weekStart, 6), locale)} />
-        ) : answered?.answeredAt ? (
+        {plan ? null : answered?.answeredAt ? (
           <section className="mg-body-card mg-week-plan">
             <h2 className="mg-week-plan__title">{tf('answeredTitle', { week: formatDateRange(nextWeek, addDays(nextWeek, 6), locale) })}</h2>
             <p className="mg-coach-hint">{answered.days.length ? answered.days.map((d) => td(`long.${d}`)).join(' · ') : tf('none')}</p>

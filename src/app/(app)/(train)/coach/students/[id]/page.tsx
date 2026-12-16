@@ -6,7 +6,8 @@ import { requireStudentAccess } from '@/lib/coach/server';
 import { displayName } from '@/lib/coach/notify';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import Link from '@/components/ui/Link';
-import { ChevronRight, ClipboardList } from 'lucide-react';
+import { CalendarDays, ChevronRight, ClipboardList, Dumbbell, NotebookPen, Repeat, Sparkles } from 'lucide-react';
+import { StudentCard } from '@/components/coach/StudentCard';
 import { anamnesisState, healthFlags } from '@/lib/coach/anamnesis';
 import { CoachPrograms } from '@/components/coach/CoachPrograms';
 import { PlannedDays } from '@/components/coach/PlannedDays';
@@ -123,82 +124,100 @@ export default async function CoachStudentPage({ params, searchParams }: { param
     ? new Map((await db.exercise.findMany({ where: { id: { in: tiers.map((l) => l.exerciseId) } }, select: { id: true, names: true } })).map((e) => [e.id, exerciseName(e.names as ExerciseNames, locale)]))
     : new Map<string, string>();
   const dayList = (days: number[]) => (days.length ? days.map((d) => td(`short.${d}`)).join(' · ') : t('weekPlanNone'));
+  const weekState = weekPlan?.answeredAt ? 'answered' : weekPlan ? 'waiting' : 'notAsked';
+  const formsWaiting = sentForms.filter((f) => !f.answeredAt).length;
   const overview = (
-    <>
-      {link.wantsProgram !== null && (
-        <p className={`mg-coach-goal${link.wantsProgram ? ' mg-coach-goal--program' : ''}`}>{t(link.wantsProgram ? 'goalProgram' : 'goalFollow')}</p>
-      )}
-      <Link href={`/coach/students/${studentId}/anamnesis`} className="mg-workout-row mg-coach-anamnesis-card">
-        <ClipboardList size={22} aria-hidden="true" />
-        <span className="mg-workout-row__text">
-          <span className="mg-workout-row__name">{t('anamnesis')}</span>
-          <span className="mg-workout-row__meta">{t(anamnesisKey)}</span>
-        </span>
-        {flagged && <span className="mg-coach-status mg-coach-status--rejected">{t('anamnesisFlag')}</span>}
-        <ChevronRight size={18} aria-hidden="true" />
-      </Link>
+    <div className="mg-student-overview">
       {swaps.length > 0 && (
-        <>
-          <h2 className="mg-body-section-title">{tsw('title', { n: swaps.length })}</h2>
+        <StudentCard icon={Repeat} title={tsw('title', { n: swaps.length })} meta={tt('cards.toReview')} tone="alert">
           <CoachSwapRequests rows={swaps} />
-        </>
+        </StudentCard>
       )}
-      <h2 className="mg-body-section-title">{t('programs')}</h2>
-      <CoachPrograms
-        studentId={studentId}
-        programs={programs.map((p) => ({ id: p.id, name: p.name, draft: p.coachDraft, workouts: p._count.workouts }))}
-        templates={templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: tf(`templates.${tpl.id}.name`) }))}
-        aiPending={aiPending > 0}
-        aiAvailable={coachAiAvailable()}
-      />
-      <h2 className="mg-body-section-title">{t('plannedDays')}</h2>
-      <PlannedDays studentId={studentId} initial={link.plannedDays} />
-      {/* Fecho semanal: os dias que o aluno disse que vai treinar na semana seguinte. */}
-      <h2 className="mg-body-section-title">{t('weekPlanTitle', { week: formatDateRange(nextWeek, addDays(nextWeek, 6), locale) })}</h2>
-      {weekPlan?.answeredAt ? (
-        <div className="mg-coach-week-plan">
-          <p className="mg-coach-week-plan__days">{dayList(weekPlan.days)}</p>
-          {weekPlan.note && <p className="mg-coach-hint">«{weekPlan.note}»</p>}
-        </div>
-      ) : (
-        <>
-          <p className="mg-coach-hint">{weekPlan ? t('weekPlanWaiting') : t('weekPlanHint')}</p>
-          <AskWeekDaysButton studentId={studentId} />
-        </>
-      )}
-      <h2 className="mg-body-section-title">{tfm('title')}</h2>
-      {myForms ? (
-        myForms.length ? (
-          <SendFormPicker studentId={studentId} forms={myForms} />
+      <StudentCard icon={Dumbbell} title={t('programs')} meta={programs.length ? tt('cards.programsCount', { n: programs.length }) : null}>
+        {link.wantsProgram !== null && (
+          <p className={`mg-coach-goal${link.wantsProgram ? ' mg-coach-goal--program' : ''}`}>{t(link.wantsProgram ? 'goalProgram' : 'goalFollow')}</p>
+        )}
+        <CoachPrograms
+          studentId={studentId}
+          programs={programs.map((p) => ({ id: p.id, name: p.name, draft: p.coachDraft, workouts: p._count.workouts }))}
+          templates={templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: tf(`templates.${tpl.id}.name`) }))}
+          aiPending={aiPending > 0}
+          aiAvailable={coachAiAvailable()}
+        />
+      </StudentCard>
+      {/* Dias habituais e, por baixo, a resposta do fecho semanal para a próxima semana. */}
+      <StudentCard
+        icon={CalendarDays}
+        title={tt('cards.days')}
+        meta={tt(`cards.week.${weekState}`)}
+        tone={weekState === 'answered' ? 'ok' : weekState === 'waiting' ? 'wait' : undefined}
+      >
+        <p className="mg-student-card__sub">{t('plannedDays')}</p>
+        <PlannedDays studentId={studentId} initial={link.plannedDays} />
+        <hr className="mg-student-card__divider" />
+        <p className="mg-student-card__sub">{t('weekPlanTitle', { week: formatDateRange(nextWeek, addDays(nextWeek, 6), locale) })}</p>
+        {weekPlan?.answeredAt ? (
+          <div className="mg-coach-week-plan">
+            <p className="mg-coach-week-plan__days">{dayList(weekPlan.days)}</p>
+            {weekPlan.note && <p className="mg-coach-hint">«{weekPlan.note}»</p>}
+          </div>
         ) : (
-          <Link href="/coach/forms" className="mg-btn mg-btn--subtle">
-            {tfm('createFirst')}
-          </Link>
-        )
-      ) : (
-        <p className="mg-coach-hint">{tfm('paidOnly')}</p>
-      )}
-      {sentForms.length > 0 && (
-        <ul className="mg-coach-programs__list">
-          {sentForms.map((f) => (
-            <li key={f.id}>
-              <Link href={`/coach/students/${studentId}/forms/${f.id}`} className="mg-workout-row">
-                <span className="mg-workout-row__text">
-                  <span className="mg-workout-row__name">{f.name}</span>
-                  <span className="mg-workout-row__meta">{f.answeredAt ? tfm('stateAnswered') : tfm('stateWaiting')}</span>
-                </span>
-                <ChevronRight size={18} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+          <>
+            <p className="mg-coach-hint">{weekPlan ? t('weekPlanWaiting') : t('weekPlanHint')}</p>
+            <AskWeekDaysButton studentId={studentId} />
+          </>
+        )}
+      </StudentCard>
+      <StudentCard
+        icon={ClipboardList}
+        title={tt('cards.forms')}
+        meta={flagged ? t('anamnesisFlag') : formsWaiting ? tt('cards.formsWaiting', { n: formsWaiting }) : null}
+        tone={flagged ? 'alert' : formsWaiting ? 'wait' : undefined}
+      >
+        <Link href={`/coach/students/${studentId}/anamnesis`} className="mg-workout-row mg-coach-anamnesis-card">
+          <span className="mg-workout-row__text">
+            <span className="mg-workout-row__name">{t('anamnesis')}</span>
+            <span className="mg-workout-row__meta">{t(anamnesisKey)}</span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+        {sentForms.length > 0 && (
+          <ul className="mg-coach-programs__list">
+            {sentForms.map((f) => (
+              <li key={f.id}>
+                <Link href={`/coach/students/${studentId}/forms/${f.id}`} className="mg-workout-row">
+                  <span className="mg-workout-row__text">
+                    <span className="mg-workout-row__name">{f.name}</span>
+                    <span className="mg-workout-row__meta">{f.answeredAt ? tfm('stateAnswered') : tfm('stateWaiting')}</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {myForms ? (
+          myForms.length ? (
+            <SendFormPicker studentId={studentId} forms={myForms} />
+          ) : (
+            <Link href="/coach/forms" className="mg-btn mg-btn--ghost">
+              {tfm('createFirst')}
+            </Link>
+          )
+        ) : (
+          <p className="mg-coach-hint">{tfm('paidOnly')}</p>
+        )}
+      </StudentCard>
       {coachAiAvailable() && (
-        <>
-          <h2 className="mg-body-section-title">{ta('monthlyTitle')}</h2>
+        <StudentCard
+          icon={Sparkles}
+          title={ta('monthlyTitle')}
+          meta={report ? (monthly!.weekStart ? fromDbDate(monthly!.weekStart).slice(0, 7) : null) : monthly?.status === 'PENDING' ? tt('cards.pending') : null}
+          tone={monthly?.status === 'PENDING' ? 'wait' : undefined}
+          fold
+        >
           {report ? (
             <>
-              <p className="mg-coach-hint">{ta('monthlyOf', { month: monthly!.weekStart ? fromDbDate(monthly!.weekStart).slice(0, 7) : '' })}</p>
               <p className="mg-coach-ai__summary">{report.report}</p>
               <ul className="mg-coach-ai__list">
                 {report.focus.map((f) => (
@@ -210,12 +229,12 @@ export default async function CoachStudentPage({ params, searchParams }: { param
             <p className="mg-coach-hint">{monthly?.status === 'PENDING' ? ta('monthlyPending') : monthly?.status === 'FAILED' ? ta('monthlyFailed') : ta('monthlyNone')}</p>
           )}
           {!monthlyTaken && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
-        </>
+        </StudentCard>
       )}
-      <h2 className="mg-body-section-title">{t('notes.title')}</h2>
-      <p className="mg-coach-hint">{t('notes.hint')}</p>
-      <CoachNotesForm studentId={studentId} initial={notes?.privateNotes ?? null} />
-    </>
+      <StudentCard icon={NotebookPen} title={t('notes.title')} meta={notes?.privateNotes ? tt('cards.hasNotes') : tt('cards.private')} fold open={!!notes?.privateNotes}>
+        <CoachNotesForm studentId={studentId} initial={notes?.privateNotes ?? null} />
+      </StudentCard>
+    </div>
   );
   const todayPlanned = upcoming.find((u) => u.today) ?? null;
   const upcomingNext = upcoming.filter((u) => !u.today);

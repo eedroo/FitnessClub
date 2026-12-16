@@ -25,7 +25,7 @@ export function SendFormPicker({ studentId, forms }: { studentId: string; forms:
         ))}
       </select>
       <Button
-        variant="subtle"
+        variant="ghost"
         loading={pending}
         disabled={!formId}
         onClick={() =>

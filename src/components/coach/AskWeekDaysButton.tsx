@@ -28,7 +28,7 @@ export function AskWeekDaysButton({ studentId }: { studentId?: string }) {
     });
   return (
     <div className="mg-week-ask">
-      <Button variant="subtle" loading={pending} onClick={ask}>
+      <Button variant="ghost" loading={pending} onClick={ask}>
         {studentId ? t('ask') : t('askAll')}
       </Button>
       {msg && (

@@ -447,3 +447,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - **SessionReviewNote** (server) — debaixo de cada exercício de um treino do aluno, só para o coach: alvo, o que a app sugeria, resultado face à faixa e próxima vez. `mg-session-review`, `__verdict` (`--in-range`, `--below`, `--above`, `--mixed`).
   - `SessionSummary` ganhou `coach` (`studentId` e a revisão por exercício): os exercícios abrem o histórico do aluno. `SessionCommentForm` ganhou `ai` («Sugerir comentário com IA»).
   - Ficha › Treinos › Hoje: `mg-coach-upcoming__todo` («por fazer»). Registo de peso: botão da foto `mg-weight-entry__pick` (o campo nativo fica `mg-visually-hidden`).
+- **R17** (`coach-student.css`):
+  - **StudentCard** (server) — bloco da ficha › Resumo: ícone, título, estado à direita (`tone`: ok, wait, alert) e conteúdo; com `fold`, abre e fecha. `mg-student-overview`, `mg-student-card` (`--fold`), `__head`, `__icon`, `__title`, `__meta` (`--ok`, `--wait`, `--alert`), `__chevron`, `__body`, `__sub`, `__divider`.
+  - `SessionCommentForm`: botão da IA `mg-ai-draft`, `__icon`, `__text`, `__label`, `__hint`, `__spin` (em `coach-review.css`). `AskWeekDaysButton`, `CoachAiButton`, `RemindButton` e `SendFormPicker` passam a usar o botão `ghost`.
