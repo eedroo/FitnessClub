@@ -16,7 +16,7 @@ export function CoachAiButton({ action, label }: { action: () => Promise<{ ok: b
   return (
     <span className="mg-coach-remind">
       <Button
-        variant="subtle"
+        variant="ghost"
         loading={pending}
         disabled={status?.ok}
         onClick={() =>

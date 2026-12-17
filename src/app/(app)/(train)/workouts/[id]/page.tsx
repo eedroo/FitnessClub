@@ -12,6 +12,9 @@ import { getStrengthBests } from '@/lib/gamification/server';
 import { strengthLevel } from '@/lib/gamification/strength';
 import { workoutAccess } from '@/lib/coach/programs';
 import { pendingSwapsByItem, swapAllowed } from '@/lib/coach/swaps';
+import { db } from '@/lib/db';
+import { programVolume } from '@/lib/fitness/volume-program';
+import { MuscleVolume } from '@/components/body/MuscleVolume';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -42,12 +45,21 @@ export default async function WorkoutRoute({ params }: { params: { id: string } 
     const best = strength.best[i.exercise.id];
     return { ...i, tier: best ? (strengthLevel(i.exercise.id, best, strength.bodyGrams)?.tier ?? null) : null };
   });
+  // Séries semanais por músculo do programa todo (só a tabela): só para o coach, a rever o do aluno ou na biblioteca.
+  const library = coachView ? false : !!(await db.fitnessProgram.findUnique({ where: { id: workout.programId }, select: { library: true } }))?.library;
+  const volume = coachView || library ? await programVolume(workout.programId, coachView ? owner : null) : null;
   return (
     <>
       <BodyHeader title={workout.name} backHref={`/programs/${workout.programId}`} backLabel={workout.programName} />
       <div className="mg-body-shell__main">
         <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />
         <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} coachNote={coachView} swaps={canSwap ? pendingSwaps : undefined} />
+        {volume && (
+          <section className="mg-guide__card">
+            <h2 className="mg-guide__title">{t('guide.sections.volume')}</h2>
+            <MuscleVolume volume={volume} tableOnly caption={t('volume.programCaption')} />
+          </section>
+        )}
         {!readOnly && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} />}
         {!coachView && workout.items.length > 0 && (
           <div className="mg-body-cta">

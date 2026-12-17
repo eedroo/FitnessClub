@@ -14,6 +14,8 @@ import { WeightEntrySheet } from '@/components/body/WeightEntrySheet';
 import { WeightList } from '@/components/body/WeightList';
 import { BodyGoalCard } from '@/components/body/BodyGoalCard';
 import { BodyGoalSheet } from '@/components/body/BodyGoalSheet';
+import Link from '@/components/ui/Link';
+import { displayName } from '@/lib/coach/notify';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('body.weight');
@@ -43,6 +45,9 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
   const win = await chartWindow(userId, d.today);
   const chartPoints = win.from ? d.points.filter((p) => compareDates(p.date, win.from!) >= 0) : d.points;
   const kg = (g: number) => formatGramsAsKg(g, loc);
+  // O coach pediu uma foto de acompanhamento: o registo abre com o aviso.
+  const photoAsk = await db.coachLink.findFirst({ where: { studentId: userId, status: 'ACTIVE', consentAt: { not: null }, photoRequestedAt: { not: null } }, select: { coachId: true } });
+  const photoHint = photoAsk ? t('photoRequested', { name: await displayName(photoAsk.coachId) }) : null;
   return (
     <>
       <BodyHeader title={t('title')} backHref="/corpo" backLabel={t('back')} />
@@ -57,12 +62,15 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
         </section>
         <WeightChart points={chartPoints} today={d.today} targetGrams={d.goal?.targetGrams ?? null} limitMonths={win.months} />
         <div className="mg-body-sheet__actions">
-          <WeightEntrySheet today={d.today} autoOpen={searchParams.new === '1'} lastKg={d.last ? kg(d.last.grams) : ''} />
+          <WeightEntrySheet today={d.today} autoOpen={searchParams.new === '1'} lastKg={d.last ? kg(d.last.grams) : ''} userId={userId} photoHint={photoHint} />
           <BodyGoalSheet
             current={d.goal ? { direction: d.goal.direction, weeklyRateGrams: d.goal.weeklyRateGrams, targetKg: d.goal.targetGrams != null ? kg(d.goal.targetGrams) : '' } : null}
           />
         </div>
         {d.goal && d.status && <BodyGoalCard goal={d.goal} status={d.status} />}
+        <Link href="/corpo?tab=photos" className="mg-btn mg-btn--subtle mg-btn--block">
+          {t('photosLink')}
+        </Link>
         <h2 className="mg-body-section-title">{t('entries')}</h2>
         <WeightList points={d.points} />
       </div>

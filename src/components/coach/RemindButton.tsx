@@ -16,7 +16,7 @@ export function RemindButton({ studentId, state }: { studentId: string; state: '
   return (
     <span className="mg-coach-remind">
       <Button
-        variant="subtle"
+        variant="ghost"
         loading={pending}
         onClick={() =>
           start(async () => {

@@ -11,14 +11,19 @@ import { MuscleMap } from '@/components/body/MuscleMap';
 import { ensureProfile, friendIds } from '@/lib/social/server';
 import { ProfileOverview } from '@/components/social/ProfileOverview';
 import { CoachEntry } from '@/components/coach/CoachEntry';
+import { ProgressCompare } from '@/components/body/ProgressCompare';
+import { progressPhotos } from '@/lib/body/photos';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('body');
   return { title: t('title') };
 }
 
-/** Tab Eu: o meu perfil (@, nível, emblemas, níveis de força, publicações) e o corpo (peso e mapa muscular). */
-export default async function BodyRoute() {
+/**
+ * Tab Eu: o meu perfil (@, nível, emblemas, níveis de força, publicações), o corpo (peso e mapa muscular) e a evolução
+ * (fotos de acompanhamento lado a lado). `?tab=photos&a=<data>&b=<data>` abre a comparação que o coach enviou.
+ */
+export default async function BodyRoute({ searchParams }: { searchParams: { tab?: string; a?: string; b?: string } }) {
   const { userId, locale } = await bodyPage();
   const [t, tn, profile, friends, user, muscles] = await Promise.all([
     getTranslations('body'),
@@ -29,13 +34,22 @@ export default async function BodyRoute() {
     getMuscleData(userId, locale),
   ]);
   const consent = !!user?.wellbeingConsentAt;
-  const weight = consent ? await getWeightData(userId) : null;
+  const [weight, photos] = consent ? await Promise.all([getWeightData(userId), progressPhotos(userId)]) : [null, null];
   return (
     <>
       <BodyHeader title={tn('body')} />
       <div className="mg-body-shell__main">
         <CoachEntry userId={userId} />
-        <ProfileOverview viewerId={userId} profile={profile} rel="self" friendshipId={null} friendsCount={friends.size} locale={locale}>
+        <ProfileOverview
+          viewerId={userId}
+          profile={profile}
+          rel="self"
+          friendshipId={null}
+          friendsCount={friends.size}
+          locale={locale}
+          initialTab={searchParams.tab}
+          photos={photos ? <ProgressCompare photos={photos} mode="self" userId={userId} initial={[searchParams.a ?? '', searchParams.b ?? '']} /> : undefined}
+        >
         {weight ? <BodyWeightCard data={weight} /> : <WellbeingConsentCard consentedOn={null} />}
         <h2 className="mg-body-section-title">{t('map.title')}</h2>
         <MuscleMap recovery={muscles.recovery} recent={muscles.recent} />

@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { Prisma } from '@prisma/client';
 import { auth, signIn, signOut } from '@/auth';
 import { db } from '@/lib/db';
+import { deletePrivate } from '@/lib/media/private-server';
 import { endLink } from '@/lib/coach/links';
 import { adminEmails } from '@/lib/admin';
 import { pushToUser } from '@/lib/notifications/send';
@@ -226,7 +227,7 @@ export async function grantWellbeingConsent(): Promise<AccountResult> {
   return { ok: true };
 }
 
-/** Retira o consentimento; com `deleteData` apaga as pesagens e a meta de peso. */
+/** Retira o consentimento; com `deleteData` apaga as pesagens, as fotos de acompanhamento e a meta de peso. */
 export async function withdrawWellbeingConsent(input: { deleteData: boolean }): Promise<AccountResult> {
   const user = await currentUser();
   if (!user) return fail('common.errors.unauthorized');
@@ -238,6 +239,10 @@ export async function withdrawWellbeingConsent(input: { deleteData: boolean }): 
       ? [db.bodyWeightEntry.deleteMany({ where: { userId: user.id } }), db.bodyGoal.deleteMany({ where: { userId: user.id } })]
       : []),
   ]);
+  // As fotos de acompanhamento são dados de saúde: vão com as pesagens.
+  if (parsed.data.deleteData) {
+    for (const m of await db.mediaFile.findMany({ where: { ownerId: user.id, kind: 'PROGRESS' }, select: { id: true, url: true } })) await deletePrivate(m);
+  }
   revalidatePath('/', 'layout');
   return { ok: true };
 }

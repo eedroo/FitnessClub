@@ -117,6 +117,7 @@ model User {
   anamnesis         CoachAnamnesis?
   studentLinks      CoachLink[]        @relation("LinkStudent")
   featureRequests   FeatureRequest[]
+  coachForms        CoachForm[]
 }
 
 enum AuthTokenType {
@@ -268,7 +269,7 @@ model FitnessPrefs {
   badgesSeenAt         DateTime? // última verificação; null = ainda não (os emblemas que já tinha não dão pop-up)
   onboardedAt          DateTime?
   user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  planNoticeAt DateTime? // aviso do plano (grátis/premium) visto
+  planNoticeAt         DateTime? // aviso do plano (grátis/premium) visto
 }
 
 model FitnessProgram {
@@ -317,7 +318,7 @@ model FitnessWorkout {
 }
 
 model WorkoutItem {
-  id            String         @id @default(cuid())
+  id            String             @id @default(cuid())
   workoutId     String
   exerciseId    String
   order         Int
@@ -328,8 +329,8 @@ model WorkoutItem {
   restSec       Int? // sobrepõe o descanso por defeito
   notes         String?
   coachWhy      String? // porquê deste exercício aqui (da IA, só o coach vê)
-  workout       FitnessWorkout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
-  exercise      Exercise       @relation(fields: [exerciseId], references: [id])
+  workout       FitnessWorkout     @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise      Exercise           @relation(fields: [exerciseId], references: [id])
   swaps         CoachSwapRequest[]
 
   @@index([workoutId])
@@ -385,11 +386,13 @@ enum BodyGoalDirection {
 
 model BodyWeightEntry {
   userId    String
-  date      DateTime @db.Date // dia local; 1 registo por dia (o último substitui)
+  date      DateTime   @db.Date // dia local; 1 registo por dia (o último substitui)
   grams     Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photoId   String? // foto de acompanhamento (MediaFile PROGRESS, privada)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photo     MediaFile? @relation(fields: [photoId], references: [id], onDelete: SetNull)
 
   @@id([userId, date])
 }
@@ -450,6 +453,7 @@ enum AiKind {
   COACH_WEEKLY // resumo semanal de um aluno, só para o coach
   COACH_RETRO // retrospectiva do aluno: só lhe chega depois de o coach aprovar
   COACH_MONTHLY // relatório mensal: a IA rascunha, o coach revê e envia
+  COACH_COMMENT // comentário de um treino do aluno: a IA rascunha, o coach revê e envia
 }
 
 enum AiStatus {
@@ -821,6 +825,7 @@ model CoachProfile {
   seats        Int           @default(3) // vagas de alunos (plano do coach, à mão no admin)
   beta         Boolean       @default(false) // coach beta (módulo em beta: só coaches beta e os alunos deles)
   paid         Boolean       @default(false) // coach com plano pago (à mão no admin; ainda sem pagamentos): galeria de fotos
+  pro          Boolean       @default(false) // plano avançado (à mão no admin): comentário de treino pela IA
   gallery      String[]      @default([]) // até 4 fotos públicas do perfil de coach (Blob público, `posts/<coach>/…`)
   alertDays    Int? // alerta «sem treinar há N dias» (null = o da config)
   alertDropPct Int? // alerta «queda de N% nos treinos por semana» (null = o da config)
@@ -857,30 +862,33 @@ enum LinkEndedBy {
 
 // Vínculo coach ↔ aluno. Um aluno tem no máximo um vínculo ACTIVE (índice parcial na migração).
 model CoachLink {
-  id             String          @id @default(cuid())
-  coachId        String
-  studentId      String
-  inviteId       String?
-  status         CoachLinkStatus @default(INVITED)
-  invitedAt      DateTime        @default(now())
-  acceptedAt     DateTime?
-  endedAt        DateTime?
-  endedBy        LinkEndedBy?
-  consentAt      DateTime?
-  consentVersion String?
-  plannedDays    Int[]           @default([]) // 0 = domingo … 6 = sábado (definidos pelo coach)
-  privateNotes   String? // notas privadas do coach sobre o aluno (o aluno nunca vê)
-  wantsProgram   Boolean? // o que o aluno quer: true = programa novo, false = acompanhar o que já faz, null = não disse
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  coach          User            @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)
-  student        User            @relation("LinkStudent", fields: [studentId], references: [id], onDelete: Cascade)
-  invite         CoachInvite?    @relation(fields: [inviteId], references: [id], onDelete: SetNull)
-  reminders      CoachReminder[]
-  comments       CoachComment[]
-  messages       CoachMessage[]
-  tickets        CoachTicket[]
-  swaps          CoachSwapRequest[]
+  id               String              @id @default(cuid())
+  coachId          String
+  studentId        String
+  inviteId         String?
+  status           CoachLinkStatus     @default(INVITED)
+  invitedAt        DateTime            @default(now())
+  acceptedAt       DateTime?
+  endedAt          DateTime?
+  endedBy          LinkEndedBy?
+  consentAt        DateTime?
+  consentVersion   String?
+  plannedDays      Int[]               @default([]) // 0 = domingo … 6 = sábado (definidos pelo coach)
+  privateNotes     String? // notas privadas do coach sobre o aluno (o aluno nunca vê)
+  photoRequestedAt DateTime? // o coach pediu uma foto de acompanhamento (limpa quando o aluno envia)
+  wantsProgram     Boolean? // o que o aluno quer: true = programa novo, false = acompanhar o que já faz, null = não disse
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  coach            User                @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  student          User                @relation("LinkStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  invite           CoachInvite?        @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  reminders        CoachReminder[]
+  comments         CoachComment[]
+  messages         CoachMessage[]
+  tickets          CoachTicket[]
+  swaps            CoachSwapRequest[]
+  weekPlans        CoachWeekPlan[]
+  formResponses    CoachFormResponse[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -890,21 +898,23 @@ enum MediaKind {
   COACH_DOC // documento profissional do coach (só o próprio e o admin)
   CHAT // foto no chat (os dois do vínculo)
   TICKET // foto ou vídeo de um chamado (aluno e coach)
+  PROGRESS // foto de acompanhamento num registo de peso (o próprio e o coach com vínculo ativo e consentimento de saúde)
 }
 
 // Ficheiros privados (Vercel Blob privado). O URL do Blob nunca sai do servidor: o cliente recebe
 // links /api/media/<id> assinados que expiram, e cada pedido volta a verificar a permissão.
 model MediaFile {
-  id          String         @id @default(cuid())
+  id          String            @id @default(cuid())
   ownerId     String
   kind        MediaKind
   url         String // URL do Blob (ou `local:` em desenvolvimento)
   contentType String
   size        Int
   name        String?
-  createdAt   DateTime       @default(now())
-  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+  owner       User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   messages    CoachMessage[]
+  weights     BodyWeightEntry[]
 
   @@index([ownerId])
 }
@@ -1079,4 +1089,52 @@ model CoachSwapRequest {
 
   @@index([linkId, status])
   @@index([itemId, status])
+}
+
+/// Fecho semanal: o coach pergunta «que dias vais treinar na próxima semana?» e o aluno responde. A resposta vale só
+/// para essa semana (sem resposta valem os dias habituais do vínculo).
+model CoachWeekPlan {
+  id         String    @id @default(cuid())
+  linkId     String
+  weekStart  DateTime  @db.Date // domingo da semana planeada
+  days       Int[]     @default([]) // 0 = domingo … 6 = sábado
+  note       String? // nota do aluno (opcional)
+  askedAt    DateTime  @default(now())
+  answeredAt DateTime?
+  link       CoachLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, weekStart])
+}
+
+/// Formulário do coach (modelo): perguntas próprias ou a partir do modelo base. Só coaches com plano pago.
+model CoachForm {
+  id          String              @id @default(cuid())
+  coachId     String
+  name        String
+  description String?
+  questions   Json // FormQuestion[] (src/lib/coach/forms.ts)
+  archivedAt  DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  coach       User                @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  responses   CoachFormResponse[]
+
+  @@index([coachId, archivedAt])
+}
+
+/// Um formulário enviado a um aluno: as perguntas ficam copiadas no envio (mudar o modelo não mexe nesta) e as respostas
+/// chegam aqui. Só o coach com vínculo ativo lê; o aluno vê as suas.
+model CoachFormResponse {
+  id         String     @id @default(cuid())
+  formId     String?
+  linkId     String
+  name       String
+  questions  Json
+  answers    Json?
+  sentAt     DateTime   @default(now())
+  answeredAt DateTime?
+  form       CoachForm? @relation(fields: [formId], references: [id], onDelete: SetNull)
+  link       CoachLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId, sentAt])
 }

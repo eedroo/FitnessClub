@@ -302,6 +302,16 @@ export async function setCoachPaid(id: string, paid: boolean): Promise<AdminResu
   return { ok: true };
 }
 
+/** Plano avançado do coach (à mão): comentário de treino pela IA. */
+export async function setCoachPro(id: string, pro: boolean): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z.object({ userId, pro: z.boolean() }).safeParse({ userId: id, pro });
+  if (!p.success) return { ok: false, error: 'Dados inválidos.' };
+  await db.coachProfile.updateMany({ where: { userId: p.data.userId }, data: { pro: p.data.pro } });
+  revalidatePath('/admin/coaches');
+  return { ok: true };
+}
+
 /** Acrescentar um coach pelo email (fica pendente e beta; o admin pode verificar logo, mesmo sem documento). */
 export async function addCoachByEmail(email: string): Promise<AdminResult> {
   await requireAdmin();
@@ -310,7 +320,8 @@ export async function addCoachByEmail(email: string): Promise<AdminResult> {
   const user = await db.user.findUnique({ where: { email: p.data }, select: { id: true } });
   if (!user) return { ok: false, error: 'Não há conta com esse email.' };
   const cfg = await getConfig();
-  await db.coachProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, beta: true, seats: cfg.coach.defaultSeats }, update: { beta: true } });
+  // Coaches convidados pelo admin começam com o plano pago ativo (o admin pode desligá-lo em Admin › Coaches).
+  await db.coachProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, beta: true, paid: true, seats: cfg.coach.defaultSeats }, update: { beta: true } });
   revalidatePath('/admin/coaches');
   return { ok: true };
 }

@@ -1,0 +1,186 @@
+/* R14 — formulários do coach: editor, envio, preenchimento (aluno) e respostas. */
+
+.mg-form-builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-form-builder__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-form-builder__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-form-builder__q {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-form-builder__q-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-form-builder__n {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.mg-form-builder__type {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mg-form-builder__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+}
+
+.mg-form-builder__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mg-form-builder__req {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-form-builder__actions,
+.mg-form-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-form-send .mg-input {
+  flex: 1 1 12rem;
+}
+
+/* Preenchimento pelo aluno. */
+.mg-form-fill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-form-fill__q {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-form-fill__q--error {
+  border-color: var(--danger);
+}
+
+.mg-form-fill__label {
+  padding: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.mg-form-fill__req {
+  color: var(--danger);
+}
+
+.mg-form-fill__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mg-form-fill__choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--fill-3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.mg-form-fill__choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mg-form-fill__choice:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.mg-form-fill__choice--on {
+  background: var(--body-accent);
+  color: var(--body-on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+/* Respostas. */
+.mg-form-answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.mg-form-answers__item {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+}
+
+.mg-form-answers__q {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-form-answers__a {
+  margin: var(--space-1) 0 0;
+  white-space: pre-wrap;
+}
+
+.mg-form-answers__a--empty {
+  color: var(--text-tertiary);
+}

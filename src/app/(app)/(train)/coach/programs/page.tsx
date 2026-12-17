@@ -116,6 +116,12 @@ export default async function CoachProgramsPage() {
             <ul className="mg-coach-programs__list">{sent.map((p) => program(p, false))}</ul>
           </>
         )}
+        <Link href="/coach/forms" className="mg-workout-row">
+          <span className="mg-workout-row__text">
+            <span className="mg-workout-row__name">{t('forms')}</span>
+            <span className="mg-workout-row__meta">{t('formsHint')}</span>
+          </span>
+        </Link>
         <h2 className="mg-body-section-title">{t('library')}</h2>
         <CoachLibrary
           rows={library.map((l) => ({ id: l.id, name: l.name, level: l.level, workouts: l._count.workouts }))}

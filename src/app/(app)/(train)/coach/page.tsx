@@ -5,9 +5,9 @@ import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
 import { bodyPage } from '@/lib/fitness/page';
 import { getCoachContext } from '@/lib/coach/server';
-import { coachStudents } from '@/lib/coach/area';
+import { coachStudents, upcomingWorkouts } from '@/lib/coach/area';
 import { getConfig } from '@/lib/config/server';
-import { addDays, formatDayMonth, fromDbDate, toDbDate } from '@/lib/dates';
+import { addDays, formatDayMonth, formatWeekdayShort, fromDbDate, toDbDate, type DateISO } from '@/lib/dates';
 import { formatClock } from '@/lib/fitness/session';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { CoachTabs } from '@/components/coach/CoachTabs';
@@ -15,6 +15,8 @@ import { PlanNotice } from '@/components/body/PlanNotice';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { CoachWeeklyCard } from '@/components/coach/CoachWeeklyCard';
+import { AskWeekDaysButton } from '@/components/coach/AskWeekDaysButton';
+import { Avatar } from '@/components/social/Avatar';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.area');
@@ -22,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Área do coach › Hoje: contadores, quem tem treino planeado hoje ou alertas (com «Lembrar de treinar») e os treinos
- * recentes para comentar. Atualiza-se só enquanto a página está aberta (intervalo da config).
+ * Área do coach › Hoje: contadores, quem tem treino planeado hoje ou alertas (com «Lembrar de treinar»), os treinos
+ * recentes para comentar e os próximos treinos (7 dias, pelos dias confirmados no fecho semanal ou os habituais). Atualiza-se só enquanto a página está aberta (intervalo da config).
  */
 export default async function CoachAreaPage() {
   const { userId, locale } = await bodyPage();
@@ -47,6 +49,10 @@ export default async function CoachAreaPage() {
         select: { id: true, userId: true, date: true, startedAt: true, endedAt: true, workout: { select: { name: true } }, _count: { select: { coachComments: true } } },
       })
     : [];
+  // Próximos treinos, agrupados por dia (o dia local de cada aluno).
+  const upcoming = await upcomingWorkouts(rows, 7);
+  const byDay = new Map<DateISO, typeof upcoming>();
+  for (const u of upcoming) byDay.set(u.date, [...(byDay.get(u.date) ?? []), u]);
   const counters = [
     { key: 'students', value: t('counters.studentsValue', { n: rows.length, seats: ctx.profile.seats }) },
     { key: 'plannedToday', value: String(rows.filter((r) => r.stats.plannedToday).length) },
@@ -94,6 +100,40 @@ export default async function CoachAreaPage() {
           </ul>
         ) : (
           <p className="mg-coach-hint">{t('recentEmpty')}</p>
+        )}
+        <h2 className="mg-body-section-title">{t('upcomingTitle')}</h2>
+        {byDay.size ? (
+          <ul className="mg-coach-upcoming">
+            {[...byDay.entries()].map(([date, list]) => (
+              <li key={date} className="mg-coach-upcoming__group">
+                <span className="mg-coach-upcoming__day">
+                  {formatWeekdayShort(date, locale)} {formatDayMonth(date, locale)}
+                </span>
+                <ul className="mg-coach-upcoming__people">
+                  {list.map((u) => (
+                    <li key={u.studentId}>
+                      <Link href={`/coach/students/${u.studentId}?tab=workouts`} className="mg-coach-upcoming__row">
+                        <Avatar name={u.name} url={u.avatarUrl} size={28} />
+                        <span className="mg-coach-upcoming__what">
+                          {u.name}
+                          {u.workout && <span className="mg-coach-hint"> · {u.workout}</span>}
+                        </span>
+                        {u.confirmed && <span className="mg-coach-list__confirmed">{t('confirmed')}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mg-coach-hint">{rows.length ? t('upcomingEmpty') : t('noStudents')}</p>
+        )}
+        {rows.length > 0 && (
+          <>
+            <p className="mg-coach-hint">{t('askAllHint')}</p>
+            <AskWeekDaysButton />
+          </>
         )}
       </div>
     </>

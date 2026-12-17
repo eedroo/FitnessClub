@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { approveAllRetros, approveRetro, discardRetro } from '@/actions/coach-ai';
 import { Button } from '@/components/ui/Button';
+import { CheckChip } from '@/components/ui/CheckChip';
 
 export interface RetroItem {
   id: string;
@@ -13,12 +14,16 @@ export interface RetroItem {
   week: string;
 }
 
-/** Fila de aprovação das retrospetivas da IA: rever, editar, aprovar (uma ou todas) ou descartar. */
+/**
+ * Fila de aprovação das retrospetivas da IA: rever, editar, aprovar (uma ou todas) ou descartar. Com «Perguntar os dias
+ * da próxima semana» (ligado por defeito), o aluno recebe o formulário logo a seguir ao relatório.
+ */
 export function RetroQueue({ items }: { items: RetroItem[] }) {
   const t = useTranslations('coach.ai.queue');
   const te = useTranslations();
   const router = useRouter();
   const [texts, setTexts] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.id, i.message])));
+  const [askDays, setAskDays] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
@@ -31,7 +36,8 @@ export function RetroQueue({ items }: { items: RetroItem[] }) {
   if (!items.length) return <p className="mg-coach-hint">{t('empty')}</p>;
   return (
     <div className="mg-retro-queue">
-      <Button className="mg-btn--body" loading={pending} onClick={() => run(() => approveAllRetros(Object.fromEntries(items.filter((i) => texts[i.id] !== i.message).map((i) => [i.id, texts[i.id] ?? '']))))}>
+      <CheckChip icon="calendar" label={t('askDays')} checked={askDays} onCheckedChange={setAskDays} />
+      <Button className="mg-btn--body" loading={pending} onClick={() => run(() => approveAllRetros(Object.fromEntries(items.filter((i) => texts[i.id] !== i.message).map((i) => [i.id, texts[i.id] ?? ''])), askDays))}>
         {t('approveAll', { n: items.length })}
       </Button>
       {error && (
@@ -46,7 +52,7 @@ export function RetroQueue({ items }: { items: RetroItem[] }) {
             <span className="mg-coach-list__meta">{t('week', { date: i.week })}</span>
             <textarea className="mg-input mg-notes__input" rows={4} maxLength={600} value={texts[i.id] ?? ''} onChange={(e) => setTexts({ ...texts, [i.id]: e.target.value })} aria-label={t('edit', { name: i.studentName })} />
             <div className="mg-coach-list__actions">
-              <Button variant="subtle" disabled={pending || !(texts[i.id] ?? '').trim()} onClick={() => run(() => approveRetro(i.id, texts[i.id] ?? ''))}>
+              <Button variant="subtle" disabled={pending || !(texts[i.id] ?? '').trim()} onClick={() => run(() => approveRetro(i.id, texts[i.id] ?? '', askDays))}>
                 {t('approve')}
               </Button>
               <Button variant="ghost" disabled={pending} onClick={() => run(() => discardRetro(i.id))}>

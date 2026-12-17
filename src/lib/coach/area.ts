@@ -4,6 +4,8 @@ import { addDays, fromDbDate, toDbDate, todayInTz, type DateISO } from '@/lib/da
 import { getConfig } from '@/lib/config/server';
 import { unreadByLink } from './chat';
 import { sortAndFilter, studentStats, type StudentFilter, type StudentSort, type StudentStats } from './stats';
+import { daysForWeek, nextWorkouts, upcomingDays, type WeekPlanRow } from './week-plan';
+import { weekStartOf } from '@/lib/weeks';
 
 /**
  * Dados da área do coach (Hoje e Alunos). Uma consulta às sessões das últimas 6 semanas dos alunos ativos
@@ -15,7 +17,10 @@ export interface StudentRow {
   name: string;
   avatarUrl: string | null;
   today: DateISO; // no fuso do aluno
-  plannedDays: number[];
+  plannedDays: number[]; // dias desta semana: os confirmados pelo aluno no fecho semanal, ou os habituais
+  plannedConfirmed: boolean;
+  basePlannedDays: number[]; // dias habituais do vínculo
+  weekPlans: WeekPlanRow[];
   stats: StudentStats;
   remindedToday: boolean;
   muted: boolean;
@@ -45,27 +50,34 @@ export async function coachStudents(coachId: string, opts: { sort?: StudentSort;
   const ids = links.map((l) => l.studentId);
   const now = new Date();
   const from = toDbDate(addDays(todayInTz('UTC', now), -LOOKBACK_DAYS - 1));
-  const [sessions, reminders, unread] = await Promise.all([
+  const [sessions, reminders, unread, plans] = await Promise.all([
     db.fitnessSession.findMany({ where: { userId: { in: ids }, endedAt: { not: null }, date: { gte: from } }, select: { userId: true, date: true } }),
     db.coachReminder.findMany({ where: { studentId: { in: ids }, date: { gte: from } }, select: { studentId: true, date: true } }),
     unreadByLink(coachId, links.map((l) => l.id)),
+    // Respostas do fecho semanal desta semana e da seguinte.
+    db.coachWeekPlan.findMany({ where: { linkId: { in: links.map((l) => l.id) }, weekStart: { gte: toDbDate(weekStartOf(addDays(todayInTz('UTC', now), -1))) } }, select: { linkId: true, weekStart: true, days: true, answeredAt: true } }),
   ]);
   const daysOf = new Map<string, DateISO[]>();
   for (const s of sessions) daysOf.set(s.userId, [...(daysOf.get(s.userId) ?? []), fromDbDate(s.date)]);
   const rows: StudentRow[] = links.map((l) => {
     const today = todayInTz(l.student.timezone, now);
+    const weekPlans = plans.filter((p) => p.linkId === l.id).map((p) => ({ weekStart: fromDbDate(p.weekStart), days: p.days, answeredAt: p.answeredAt }));
+    const week = daysForWeek(today, l.plannedDays, weekPlans);
     return {
       linkId: l.id,
       studentId: l.studentId,
       name: l.student.socialProfile?.displayName || l.student.name || '—',
       avatarUrl: l.student.socialProfile?.avatarUrl ?? null,
       today,
-      plannedDays: l.plannedDays,
+      plannedDays: week.days,
+      plannedConfirmed: week.confirmed,
+      basePlannedDays: l.plannedDays,
+      weekPlans,
       stats: studentStats({
         days: daysOf.get(l.studentId) ?? [],
         today,
         since: l.acceptedAt ? todayInTz(l.student.timezone, l.acceptedAt) : today,
-        plannedDays: l.plannedDays,
+        plannedDays: week.days,
         ...alerts,
       }),
       remindedToday: reminders.some((r) => r.studentId === l.studentId && fromDbDate(r.date) === today),
@@ -74,4 +86,52 @@ export async function coachStudents(coachId: string, opts: { sort?: StudentSort;
     };
   });
   return sortAndFilter(rows, opts.sort ?? 'alerts', opts.filter ?? 'all');
+}
+
+export interface UpcomingWorkout {
+  date: DateISO;
+  studentId: string;
+  name: string;
+  avatarUrl: string | null;
+  confirmed: boolean;
+  workout: string | null; // treino seguinte do programa do coach (em rotação), se houver
+  /** Hoje, planeado e ainda por fazer (só com `withToday`). */
+  today?: boolean;
+}
+
+/**
+ * Próximos treinos dos alunos (de amanhã até 7 dias): os dias planeados (confirmados no fecho semanal ou os
+ * habituais) e, em cada um, o treino seguinte do último programa enviado pelo coach, pela ordem, depois do último feito.
+ */
+export async function upcomingWorkouts(rows: StudentRow[], days = 7, withToday = false): Promise<UpcomingWorkout[]> {
+  if (!rows.length) return [];
+  const programs = await db.fitnessProgram.findMany({
+    where: { coachLinkId: { in: rows.map((r) => r.linkId) }, coachDraft: false, archivedAt: null, library: false },
+    orderBy: { sentAt: 'desc' },
+    select: { coachLinkId: true, workouts: { where: { archivedAt: null }, orderBy: { order: 'asc' }, select: { id: true, name: true } } },
+  });
+  const latest = new Map<string, { id: string; name: string }[]>();
+  for (const p of programs) if (p.coachLinkId && !latest.has(p.coachLinkId)) latest.set(p.coachLinkId, p.workouts);
+  const workoutIds = [...latest.values()].flat().map((w) => w.id);
+  const last = workoutIds.length
+    ? await db.fitnessSession.findMany({
+        where: { userId: { in: rows.map((r) => r.studentId) }, workoutId: { in: workoutIds }, endedAt: { not: null } },
+        orderBy: { startedAt: 'desc' },
+        distinct: ['userId'],
+        select: { userId: true, workoutId: true },
+      })
+    : [];
+  const out: UpcomingWorkout[] = [];
+  for (const r of rows) {
+    const upcoming = upcomingDays(r.today, r.basePlannedDays, r.weekPlans, days);
+    const workouts = latest.get(r.linkId) ?? [];
+    const names = new Map(workouts.map((w) => [w.id, w.name]));
+    // Treino planeado hoje e ainda por fazer: o seguinte da rotação é o de hoje, os próximos dias vêm depois.
+    const skip = r.stats.plannedToday && !r.stats.trainedToday ? 1 : 0;
+    const all = nextWorkouts(workouts.map((w) => w.id), last.find((s) => s.userId === r.studentId)?.workoutId ?? null, upcoming.length + skip);
+    if (withToday && skip) out.push({ date: r.today, confirmed: false, today: true, studentId: r.studentId, name: r.name, avatarUrl: r.avatarUrl, workout: names.get(all[0] ?? '') ?? null });
+    const next = all.slice(skip);
+    upcoming.forEach((u, i) => out.push({ ...u, studentId: r.studentId, name: r.name, avatarUrl: r.avatarUrl, workout: names.get(next[i] ?? '') ?? null }));
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 }

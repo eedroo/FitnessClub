@@ -1,0 +1,115 @@
+/* Ficha do aluno › Resumo: blocos em cartões (StudentCard). */
+.mg-student-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-student-card {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.mg-student-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-student-card--fold .mg-student-card__head {
+  cursor: pointer;
+  list-style: none;
+}
+
+.mg-student-card--fold .mg-student-card__head::-webkit-details-marker {
+  display: none;
+}
+
+.mg-student-card__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+}
+
+.mg-student-card__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.mg-student-card__meta {
+  flex-shrink: 0;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--system-bg-3);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.mg-student-card__meta--ok {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.mg-student-card__meta--wait {
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+}
+
+.mg-student-card__meta--alert {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.mg-student-card__chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast) ease;
+}
+
+.mg-student-card--fold[open] .mg-student-card__chevron {
+  transform: rotate(180deg);
+}
+
+.mg-student-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+/* Subtítulo dentro de um cartão, com separador por cima (ex.: dias habituais | esta semana). */
+.mg-student-card__sub {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.mg-student-card__divider {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--separator);
+}
+
+.mg-student-card__body .mg-coach-hint,
+.mg-student-card__body .mg-coach-goal {
+  margin: 0;
+}

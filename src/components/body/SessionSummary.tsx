@@ -28,7 +28,18 @@ async function localeTools() {
  * Resumo de uma sessão: números grandes, a comparação com a sessão anterior do mesmo treino (volume, carga máxima,
  * reps, séries) e, por exercício, as séries e a comparação com a última vez. `fresh` anima a entrada ao terminar.
  */
-export async function SessionSummary({ summary, fresh, share }: { summary: Summary; fresh: boolean; share?: React.ReactNode }) {
+export async function SessionSummary({
+  summary,
+  fresh,
+  share,
+  coach,
+}: {
+  summary: Summary;
+  fresh: boolean;
+  share?: React.ReactNode;
+  /** Visto pelo coach: os exercícios abrem o histórico do aluno e cada um leva a revisão (alvo, sugestão, resultado). */
+  coach?: { studentId: string; reviews: Record<string, React.ReactNode> };
+}) {
   const [t, { locale, kg }] = await Promise.all([getTranslations('fitness.summary'), localeTools()]);
   const prs = summary.byExercise.reduce((n, g) => n + g.sets.filter((s) => s.prKinds.length > 0).length, 0);
   // Os mesmos mosaicos do Dia, com a variação contra a última vez do mesmo treino dentro de cada número.
@@ -57,7 +68,10 @@ export async function SessionSummary({ summary, fresh, share }: { summary: Summa
       <h2 className="mg-body-section-title">{t('byExercise')}</h2>
       {summary.byExercise.map(({ exercise, sets, previous }) => (
         <div key={exercise.id} className="mg-session-summary__ex">
-          <Link href={`/exercises/${encodeURIComponent(exercise.id)}`} className="mg-session-row__name">
+          <Link
+            href={coach ? `/coach/students/${coach.studentId}/exercises/${encodeURIComponent(exercise.id)}` : `/exercises/${encodeURIComponent(exercise.id)}`}
+            className="mg-session-row__name"
+          >
             {exercise.name}
           </Link>
           <span className="mg-session-row__meta">
@@ -78,6 +92,7 @@ export async function SessionSummary({ summary, fresh, share }: { summary: Summa
           ) : (
             <span className="mg-session-row__meta">{t('firstTime')}</span>
           )}
+          {coach?.reviews[exercise.id]}
         </div>
       ))}
     </section>

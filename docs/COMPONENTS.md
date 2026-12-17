@@ -393,7 +393,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **ProgramGuide** — guia do programa em cartões, antes dos treinos. `mg-guide__*`.
 - **ProgramGuideForm** (client) — o coach edita os seis cartões do guia. `mg-guide-form__*`.
 - **MuscleVolume** (client) — mapa muscular e tabela de séries semanais por músculo. `mg-volume__*`.
-  - R12: `SetLine`, `SetRow`/`SetInputRow` e `ExerciseHistory` aceitam `unit` (`'min'` no cardio, `'sec'` por defeito); `useTargetText` aceita a unidade como terceiro argumento.
+  - R18: `SetLine`, `SetRow`/`SetInputRow` e `ExerciseHistory` aceitam `unit` (`'min'` no cardio, `'sec'` por defeito); `useTargetText` aceita a unidade como terceiro argumento.
   - R11: conta por grupo (ombros e abdominais como um grupo só) e escala quando há mais treinos do que dias. Só aparece ao coach. O `ProgramGuide` ganhou `collapsible` (`<details>` `mg-guide--collapsible`, fechado para o aluno). O `WorkoutItemRow` em `readOnly` ganhou «Pedir troca» (`mg-workout-item__swap`) e a linha de pedido pendente.
 - **CoachLibrary** (client) — biblioteca do coach por nível: criar, atribuir a um aluno. `mg-library__*`.
 - **LibraryTools** (client) — `LibraryLevelSelect` (nível do programa da biblioteca) e `SaveToLibrary` (guardar cópia de um programa do aluno).
@@ -425,3 +425,29 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachModeSwitch** (client) — interruptor «Para mim / Como coach» nas Definições; muda a barra de baixo para a do coach.
 - **CoachTabs** — separadores Hoje, Alunos, Programas e Mensagens da área do coach; escondidos no modo coach. Lista de mensagens: `mg-coach-inbox__*`; cartão da anamnese na ficha: `mg-coach-anamnesis-card`.
 - `AnamnesisForm` ganhou `onboarding` (nome público e descanso, fecha as boas-vindas) e `onSaved`; `CoachConsent` ganhou `onAccepted`/`onDecline`. Ficha: `mg-coach-goal`.
+- **R12** (`coach-week.css`):
+  - **StudentTabs** (client) — separadores da ficha do aluno (Resumo, Treinos, Volume, Corpo, Força); a barra desliza na horizontal. `mg-student-tabs`, `__tab`, `__panel`.
+  - **AskWeekDaysButton** (client) — «Perguntar os dias da próxima semana» a um aluno ou a todos. `mg-week-ask`.
+  - **WeekPlanForm** (client) — formulário do aluno no relatório da semana: dias (reusa `mg-profile-step__day`) e nota. `mg-week-plan`, `__title`.
+  - Próximos treinos (Hoje e ficha): `mg-coach-upcoming`, `__group`, `__day`, `__people`, `__row`, `__what`; marca `mg-coach-list__confirmed`; dias respondidos na ficha `mg-coach-week-plan`, `__days`.
+  - Relatório da semana do aluno (`/coach-report`): `mg-coach-report__message`; no Eu a mensagem abre-o (`mg-coach-entry__report`, `__more`).
+  - `MuscleVolume` ganhou `emptyText` e `caption` (volume feito nos últimos 7 dias); `RetroQueue` ganhou o interruptor «Perguntar também os dias da próxima semana».
+- **R13** (`progress-photos.css`):
+  - **ProgressCompare** (client, `src/components/body/`) — grelha das fotos de acompanhamento, duas lado a lado com peso e diferença; o próprio publica na comunidade (imagem desenhada em `src/lib/body/compare-image.ts`), o coach envia a comparação ao aluno. `mg-progress`, `__pair`, `__side`, `__img`, `__caption`, `__when`, `__kg`, `__footer`, `__publish`, `__grid`, `__thumb` (`--on`), `__thumb-meta`, `__badge`.
+  - **RequestPhotoButton** (client) — ficha › Corpo: «Pedir foto de acompanhamento» com o estado do pedido (reusa `mg-week-ask`).
+  - `WeightEntrySheet` ganhou a foto opcional (`mg-weight-entry__photo`, `__preview`) e `userId`/`photoHint`; `ProfileTabs` ganhou o separador `photos` («Evolução») e `initial`; `ProfileOverview` ganhou `photos` e `initialTab`. `story.ts` exporta `loadImage` e `token`.
+
+- **R14** (`coach-forms.css`):
+  - **CoachFormBuilder** (client) — editor de um modelo: nome, descrição, perguntas (tipo, texto, ajuda, opções, obrigatória, subir/descer/apagar), guardar, duplicar e arquivar. `mg-form-builder`, `__field`, `__list`, `__q`, `__q-head`, `__n`, `__type`, `__options`, `__option`, `__req`, `__actions`.
+  - **CoachFormsNew** (client) — «Novo a partir do modelo base» / «Novo em branco».
+  - **SendFormPicker** (client) — ficha › Resumo: escolhe um modelo e envia ao aluno. `mg-form-send`.
+  - **CoachFormFill** (client) — o aluno responde; obrigatórias por responder ficam marcadas. `mg-form-fill`, `__q` (`--error`), `__label`, `__req`, `__choices`, `__choice` (`--on`).
+  - **FormAnswers** (server) — respostas de um formulário, pergunta a pergunta. `mg-form-answers`, `__item`, `__q`, `__a` (`--empty`).
+- **R15:** `MuscleVolume` ganhou `tableOnly` (só a tabela, sem mapa nem legenda), usado na página do treino para o coach, dentro de um `mg-guide__card`.
+- **R16** (`coach-review.css`):
+  - **SessionReviewNote** (server) — debaixo de cada exercício de um treino do aluno, só para o coach: alvo, o que a app sugeria, resultado face à faixa e próxima vez. `mg-session-review`, `__verdict` (`--in-range`, `--below`, `--above`, `--mixed`).
+  - `SessionSummary` ganhou `coach` (`studentId` e a revisão por exercício): os exercícios abrem o histórico do aluno. `SessionCommentForm` ganhou `ai` («Sugerir comentário com IA»).
+  - Ficha › Treinos › Hoje: `mg-coach-upcoming__todo` («por fazer»). Registo de peso: botão da foto `mg-weight-entry__pick` (o campo nativo fica `mg-visually-hidden`).
+- **R17** (`coach-student.css`):
+  - **StudentCard** (server) — bloco da ficha › Resumo: ícone, título, estado à direita (`tone`: ok, wait, alert) e conteúdo; com `fold`, abre e fecha. `mg-student-overview`, `mg-student-card` (`--fold`), `__head`, `__icon`, `__title`, `__meta` (`--ok`, `--wait`, `--alert`), `__chevron`, `__body`, `__sub`, `__divider`.
+  - `SessionCommentForm`: botão da IA `mg-ai-draft`, `__icon`, `__text`, `__label`, `__hint`, `__spin` (em `coach-review.css`). `AskWeekDaysButton`, `CoachAiButton`, `RemindButton` e `SendFormPicker` passam a usar o botão `ghost`.

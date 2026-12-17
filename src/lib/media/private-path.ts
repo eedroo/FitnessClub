@@ -5,9 +5,10 @@ export const PRIVATE_TYPES: Record<MediaKind, string[]> = {
   COACH_DOC: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic'],
   CHAT: ['image/jpeg', 'image/png', 'image/webp'],
   TICKET: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm'],
+  PROGRESS: ['image/jpeg', 'image/png', 'image/webp'],
 };
 
-const FOLDER: Record<MediaKind, string> = { COACH_DOC: 'docs', CHAT: 'chat', TICKET: 'tickets' };
+const FOLDER: Record<MediaKind, string> = { COACH_DOC: 'docs', CHAT: 'chat', TICKET: 'tickets', PROGRESS: 'progress' };
 
 /** Caminho no Blob: `coach/<pasta>/<pessoa>/<nome>` (o Blob junta um sufixo aleatório). */
 export function privatePath(kind: MediaKind, userId: string, name: string): string {
@@ -17,7 +18,7 @@ export function privatePath(kind: MediaKind, userId: string, name: string): stri
 
 /** O caminho é desta pessoa e deste tipo? */
 export function privatePathKind(pathname: string, userId: string): MediaKind | null {
-  const m = /^coach\/(docs|chat|tickets)\/([^/]+)\/[\w.-]{1,160}$/.exec(pathname);
+  const m = /^coach\/(docs|chat|tickets|progress)\/([^/]+)\/[\w.-]{1,160}$/.exec(pathname);
   if (!m || m[2] !== userId) return null;
   return (Object.keys(FOLDER) as MediaKind[]).find((k) => FOLDER[k] === m[1]) ?? null;
 }

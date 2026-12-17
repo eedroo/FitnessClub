@@ -25,7 +25,7 @@ export function sameOrigin(src: string): string {
   return /^https?:\/\//.test(src) ? `/_next/image?url=${encodeURIComponent(src)}&w=1080&q=85` : src;
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = 'async';
@@ -35,7 +35,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function token(name: string, fallback: string): string {
+export function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 

@@ -128,6 +128,15 @@ export function shiftWeek(start: DateISO, n: number): DateISO {
   return iso(dt(start).minus({ days: 7 * n }));
 }
 
+/**
+ * Semana a planear no fecho semanal («que dias vais treinar?»): ao domingo é a semana que começa nesse dia; nos
+ * outros dias é a semana seguinte.
+ */
+export function upcomingWeekStart(today: DateISO): DateISO {
+  const start = weekStartOf(today);
+  return start === today ? start : shiftWeek(start, -1);
+}
+
 /** Domingos de `from` até `to` (inclusive), por ordem. Ambos têm de ser domingos. */
 export function sundaysBetween(from: DateISO, to: DateISO): DateISO[] {
   const out: DateISO[] = [];
