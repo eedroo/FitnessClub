@@ -668,7 +668,8 @@
     "units": {
       "reps": "{n, plural, one {rep} other {reps}}",
       "kg": "kg",
-      "seconds": "s"
+      "seconds": "s",
+      "minutes": "min"
     },
     "muscles": {
       "abdominals": "Abdominais",
@@ -806,7 +807,8 @@
       "sets": "{sets} × {what}",
       "setsOnly": "{sets, plural, one {# série} other {# séries}}",
       "seconds": "{n} s",
-      "rest": "descanso {n} s"
+      "rest": "descanso {n} s",
+      "minutes": "{n} min"
     },
     "welcome": {
       "hello": "O teu corpo, no seu ritmo",
@@ -893,7 +895,8 @@
       "lastWeeks": "{n, plural, one {há # semana} other {há # semanas}}",
       "replace": "Trocar",
       "coachNote": "Dica para o aluno",
-      "coachWhy": "Porquê (só tu vês):"
+      "coachWhy": "Porquê (só tu vês):",
+      "targetMin": "Minutos"
     },
     "picker": {
       "title": "Escolher exercícios",
@@ -986,7 +989,9 @@
         "text": "Se estiveres sem rede, o treino fica guardado neste telemóvel e é enviado sozinho assim que a rede voltar, com a hora a que terminaste. Podes fechar o app.",
         "home": "Ir para Treinos"
       },
-      "askCoach": "Dúvida para o coach"
+      "askCoach": "Dúvida para o coach",
+      "minutes": "Minutos",
+      "minutesShort": "{n} min"
     },
     "rest": {
       "label": "Descanso",
@@ -1017,7 +1022,8 @@
       "prs": "Recordes",
       "byExercise": "Por exercício",
       "firstTime": "Primeira vez",
-      "share": "Partilhar no feed"
+      "share": "Partilhar no feed",
+      "minutesShort": "{n} min"
     },
     "errors": {
       "name": "Escreve um nome.",

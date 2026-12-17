@@ -412,3 +412,9 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Guia retrátil para o aluno:** no programa, o guia começa fechado («Antes de começar · N secções»), para chegar logo aos treinos. O coach continua a vê-lo aberto.
 - **Pedido de troca de exercício** (`CoachSwapRequest`, migração aditiva `20261215000000_coach_swap_request`). Num programa do coach, o aluno toca em «Pedir troca» e escolhe o exercício novo. O coach recebe o aviso e vê o pedido na ficha do aluno. Aprovar faz a troca, mantendo séries, reps e descanso (a nota do exercício antigo passa para o novo se este não tiver). Recusar mantém o exercício. O aluno é avisado nos dois casos.
 - Há um pedido pendente por item; pedir de novo muda o exercício pedido. A regra `canRequestSwap` está em `permissions.ts`, testada. Nos programas próprios, o aluno continua a trocar diretamente.
+
+### R12 — cardio em minutos
+- Exercícios de **cardio** (categoria `cardio` da biblioteca: esteira, bicicleta, elíptico, remo, escada, corda…) mostram e pedem o tempo em **minutos** (até uma casa decimal: 25,5 min). Pranchas e alongamentos continuam em segundos. A base guarda sempre `durationSec`; a conversão vive em `src/lib/fitness/duration.ts` (`timeUnit`, `toSeconds`, `formatDuration`, testado). Os registos antigos não mudam.
+- Os minutos aparecem na série (registar e editar, stepper ±1 min), no alvo do treino («1 × 20 min» e o campo «Minutos» ao editar), na «última vez», no resumo da sessão e no histórico do exercício.
+- Alvo por defeito ao juntar cardio a um treino (e nos programas da IA sem tempo indicado): 1 × 20 min. O limite de uma série de tempo passa de 1 h para 4 h.
+- Exercícios próprios de tempo continuam a ser criados como alongamento (em segundos); cardio próprio fica para depois, se for pedido.

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ExerciseMeasure, SetInput } from '@/lib/fitness/types';
 import { SET_LIMITS } from '@/lib/fitness/session';
+import { formatDuration, toSeconds, type TimeUnit } from '@/lib/fitness/duration';
 import { formatGramsAsKg, parseKgToGrams } from '@/lib/weight';
 import { isAppLocale, intlLocale } from '@/i18n/locales';
 import { Button } from '@/components/ui/Button';
@@ -19,14 +20,25 @@ export function useKg() {
   return (g: number) => formatGramsAsKg(g, loc);
 }
 
-/** Campos editáveis (texto) a partir de valores; e o caminho inverso, com validação de formato. */
-function toForm(v: SetValues, kg: (g: number) => string) {
-  return { reps: v.reps != null ? String(v.reps) : '', kg: v.weightGrams != null ? kg(v.weightGrams) : '', sec: v.durationSec != null ? String(v.durationSec) : '' };
+export function useLoc() {
+  const raw = useLocale();
+  return intlLocale(isAppLocale(raw) ? raw : 'pt-PT');
 }
 
-function fromForm(measure: ExerciseMeasure, f: { reps: string; kg: string; sec: string }): SetValues | null {
+/**
+ * Campos editáveis (texto) a partir de valores; e o caminho inverso, com validação de formato.
+ * O tempo vai no campo `sec` já na unidade do exercício (minutos no cardio); a base guarda sempre segundos.
+ */
+function toForm(v: SetValues, kg: (g: number) => string, unit: TimeUnit, loc: string) {
+  return { reps: v.reps != null ? String(v.reps) : '', kg: v.weightGrams != null ? kg(v.weightGrams) : '', sec: v.durationSec != null ? formatDuration(v.durationSec, unit, loc) : '' };
+}
+
+function fromForm(measure: ExerciseMeasure, f: { reps: string; kg: string; sec: string }, unit: TimeUnit): SetValues | null {
   const int = (s: string) => (s.trim() === '' ? undefined : Number(s));
-  if (measure === 'DURATION') return { durationSec: int(f.sec) };
+  if (measure === 'DURATION') {
+    const sec = toSeconds(f.sec, unit);
+    return sec != null && Number.isNaN(sec) ? null : { durationSec: sec };
+  }
   const reps = int(f.reps);
   if (measure === 'REPS') return { reps };
   try {
@@ -37,9 +49,12 @@ function fromForm(measure: ExerciseMeasure, f: { reps: string; kg: string; sec: 
   }
 }
 
-/** Steppers para uma série: reps ±1 e kg ±2,5, ou segundos ±5. */
-function SetFields({ measure, form, setForm }: { measure: ExerciseMeasure; form: { reps: string; kg: string; sec: string }; setForm: (f: { reps: string; kg: string; sec: string }) => void }) {
+/** Steppers para uma série: reps ±1 e kg ±2,5, ou segundos ±5 (minutos ±1 no cardio). */
+function SetFields({ measure, unit, form, setForm }: { measure: ExerciseMeasure; unit: TimeUnit; form: { reps: string; kg: string; sec: string }; setForm: (f: { reps: string; kg: string; sec: string }) => void }) {
   const t = useTranslations('fitness.session');
+  if (measure === 'DURATION' && unit === 'min') {
+    return <NumberStepper label={t('minutes')} kind="time" value={form.sec} step={1} max={SET_LIMITS.durationMaxSec / 60} decimal onChange={(sec) => setForm({ ...form, sec })} />;
+  }
   if (measure === 'DURATION') {
     return <NumberStepper label={t('seconds')} kind="time" value={form.sec} step={5} max={SET_LIMITS.durationMaxSec} onChange={(sec) => setForm({ ...form, sec })} />;
   }
@@ -57,6 +72,7 @@ function SetFields({ measure, form, setForm }: { measure: ExerciseMeasure; form:
 export function SetRow({
   n,
   measure,
+  unit = 'sec',
   values,
   pending,
   prKinds = [],
@@ -69,6 +85,8 @@ export function SetRow({
   /** Quando foi feita (ISO), para a hora na linha. */
   at?: string | null;
   measure: ExerciseMeasure;
+  /** Minutos no cardio. */
+  unit?: TimeUnit;
   values: SetValues;
   pending?: boolean;
   /** recordes desta série (troféu; `fresh` anima quando acabou de ser batido). */
@@ -79,15 +97,16 @@ export function SetRow({
 }) {
   const t = useTranslations('fitness.session');
   const kg = useKg();
+  const loc = useLoc();
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState(() => toForm(values, kg));
+  const [form, setForm] = useState(() => toForm(values, kg, unit, loc));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (editing) {
     return (
       <li className="mg-set-edit">
-        <SetFields measure={measure} form={form} setForm={setForm} />
+        <SetFields measure={measure} unit={unit} form={form} setForm={setForm} />
         {error && (
           <p className="mg-set-input__error" role="alert">
             {error}
@@ -97,7 +116,7 @@ export function SetRow({
           className="mg-btn--body"
           loading={busy}
           onClick={async () => {
-            const v = fromForm(measure, form);
+            const v = fromForm(measure, form, unit);
             if (!v) return setError(t('invalid'));
             setBusy(true);
             const err = await onSave(v);
@@ -133,7 +152,7 @@ export function SetRow({
         disabled={pending}
         aria-label={t('editSet', { n })}
         onClick={() => {
-          setForm(toForm(values, kg));
+          setForm(toForm(values, kg, unit, loc));
           setError(null);
           setEditing(true);
         }}
@@ -143,6 +162,7 @@ export function SetRow({
           reps={values.durationSec != null ? null : (values.reps ?? null)}
           kg={values.durationSec == null && values.weightGrams != null ? kg(values.weightGrams) : null}
           seconds={values.durationSec ?? null}
+          unit={unit}
           end={prKinds.length ? <PrTrophy kinds={prKinds} fresh={fresh} /> : <span aria-hidden="true">{pending ? '…' : '✓'}</span>}
         />
       </button>
@@ -153,24 +173,27 @@ export function SetRow({
 /** Próxima série, pré-preenchida, com "Feita ✓". */
 export function SetInputRow({
   measure,
+  unit = 'sec',
   prefill,
   onDone,
 }: {
   measure: ExerciseMeasure;
+  unit?: TimeUnit;
   prefill: SetValues;
   onDone: (v: SetValues) => string | null;
 }) {
   const t = useTranslations('fitness.session');
   const kg = useKg();
+  const loc = useLoc();
   const key = JSON.stringify(prefill);
-  const [state, setState] = useState(() => ({ key, form: toForm(prefill, kg) }));
+  const [state, setState] = useState(() => ({ key, form: toForm(prefill, kg, unit, loc) }));
   const [error, setError] = useState<string | null>(null);
   // O pré-preenchimento muda depois de cada série: recomeça o formulário.
-  const form = state.key === key ? state.form : toForm(prefill, kg);
+  const form = state.key === key ? state.form : toForm(prefill, kg, unit, loc);
   const setForm = (f: typeof form) => setState({ key, form: f });
   return (
     <div className="mg-set-input">
-      <SetFields measure={measure} form={form} setForm={setForm} />
+      <SetFields measure={measure} unit={unit} form={form} setForm={setForm} />
       {error && (
         <p className="mg-set-input__error" role="alert">
           {error}
@@ -179,7 +202,7 @@ export function SetInputRow({
       <Button
         className="mg-btn--body mg-set-input__done"
         onClick={() => {
-          const v = fromForm(measure, form);
+          const v = fromForm(measure, form, unit);
           const err = v ? onDone(v) : t('invalid');
           setError(err);
         }}

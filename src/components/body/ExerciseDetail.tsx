@@ -8,12 +8,13 @@ import type { ExerciseHistoryGroup, ExerciseView } from '@/lib/fitness/types';
 import { formatClock } from '@/lib/fitness/session';
 import { PrTrophy } from './PrTrophy';
 import { SetLine } from './SetLine';
+import type { TimeUnit } from '@/lib/fitness/duration';
 
 /** "+4:02" (descanso antes desta série). */
 const restText = (sec: number | null) => (sec === null ? '' : `+${formatClock(sec).replace(/^00:/, '0:').replace(/^0(\d):/, '$1:')}`);
 
 /** Histórico do exercício por data: as séries em linhas (hora, descanso antes, reps e kg ou tempo), da mais recente para a mais antiga. */
-export async function ExerciseHistory({ groups, timezone }: { groups: ExerciseHistoryGroup[]; timezone: string }) {
+export async function ExerciseHistory({ groups, timezone, unit = 'sec' }: { groups: ExerciseHistoryGroup[]; timezone: string; unit?: TimeUnit }) {
   const [t, raw] = await Promise.all([getTranslations('fitness.history'), getLocale()]);
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
   const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: timezone });
@@ -32,6 +33,7 @@ export async function ExerciseHistory({ groups, timezone }: { groups: ExerciseHi
                   reps={s.durationSec != null ? null : s.reps}
                   kg={s.durationSec == null && s.weightGrams != null ? formatGramsAsKg(s.weightGrams, intlLocale(locale)) : null}
                   seconds={s.durationSec}
+                  unit={unit}
                   end={<PrTrophy kinds={s.prKinds} size={16} />}
                 />
               </li>

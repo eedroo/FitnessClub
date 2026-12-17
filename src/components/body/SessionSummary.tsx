@@ -7,6 +7,7 @@ import type { SessionListItem, SessionSummary as Summary } from '@/lib/fitness/q
 import type { ActivityListItem } from '@/lib/activities/queries';
 import { ActivityRow } from '@/components/activities/ActivityRow';
 import { formatClock } from '@/lib/fitness/session';
+import { formatDuration, timeUnit } from '@/lib/fitness/duration';
 import { compareTotals, compareWithPrevious, summarize } from '@/lib/fitness/progress';
 import { DayMetrics } from './DayMetrics';
 import { CompareCard } from './CompareCard';
@@ -63,7 +64,9 @@ export async function SessionSummary({ summary, fresh, share }: { summary: Summa
             {sets
               .map((s) =>
                 s.durationSec != null
-                  ? t('secondsShort', { n: s.durationSec })
+                  ? timeUnit(exercise) === 'min'
+                    ? t('minutesShort', { n: formatDuration(s.durationSec, 'min', intlLocale(locale)) })
+                    : t('secondsShort', { n: s.durationSec })
                   : s.weightGrams != null
                     ? `${t('kgValue', { kg: kg(s.weightGrams) })} × ${s.reps ?? 0}`
                     : String(s.reps ?? 0),

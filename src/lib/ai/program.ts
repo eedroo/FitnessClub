@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { TrainingProfileData } from '@/lib/fitness/profile';
+import { defaultTimeTarget, timeUnit } from '@/lib/fitness/duration';
 
 /**
  * Programa proposto pela IA (Fase B). Puro: candidatos da biblioteca, prompt, esquema da resposta e validação.
@@ -193,7 +194,7 @@ export function checkAiProgram(raw: unknown, candidates: CandidateExercise[]): P
       }
       seen.add(item.exerciseId);
       if (ex.measure === 'DURATION') {
-        items.push({ ...item, repsMin: null, repsMax: null, sec: item.sec ?? 30 });
+        items.push({ ...item, repsMin: null, repsMax: null, sec: item.sec ?? defaultTimeTarget(timeUnit(ex), false).targetSec });
       } else {
         let min = item.repsMin ?? item.repsMax ?? 8;
         let max = item.repsMax ?? min;
@@ -312,7 +313,7 @@ export function fakeProgram(candidates: CandidateExercise[], locale: string): Ai
       sets: 3,
       repsMin: c.measure === 'DURATION' ? null : 6,
       repsMax: c.measure === 'DURATION' ? null : 10,
-      sec: c.measure === 'DURATION' ? 30 : null,
+      sec: c.measure === 'DURATION' ? defaultTimeTarget(timeUnit(c), false).targetSec : null,
       restSec: 90,
       note: pt
         ? '@ 1–2 RIR. Sobe a carga quando chegares ao topo do intervalo em todas as séries. Tronco firme e amplitude completa.'

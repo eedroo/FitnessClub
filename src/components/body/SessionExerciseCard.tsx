@@ -11,7 +11,8 @@ import { ExerciseThumb } from './ExerciseThumb';
 import { mergeBest, strengthLevel, type StrengthBest } from '@/lib/gamification/strength';
 import { StrengthTier } from '@/components/gamification/StrengthTier';
 import type { ActiveSessionView } from '@/lib/fitness/types';
-import { SetInputRow, SetRow, useKg, type SetValues } from './SetRow';
+import { SetInputRow, SetRow, useKg, useLoc, type SetValues } from './SetRow';
+import { formatDuration, timeUnit } from '@/lib/fitness/duration';
 import { useTargetText } from './WorkoutItemRow';
 
 type Item = ActiveSessionView['items'][number];
@@ -51,12 +52,16 @@ export function SessionExerciseCard({
   const target = useTargetText();
   const kg = useKg();
   const { exercise } = item;
+  const unit = timeUnit(exercise);
+  const loc = useLoc();
   const hasTarget = item.target.sets != null || item.target.repsMin != null || item.target.sec != null;
   const last = item.last
     ? item.last.sets
         .map((s) =>
           s.durationSec != null
-            ? t('secondsShort', { n: s.durationSec })
+            ? unit === 'min'
+              ? t('minutesShort', { n: formatDuration(s.durationSec, unit, loc) })
+              : t('secondsShort', { n: s.durationSec })
             : s.weightGrams != null
               ? `${t('kgShort', { kg: kg(s.weightGrams) })} × ${s.reps ?? 0}`
               : String(s.reps ?? ''),
@@ -95,7 +100,7 @@ export function SessionExerciseCard({
       </div>
       {hasTarget && (
         <p className="mg-session-ex__target">
-          {target({ targetSets: item.target.sets, targetRepsMin: item.target.repsMin, targetRepsMax: item.target.repsMax, targetSec: item.target.sec }, item.target.restSec)}
+          {target({ targetSets: item.target.sets, targetRepsMin: item.target.repsMin, targetRepsMax: item.target.repsMax, targetSec: item.target.sec }, item.target.restSec, unit)}
         </p>
       )}
       {last && <p className="mg-session-ex__last">{t('lastTime', { sets: last })}</p>}
@@ -119,6 +124,7 @@ export function SessionExerciseCard({
               key={s.id}
               n={i + 1}
               measure={exercise.measure}
+              unit={unit}
               values={s}
               pending={s.pending}
               prKinds={s.prKinds}
@@ -130,7 +136,7 @@ export function SessionExerciseCard({
           ))}
         </ol>
       )}
-      <SetInputRow measure={exercise.measure} prefill={prefill} onDone={onLog} />
+      <SetInputRow measure={exercise.measure} unit={unit} prefill={prefill} onDone={onLog} />
     </article>
   );
 }

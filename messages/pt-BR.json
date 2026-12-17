@@ -668,7 +668,8 @@
     "units": {
       "reps": "{n, plural, one {rep} other {reps}}",
       "kg": "kg",
-      "seconds": "s"
+      "seconds": "s",
+      "minutes": "min"
     },
     "muscles": {
       "abdominals": "Abdominais",
@@ -806,7 +807,8 @@
       "sets": "{sets} × {what}",
       "setsOnly": "{sets, plural, one {# série} other {# séries}}",
       "seconds": "{n} s",
-      "rest": "descanso {n} s"
+      "rest": "descanso {n} s",
+      "minutes": "{n} min"
     },
     "welcome": {
       "hello": "Seu corpo, no ritmo dele",
@@ -893,7 +895,8 @@
       "lastWeeks": "{n, plural, one {há # semana} other {há # semanas}}",
       "replace": "Trocar",
       "coachNote": "Dica para o aluno",
-      "coachWhy": "Por quê (só você vê):"
+      "coachWhy": "Por quê (só você vê):",
+      "targetMin": "Minutos"
     },
     "picker": {
       "title": "Escolher exercícios",
@@ -986,7 +989,9 @@
         "text": "Se você estiver sem internet, o treino fica salvo neste celular e é enviado sozinho assim que a conexão voltar, com o horário em que você terminou. Pode fechar o app.",
         "home": "Ir para Treinos"
       },
-      "askCoach": "Dúvida para o coach"
+      "askCoach": "Dúvida para o coach",
+      "minutes": "Minutos",
+      "minutesShort": "{n} min"
     },
     "rest": {
       "label": "Descanso",
@@ -1017,7 +1022,8 @@
       "prs": "Recordes",
       "byExercise": "Por exercício",
       "firstTime": "Primeira vez",
-      "share": "Compartilhar no feed"
+      "share": "Compartilhar no feed",
+      "minutesShort": "{n} min"
     },
     "errors": {
       "name": "Digite um nome.",

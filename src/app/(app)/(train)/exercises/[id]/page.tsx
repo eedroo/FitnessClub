@@ -25,6 +25,7 @@ import { MoveHistory } from '@/components/body/MoveHistory';
 import { listExercises } from '@/lib/fitness/queries';
 import { getCoachContext } from '@/lib/coach/server';
 import Link from '@/components/ui/Link';
+import { timeUnit } from '@/lib/fitness/duration';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.exercises');
@@ -88,7 +89,7 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
             <>
               {progress.comparison && <CompareBlock comparison={progress.comparison} />}
               <GlassCard title={t('history.title')}>
-                <ExerciseHistory groups={history} timezone={user?.timezone ?? 'UTC'} />
+                <ExerciseHistory groups={history} timezone={user?.timezone ?? 'UTC'} unit={timeUnit(view)} />
               </GlassCard>
             </>
           }
