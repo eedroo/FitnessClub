@@ -722,7 +722,8 @@
       "publishFailed": "Couldn't post. Try again.",
       "send": "Send comparison to student",
       "sent": "Sent. The student decides whether to post it.",
-      "remove": "Remove the photo from this entry (the weight stays)"
+      "remove": "Remove the photo from this entry (the weight stays)",
+      "title": "Progress"
     }
   },
   "fitness": {
@@ -1943,8 +1944,7 @@
       "body": "Body",
       "posts": "Posts",
       "badges": "Achievements",
-      "strength": "Strength",
-      "photos": "Progress"
+      "strength": "Strength"
     },
     "noBadges": "No badges yet.",
     "cheer": {

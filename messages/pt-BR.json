@@ -722,7 +722,8 @@
       "publishFailed": "Não foi possível publicar. Tente de novo.",
       "send": "Enviar comparação para o aluno",
       "sent": "Enviada. O aluno decide se publica.",
-      "remove": "Remover a foto deste registro (o peso fica)"
+      "remove": "Remover a foto deste registro (o peso fica)",
+      "title": "Evolução"
     }
   },
   "fitness": {
@@ -1943,8 +1944,7 @@
       "body": "Corpo",
       "posts": "Publicações",
       "badges": "Conquistas",
-      "strength": "Força",
-      "photos": "Evolução"
+      "strength": "Força"
     },
     "noBadges": "Ainda sem emblemas.",
     "cheer": {

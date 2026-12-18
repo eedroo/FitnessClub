@@ -471,3 +471,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Na página de um exercício com **dois halteres** (com histórico), «Detalhes e ações» tem «Dobrar os registros antigos»: para quem registou o peso de um halter antes da nota da soma. Dobra a carga de todas as séries já feitas desse exercício (nada passa do limite de 500 kg), recalcula recordes e medalha.
 - **Uma vez por exercício e por pessoa:** a marca `load-doubled:<userId>:<exerciseId>` em `AppSetting` é criada na mesma transação (dois toques não dobram duas vezes); depois o botão dá lugar ao aviso «já foram dobrados». Lógica em `src/lib/fitness/load-fix.ts`, ação `doubleDumbbellHistory`.
 - Feito como botão na app porque o Claude não acede à base de produção (os segredos vivem só na Vercel).
+
+### R21 — Evolução dentro de Corpo e alvos antigos do cardio
+- **Evolução deixa de ser um separador do Eu:** as fotos de acompanhamento e a comparação ficam dentro de **Corpo**, por baixo do peso (`#evolucao`). Os separadores do Eu voltam a ser Corpo · Publicações · Conquistas · Força. O aviso «comparação do coach» abre `/corpo?a=…&b=…#evolucao`; o link da página do peso abre `/corpo#evolucao`.
+- **Alvos antigos do cardio** (migração só de dados `20261217010000_cardio_minutes`): os itens de cardio que ainda tinham o alvo por defeito antigo (3 × 30 s) passam a 1 × 20 min, como os novos (R18). Os alvos que a pessoa mudou ficam como estão.
