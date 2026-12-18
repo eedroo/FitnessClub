@@ -722,8 +722,7 @@
       "publishFailed": "Não foi possível publicar. Tenta outra vez.",
       "send": "Enviar comparação ao aluno",
       "sent": "Enviada. O aluno decide se a publica.",
-      "remove": "Tirar a foto deste registo (o peso fica)",
-      "title": "Evolução"
+      "remove": "Tirar a foto deste registo (o peso fica)"
     }
   },
   "fitness": {
@@ -870,8 +869,7 @@
       "setsOnly": "{sets, plural, one {# série} other {# séries}}",
       "seconds": "{n} s",
       "rest": "descanso {n} s",
-      "minutes": "{n} min",
-      "minSec": "{m} min {s} s"
+      "minutes": "{n} min"
     },
     "welcome": {
       "hello": "O teu corpo, no seu ritmo",
@@ -1053,7 +1051,12 @@
         "home": "Ir para Treinos"
       },
       "askCoach": "Dúvida para o coach",
-      "minutes": "Minutos"
+      "minutes": "Minutos",
+      "minutesShort": "{n} min",
+      "load": {
+        "pair": "Dois halteres: regista a soma (2 × 22,5 kg = 45 kg). É a carga que conta para as medalhas.",
+        "single": "Um halter: regista o peso dele. É a carga que conta para as medalhas."
+      }
     },
     "rest": {
       "label": "Descanso",
@@ -1084,7 +1087,8 @@
       "prs": "Recordes",
       "byExercise": "Por exercício",
       "firstTime": "Primeira vez",
-      "share": "Partilhar no feed"
+      "share": "Partilhar no feed",
+      "minutesShort": "{n} min"
     },
     "errors": {
       "name": "Escreve um nome.",
@@ -1362,6 +1366,14 @@
     },
     "charts": {
       "freeLimit": "No plano grátis vês os últimos {n} meses."
+    },
+    "doubleLoad": {
+      "button": "Dobrar os registos antigos",
+      "hint": "Para quando registaste o peso de um halter em vez da soma dos dois. Dobra a carga de todas as séries já feitas neste exercício, uma única vez. Só muda a tua conta.",
+      "sure": "Dobrar a carga de todas as séries já registadas neste exercício? Só dá para fazer uma vez.",
+      "doneNow": "Feito: {n, plural, one {# série dobrada} other {# séries dobradas}}. Os recordes e a medalha foram recalculados.",
+      "done": "Os registos antigos deste exercício já foram dobrados.",
+      "already": "Os registos antigos deste exercício já tinham sido dobrados."
     }
   },
   "shell": {
@@ -1570,7 +1582,8 @@
       "bestNow": "A tua melhor marca: {v}",
       "goal": "{tier} com {target} · faltam {missing}",
       "top": "Chegaste ao nível máximo.",
-      "dumbbells": "Halteres: regista a soma dos dois (2 × 22,5 kg = 45 kg)."
+      "dumbbells": "Halteres: regista a soma dos dois (2 × 22,5 kg = 45 kg).",
+      "oneDumbbell": "Um halter: regista o peso dele."
     },
     "celebrate": {
       "kicker": "Emblema novo!",
@@ -1930,7 +1943,8 @@
       "body": "Corpo",
       "posts": "Publicações",
       "badges": "Conquistas",
-      "strength": "Força"
+      "strength": "Força",
+      "photos": "Evolução"
     },
     "noBadges": "Ainda sem emblemas.",
     "cheer": {

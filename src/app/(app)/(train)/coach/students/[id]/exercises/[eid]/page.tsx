@@ -14,6 +14,7 @@ import { ExerciseTabs } from '@/components/body/ExerciseTabs';
 import { CompareBlock } from '@/components/body/CompareBlock';
 import { ExerciseProgressChart } from '@/components/body/ExerciseProgressChart';
 import { ExerciseRecords } from '@/components/body/ExerciseRecords';
+import { timeUnit } from '@/lib/fitness/duration';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.exercises');
@@ -46,7 +47,7 @@ export default async function CoachStudentExercisePage({ params }: { params: { i
             <>
               {progress.comparison && <CompareBlock comparison={progress.comparison} />}
               <GlassCard title={t('history.title')}>
-                <ExerciseHistory groups={history} timezone={student?.timezone ?? 'UTC'} />
+                <ExerciseHistory groups={history} timezone={student?.timezone ?? 'UTC'} unit={timeUnit(detail.view)} />
               </GlassCard>
             </>
           }

@@ -4,6 +4,8 @@ import Link from '@/components/ui/Link';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { formatDuration, timeUnit, toSeconds, type TimeUnit } from '@/lib/fitness/duration';
+import { useLoc } from './SetRow';
 import { StrengthTier } from '@/components/gamification/StrengthTier';
 import type { StrengthTier as StrengthTierName } from '@/lib/gamification/strength';
 import { removeWorkoutItem, reorderWorkoutItems, updateWorkoutItem } from '@/actions/fitness';
@@ -12,7 +14,6 @@ import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
 import { ExerciseThumb } from './ExerciseThumb';
 import { ReorderButtons } from './ReorderButtons';
-import { formatDuration, usesMinutes } from '@/lib/fitness/duration';
 
 export interface WorkoutItemView {
   id: string;
@@ -36,13 +37,16 @@ export interface WorkoutItemView {
 const WEEK_MS = 7 * 86_400_000;
 const DAY_MS = 86_400_000;
 
-/** "3 × 8–12 · descanso 90 s" (ou "1 × 30 s"). */
+/** "3 × 8–12 · descanso 90 s" (ou "1 × 30 s", "1 × 20 min" no cardio). */
 export function useTargetText() {
   const t = useTranslations('fitness.target');
-  return (i: { targetSets: number | null; targetRepsMin: number | null; targetRepsMax: number | null; targetSec: number | null }, rest?: number) => {
+  const loc = useLoc();
+  return (i: { targetSets: number | null; targetRepsMin: number | null; targetRepsMax: number | null; targetSec: number | null }, rest?: number, unit: TimeUnit = 'sec') => {
     const sets = i.targetSets ?? 1;
     const what = i.targetSec
-      ? formatDuration(i.targetSec, t)
+      ? unit === 'min'
+        ? t('minutes', { n: formatDuration(i.targetSec, unit, loc) })
+        : t('seconds', { n: i.targetSec })
       : i.targetRepsMin && i.targetRepsMax && i.targetRepsMax !== i.targetRepsMin
         ? `${i.targetRepsMin}–${i.targetRepsMax}`
         : String(i.targetRepsMin ?? i.targetRepsMax ?? '');
@@ -84,17 +88,23 @@ export function WorkoutItemRow({
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
+  const loc = useLoc();
   const [form, setForm] = useState({
     sets: String(item.targetSets ?? ''),
     min: String(item.targetRepsMin ?? ''),
     max: String(item.targetRepsMax ?? ''),
-    sec: item.targetSec == null ? '' : String(usesMinutes(item.exercise) ? Math.round(item.targetSec / 60) : item.targetSec),
+    sec: item.targetSec != null ? formatDuration(item.targetSec, timeUnit(item.exercise), loc) : '',
     rest: item.customRest === null ? '' : String(item.customRest),
   });
   const [note, setNote] = useState(item.itemNote ?? '');
   const isTime = item.exercise.measure === 'DURATION';
-  const inMinutes = usesMinutes(item.exercise);
+  const unit = timeUnit(item.exercise);
   const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v.replace(',', '.')))) || null);
+  /** Tempo do alvo na unidade do exercício (minutos no cardio) → segundos. */
+  const secs = (v: string) => {
+    const n = toSeconds(v, unit);
+    return n == null || Number.isNaN(n) || n <= 0 ? null : n;
+  };
   const ago = (() => {
     if (!item.lastDoneAt) return null;
     const ms = Date.now() - new Date(item.lastDoneAt).getTime();
@@ -105,7 +115,7 @@ export function WorkoutItemRow({
     start(async () => {
       await updateWorkoutItem(item.id, {
         targetSets: num(form.sets),
-        ...(isTime ? { targetSec: num(form.sec) == null ? null : num(form.sec)! * (inMinutes ? 60 : 1) } : { targetRepsMin: num(form.min), targetRepsMax: num(form.max) }),
+        ...(isTime ? { targetSec: secs(form.sec) } : { targetRepsMin: num(form.min), targetRepsMax: num(form.max) }),
         restSec: form.rest.trim() === '' ? null : Math.round(Number(form.rest)),
         ...(coachNote ? { notes: note.trim() || null } : {}),
       });
@@ -113,10 +123,10 @@ export function WorkoutItemRow({
       router.refresh();
     });
 
-  const field = (key: keyof typeof form, label: string) => (
+  const field = (key: keyof typeof form, label: string, decimal = false) => (
     <label>
       {label}
-      <TextInput inputMode="numeric" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value.replace(/[^\d]/g, '').slice(0, 4) })} />
+      <TextInput inputMode={decimal ? 'decimal' : 'numeric'} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value.replace(decimal ? /[^\d.,]/g : /[^\d]/g, '').slice(0, 5) })} />
     </label>
   );
 
@@ -129,7 +139,7 @@ export function WorkoutItemRow({
             {item.exercise.name}
           </Link>
           {item.tier && <StrengthTier tier={item.tier} compact />}
-          <span className="mg-workout-item__target">{target(item, item.restSec)}</span>
+          <span className="mg-workout-item__target">{target(item, item.restSec, unit)}</span>
           {item.notes && <span className="mg-workout-item__note">{item.notes}</span>}
           {item.coachWhy && (
             <span className="mg-workout-item__why">
@@ -150,7 +160,7 @@ export function WorkoutItemRow({
       ) : readOnly ? null : editing ? (
         <div className="mg-workout-item-form">
           {field('sets', t('targetSets'))}
-          {isTime ? field('sec', inMinutes ? t('targetMin') : t('targetSec')) : (
+          {isTime ? field('sec', unit === 'min' ? t('targetMin') : t('targetSec'), unit === 'min') : (
             <>
               {field('min', t('repsMin'))}
               {field('max', t('repsMax'))}

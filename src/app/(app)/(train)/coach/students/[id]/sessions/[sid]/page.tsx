@@ -15,6 +15,7 @@ import { sessionReviews } from '@/lib/coach/session-review-server';
 import { aiCommentAllowed } from '@/lib/coach/permissions';
 import { coachAiAvailable } from '@/lib/coach/ai';
 import { isAdminEmail } from '@/lib/admin';
+import { timeUnit } from '@/lib/fitness/duration';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.summary');
@@ -36,7 +37,8 @@ export default async function CoachSessionPage({ params }: { params: { id: strin
   if (!summary) notFound();
   // Visão do coach: alvo de cada exercício, o que a app sugeria, o resultado e a próxima sugestão.
   const reviews = await sessionReviews(summary);
-  const notes = Object.fromEntries(Object.entries(reviews).map(([id, r]) => [id, <SessionReviewNote key={id} review={r} />]));
+  const units = new Map(summary.byExercise.map((g) => [g.exercise.id, timeUnit(g.exercise)]));
+  const notes = Object.fromEntries(Object.entries(reviews).map(([id, r]) => [id, <SessionReviewNote key={id} review={r} unit={units.get(id)} />]));
   const ai = coachAiAvailable() && aiCommentAllowed(me?.coachProfile, isAdminEmail(me?.email));
   return (
     <>

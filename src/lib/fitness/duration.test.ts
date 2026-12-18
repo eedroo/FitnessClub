@@ -1,18 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { durationText, formatDuration, usesMinutes } from './duration';
+import { defaultTimeTarget, formatDuration, fromSeconds, timeUnit, toSeconds } from './duration';
 
-describe('duração', () => {
-  it('cardio contínuo em minutos; o resto em segundos', () => {
-    expect(usesMinutes({ id: 'Bicycling', category: 'cardio', measure: 'DURATION' })).toBe(true);
-    expect(usesMinutes({ id: 'Prowler_Sprint', category: 'cardio', measure: 'DURATION' })).toBe(false);
-    expect(usesMinutes({ id: 'Plank', category: 'strength', measure: 'DURATION' })).toBe(false);
+describe('duração em minutos para cardio', () => {
+  it('cardio em minutos, pranchas e alongamentos em segundos', () => {
+    expect(timeUnit({ measure: 'DURATION', category: 'cardio' })).toBe('min');
+    expect(timeUnit({ measure: 'DURATION', category: 'stretching' })).toBe('sec');
+    expect(timeUnit({ measure: 'DURATION', category: 'strength' })).toBe('sec');
+    expect(timeUnit({ measure: 'REPS_WEIGHT', category: 'cardio' })).toBe('sec');
   });
-
-  it('mostra segundos até 59 s e minutos daí para cima', () => {
-    expect(durationText(30)).toEqual({ key: 'seconds', n: 30 });
-    expect(durationText(1200)).toEqual({ key: 'minutes', n: 20 });
-    expect(durationText(90)).toEqual({ key: 'minSec', m: 1, s: 30 });
-    const t = (k: string, v: Record<string, number>) => `${k}:${Object.values(v).join(',')}`;
-    expect(formatDuration(1500, t)).toBe('minutes:25');
+  it('converte nos dois sentidos, sempre guardando segundos', () => {
+    expect(fromSeconds(1200, 'min')).toBe(20);
+    expect(fromSeconds(90, 'min')).toBe(1.5);
+    expect(fromSeconds(45, 'sec')).toBe(45);
+    expect(toSeconds('20', 'min')).toBe(1200);
+    expect(toSeconds('1,5', 'min')).toBe(90);
+    expect(toSeconds('45', 'sec')).toBe(45);
+    expect(toSeconds('  ', 'min')).toBeUndefined();
+    expect(toSeconds('abc', 'min')).toBeNaN();
+  });
+  it('mostra no formato do locale', () => {
+    expect(formatDuration(90, 'min', 'pt-BR')).toBe('1,5');
+    expect(formatDuration(90, 'min', 'en')).toBe('1.5');
+    expect(formatDuration(1200, 'min', 'pt-PT')).toBe('20');
+  });
+  it('alvo por defeito: 1 × 20 min no cardio', () => {
+    expect(defaultTimeTarget('min', false)).toEqual({ targetSets: 1, targetSec: 1200 });
+    expect(defaultTimeTarget('sec', true)).toEqual({ targetSets: 1, targetSec: 30 });
+    expect(defaultTimeTarget('sec', false)).toEqual({ targetSets: 3, targetSec: 30 });
   });
 });

@@ -173,6 +173,7 @@ Só para os emails em `ADMIN_EMAILS` (`requireAdmin()` em `lib/admin.ts`; os out
 | `FeatureOverrideRow` | client | `admin.css` | `mg-admin-row` | por funcionalidade: seguir regra · forçar ligado · forçar desligado → `setFeatureOverride` |
 | `FeatureRolloutRow` | client | `admin.css` | `mg-admin-row` | interruptor de uma funcionalidade: HIDDEN · PREMIUM · ALL, nº de excepções → `setFeatureRollout`; `premiumLabel="Beta"` no módulo coach |
 | `Link` (`ui/Link.tsx`) | servidor/cliente | — | — | `next/link` com `prefetch` desligado por omissão; é o único sítio que importa `next/link` (regra do ESLint) |
+| `DoubleLoadHistory` | client | `form` (classes existentes) | `mg-form`, `mg-form__status` | página do exercício (dois halteres, com histórico): «Dobrar os registros antigos» uma vez → `doubleDumbbellHistory`; depois só o aviso |
 | `CoachSwapRequests` | client | `coach-brief.css` | `mg-swaps`, `__item`, `__change`, `__meta`, `__actions` | ficha do aluno: pedidos de troca de exercício pendentes com Aprovar / Recusar → `decideExerciseSwap` |
 | `AppBackButton` | client | `admin.css` | `mg-admin-form` | Admin › Notificações: aviso geral «o app voltou» por push a todos com notificações (confirma antes; não repete dentro de 12 h) → `sendAppBackAnnouncement` |
 | `AdminConfigForm` | client | `admin.css` | `mg-admin-config__group`, `__title`, `__row`, `__label`, `__hint`, `__value`, `__input`, `__unit`, `__check` | configuração do app em formulário por grupos (números com unidade e interruptores, com o valor por omissão ao lado; campos em `lib/config/fields.ts`) → `saveAppConfig` (guarda só o que muda) |
@@ -393,6 +394,8 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **ProgramGuide** — guia do programa em cartões, antes dos treinos. `mg-guide__*`.
 - **ProgramGuideForm** (client) — o coach edita os seis cartões do guia. `mg-guide-form__*`.
 - **MuscleVolume** (client) — mapa muscular e tabela de séries semanais por músculo. `mg-volume__*`.
+  - R19: `SessionExerciseCard` mostra `mg-session-ex__load` (nota da carga com halteres); `StrengthProgress` recebe `load` ('pair' | 'single' | null) em vez de `dumbbells`.
+  - R18: `SetLine`, `SetRow`/`SetInputRow` e `ExerciseHistory` aceitam `unit` (`'min'` no cardio, `'sec'` por defeito); `useTargetText` aceita a unidade como terceiro argumento.
   - R11: conta por grupo (ombros e abdominais como um grupo só) e escala quando há mais treinos do que dias. Só aparece ao coach. O `ProgramGuide` ganhou `collapsible` (`<details>` `mg-guide--collapsible`, fechado para o aluno). O `WorkoutItemRow` em `readOnly` ganhou «Pedir troca» (`mg-workout-item__swap`) e a linha de pedido pendente.
 - **CoachLibrary** (client) — biblioteca do coach por nível: criar, atribuir a um aluno. `mg-library__*`.
 - **LibraryTools** (client) — `LibraryLevelSelect` (nível do programa da biblioteca) e `SaveToLibrary` (guardar cópia de um programa do aluno).

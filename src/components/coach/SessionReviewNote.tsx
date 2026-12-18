@@ -3,13 +3,13 @@ import { formatGramsAsKg } from '@/lib/weight';
 import { isAppLocale, intlLocale } from '@/i18n/locales';
 import type { ProgressionSuggestion } from '@/lib/fitness/progression';
 import type { ExerciseReview } from '@/lib/coach/session-review';
-import { formatDuration } from '@/lib/fitness/duration';
+import { formatDuration, type TimeUnit } from '@/lib/fitness/duration';
 
 /**
  * Só para o coach, debaixo de cada exercício de um treino do aluno: o alvo do programa, o que a app sugeria, como
  * ficaram as séries face à faixa de reps e a sugestão da app para a próxima vez.
  */
-export async function SessionReviewNote({ review }: { review: ExerciseReview }) {
+export async function SessionReviewNote({ review, unit = 'sec' }: { review: ExerciseReview; unit?: TimeUnit }) {
   const [t, tt, raw] = await Promise.all([getTranslations('coach.review'), getTranslations('fitness.target'), getLocale()]);
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
   const kg = (g: number) => formatGramsAsKg(g, intlLocale(locale));
@@ -23,7 +23,9 @@ export async function SessionReviewNote({ review }: { review: ExerciseReview }) 
   const tg = review.target;
   const what = tg
     ? tg.sec
-      ? formatDuration(tg.sec, tt)
+      ? unit === 'min'
+        ? tt('minutes', { n: formatDuration(tg.sec, unit, intlLocale(locale)) })
+        : tt('seconds', { n: tg.sec })
       : tg.repsMin && tg.repsMax && tg.repsMin !== tg.repsMax
         ? `${tg.repsMin}–${tg.repsMax}`
         : String(tg.repsMin ?? tg.repsMax ?? '')

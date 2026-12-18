@@ -13,10 +13,12 @@ import { freeLimitHit, getEntitlements, requireFeature } from '@/lib/entitlement
 import { translatorFor } from '@/i18n/translator';
 import { findTemplate } from '@/lib/fitness/templates';
 import { getFitnessPrefs, recomputeExercisePrs, usableExercise } from '@/lib/fitness/queries';
-import { validateSet } from '@/lib/fitness/session';
+import { SET_LIMITS, validateSet } from '@/lib/fitness/session';
+import { defaultTimeTarget, timeUnit } from '@/lib/fitness/duration';
+import { freeWeightLoad } from '@/lib/fitness/load';
+import { doubleLoadHistory } from '@/lib/fitness/load-fix';
 import { activeSession, endSessionFor, logSetFor, sendRestEvent, type SetPayload } from '@/lib/fitness/write';
 import { markGameDirty } from '@/lib/gamification/server';
-import { CARDIO_DEFAULT, usesMinutes } from '@/lib/fitness/duration';
 
 /**
  * Acções dos treinos. Todas: sessão, `requireFeature('pro')` (sem acesso → 404), Zod e
@@ -215,10 +217,9 @@ async function ownWorkout(uid: string, workoutId: string) {
   return w ? { id: w.workoutId, ownerId: w.ownerId, program: { kind: w.kind as ProgramKind } } : null;
 }
 
-/** Alvo por defeito ao acrescentar: 3 × 8–12, 3 × 30 s nos exercícios de tempo e 1 × 20 min no cardio contínuo. */
-function defaultTarget(measure: ExerciseMeasure, kind: ProgramKind, e?: { id: string; category: string }) {
-  if (e && usesMinutes({ ...e, measure })) return { targetSets: CARDIO_DEFAULT.sets, targetSec: CARDIO_DEFAULT.sec };
-  if (measure === 'DURATION') return { targetSets: kind === 'STRETCH' ? 1 : 3, targetSec: 30 };
+/** Alvo por defeito ao acrescentar: 3 × 8–12 (3 × 30 s nos exercícios de tempo, 1 × 20 min no cardio). */
+function defaultTarget(measure: ExerciseMeasure, category: string, kind: ProgramKind) {
+  if (measure === 'DURATION') return defaultTimeTarget(timeUnit({ measure, category }), kind === 'STRETCH');
   return { targetSets: 3, targetRepsMin: 8, targetRepsMax: 12 };
 }
 
@@ -237,7 +238,7 @@ export async function addWorkoutItems(workoutId: string, exerciseIds: string[]):
   await db.workoutItem.createMany({
     data: exerciseIds.flatMap((eid) => {
       const e = byId.get(eid);
-      return e ? [{ workoutId, exerciseId: eid, order: order++, ...defaultTarget(e.measure, w.program.kind, e) }] : [];
+      return e ? [{ workoutId, exerciseId: eid, order: order++, ...defaultTarget(e.measure, e.category, w.program.kind) }] : [];
     }),
   });
   refresh();
@@ -248,7 +249,7 @@ const itemSchema = z.object({
   targetSets: z.number().int().min(1).max(20).nullable().optional(),
   targetRepsMin: z.number().int().min(1).max(200).nullable().optional(),
   targetRepsMax: z.number().int().min(1).max(200).nullable().optional(),
-  targetSec: z.number().int().min(1).max(4 * 3600).nullable().optional(),
+  targetSec: z.number().int().min(1).max(SET_LIMITS.durationMaxSec).nullable().optional(),
   restSec: z.number().int().min(0).max(900).nullable().optional(),
   notes: optText(280),
 });
@@ -582,6 +583,24 @@ export async function moveExerciseHistory(fromId: string, toId: string): Promise
   await recomputeExercisePrs(uid, fromId);
   refresh();
   return { ok: true, data: { moved: count } };
+}
+
+/**
+ * Halteres registados com o peso de um só (antes da nota da soma): dobra a carga das séries antigas deste exercício.
+ * Só exercícios com dois halteres, só na conta da pessoa, uma vez por exercício; os recordes recalculam-se.
+ */
+export async function doubleDumbbellHistory(exerciseId: string): Promise<FitnessResult<{ sets: number }>> {
+  const uid = await userId();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!id.safeParse(exerciseId).success) return fail();
+  const ex = await usableExercise(uid, exerciseId);
+  if (!ex || freeWeightLoad(ex) !== 'pair') return fail();
+  const res = await doubleLoadHistory(uid, exerciseId);
+  if (res === 'already') return fail('fitness.doubleLoad.already');
+  await recomputeExercisePrs(uid, exerciseId);
+  await markGameDirty(uid);
+  refresh();
+  return { ok: true, data: { sets: res } };
 }
 
 /** Tour de boas-vindas do app visto (ou saltado): não volta a aparecer nesta conta. */

@@ -1,5 +1,6 @@
 import type { ExerciseMeasure } from '@prisma/client';
 import type { LastPerformance } from './types';
+import type { FreeWeightLoad } from './load';
 
 /**
  * Progressão dupla (método da dona do projecto). Puro.
@@ -16,9 +17,13 @@ export interface ProgressionSuggestion {
   sets: { reps: number; weightGrams: number | null }[];
 }
 
-/** Aumento de carga por equipamento (gramas): halteres sobem de 2 kg, o resto de 2,5 kg. */
-export function weightIncrementGrams(equipment: string | null): number {
-  return equipment === 'dumbbell' || equipment === 'kettlebells' ? 2000 : 2500;
+/**
+ * Aumento de carga por equipamento (gramas): halteres sobem de 2 kg, o resto de 2,5 kg. Com dois halteres a carga
+ * registada é a soma (ver `load.ts`), por isso +2 kg em cada um = +4 kg.
+ */
+export function weightIncrementGrams(equipment: string | null, load?: FreeWeightLoad | null): number {
+  if (equipment !== 'dumbbell' && equipment !== 'kettlebells') return 2500;
+  return load === 'pair' ? 4000 : 2000;
 }
 
 /** Próxima distribuição de reps: +1 na primeira série possível (máx. `max`, nunca mais de 1 acima da seguinte). */
@@ -40,6 +45,8 @@ export function nextReps(reps: number[], max: number): number[] | null {
 export function suggestProgression(i: {
   measure: ExerciseMeasure;
   equipment: string | null;
+  /** Dois halteres (carga = soma) ou um. */
+  load?: FreeWeightLoad | null;
   last: LastPerformance | null;
   target: { sets: number | null; repsMin: number | null; repsMax: number | null };
 }): ProgressionSuggestion | null {
@@ -65,7 +72,7 @@ export function suggestProgression(i: {
   // Tudo no máximo do alvo: com carga, sobe a carga e as reps voltam ao mínimo; sem carga (peso do corpo), avisa.
   const top = Math.max(...done.map((s) => s.weightGrams ?? 0));
   if (i.measure === 'REPS_WEIGHT' && top > 0) {
-    const up = top + weightIncrementGrams(i.equipment);
+    const up = top + weightIncrementGrams(i.equipment, i.load);
     return { kind: 'add-weight', sets: Array.from({ length: count }, () => ({ reps: min, weightGrams: up })) };
   }
   return { kind: 'top-of-range', sets: reps.map((r, k) => ({ reps: r, weightGrams: weight(k) })) };

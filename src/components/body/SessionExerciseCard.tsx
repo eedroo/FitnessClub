@@ -5,14 +5,15 @@ import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import { prefillSet } from '@/lib/fitness/session';
 import { suggestProgression } from '@/lib/fitness/progression';
-import { formatDuration, usesMinutes } from '@/lib/fitness/duration';
 import { compareWithPrevious, summarize } from '@/lib/fitness/progress';
 import { CompareCard } from './CompareCard';
 import { ExerciseThumb } from './ExerciseThumb';
 import { mergeBest, strengthLevel, type StrengthBest } from '@/lib/gamification/strength';
 import { StrengthTier } from '@/components/gamification/StrengthTier';
 import type { ActiveSessionView } from '@/lib/fitness/types';
-import { SetInputRow, SetRow, useKg, type SetValues } from './SetRow';
+import { SetInputRow, SetRow, useKg, useLoc, type SetValues } from './SetRow';
+import { formatDuration, timeUnit } from '@/lib/fitness/duration';
+import { freeWeightLoad } from '@/lib/fitness/load';
 import { useTargetText } from './WorkoutItemRow';
 
 type Item = ActiveSessionView['items'][number];
@@ -49,16 +50,21 @@ export function SessionExerciseCard({
   askHref?: string;
 }) {
   const t = useTranslations('fitness.session');
-  const tt = useTranslations('fitness.target');
   const target = useTargetText();
   const kg = useKg();
   const { exercise } = item;
+  const unit = timeUnit(exercise);
+  // Halteres: soma dos dois ou o peso de um (regra das medalhas), lembrada junto ao registo.
+  const load = freeWeightLoad(exercise);
+  const loc = useLoc();
   const hasTarget = item.target.sets != null || item.target.repsMin != null || item.target.sec != null;
   const last = item.last
     ? item.last.sets
         .map((s) =>
           s.durationSec != null
-            ? formatDuration(s.durationSec, tt)
+            ? unit === 'min'
+              ? t('minutesShort', { n: formatDuration(s.durationSec, unit, loc) })
+              : t('secondsShort', { n: s.durationSec })
             : s.weightGrams != null
               ? `${t('kgShort', { kg: kg(s.weightGrams) })} × ${s.reps ?? 0}`
               : String(s.reps ?? ''),
@@ -73,7 +79,7 @@ export function SessionExerciseCard({
     was.current = current;
   }, [current]);
   // Progressão dupla: o que fazer hoje (uma rep a mais que a última vez, ou mais carga com tudo no topo do alvo).
-  const suggestion = suggestProgression({ measure: exercise.measure, equipment: exercise.equipment, last: item.last, target: item.target });
+  const suggestion = suggestProgression({ measure: exercise.measure, equipment: exercise.equipment, load, last: item.last, target: item.target });
   const suggested = suggestion?.sets[sets.length];
   const prefill = suggested
     ? { reps: suggested.reps, ...(suggested.weightGrams != null && { weightGrams: suggested.weightGrams }) }
@@ -97,7 +103,7 @@ export function SessionExerciseCard({
       </div>
       {hasTarget && (
         <p className="mg-session-ex__target">
-          {target({ targetSets: item.target.sets, targetRepsMin: item.target.repsMin, targetRepsMax: item.target.repsMax, targetSec: item.target.sec }, item.target.restSec)}
+          {target({ targetSets: item.target.sets, targetRepsMin: item.target.repsMin, targetRepsMax: item.target.repsMax, targetSec: item.target.sec }, item.target.restSec, unit)}
         </p>
       )}
       {last && <p className="mg-session-ex__last">{t('lastTime', { sets: last })}</p>}
@@ -121,7 +127,7 @@ export function SessionExerciseCard({
               key={s.id}
               n={i + 1}
               measure={exercise.measure}
-              minutes={usesMinutes(exercise)}
+              unit={unit}
               values={s}
               pending={s.pending}
               prKinds={s.prKinds}
@@ -133,7 +139,8 @@ export function SessionExerciseCard({
           ))}
         </ol>
       )}
-      <SetInputRow measure={exercise.measure} minutes={usesMinutes(exercise)} prefill={prefill} onDone={onLog} />
+      {load && <p className="mg-session-ex__load">{t(`load.${load}`)}</p>}
+      <SetInputRow measure={exercise.measure} unit={unit} prefill={prefill} onDone={onLog} />
     </article>
   );
 }

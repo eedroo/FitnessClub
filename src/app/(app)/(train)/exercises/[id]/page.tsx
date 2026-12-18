@@ -22,9 +22,13 @@ import { strengthLevel } from '@/lib/gamification/strength';
 import { StrengthProgress } from '@/components/gamification/StrengthProgress';
 import { ExerciseStrength } from '@/components/gamification/ExerciseStrength';
 import { MoveHistory } from '@/components/body/MoveHistory';
+import { DoubleLoadHistory } from '@/components/body/DoubleLoadHistory';
+import { loadDoubled } from '@/lib/fitness/load-fix';
 import { listExercises } from '@/lib/fitness/queries';
 import { getCoachContext } from '@/lib/coach/server';
 import Link from '@/components/ui/Link';
+import { timeUnit } from '@/lib/fitness/duration';
+import { freeWeightLoad } from '@/lib/fitness/load';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.exercises');
@@ -66,7 +70,7 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
         <ExerciseStrength level={strengthLvl} />
         <ExerciseDetail exercise={view} level={detail.level}>
           {strengthLvl && (
-            <StrengthProgress level={strengthLvl} e1rmGrams={best?.e1rmGrams ?? null} bodyGrams={strength.bodyGrams} dumbbells={view.equipment === 'dumbbell'} />
+            <StrengthProgress level={strengthLvl} e1rmGrams={best?.e1rmGrams ?? null} bodyGrams={strength.bodyGrams} load={freeWeightLoad(view)} />
           )}
           {/* Sem nota, adiciona-se aqui (em "Detalhes e ações"); com nota, ela aparece por baixo. */}
           {!note && <NotesCard kind="exercise" targetId={view.id} initial={null} />}
@@ -76,6 +80,7 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
             </Link>
           )}
           {!detail.archived && <AddToWorkout exerciseId={view.id} workouts={workouts.map((w) => ({ id: w.id, label: `${w.program.name} · ${w.name}` }))} />}
+          {hasHistory && freeWeightLoad(view) === 'pair' && <DoubleLoadHistory exerciseId={view.id} done={await loadDoubled(userId, view.id)} />}
           {hasHistory && <MoveHistory exerciseId={view.id} name={view.name} exercises={sameMeasure} />}
           {view.source === 'CUSTOM' && !detail.archived && (
             <CustomExerciseForm exercise={{ id: view.id, name: view.name, measure: view.measure, primaryMuscles: view.primaryMuscles, equipment: view.equipment }} />
@@ -88,7 +93,7 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
             <>
               {progress.comparison && <CompareBlock comparison={progress.comparison} />}
               <GlassCard title={t('history.title')}>
-                <ExerciseHistory groups={history} timezone={user?.timezone ?? 'UTC'} />
+                <ExerciseHistory groups={history} timezone={user?.timezone ?? 'UTC'} unit={timeUnit(view)} />
               </GlassCard>
             </>
           }

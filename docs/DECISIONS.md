@@ -455,11 +455,19 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - As ações passam a ter aspeto de botão (`ghost`): perguntar os dias, gerar relatório, lembrar de treinar, enviar formulário, criar o primeiro formulário. Antes eram só texto, com a cor do acento (quase preto) e sem fundo.
 - **«Sugerir comentário com IA»** é um cartão-botão próprio (`mg-ai-draft`): ícone, título e explicação. Enquanto escreve, mostra «A escrever o rascunho…»; com texto na caixa, passa a «Sugerir outro rascunho».
 - **Pedido dos dias sem relatório da semana:** o aviso abre `/coach-report`, e o formulário dos dias aparece agora **no topo**, haja ou não mensagem da semana aprovada. Sem relatório, por baixo vêm só as séries dos últimos 7 dias. Também fica como tarefa no Eu até o aluno responder.
+### R18 — cardio em minutos
+- Exercícios de **cardio** (categoria `cardio` da biblioteca: esteira, bicicleta, elíptico, remo, escada, corda…) mostram e pedem o tempo em **minutos** (até uma casa decimal: 25,5 min). Pranchas e alongamentos continuam em segundos. A base guarda sempre `durationSec`; a conversão vive em `src/lib/fitness/duration.ts` (`timeUnit`, `toSeconds`, `formatDuration`, testado). Os registos antigos não mudam.
+- Os minutos aparecem na série (registar e editar, stepper ±1 min), no alvo do treino («1 × 20 min» e o campo «Minutos» ao editar), na «última vez», no resumo da sessão e no histórico do exercício; do lado do coach, na revisão do treino do aluno e no histórico do exercício do aluno.
+- Alvo por defeito ao juntar cardio a um treino (e nos programas da IA sem tempo indicado): 1 × 20 min. O limite de uma série de tempo passa de 1 h para 4 h.
+- Exercícios próprios de tempo continuam a ser criados como alongamento (em segundos); cardio próprio fica para depois, se for pedido.
 
-### R18 — Evolução dentro de Corpo e cardio em minutos
-- **Evolução deixa de ser um separador do Eu:** as fotos de acompanhamento e a comparação ficam dentro de **Corpo**, por baixo do peso (`#evolucao`). Os separadores do Eu voltam a ser Corpo · Publicações · Conquistas · Força. O aviso «comparação do coach» abre `/corpo?a=…&b=…#evolucao`; o link da página do peso abre `/corpo#evolucao`.
-- **Cardio contínuo em minutos** (`src/lib/fitness/duration.ts`, testado): os exercícios de tempo da categoria cardio (bicicleta, passadeira, elíptica, remo, escadas, caminhada, corrida, saltar à corda…) mostram-se e registam-se em minutos; o sprint no trenó (`Prowler_Sprint`) continua em segundos, tal como pranchas e alongamentos. A base continua em segundos.
-  - Alvo por defeito ao acrescentar: **1 × 20 min** (antes 3 × 30 s). Editar o alvo e registar a série: campo «Minutos» (±1).
-  - Qualquer duração de 60 s ou mais aparece em minutos («20 min», «1 min 30 s»; na linha da série «20 min» ou «1:30 min»).
-  - Limite de uma série e do alvo: 4 h (antes 1 h). A IA de programas passa a aceitar até 4 h e sabe que o cardio contínuo se dá em minutos (sem tempo, fica 1 × 20 min).
-  - Migração só de dados `20261217010000_cardio_minutes`: os itens de cardio que ainda tinham o alvo por defeito antigo (3 × 30 s) passam a 1 × 20 min; os que a pessoa mudou ficam como estão.
+### R19 — carga com halteres explicada no treino
+- **Regra mantida:** com **dois** halteres regista-se a soma (2 × 22,5 kg = 45 kg); com **um** só (unilateral, goblet, pullover…), o peso desse halter. É essa a carga das medalhas de força. A dona preferiu manter a regra a mudar para «peso de cada lado».
+- `src/lib/fitness/load.ts` (`freeWeightLoad`, testado) decide dois/um pelo id da biblioteca e pelo nome (exercícios próprios: «unilateral», «um braço», «1 halter»). Kettlebells: dois só com «double/two/alternating».
+- Na sessão, cada exercício com halteres mostra a nota por cima do registo («Dois halteres: registre a soma…» / «Um halter: registre o peso dele»). Na página do exercício, a dica das medalhas segue a mesma regra.
+- Progressão coerente com a soma: com dois halteres a carga sobe +4 kg (2 kg em cada); com um, +2 kg.
+
+### R20 — dobrar os registos antigos com halteres
+- Na página de um exercício com **dois halteres** (com histórico), «Detalhes e ações» tem «Dobrar os registros antigos»: para quem registou o peso de um halter antes da nota da soma. Dobra a carga de todas as séries já feitas desse exercício (nada passa do limite de 500 kg), recalcula recordes e medalha.
+- **Uma vez por exercício e por pessoa:** a marca `load-doubled:<userId>:<exerciseId>` em `AppSetting` é criada na mesma transação (dois toques não dobram duas vezes); depois o botão dá lugar ao aviso «já foram dobrados». Lógica em `src/lib/fitness/load-fix.ts`, ação `doubleDumbbellHistory`.
+- Feito como botão na app porque o Claude não acede à base de produção (os segredos vivem só na Vercel).
