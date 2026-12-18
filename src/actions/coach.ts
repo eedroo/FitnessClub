@@ -22,6 +22,7 @@ import { LEVELS, copyProgram, libraryCount } from '@/lib/coach/library';
 import { coachLimits } from '@/lib/entitlements/limits';
 import { programGuideSchema, type ProgramGuide } from '@/lib/ai/program';
 import { programAccess } from '@/lib/coach/programs';
+import { clearEditSession, programFingerprint, readEditSession, writeEditSession } from '@/lib/coach/edit-session';
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { translatorFor } from '@/i18n/translator';
 import { reminderBlock } from '@/lib/coach/reminder';
@@ -471,20 +472,47 @@ export async function sendProgram(programId: string): Promise<Result> {
   return ok();
 }
 
-/**
- * «Avisar o aluno» num programa do próprio aluno que o coach editou (não há envio: as mudanças já lá estão).
- * Usa o mesmo aviso de «Programa atualizado»; a etiqueta do push junta avisos seguidos num só.
- */
-export async function notifyStudentProgram(programId: string): Promise<Result> {
+/** Programa do próprio aluno que o coach pode editar (não feito por ele), ou null. */
+async function studentProgramFor(coachId: string, programId: string) {
+  if (!z.string().min(1).max(40).safeParse(programId).success) return null;
+  const access = await programAccess(coachId, programId);
+  return access && !access.isOwner && !access.coachAuthor && access.canEdit ? access : null;
+}
+
+/** Fecha a sessão de edição aberta: se o programa mudou desde que abriu, avisa o aluno. Devolve se mudou. */
+async function closeEditSession(coachId: string): Promise<boolean> {
+  const s = readEditSession();
+  clearEditSession();
+  if (!s) return false;
+  const access = await studentProgramFor(coachId, s.programId);
+  if (!access) return false;
+  const now = await programFingerprint(access.id);
+  if (!now || now === s.fingerprint) return false;
+  const p = await db.fitnessProgram.findUnique({ where: { id: access.id }, select: { name: true } });
+  if (p) await notifyCoach(access.ownerId, 'programUpdated', `/programs/${access.id}`, { name: await displayName(coachId), program: p.name });
+  return true;
+}
+
+/** «Editar» num programa do próprio aluno: abre o modo de edição (fecha, com aviso se for o caso, outro que esteja aberto). */
+export async function startStudentProgramEdit(programId: string): Promise<Result> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
-  if (!z.string().min(1).max(40).safeParse(programId).success) return fail();
-  const access = await programAccess(uid, programId);
-  if (!access || access.isOwner || access.coachAuthor || !access.canEdit) return fail();
-  const p = await db.fitnessProgram.findUnique({ where: { id: access.id }, select: { name: true } });
-  if (!p) return fail();
-  await notifyCoach(access.ownerId, 'programUpdated', `/programs/${access.id}`, { name: await displayName(uid), program: p.name });
+  const access = await studentProgramFor(uid, programId);
+  if (!access) return fail();
+  if (readEditSession()?.programId !== access.id) await closeEditSession(uid);
+  const fingerprint = await programFingerprint(access.id);
+  if (!fingerprint) return fail();
+  writeEditSession({ programId: access.id, fingerprint });
   return ok();
+}
+
+/** «Concluir edição»: fecha o modo de edição; com alterações, o aluno recebe o aviso «Programa atualizado». */
+export async function finishStudentProgramEdit(programId: string): Promise<Result<{ changed: boolean }>> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (readEditSession()?.programId !== programId) return { ok: true, data: { changed: false } };
+  const changed = await closeEditSession(uid);
+  return { ok: true, data: { changed } };
 }
 
 /** Dias planeados do aluno (0 = domingo … 6 = sábado), definidos pelo coach. */

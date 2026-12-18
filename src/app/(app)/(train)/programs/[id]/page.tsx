@@ -9,6 +9,7 @@ import { WorkoutForm } from '@/components/body/WorkoutForm';
 import { WorkoutList } from '@/components/body/WorkoutList';
 import { NotesCard } from '@/components/body/NotesCard';
 import { programAccess } from '@/lib/coach/programs';
+import { isEditing } from '@/lib/coach/edit-session';
 import { displayName } from '@/lib/coach/notify';
 import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
 import { ProgramGuide } from '@/components/body/ProgramGuide';
@@ -38,7 +39,10 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
     getProgram(access.ownerId, access.id, { includeDraft: coachView }),
   ]);
   if (!program) notFound();
-  const readOnly = !access.canEdit;
+  // Programa do próprio aluno: o coach só edita no modo de edição («Editar» … «Concluir edição», com aviso ao aluno).
+  const studentProgram = coachView && !coachOwn;
+  const editing = studentProgram && isEditing(program.id);
+  const readOnly = !access.canEdit || (studentProgram && !editing);
   const guide = program.guide ? programGuideSchema.safeParse(program.guide) : null;
   const guideData = guide?.success ? guide.data : null;
   // Séries semanais por músculo: só para o coach (a planear o do aluno ou na biblioteca), não para o aluno.
@@ -54,7 +58,7 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
       />
       <div className="mg-body-shell__main">
         {coachOwn && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
-        {coachView && !coachOwn && !readOnly && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={false} byStudent />}
+        {studentProgram && access.canEdit && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={false} byStudent editing={editing} />}
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
         {library && <LibraryLevelSelect programId={program.id} level={program.level} />}

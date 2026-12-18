@@ -11,6 +11,8 @@ import { StartSessionButton } from '@/components/body/StartSessionButton';
 import { getStrengthBests } from '@/lib/gamification/server';
 import { strengthLevel } from '@/lib/gamification/strength';
 import { workoutAccess } from '@/lib/coach/programs';
+import { isEditing } from '@/lib/coach/edit-session';
+import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
 import { pendingSwapsByItem, swapAllowed } from '@/lib/coach/swaps';
 import { db } from '@/lib/db';
 import { programVolume } from '@/lib/fitness/volume-program';
@@ -37,7 +39,10 @@ export default async function WorkoutRoute({ params }: { params: { id: string } 
     access.canEdit || canSwap ? listExercises(owner, locale) : Promise.resolve([]),
   ]);
   if (!workout) notFound();
-  const readOnly = !access.canEdit;
+  // Treino de um programa do próprio aluno: o coach só edita no modo de edição aberto no programa.
+  const studentProgram = coachView && !access.coachAuthor;
+  const editing = studentProgram && isEditing(workout.programId);
+  const readOnly = !access.canEdit || (studentProgram && !editing);
   const pendingSwaps = canSwap ? await pendingSwapsByItem(workout.items.map((i) => i.id), userId) : {};
   // Medalha do nível de força ao lado de cada exercício com padrão.
   const strength = await getStrengthBests(owner, workout.items.map((i) => i.exercise.id));
@@ -52,6 +57,7 @@ export default async function WorkoutRoute({ params }: { params: { id: string } 
     <>
       <BodyHeader title={workout.name} backHref={`/programs/${workout.programId}`} backLabel={workout.programName} />
       <div className="mg-body-shell__main">
+        {studentProgram && access.canEdit && <CoachDraftBar programId={workout.programId} studentId={owner} draft={false} byStudent editing={editing} />}
         <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />
         <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} coachNote={coachView} swaps={canSwap ? pendingSwaps : undefined} />
         {volume && (

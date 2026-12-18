@@ -3,14 +3,27 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { discardDraft, notifyStudentProgram, regenerateDraft, sendProgram } from '@/actions/coach';
+import { discardDraft, finishStudentProgramEdit, regenerateDraft, sendProgram, startStudentProgramEdit } from '@/actions/coach';
 import { Button } from '@/components/ui/Button';
 
 /**
  * Barra do coach no programa do aluno: enviar (ou enviar a atualização), pedir outro rascunho, descartar. Num programa
- * do próprio aluno (`byStudent`) só há «Avisar o aluno» das mudanças.
+ * do próprio aluno (`byStudent`): «Editar» abre o modo de edição e «Concluir edição» fecha-o (com alterações, o aluno
+ * é avisado). Aparece também nas páginas dos treinos desse programa.
  */
-export function CoachDraftBar({ programId, studentId, draft, byStudent = false }: { programId: string; studentId: string; draft: boolean; byStudent?: boolean }) {
+export function CoachDraftBar({
+  programId,
+  studentId,
+  draft,
+  byStudent = false,
+  editing = false,
+}: {
+  programId: string;
+  studentId: string;
+  draft: boolean;
+  byStudent?: boolean;
+  editing?: boolean;
+}) {
   const t = useTranslations('coach.programs');
   const te = useTranslations();
   const router = useRouter();
@@ -37,12 +50,29 @@ export function CoachDraftBar({ programId, studentId, draft, byStudent = false }
       <section className="mg-coach-draft" aria-label={t('barLabel')}>
         <p className="mg-coach-draft__state">
           <span className="mg-coach-status">{t('byStudent')}</span>
-          <span className="mg-coach-hint">{t('studentProgramHint')}</span>
+          <span className="mg-coach-hint">{t(editing ? 'editingHint' : 'studentProgramHint')}</span>
         </p>
         <div className="mg-coach-draft__actions">
-          <Button className="mg-btn--body" loading={pending} onClick={() => run(() => notifyStudentProgram(programId), 'refresh', t('notifiedOk'))}>
-            {t('notifyStudent')}
-          </Button>
+          {editing ? (
+            <Button
+              className="mg-btn--body"
+              loading={pending}
+              onClick={() =>
+                start(async () => {
+                  const res = await finishStudentProgramEdit(programId);
+                  if (!res.ok) return setStatus({ ok: false, text: te(res.error) });
+                  setStatus({ ok: true, text: res.data.changed ? t('editDoneNotified') : t('editDoneNoChanges') });
+                  router.refresh();
+                })
+              }
+            >
+              {t('editDone')}
+            </Button>
+          ) : (
+            <Button className="mg-btn--body" loading={pending} onClick={() => run(() => startStudentProgramEdit(programId), 'refresh')}>
+              {t('edit')}
+            </Button>
+          )}
         </div>
         {status_}
       </section>
