@@ -466,3 +466,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - `src/lib/fitness/load.ts` (`freeWeightLoad`, testado) decide dois/um pelo id da biblioteca e pelo nome (exercícios próprios: «unilateral», «um braço», «1 halter»). Kettlebells: dois só com «double/two/alternating».
 - Na sessão, cada exercício com halteres mostra a nota por cima do registo («Dois halteres: registre a soma…» / «Um halter: registre o peso dele»). Na página do exercício, a dica das medalhas segue a mesma regra.
 - Progressão coerente com a soma: com dois halteres a carga sobe +4 kg (2 kg em cada); com um, +2 kg.
+
+### R20 — dobrar os registos antigos com halteres
+- Na página de um exercício com **dois halteres** (com histórico), «Detalhes e ações» tem «Dobrar os registros antigos»: para quem registou o peso de um halter antes da nota da soma. Dobra a carga de todas as séries já feitas desse exercício (nada passa do limite de 500 kg), recalcula recordes e medalha.
+- **Uma vez por exercício e por pessoa:** a marca `load-doubled:<userId>:<exerciseId>` em `AppSetting` é criada na mesma transação (dois toques não dobram duas vezes); depois o botão dá lugar ao aviso «já foram dobrados». Lógica em `src/lib/fitness/load-fix.ts`, ação `doubleDumbbellHistory`.
+- Feito como botão na app porque o Claude não acede à base de produção (os segredos vivem só na Vercel).

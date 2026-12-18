@@ -1366,6 +1366,14 @@
     },
     "charts": {
       "freeLimit": "On the free plan you see the last {n} months."
+    },
+    "doubleLoad": {
+      "button": "Double my past entries",
+      "hint": "For when you logged one dumbbell's weight instead of both together. Doubles the load of every set already logged for this exercise, once only. Only changes your account.",
+      "sure": "Double the load of every set already logged for this exercise? This can only be done once.",
+      "doneNow": "Done: {n, plural, one {# set doubled} other {# sets doubled}}. Your records and medal were recalculated.",
+      "done": "Past entries for this exercise have already been doubled.",
+      "already": "Past entries for this exercise had already been doubled."
     }
   },
   "shell": {

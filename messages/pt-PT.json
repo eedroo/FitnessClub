@@ -1366,6 +1366,14 @@
     },
     "charts": {
       "freeLimit": "No plano grátis vês os últimos {n} meses."
+    },
+    "doubleLoad": {
+      "button": "Dobrar os registos antigos",
+      "hint": "Para quando registaste o peso de um halter em vez da soma dos dois. Dobra a carga de todas as séries já feitas neste exercício, uma única vez. Só muda a tua conta.",
+      "sure": "Dobrar a carga de todas as séries já registadas neste exercício? Só dá para fazer uma vez.",
+      "doneNow": "Feito: {n, plural, one {# série dobrada} other {# séries dobradas}}. Os recordes e a medalha foram recalculados.",
+      "done": "Os registos antigos deste exercício já foram dobrados.",
+      "already": "Os registos antigos deste exercício já tinham sido dobrados."
     }
   },
   "shell": {

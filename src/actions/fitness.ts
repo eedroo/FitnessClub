@@ -15,6 +15,8 @@ import { findTemplate } from '@/lib/fitness/templates';
 import { getFitnessPrefs, recomputeExercisePrs, usableExercise } from '@/lib/fitness/queries';
 import { SET_LIMITS, validateSet } from '@/lib/fitness/session';
 import { defaultTimeTarget, timeUnit } from '@/lib/fitness/duration';
+import { freeWeightLoad } from '@/lib/fitness/load';
+import { doubleLoadHistory } from '@/lib/fitness/load-fix';
 import { activeSession, endSessionFor, logSetFor, sendRestEvent, type SetPayload } from '@/lib/fitness/write';
 import { markGameDirty } from '@/lib/gamification/server';
 
@@ -581,6 +583,24 @@ export async function moveExerciseHistory(fromId: string, toId: string): Promise
   await recomputeExercisePrs(uid, fromId);
   refresh();
   return { ok: true, data: { moved: count } };
+}
+
+/**
+ * Halteres registados com o peso de um só (antes da nota da soma): dobra a carga das séries antigas deste exercício.
+ * Só exercícios com dois halteres, só na conta da pessoa, uma vez por exercício; os recordes recalculam-se.
+ */
+export async function doubleDumbbellHistory(exerciseId: string): Promise<FitnessResult<{ sets: number }>> {
+  const uid = await userId();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!id.safeParse(exerciseId).success) return fail();
+  const ex = await usableExercise(uid, exerciseId);
+  if (!ex || freeWeightLoad(ex) !== 'pair') return fail();
+  const res = await doubleLoadHistory(uid, exerciseId);
+  if (res === 'already') return fail('fitness.doubleLoad.already');
+  await recomputeExercisePrs(uid, exerciseId);
+  await markGameDirty(uid);
+  refresh();
+  return { ok: true, data: { sets: res } };
 }
 
 /** Tour de boas-vindas do app visto (ou saltado): não volta a aparecer nesta conta. */
