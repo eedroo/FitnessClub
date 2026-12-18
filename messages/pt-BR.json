@@ -2533,7 +2533,8 @@
           "invalid": "Confira a altura (em cm, entre 100 e 250).",
           "age": "Confira a idade ou o ano de nascimento.",
           "goalNeedsWeight": "Para definir a meta, informe seu peso atual."
-        }
+        },
+        "consentTextSelf": "Para guardar peso, altura, idade e meta, autorize os dados de saúde. Você pode retirar a autorização quando quiser em Configurações."
       },
       "bodyView": {
         "title": "Corpo",
@@ -3329,5 +3330,42 @@
       "freeCharts": "Gráficos com os últimos {n} meses",
       "premiumTextNoAi": "Programas, treinos, exercícios e histórico sem limite."
     }
+  },
+  "release": {
+    "badge": "Beta 1.1",
+    "title": "Lançamos a versão beta 1.1",
+    "text": "Tem novidade no app. Dá uma olhada no que mudou e complete o seu perfil em menos de um minuto.",
+    "items": {
+      "coach": {
+        "title": "Módulo Coach",
+        "text": "Treine com um personal pelo app: ele monta seus programas, acompanha cada treino, comenta suas séries e conversa com você pelo chat."
+      },
+      "body": {
+        "title": "Seu corpo",
+        "text": "Altura, idade e meta de peso: o app calcula seu IMC e a faixa de peso adequada para a sua altura."
+      },
+      "photos": {
+        "title": "Evolução no Corpo",
+        "text": "Fotos de acompanhamento e comparação lado a lado agora ficam dentro de Corpo."
+      },
+      "cardio": {
+        "title": "Cardio em minutos",
+        "text": "Esteira, bicicleta, elíptico e outros agora são registrados em minutos."
+      }
+    },
+    "coach": {
+      "noCoach": "Tem um personal? Peça o código ou o link de convite dele.",
+      "haveCode": "Tenho um código de coach",
+      "hasCoach": "Você já treina com {name}.",
+      "isCoach": "Sua área de coach está em Eu."
+    },
+    "next": "Completar meu perfil",
+    "later": "Agora não",
+    "bodyTitle": "Complete seu perfil",
+    "bodyText": "Com esses dados o app acompanha sua meta e calcula seu IMC. Ficam nos seus dados de saúde e você pode mudar quando quiser.",
+    "bodyTextCoach": "Com esses dados {name} ajusta seu treino e acompanha sua meta. Só você e seu coach veem.",
+    "weight": "Peso de hoje",
+    "rateByCoach": "O ritmo semanal da meta é definido por {name}.",
+    "save": "Salvar"
   }
 }

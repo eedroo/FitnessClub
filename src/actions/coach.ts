@@ -30,8 +30,8 @@ import { decideSwap, requestSwap } from '@/lib/coach/swaps';
 import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
 import { cleanDays } from '@/lib/coach/week-plan';
 import { anamnesisBodySchema, resolveBirthYear, type AnamnesisBodyInput } from '@/lib/body/bmi';
-import { parseKgToGrams } from '@/lib/weight';
-import { GOAL_RATES, WEIGHT_LIMITS } from '@/lib/body/weight';
+import { GOAL_RATES } from '@/lib/body/weight';
+import { applyBodyGoal } from '@/lib/body/goal-server';
 import { deletePrivate } from '@/lib/media/private-server';
 
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
@@ -196,30 +196,10 @@ export async function saveAnamnesisBody(input: AnamnesisBodyInput): Promise<Resu
   const data = { heightCm: p.data.heightCm, birthYear, sex: p.data.sex };
   await db.coachAnamnesis.upsert({ where: { userId: a.uid }, create: { userId: a.uid, ...data }, update: data });
 
-  const goal = p.data.goal;
-  if (goal) {
-    let targetGrams: number | null = null;
-    if (p.data.targetKg?.trim() && goal !== 'MAINTAIN') {
-      try {
-        targetGrams = parseKgToGrams(p.data.targetKg);
-      } catch {
-        return fail('body.errors.weight');
-      }
-      if (targetGrams === null || targetGrams < WEIGHT_LIMITS.minGrams || targetGrams > WEIGHT_LIMITS.maxGrams) return fail('body.errors.weight');
-    }
-    const [last, current] = await Promise.all([
-      db.bodyWeightEntry.findFirst({ where: { userId: a.uid }, orderBy: { date: 'desc' }, select: { grams: true } }),
-      db.bodyGoal.findUnique({ where: { userId: a.uid }, select: { direction: true } }),
-    ]);
-    if (!last) return fail('coach.anamnesis.body.errors.goalNeedsWeight');
-    if (current?.direction === goal) {
-      // Mesma direcção: mantém o ritmo (do coach) e o arranque; só o alvo muda.
-      await db.bodyGoal.update({ where: { userId: a.uid }, data: { targetGrams } });
-    } else {
-      // O ritmo semanal é o coach que o define (ficha › Corpo); até lá fica por definir.
-      const g = { direction: goal, weeklyRateGrams: goal === 'MAINTAIN' ? 0 : null, targetGrams, startGrams: last.grams, startedAt: new Date() };
-      await db.bodyGoal.upsert({ where: { userId: a.uid }, create: { userId: a.uid, ...g }, update: g });
-    }
+  if (p.data.goal) {
+    // Com coach, o ritmo é dele (ficha › Corpo): fica o que já pôs, ou por definir.
+    const err = await applyBodyGoal(a.uid, { goal: p.data.goal, targetKg: p.data.targetKg });
+    if (err) return fail(err);
   }
   revalidatePath('/corpo');
   return ok();

@@ -1,0 +1,71 @@
+/* ReleaseDialog: novidades da versão (beta 1.1) e pedido dos dados do corpo (R24) */
+
+.mg-release__news {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.mg-release__badge {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--body-accent-soft);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mg-release__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-release__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+}
+
+.mg-release__item > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-secondary);
+}
+
+.mg-release__item div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-release__item span {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-release__item--coach {
+  border: var(--border-width) solid var(--body-accent);
+  background: var(--body-accent-soft);
+}
+
+.mg-release__item .mg-release__coach {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-release__cta {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+}

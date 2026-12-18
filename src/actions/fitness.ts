@@ -8,6 +8,7 @@ import { db } from '@/lib/db';
 import { editableItem, editableProgram, editableWorkout } from '@/lib/coach/programs';
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { isAdminEmail } from '@/lib/admin';
+import { CURRENT_RELEASE } from '@/lib/release';
 import { toDbDate, todayInTz } from '@/lib/dates';
 import { freeLimitHit, getEntitlements, requireFeature } from '@/lib/entitlements/server';
 import { translatorFor } from '@/i18n/translator';
@@ -93,7 +94,8 @@ export async function completeFitnessOnboarding(input: z.input<typeof onboarding
   const p = onboardingSchema.safeParse(input);
   if (!p.success) return fail();
   const now = new Date();
-  const data = { defaultRestSec: p.data.defaultRestSec, restAlert: p.data.restAlert, weighInFrequency: p.data.weighInFrequency ?? 'OFF', onboardedAt: now };
+  // Conta nova: as novidades da versão atual já não fazem sentido (`releaseSeen`).
+  const data = { defaultRestSec: p.data.defaultRestSec, restAlert: p.data.restAlert, weighInFrequency: p.data.weighInFrequency ?? 'OFF', onboardedAt: now, releaseSeen: CURRENT_RELEASE };
   await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, ...data }, update: data });
   await db.user.updateMany({ where: { id: uid, onboardedAt: null }, data: { onboardedAt: now } });
   if (p.data.templateId && (await getEntitlements(uid)).features.pro) await copyTemplateFor(uid, p.data.templateId, {}, isAdminEmail((await auth())?.user?.email));
