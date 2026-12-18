@@ -2475,6 +2475,88 @@
         "request": "Pedir atualização",
         "requestSent": "Pedido enviado",
         "perWeek": "{n, plural, one {# vez por semana} other {# vezes por semana}}, sem dias fixos"
+      },
+      "body": {
+        "title": "O teu corpo",
+        "text": "Altura, idade e meta ajudam o teu coach a ajustar o treino. Só o teu coach vê, junto com o teu peso.",
+        "consentText": "Para enviares peso, altura, idade e fotos do antes ao teu coach, autoriza os dados de saúde. Podes retirar a autorização quando quiseres nas Definições.",
+        "consentButton": "Autorizar dados de saúde",
+        "height": "Altura",
+        "birthYear": "Ano de nascimento",
+        "age": "Idade",
+        "ageModeLegend": "Como preferes indicar a idade",
+        "ageModes": {
+          "year": "Pelo ano de nascimento",
+          "age": "Escrever a idade"
+        },
+        "sex": "Sexo (opcional, só para a estimativa de gordura)",
+        "sexes": {
+          "FEMALE": "Feminino",
+          "MALE": "Masculino",
+          "NONE": "Prefiro não dizer"
+        },
+        "goalTitle": "E quanto ao peso, o que queres?",
+        "goals": {
+          "MAINTAIN": {
+            "name": "Manter o peso e tonificar",
+            "hint": "O mesmo peso, mais definição"
+          },
+          "LOSE": {
+            "name": "Perder peso",
+            "hint": "Baixar o peso aos poucos"
+          },
+          "GAIN": {
+            "name": "Ganhar peso",
+            "hint": "Subir o peso com massa muscular"
+          }
+        },
+        "target": "Tens uma meta? (opcional)",
+        "photosTitle": "Fotos do antes",
+        "photosText": "Uma de frente e uma de lado, com roupa justa e boa luz. Podes enviar agora ou mais tarde, na Anamnese do Corpo. Só o teu coach vê.",
+        "front": "De frente",
+        "side": "De lado",
+        "pick": "Escolher foto",
+        "uploading": "A enviar…",
+        "remove": "Remover a foto {slot}",
+        "photoFailed": "Não foi possível enviar a foto. Tenta outra vez.",
+        "errors": {
+          "invalid": "Confirma a altura (em cm, entre 100 e 250).",
+          "age": "Confirma a idade ou o ano de nascimento.",
+          "goalNeedsWeight": "Para definires a meta, indica o teu peso atual."
+        }
+      },
+      "bodyView": {
+        "title": "Corpo",
+        "noConsent": "O aluno não autorizou dados de saúde: peso, altura, IMC e fotos ficam ocultos.",
+        "empty": "O aluno ainda não indicou altura nem idade.",
+        "sentence": {
+          "bmi": "{name} tem um IMC de {bmi} ({cls}).",
+          "bmiOnly": "{name} tem um IMC de {bmi}.",
+          "healthy": "Para {height} cm, o peso adequado fica entre {min} e {max} kg.",
+          "fat": "Gordura corporal estimada entre {min}% e {max}%."
+        },
+        "classes": {
+          "under": "abaixo do peso",
+          "normal": "peso adequado",
+          "over": "excesso de peso",
+          "obese": "obesidade"
+        },
+        "height": "Altura",
+        "age": "Idade",
+        "years": "{n} anos",
+        "weight": "Peso atual",
+        "bmi": "IMC",
+        "healthy": "Peso adequado para a altura",
+        "fat": "Gordura estimada",
+        "kgRange": "{min} a {max} kg",
+        "pctRange": "{min}% a {max}%",
+        "goal": "Meta de peso",
+        "target": "alvo {kg} kg",
+        "estimateNote": "Estimativas a partir do IMC: não medem a composição corporal. Quem tem muita massa muscular aparece com IMC e gordura acima do real.",
+        "photos": "Fotos do antes",
+        "front": "De frente",
+        "side": "De lado",
+        "noPhotos": "Ainda sem fotos do antes."
       }
     },
     "student": {

@@ -236,7 +236,7 @@ export async function withdrawWellbeingConsent(input: { deleteData: boolean }): 
   await db.$transaction([
     db.user.update({ where: { id: user.id }, data: { wellbeingConsentAt: null } }),
     ...(parsed.data.deleteData
-      ? [db.bodyWeightEntry.deleteMany({ where: { userId: user.id } }), db.bodyGoal.deleteMany({ where: { userId: user.id } })]
+      ? [db.bodyWeightEntry.deleteMany({ where: { userId: user.id } }), db.bodyGoal.deleteMany({ where: { userId: user.id } }), db.coachAnamnesis.updateMany({ where: { userId: user.id }, data: { heightCm: null, birthYear: null, sex: null } })]
       : []),
   ]);
   // As fotos de acompanhamento são dados de saúde: vão com as pesagens.

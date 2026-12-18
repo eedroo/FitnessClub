@@ -101,7 +101,10 @@ async function mediaSharedWith(viewerId: string, m: Pick<MediaFile, 'id' | 'owne
   }
   if (m.kind === 'PROGRESS') {
     // Foto de acompanhamento: o coach com vínculo ativo e o consentimento de saúde do aluno (como o peso).
-    const entry = await db.bodyWeightEntry.findFirst({ where: { photoId: m.id, userId: m.ownerId }, select: { user: { select: { wellbeingConsentAt: true } } } });
+    // Também as fotos do antes da anamnese (de frente e de lado).
+    const entry =
+      (await db.bodyWeightEntry.findFirst({ where: { photoId: m.id, userId: m.ownerId }, select: { user: { select: { wellbeingConsentAt: true } } } })) ??
+      (await db.coachAnamnesis.findFirst({ where: { userId: m.ownerId, OR: [{ beforeFrontId: m.id }, { beforeSideId: m.id }] }, select: { user: { select: { wellbeingConsentAt: true } } } }));
     if (!entry) return false;
     const link = await db.coachLink.findFirst({ where: { coachId: viewerId, studentId: m.ownerId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
     return canCoachSeeWeight(viewerId, m.ownerId, link, !!entry.user.wellbeingConsentAt);

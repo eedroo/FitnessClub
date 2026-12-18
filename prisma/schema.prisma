@@ -915,8 +915,15 @@ model MediaFile {
   owner       User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   messages    CoachMessage[]
   weights     BodyWeightEntry[]
+  beforeFront CoachAnamnesis?   @relation("AnamnesisBeforeFront")
+  beforeSide  CoachAnamnesis?   @relation("AnamnesisBeforeSide")
 
   @@index([ownerId])
+}
+
+enum BodySex {
+  FEMALE
+  MALE
 }
 
 enum MedicalClearance {
@@ -934,6 +941,14 @@ model CoachAnamnesis {
   conditions        String? // condições de saúde
   clearance         MedicalClearance? // liberação médica para treinar
   notes             String? // observações livres
+  // Corpo (dados de saúde: só com o consentimento, como o peso). IMC e faixas calculam-se em `lib/body/bmi.ts`.
+  heightCm          Int?
+  birthYear         Int?
+  sex               BodySex? // opcional, só para a estimativa de gordura
+  beforeFrontId     String?           @unique // foto do antes, de frente (MediaFile PROGRESS)
+  beforeSideId      String?           @unique // foto do antes, de lado
+  beforeFront       MediaFile?        @relation("AnamnesisBeforeFront", fields: [beforeFrontId], references: [id], onDelete: SetNull)
+  beforeSide        MediaFile?        @relation("AnamnesisBeforeSide", fields: [beforeSideId], references: [id], onDelete: SetNull)
   completedAt       DateTime?
   updateRequestedAt DateTime? // o coach pediu para atualizar (limpa ao responder)
   updatedAt         DateTime          @updatedAt

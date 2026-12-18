@@ -2475,6 +2475,88 @@
         "request": "Ask for an update",
         "requestSent": "Request sent",
         "perWeek": "{n, plural, one {# time a week} other {# times a week}}, no set days"
+      },
+      "body": {
+        "title": "Your body",
+        "text": "Height, age and your goal help your coach tailor your training. Only your coach sees this, alongside your weight.",
+        "consentText": "To share your weight, height, age and before photos with your coach, allow health data. You can withdraw it anytime in Settings.",
+        "consentButton": "Allow health data",
+        "height": "Height",
+        "birthYear": "Year of birth",
+        "age": "Age",
+        "ageModeLegend": "How you'd like to give your age",
+        "ageModes": {
+          "year": "By year of birth",
+          "age": "Type my age"
+        },
+        "sex": "Sex (optional, only for the body-fat estimate)",
+        "sexes": {
+          "FEMALE": "Female",
+          "MALE": "Male",
+          "NONE": "Prefer not to say"
+        },
+        "goalTitle": "What about your weight?",
+        "goals": {
+          "MAINTAIN": {
+            "name": "Maintain and tone",
+            "hint": "Same weight, more definition"
+          },
+          "LOSE": {
+            "name": "Lose weight",
+            "hint": "Bring it down gradually"
+          },
+          "GAIN": {
+            "name": "Gain weight",
+            "hint": "Go up with muscle"
+          }
+        },
+        "target": "Got a target? (optional)",
+        "photosTitle": "Before photos",
+        "photosText": "One from the front and one from the side, in fitted clothes and good light. Add them now or later from Anamnesis in Body. Only your coach sees them.",
+        "front": "Front",
+        "side": "Side",
+        "pick": "Choose photo",
+        "uploading": "Uploading…",
+        "remove": "Remove the {slot} photo",
+        "photoFailed": "Couldn't upload the photo. Try again.",
+        "errors": {
+          "invalid": "Check your height (in cm, between 100 and 250).",
+          "age": "Check your age or year of birth.",
+          "goalNeedsWeight": "Add your current weight to set a goal."
+        }
+      },
+      "bodyView": {
+        "title": "Body",
+        "noConsent": "This client hasn't allowed health data: weight, height, BMI and photos are hidden.",
+        "empty": "No height or age yet.",
+        "sentence": {
+          "bmi": "{name} has a BMI of {bmi} ({cls}).",
+          "bmiOnly": "{name} has a BMI of {bmi}.",
+          "healthy": "At {height} cm, a healthy weight is {min}–{max} kg.",
+          "fat": "Estimated body fat: {min}–{max}%."
+        },
+        "classes": {
+          "under": "underweight",
+          "normal": "healthy weight",
+          "over": "overweight",
+          "obese": "obese"
+        },
+        "height": "Height",
+        "age": "Age",
+        "years": "{n} years",
+        "weight": "Current weight",
+        "bmi": "BMI",
+        "healthy": "Healthy weight for height",
+        "fat": "Estimated body fat",
+        "kgRange": "{min}–{max} kg",
+        "pctRange": "{min}–{max}%",
+        "goal": "Weight goal",
+        "target": "target {kg} kg",
+        "estimateNote": "BMI-based estimates, not a body-composition measurement. Very muscular people read higher than they are.",
+        "photos": "Before photos",
+        "front": "Front",
+        "side": "Side",
+        "noPhotos": "No before photos yet."
       }
     },
     "student": {

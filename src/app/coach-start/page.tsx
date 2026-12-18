@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { INVITE_COOKIE } from '@/auth.config';
 import { db } from '@/lib/db';
 import { inspectInvite } from '@/lib/coach/links';
 import { getFitnessPrefs, getTrainingProfile } from '@/lib/fitness/queries';
 import { toProfileData } from '@/lib/fitness/profile';
+import { anamnesisBodyInitial } from '@/lib/coach/anamnesis-body-server';
 import { freeHandle, getMyProfile } from '@/lib/social/server';
 import { AmbientBackground } from '@/components/shell/AmbientBackground';
 import { ThemeSync } from '@/components/providers/ThemeSync';
@@ -91,6 +92,7 @@ export default async function CoachStartPage() {
                 notes: health?.notes ?? null,
               },
               weightAllowed: !!meUser?.wellbeingConsentAt,
+              initialBody: await anamnesisBodyInitial(uid, await getLocale()),
               onboarding:
                 mode === 'new'
                   ? {

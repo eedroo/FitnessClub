@@ -29,6 +29,10 @@ import { isDateISO, toDbDate, todayInTz } from '@/lib/dates';
 import { decideSwap, requestSwap } from '@/lib/coach/swaps';
 import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
 import { cleanDays } from '@/lib/coach/week-plan';
+import { anamnesisBodySchema, resolveBirthYear, DEFAULT_GOAL_RATE, type AnamnesisBodyInput } from '@/lib/body/bmi';
+import { parseKgToGrams } from '@/lib/weight';
+import { WEIGHT_LIMITS } from '@/lib/body/weight';
+import { deletePrivate } from '@/lib/media/private-server';
 
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
 const fail = (error = 'common.errors.generic') => ({ ok: false as const, error });
@@ -163,6 +167,86 @@ export async function saveAnamnesis(input: z.input<typeof anamnesisHealthSchema>
   await db.coachAnamnesis.upsert({ where: { userId: uid }, create: { userId: uid, ...data }, update: data });
   await onAnamnesisCompleted(link.id);
   revalidatePath('/corpo');
+  return ok();
+}
+
+/** Aluno com coach ativo e consentimento de dados de saúde (o corpo da anamnese é dado de saúde, como o peso). */
+async function bodyAccess(): Promise<{ uid: string; tz: string } | null> {
+  const uid = await me();
+  if (!uid) return null;
+  const [u, link] = await Promise.all([
+    db.user.findUnique({ where: { id: uid }, select: { timezone: true, wellbeingConsentAt: true } }),
+    db.coachLink.findFirst({ where: { studentId: uid, status: 'ACTIVE', consentAt: { not: null } }, select: { id: true } }),
+  ]);
+  return u?.wellbeingConsentAt && link ? { uid, tz: u.timezone } : null;
+}
+
+/**
+ * Corpo da anamnese: altura, idade (ano ou idade), sexo opcional e a meta de peso (manter e tonificar, perder ou
+ * ganhar, com peso-alvo opcional), que vira a `BodyGoal` a partir do último peso. Grava-se antes de `saveAnamnesis`.
+ */
+export async function saveAnamnesisBody(input: AnamnesisBodyInput): Promise<Result> {
+  const a = await bodyAccess();
+  if (!a) return fail('body.errors.consent');
+  const p = anamnesisBodySchema.safeParse(input);
+  if (!p.success) return fail('coach.anamnesis.body.errors.invalid');
+  const year = Number(todayInTz(a.tz).slice(0, 4));
+  const birthYear = resolveBirthYear(p.data, year);
+  if (birthYear === undefined) return fail('coach.anamnesis.body.errors.age');
+  const data = { heightCm: p.data.heightCm, birthYear, sex: p.data.sex };
+  await db.coachAnamnesis.upsert({ where: { userId: a.uid }, create: { userId: a.uid, ...data }, update: data });
+
+  const goal = p.data.goal;
+  if (goal) {
+    let targetGrams: number | null = null;
+    if (p.data.targetKg?.trim() && goal !== 'MAINTAIN') {
+      try {
+        targetGrams = parseKgToGrams(p.data.targetKg);
+      } catch {
+        return fail('body.errors.weight');
+      }
+      if (targetGrams === null || targetGrams < WEIGHT_LIMITS.minGrams || targetGrams > WEIGHT_LIMITS.maxGrams) return fail('body.errors.weight');
+    }
+    const [last, current] = await Promise.all([
+      db.bodyWeightEntry.findFirst({ where: { userId: a.uid }, orderBy: { date: 'desc' }, select: { grams: true } }),
+      db.bodyGoal.findUnique({ where: { userId: a.uid }, select: { direction: true } }),
+    ]);
+    if (!last) return fail('coach.anamnesis.body.errors.goalNeedsWeight');
+    if (current?.direction === goal) {
+      // Mesma direcção: mantém o ritmo e o arranque; só o alvo muda.
+      await db.bodyGoal.update({ where: { userId: a.uid }, data: { targetGrams } });
+    } else {
+      const g = { direction: goal, weeklyRateGrams: DEFAULT_GOAL_RATE[goal], targetGrams, startGrams: last.grams, startedAt: new Date() };
+      await db.bodyGoal.upsert({ where: { userId: a.uid }, create: { userId: a.uid, ...g }, update: g });
+    }
+  }
+  revalidatePath('/corpo');
+  return ok();
+}
+
+const beforePhotoSchema = z.object({
+  slot: z.enum(['front', 'side']),
+  photo: z.object({ url: z.string().min(10).max(600), contentType: z.string().max(80), size: z.number().int().positive() }).nullable(),
+});
+
+/** Foto do antes (de frente ou de lado): na anamnese ou mais tarde. Privada (PROGRESS); `null` apaga. */
+export async function setBeforePhoto(input: z.input<typeof beforePhotoSchema>): Promise<Result> {
+  const a = await bodyAccess();
+  if (!a) return fail('body.errors.consent');
+  const p = beforePhotoSchema.safeParse(input);
+  if (!p.success) return fail('body.errors.photo');
+  const { slot, photo } = p.data;
+  if (photo) {
+    const cfg = await getConfig();
+    if (!ownPrivateUrl(photo.url, a.uid, 'PROGRESS') || !PRIVATE_TYPES.PROGRESS.includes(photo.contentType) || photo.size > cfg.coach.imageMaxBytes) return fail('body.errors.photo');
+  }
+  const field = slot === 'front' ? 'beforeFrontId' : 'beforeSideId';
+  const before = await db.coachAnamnesis.findUnique({ where: { userId: a.uid }, select: { beforeFront: { select: { id: true, url: true } }, beforeSide: { select: { id: true, url: true } } } });
+  const old = slot === 'front' ? before?.beforeFront : before?.beforeSide;
+  const media = photo ? await db.mediaFile.create({ data: { ownerId: a.uid, kind: 'PROGRESS', url: photo.url, contentType: photo.contentType, size: photo.size, name: `antes-${slot}` } }) : null;
+  await db.coachAnamnesis.upsert({ where: { userId: a.uid }, create: { userId: a.uid, [field]: media?.id ?? null }, update: { [field]: media?.id ?? null } });
+  if (old) await deletePrivate(old);
+  revalidatePath('/anamnesis');
   return ok();
 }
 

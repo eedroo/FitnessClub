@@ -10,6 +10,7 @@ import type { AnamnesisHealth } from '@/lib/coach/anamnesis';
 import { Button } from '@/components/ui/Button';
 import { CoachConsent, type ConsentCoach } from './CoachConsent';
 import { AnamnesisForm, type AnamnesisOnboarding } from './AnamnesisForm';
+import type { AnamnesisBodyInitial } from '@/lib/coach/anamnesis-body';
 import { CoachExplainer } from './CoachExplainer';
 
 export type CoachStartStep = 'consent' | 'choice' | 'anamnesis' | 'message' | 'explainer';
@@ -38,7 +39,7 @@ export function CoachOnboarding({
   coach: { name: string; avatarUrl: string | null };
   me: { name: string; avatarUrl: string | null };
   wantsProgram: boolean | null;
-  anamnesis: { initialProfile: TrainingProfileData; initialHealth: AnamnesisHealth; weightAllowed: boolean; onboarding?: AnamnesisOnboarding };
+  anamnesis: { initialProfile: TrainingProfileData; initialHealth: AnamnesisHealth; weightAllowed: boolean; initialBody?: AnamnesisBodyInitial; onboarding?: AnamnesisOnboarding };
 }) {
   const t = useTranslations('coach.start');
   const te = useTranslations();

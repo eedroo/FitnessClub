@@ -9,6 +9,7 @@ import { getCoachContext } from '@/lib/coach/server';
 import { displayName } from '@/lib/coach/notify';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { AnamnesisForm } from '@/components/coach/AnamnesisForm';
+import { anamnesisBodyInitial } from '@/lib/coach/anamnesis-body-server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.anamnesis');
@@ -17,16 +18,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Anamnese do aluno (só com coach ativo): perfil de treino + saúde. */
 export default async function AnamnesisPage() {
-  const { userId } = await bodyPage();
+  const { userId, locale } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.studentLink) notFound();
-  const [t, tn, profile, health, user, coachName] = await Promise.all([
+  const [t, tn, profile, health, user, coachName, initialBody] = await Promise.all([
     getTranslations('coach.anamnesis'),
     getTranslations('fitness.nav'),
     getTrainingProfile(userId),
     db.coachAnamnesis.findUnique({ where: { userId } }),
     db.user.findUnique({ where: { id: userId }, select: { wellbeingConsentAt: true } }),
     displayName(ctx.studentLink.coachId),
+    anamnesisBodyInitial(userId, locale),
   ]);
   return (
     <>
@@ -43,6 +45,7 @@ export default async function AnamnesisPage() {
             notes: health?.notes ?? null,
           }}
           weightAllowed={!!user?.wellbeingConsentAt}
+          initialBody={initialBody}
         />
       </div>
     </>

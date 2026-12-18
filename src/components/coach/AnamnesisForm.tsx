@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { Fragment, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { CircleCheck } from 'lucide-react';
 import { saveTrainingProfile } from '@/actions/profile';
-import { saveAnamnesis } from '@/actions/coach';
+import { saveAnamnesis, saveAnamnesisBody } from '@/actions/coach';
 import { completeFitnessOnboarding } from '@/actions/fitness';
 import { saveSocialProfile } from '@/actions/social';
 import { TextInput } from '@/components/ui/TextInput';
@@ -15,6 +15,8 @@ import type { AnamnesisHealth } from '@/lib/coach/anamnesis';
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { ProfileStep, type ProfileStepId } from '@/components/profile/ProfileStep';
+import { EMPTY_BODY, toBodyInput, type AnamnesisBodyInitial } from '@/lib/coach/anamnesis-body';
+import { AnamnesisBody } from './AnamnesisBody';
 
 const STEPS: ProfileStepId[] = ['goals', 'level', 'weight', 'equipment', 'focus', 'days', 'wishes'];
 const HEALTH = ['injuries', 'limitations', 'conditions'] as const;
@@ -35,6 +37,7 @@ export function AnamnesisForm({
   initialProfile,
   initialHealth,
   weightAllowed,
+  initialBody,
   onboarding,
   onSaved,
 }: {
@@ -42,6 +45,8 @@ export function AnamnesisForm({
   initialProfile: TrainingProfileData;
   initialHealth: AnamnesisHealth;
   weightAllowed: boolean;
+  /** Altura, idade, meta de peso e fotos do antes (só com o consentimento de dados de saúde). */
+  initialBody?: AnamnesisBodyInitial;
   onboarding?: AnamnesisOnboarding;
   /** No arranque com coach: segue para o passo seguinte em vez de voltar ao Eu. */
   onSaved?: () => void;
@@ -54,7 +59,9 @@ export function AnamnesisForm({
   const [weightKg, setWeightKg] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const { update } = useSession();
+  const { data: session, update } = useSession();
+  const [allowed, setAllowed] = useState(weightAllowed);
+  const [body, setBody] = useState(initialBody?.value ?? EMPTY_BODY);
   const tw = useTranslations('fitness.welcome');
   const [pub, setPub] = useState(onboarding?.initialPublic ?? { handle: '', displayName: '' });
   const [rest, setRest] = useState(onboarding?.initialRest ?? 90);
@@ -69,6 +76,11 @@ export function AnamnesisForm({
       }
       const p = await saveTrainingProfile({ ...profile, weightKg });
       if (!p.ok) return setError(t(p.error));
+      if (allowed) {
+        // Depois do peso: a meta parte do último peso registado.
+        const b = await saveAnamnesisBody(toBodyInput(body));
+        if (!b.ok) return setError(t(b.error));
+      }
       const h = await saveAnamnesis(health);
       if (!h.ok) return setError(t(h.error));
       if (onboarding) {
@@ -105,9 +117,23 @@ export function AnamnesisForm({
         </div>
       )}
       {STEPS.map((id) => (
-        <div key={id} className="mg-card mg-profile-form__card">
-          <ProfileStep id={id} value={profile} onChange={setProfile} weightKg={weightKg} onWeightKg={setWeightKg} weightAllowed={weightAllowed} />
-        </div>
+        <Fragment key={id}>
+          <div className="mg-card mg-profile-form__card">
+            <ProfileStep id={id} value={profile} onChange={setProfile} weightKg={weightKg} onWeightKg={setWeightKg} weightAllowed={allowed} />
+          </div>
+          {id === 'weight' && session?.user?.id && (
+            <div className="mg-card mg-profile-form__card">
+              <AnamnesisBody
+                value={body}
+                onChange={setBody}
+                allowed={allowed}
+                onAllowed={() => setAllowed(true)}
+                userId={session.user.id}
+                photos={initialBody?.photos ?? { front: null, side: null }}
+              />
+            </div>
+          )}
+        </Fragment>
       ))}
       {onboarding && (
         <div className="mg-card mg-profile-form__card">
