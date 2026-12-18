@@ -47,6 +47,9 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
   const kg = (g: number) => formatGramsAsKg(g, loc);
   // O coach pediu uma foto de acompanhamento: o registo abre com o aviso.
   const photoAsk = await db.coachLink.findFirst({ where: { studentId: userId, status: 'ACTIVE', consentAt: { not: null }, photoRequestedAt: { not: null } }, select: { coachId: true } });
+  // Com coach ativo, o ritmo da meta é ele que define.
+  const coachLink = await db.coachLink.findFirst({ where: { studentId: userId, status: 'ACTIVE', consentAt: { not: null } }, select: { coachId: true } });
+  const coachName = coachLink ? await displayName(coachLink.coachId) : null;
   const photoHint = photoAsk ? t('photoRequested', { name: await displayName(photoAsk.coachId) }) : null;
   return (
     <>
@@ -65,6 +68,7 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
           <WeightEntrySheet today={d.today} autoOpen={searchParams.new === '1'} lastKg={d.last ? kg(d.last.grams) : ''} userId={userId} photoHint={photoHint} />
           <BodyGoalSheet
             current={d.goal ? { direction: d.goal.direction, weeklyRateGrams: d.goal.weeklyRateGrams, targetKg: d.goal.targetGrams != null ? kg(d.goal.targetGrams) : '' } : null}
+            coachName={coachName}
           />
         </div>
         {d.goal && d.status && <BodyGoalCard goal={d.goal} status={d.status} />}

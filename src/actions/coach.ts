@@ -29,9 +29,9 @@ import { isDateISO, toDbDate, todayInTz } from '@/lib/dates';
 import { decideSwap, requestSwap } from '@/lib/coach/swaps';
 import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
 import { cleanDays } from '@/lib/coach/week-plan';
-import { anamnesisBodySchema, resolveBirthYear, DEFAULT_GOAL_RATE, type AnamnesisBodyInput } from '@/lib/body/bmi';
+import { anamnesisBodySchema, resolveBirthYear, type AnamnesisBodyInput } from '@/lib/body/bmi';
 import { parseKgToGrams } from '@/lib/weight';
-import { WEIGHT_LIMITS } from '@/lib/body/weight';
+import { GOAL_RATES, WEIGHT_LIMITS } from '@/lib/body/weight';
 import { deletePrivate } from '@/lib/media/private-server';
 
 type Result<T = undefined> = ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; error: string };
@@ -213,10 +213,11 @@ export async function saveAnamnesisBody(input: AnamnesisBodyInput): Promise<Resu
     ]);
     if (!last) return fail('coach.anamnesis.body.errors.goalNeedsWeight');
     if (current?.direction === goal) {
-      // Mesma direcção: mantém o ritmo e o arranque; só o alvo muda.
+      // Mesma direcção: mantém o ritmo (do coach) e o arranque; só o alvo muda.
       await db.bodyGoal.update({ where: { userId: a.uid }, data: { targetGrams } });
     } else {
-      const g = { direction: goal, weeklyRateGrams: DEFAULT_GOAL_RATE[goal], targetGrams, startGrams: last.grams, startedAt: new Date() };
+      // O ritmo semanal é o coach que o define (ficha › Corpo); até lá fica por definir.
+      const g = { direction: goal, weeklyRateGrams: goal === 'MAINTAIN' ? 0 : null, targetGrams, startGrams: last.grams, startedAt: new Date() };
       await db.bodyGoal.upsert({ where: { userId: a.uid }, create: { userId: a.uid, ...g }, update: g });
     }
   }
@@ -650,6 +651,23 @@ export async function requestProgressPhoto(studentId: string): Promise<Result> {
   if (!link) return fail('coach.photos.errors.noConsent');
   await db.coachLink.update({ where: { id: link.id }, data: { photoRequestedAt: new Date() } });
   await notifyCoach(studentId, 'photoRequested', '/weight?new=1', { coach: await displayName(uid) }, 'coach-photo-request');
+  revalidatePath(`/coach/students/${studentId}`);
+  return ok();
+}
+
+/** Ficha › Corpo: o coach define o ritmo semanal da meta do aluno (opções de `GOAL_RATES`). O aluno é avisado. */
+export async function setStudentGoalRate(studentId: string, weeklyRateGrams: number): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ studentId: z.string().min(1).max(40), rate: z.number().int() }).safeParse({ studentId, rate: weeklyRateGrams });
+  if (!p.success) return fail();
+  if (!(await photoAccess(uid, studentId))) return fail('coach.photos.errors.noConsent');
+  const goal = await db.bodyGoal.findUnique({ where: { userId: studentId }, select: { direction: true } });
+  if (!goal || goal.direction === 'MAINTAIN') return fail();
+  const rates: readonly number[] = GOAL_RATES[goal.direction];
+  if (!rates.includes(p.data.rate)) return fail('body.errors.goal');
+  await db.bodyGoal.update({ where: { userId: studentId }, data: { weeklyRateGrams: p.data.rate } });
+  await notifyCoach(studentId, 'goalRateSet', '/weight', { coach: await displayName(uid) }, 'coach-goal-rate');
   revalidatePath(`/coach/students/${studentId}`);
   return ok();
 }

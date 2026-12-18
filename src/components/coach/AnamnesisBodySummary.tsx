@@ -36,7 +36,18 @@ export async function AnamnesisBodySummary({ body, name, locale }: { body: Anamn
     [t('bmi'), s.bmi !== null ? n1(s.bmi) + (s.bmiClass ? ` · ${t(`classes.${s.bmiClass}`)}` : '') : null],
     [t('healthy'), s.healthy ? t('kgRange', { min: kg(s.healthy.minGrams), max: kg(s.healthy.maxGrams) }) : null],
     [t('fat'), s.fat ? t('pctRange', { min: s.fat.min, max: s.fat.max }) : null],
-    [t('goal'), body.goal ? tg(`${body.goal.direction}.name`) + (body.goal.targetGrams ? ` · ${t('target', { kg: kg(body.goal.targetGrams) })}` : '') : null],
+    [
+      t('goal'),
+      body.goal
+        ? [
+            tg(`${body.goal.direction}.name`),
+            body.goal.targetGrams ? t('target', { kg: kg(body.goal.targetGrams) }) : null,
+            body.goal.direction === 'MAINTAIN' ? null : body.goal.weeklyRateGrams ? t('rate', { kg: kg(body.goal.weeklyRateGrams) }) : t('ratePending'),
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : null,
+    ],
   ];
   const filled = rows.filter(([, v]) => v);
   const hasPhotos = body.photos.front || body.photos.side;

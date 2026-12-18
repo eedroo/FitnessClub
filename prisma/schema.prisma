@@ -400,7 +400,7 @@ model BodyWeightEntry {
 model BodyGoal {
   userId          String            @id
   direction       BodyGoalDirection
-  weeklyRateGrams Int // valor absoluto; MAINTAIN = 0
+  weeklyRateGrams Int? // valor absoluto; MAINTAIN = 0; null = por definir pelo coach (aluno com coach)
   targetGrams     Int?
   startGrams      Int // média da semana em que o objectivo foi criado
   startedAt       DateTime          @default(now())

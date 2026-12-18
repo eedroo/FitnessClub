@@ -7,16 +7,24 @@ import type { WeightPageData } from '@/lib/body/queries';
 export async function BodyGoalCard({ goal, status }: { goal: NonNullable<WeightPageData['goal']>; status: NonNullable<WeightPageData['status']> }) {
   const [t, raw] = await Promise.all([getTranslations('body.goal'), getLocale()]);
   const loc = intlLocale(isAppLocale(raw) ? raw : 'pt-PT');
-  const rate = formatGramsAsKg(goal.weeklyRateGrams, loc);
+  const rate = goal.weeklyRateGrams != null ? formatGramsAsKg(goal.weeklyRateGrams, loc) : null;
   return (
     <section className="mg-body-card mg-goal-card" aria-label={t('title')}>
       <p className="mg-goal-card__line">
-        <strong>{goal.direction === 'MAINTAIN' ? t('summaryMaintain') : t(goal.direction === 'GAIN' ? 'summaryGain' : 'summaryLose', { kg: rate })}</strong>
+        <strong>
+          {goal.direction === 'MAINTAIN'
+            ? t('summaryMaintain')
+            : rate === null
+              ? t(goal.direction === 'GAIN' ? 'summaryGainPending' : 'summaryLosePending')
+              : t(goal.direction === 'GAIN' ? 'summaryGain' : 'summaryLose', { kg: rate })}
+        </strong>
       </p>
       <p className="mg-goal-card__line">
-        {status.weeklyDeltaGrams != null
-          ? t('thisWeek', { delta: formatDeltaKg(status.weeklyDeltaGrams, loc), status: t(`status.${status.status}`) })
-          : t('status.not-enough-data')}
+        {status.status === 'pending'
+          ? t('ratePending')
+          : status.weeklyDeltaGrams != null
+            ? t('thisWeek', { delta: formatDeltaKg(status.weeklyDeltaGrams, loc), status: t(`status.${status.status}`) })
+            : t('status.not-enough-data')}
       </p>
       {status.toTargetGrams != null && goal.targetGrams != null && (
         <p className="mg-goal-card__line">

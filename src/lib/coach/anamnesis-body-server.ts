@@ -44,7 +44,7 @@ export interface AnamnesisBodyView {
   heightCm: number | null;
   sex: BodySex | null;
   grams: number | null;
-  goal: { direction: GoalDirection; targetGrams: number | null } | null;
+  goal: { direction: GoalDirection; targetGrams: number | null; weeklyRateGrams: number | null } | null;
   summary: BodySummary;
   photos: { front: string | null; side: string | null };
 }
@@ -76,7 +76,7 @@ export async function anamnesisBodyView(studentId: string): Promise<AnamnesisBod
     }),
     db.bodyGoal.findUnique({
       where: { userId: studentId },
-      select: { direction: true, targetGrams: true },
+      select: { direction: true, targetGrams: true, weeklyRateGrams: true },
     }),
   ]);
   const year = Number(todayInTz(u?.timezone ?? 'UTC').slice(0, 4));

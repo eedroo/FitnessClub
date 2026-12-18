@@ -110,18 +110,32 @@ export async function deleteWeight(date: string): Promise<BodyResult> {
 
 const goalSchema = z.object({
   direction: z.enum(['GAIN', 'MAINTAIN', 'LOSE']),
-  weeklyRateGrams: z.number().int(),
+  weeklyRateGrams: z.number().int().nullable(),
   targetKg: z.string().max(10).nullable().optional(),
 });
 
-/** Objectivo escolhido pela pessoa; ritmo só entre as opções de `GOAL_RATES`. Começa na média desta semana. */
+/**
+ * Objectivo escolhido pela pessoa; ritmo só entre as opções de `GOAL_RATES`. Começa na média desta semana.
+ * Com coach ativo, o ritmo é do coach: o que vier do aluno é ignorado (mantém-se o do coach na mesma direcção; numa
+ * direcção nova fica por definir, `null`).
+ */
 export async function setBodyGoal(input: z.input<typeof goalSchema>): Promise<BodyResult> {
   const a = await access(true);
   if ('ok' in a) return a;
   const p = goalSchema.safeParse(input);
   if (!p.success) return fail('body.errors.goal');
-  const rates: readonly number[] = GOAL_RATES[p.data.direction];
-  if (!rates.includes(p.data.weeklyRateGrams)) return fail('body.errors.goal');
+  const [coach, current] = await Promise.all([
+    db.coachLink.findFirst({ where: { studentId: a.uid, status: 'ACTIVE', consentAt: { not: null } }, select: { id: true } }),
+    db.bodyGoal.findUnique({ where: { userId: a.uid }, select: { direction: true, weeklyRateGrams: true } }),
+  ]);
+  let weeklyRateGrams: number | null;
+  if (p.data.direction === 'MAINTAIN') weeklyRateGrams = 0;
+  else if (coach) weeklyRateGrams = current?.direction === p.data.direction ? current.weeklyRateGrams : null;
+  else {
+    const rates: readonly number[] = GOAL_RATES[p.data.direction];
+    if (p.data.weeklyRateGrams == null || !rates.includes(p.data.weeklyRateGrams)) return fail('body.errors.goal');
+    weeklyRateGrams = p.data.weeklyRateGrams;
+  }
   let targetGrams: number | null = null;
   if (p.data.targetKg?.trim() && p.data.direction !== 'MAINTAIN') {
     try {
@@ -139,7 +153,7 @@ export async function setBodyGoal(input: z.input<typeof goalSchema>): Promise<Bo
   const avg = last7Average(recent.map((r) => ({ date: fromDbDate(r.date), grams: r.grams })), today);
   const last = avg ?? (await db.bodyWeightEntry.findFirst({ where: { userId: a.uid }, orderBy: { date: 'desc' }, select: { grams: true } }))?.grams;
   if (last == null) return fail('body.errors.noWeight');
-  const data = { direction: p.data.direction, weeklyRateGrams: p.data.weeklyRateGrams, targetGrams, startGrams: last, startedAt: new Date() };
+  const data = { direction: p.data.direction, weeklyRateGrams, targetGrams, startGrams: last, startedAt: new Date() };
   await db.bodyGoal.upsert({ where: { userId: a.uid }, create: { userId: a.uid, ...data }, update: data });
   refresh();
   return ok();

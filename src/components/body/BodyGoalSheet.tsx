@@ -11,8 +11,8 @@ import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextInput } from '@/components/ui/TextInput';
 
-/** Objectivo: direcção, ritmo (opções fixas) e alvo opcional. */
-export function BodyGoalSheet({ current }: { current: { direction: GoalDirection; weeklyRateGrams: number; targetKg: string } | null }) {
+/** Objectivo: direcção, ritmo (opções fixas) e alvo opcional. Com coach (`coachName`), o ritmo é ele que define. */
+export function BodyGoalSheet({ current, coachName = null }: { current: { direction: GoalDirection; weeklyRateGrams: number | null; targetKg: string } | null; coachName?: string | null }) {
   const t = useTranslations('body.goal');
   const te = useTranslations();
   const raw = useLocale();
@@ -67,13 +67,21 @@ export function BodyGoalSheet({ current }: { current: { direction: GoalDirection
           />
           {direction !== 'MAINTAIN' && (
             <>
-              <div className="mg-goal-sheet__rates" role="radiogroup" aria-label={t('rate')}>
-                {rates.map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={rate === r} className="mg-chip-toggle" onClick={() => setRate(r)}>
-                    {t('rateOption', { sign: direction === 'GAIN' ? '+' : '−', kg: formatGramsAsKg(r, loc) })}
-                  </button>
-                ))}
-              </div>
+              {coachName ? (
+                <p className="mg-coach-hint">
+                  {current?.direction === direction && current.weeklyRateGrams
+                    ? t('rateFromCoach', { coach: coachName, rate: t('rateOption', { sign: direction === 'GAIN' ? '+' : '−', kg: formatGramsAsKg(current.weeklyRateGrams, loc) }) })
+                    : t('rateByCoach', { coach: coachName })}
+                </p>
+              ) : (
+                <div className="mg-goal-sheet__rates" role="radiogroup" aria-label={t('rate')}>
+                  {rates.map((r) => (
+                    <button key={r} type="button" role="radio" aria-checked={rate === r} className="mg-chip-toggle" onClick={() => setRate(r)}>
+                      {t('rateOption', { sign: direction === 'GAIN' ? '+' : '−', kg: formatGramsAsKg(r, loc) })}
+                    </button>
+                  ))}
+                </div>
+              )}
               <label>
                 {t('target')}
                 <TextInput inputMode="decimal" value={target} placeholder={t('targetPlaceholder')} onChange={(e) => setTarget(e.target.value.replace(/[^\d.,]/g, '').slice(0, 7))} />
@@ -89,7 +97,7 @@ export function BodyGoalSheet({ current }: { current: { direction: GoalDirection
             <Button
               className="mg-btn--body"
               loading={pending}
-              onClick={() => run(() => setBodyGoal({ direction, weeklyRateGrams: direction === 'MAINTAIN' ? 0 : rate, targetKg: direction === 'MAINTAIN' ? null : target || null }))}
+              onClick={() => run(() => setBodyGoal({ direction, weeklyRateGrams: direction === 'MAINTAIN' ? 0 : coachName ? null : rate, targetKg: direction === 'MAINTAIN' ? null : target || null }))}
             >
               {t('save')}
             </Button>

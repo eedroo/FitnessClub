@@ -101,6 +101,3 @@ export const anamnesisBodySchema = z.object({
 });
 
 export type AnamnesisBodyInput = z.input<typeof anamnesisBodySchema>;
-
-/** Ritmo semanal por omissão quando a meta nasce na anamnese (a pessoa ajusta depois no Corpo). */
-export const DEFAULT_GOAL_RATE = { GAIN: 250, MAINTAIN: 0, LOSE: 500 } as const;

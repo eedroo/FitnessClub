@@ -17,7 +17,8 @@ export type GoalDirection = 'GAIN' | 'MAINTAIN' | 'LOSE';
 
 export interface GoalInput {
   direction: GoalDirection;
-  weeklyRateGrams: number;
+  /** null: ganhar/perder com o ritmo ainda por definir pelo coach. */
+  weeklyRateGrams: number | null;
   targetGrams: number | null;
 }
 
@@ -67,7 +68,7 @@ export function rangeBounds(range: WeightRange, today: DateISO): { from: DateISO
 }
 
 export interface GoalStatus {
-  status: 'on-track' | 'above' | 'below' | 'not-enough-data';
+  status: 'on-track' | 'above' | 'below' | 'not-enough-data' | 'pending';
   weeklyDeltaGrams: number | null;
   expectedGrams: number;
   toTargetGrams: number | null;
@@ -75,12 +76,13 @@ export interface GoalStatus {
 }
 
 export function expectedWeeklyGrams(goal: Pick<GoalInput, 'direction' | 'weeklyRateGrams'>): number {
-  return goal.direction === 'GAIN' ? goal.weeklyRateGrams : goal.direction === 'LOSE' ? -goal.weeklyRateGrams : 0;
+  const r = goal.weeklyRateGrams ?? 0;
+  return goal.direction === 'GAIN' ? r : goal.direction === 'LOSE' ? -r : 0;
 }
 
 /** Tolerância: ± max(100 g, 50 % do ritmo); manter: ± 250 g. */
 export function goalTolerance(goal: Pick<GoalInput, 'direction' | 'weeklyRateGrams'>): number {
-  return goal.direction === 'MAINTAIN' ? 250 : Math.max(100, Math.round(goal.weeklyRateGrams / 2));
+  return goal.direction === 'MAINTAIN' ? 250 : Math.max(100, Math.round((goal.weeklyRateGrams ?? 0) / 2));
 }
 
 export function goalStatus(goal: GoalInput, thisWeekAvg: number | null, lastWeekAvg: number | null): GoalStatus {
@@ -93,6 +95,10 @@ export function goalStatus(goal: GoalInput, thisWeekAvg: number | null, lastWeek
       : toTargetGrams === 0
         ? 0
         : null;
+  // Sem ritmo (o coach ainda não o definiu): sem «dentro/acima/abaixo do ritmo».
+  if (goal.direction !== 'MAINTAIN' && goal.weeklyRateGrams == null) {
+    return { status: 'pending', weeklyDeltaGrams: thisWeekAvg != null && lastWeekAvg != null ? thisWeekAvg - lastWeekAvg : null, expectedGrams, toTargetGrams, weeksToTarget: null };
+  }
   if (thisWeekAvg == null || lastWeekAvg == null) {
     return { status: 'not-enough-data', weeklyDeltaGrams: null, expectedGrams, toTargetGrams, weeksToTarget };
   }

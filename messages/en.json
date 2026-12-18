@@ -316,6 +316,10 @@
         "formAnswered": {
           "title": "Form answered",
           "body": "{name} answered your form."
+        },
+        "goalRateSet": {
+          "title": "Goal pace set",
+          "body": "{coach} set the weekly pace for your weight goal."
         }
       },
       "appBack": {
@@ -648,8 +652,14 @@
         "on-track": "on pace",
         "above": "above pace",
         "below": "below pace",
-        "not-enough-data": "The week's status needs weigh-ins this week and last week."
-      }
+        "not-enough-data": "The week's status needs weigh-ins this week and last week.",
+        "pending": "pace not set yet"
+      },
+      "rateByCoach": "{coach} sets your weekly pace.",
+      "rateFromCoach": "Pace set by {coach}: {rate}.",
+      "summaryGainPending": "Goal: gain weight (your coach will set the pace)",
+      "summaryLosePending": "Goal: lose weight (your coach will set the pace)",
+      "ratePending": "Your coach will set the weekly pace for this goal."
     },
     "map": {
       "title": "Muscle map",
@@ -2556,7 +2566,9 @@
         "photos": "Before photos",
         "front": "Front",
         "side": "Side",
-        "noPhotos": "No before photos yet."
+        "noPhotos": "No before photos yet.",
+        "rate": "pace {kg} kg/week",
+        "ratePending": "pace not set (Student profile › Body)"
       }
     },
     "student": {
@@ -3273,6 +3285,12 @@
       "ai": {
         "notAllowed": "AI comments are part of the advanced plan."
       }
+    },
+    "goalRate": {
+      "target": "target {kg} kg",
+      "maintain": "Maintain: no weekly pace.",
+      "missing": "Not set: choose the weekly pace for this goal. Your client gets notified.",
+      "hint": "Weekly pace for this goal. Only you can change it; your client gets notified."
     }
   },
   "requests": {

@@ -25,7 +25,7 @@ export interface WeightPageData {
   thisWeekAvg: number | null;
   lastWeekAvg: number | null;
   thisWeekCount: number;
-  goal: { direction: 'GAIN' | 'MAINTAIN' | 'LOSE'; weeklyRateGrams: number; targetGrams: number | null; startGrams: number; startedAt: string } | null;
+  goal: { direction: 'GAIN' | 'MAINTAIN' | 'LOSE'; weeklyRateGrams: number | null; targetGrams: number | null; startGrams: number; startedAt: string } | null;
   status: GoalStatus | null;
 }
 

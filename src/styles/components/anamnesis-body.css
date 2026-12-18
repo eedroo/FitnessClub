@@ -102,3 +102,31 @@
   font-size: var(--text-sm);
   line-height: 1.5;
 }
+
+/* CoachGoalRate (ficha › Corpo): meta do aluno e ritmo definido pelo coach (R23) */
+.mg-coach-goal-rate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+}
+
+.mg-coach-goal-rate--missing {
+  border-color: var(--system-orange);
+}
+
+.mg-coach-goal-rate__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.mg-coach-goal-rate__line span {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}

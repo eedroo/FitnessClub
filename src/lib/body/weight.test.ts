@@ -52,6 +52,10 @@ describe('goalStatus', () => {
   it('sem a média anterior', () => {
     expect(goalStatus(gain, 76000, null).status).toBe('not-enough-data');
   });
+  it('ritmo por definir pelo coach', () => {
+    const s = goalStatus({ direction: 'LOSE', weeklyRateGrams: null, targetGrams: 70000 }, 76000, 76400);
+    expect(s).toMatchObject({ status: 'pending', weeklyDeltaGrams: -400, toTargetGrams: -6000, weeksToTarget: null });
+  });
   it('semanas até ao alvo', () => {
     const s = goalStatus({ ...gain, targetGrams: 78000 }, 76000, 75800);
     expect(s.toTargetGrams).toBe(2000);

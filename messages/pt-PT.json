@@ -316,6 +316,10 @@
         "formAnswered": {
           "title": "Formulário respondido",
           "body": "{name} respondeu ao formulário."
+        },
+        "goalRateSet": {
+          "title": "Ritmo da meta definido",
+          "body": "{coach} definiu o ritmo semanal da tua meta de peso."
         }
       },
       "appBack": {
@@ -648,8 +652,14 @@
         "on-track": "dentro do ritmo",
         "above": "acima do ritmo",
         "below": "abaixo do ritmo",
-        "not-enough-data": "Para o estado da semana são precisas pesagens nesta semana e na anterior."
-      }
+        "not-enough-data": "Para o estado da semana são precisas pesagens nesta semana e na anterior.",
+        "pending": "ritmo por definir"
+      },
+      "rateByCoach": "O ritmo semanal é definido por {coach}.",
+      "rateFromCoach": "Ritmo definido por {coach}: {rate}.",
+      "summaryGainPending": "Meta: ganhar peso (ritmo a definir pelo coach)",
+      "summaryLosePending": "Meta: perder peso (ritmo a definir pelo coach)",
+      "ratePending": "O teu coach vai definir o ritmo semanal da meta."
     },
     "map": {
       "title": "Mapa muscular",
@@ -2556,7 +2566,9 @@
         "photos": "Fotos do antes",
         "front": "De frente",
         "side": "De lado",
-        "noPhotos": "Ainda sem fotos do antes."
+        "noPhotos": "Ainda sem fotos do antes.",
+        "rate": "ritmo {kg} kg/semana",
+        "ratePending": "ritmo por definir (ficha › Corpo)"
       }
     },
     "student": {
@@ -3273,6 +3285,12 @@
       "ai": {
         "notAllowed": "O comentário pela IA é do plano avançado."
       }
+    },
+    "goalRate": {
+      "target": "alvo {kg} kg",
+      "maintain": "Manter o peso: sem ritmo semanal.",
+      "missing": "Por definir: escolhe o ritmo semanal da meta. O aluno é avisado.",
+      "hint": "Ritmo semanal da meta. Só tu o podes mudar; o aluno é avisado."
     }
   },
   "requests": {

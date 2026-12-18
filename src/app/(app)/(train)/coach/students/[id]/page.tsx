@@ -35,6 +35,7 @@ import { StrengthTier } from '@/components/gamification/StrengthTier';
 import { doneVolume } from '@/lib/fitness/volume-done';
 import { upcomingWorkouts } from '@/lib/coach/area';
 import { getWeightData } from '@/lib/body/queries';
+import { CoachGoalRate } from '@/components/coach/CoachGoalRate';
 import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { formatDateRange, formatWeekdayShort, toDbDate } from '@/lib/dates';
@@ -315,6 +316,14 @@ export default async function CoachStudentPage({ params, searchParams }: { param
         <RequestPhotoButton studentId={studentId} pending={!!photoAsk?.photoRequestedAt} />
         <ProgressCompare photos={photos ?? []} mode="coach" userId={userId} studentId={studentId} />
         <h2 className="mg-body-section-title">{t('metrics')}</h2>
+        {weightData.goal && (
+          <CoachGoalRate
+            studentId={studentId}
+            direction={weightData.goal.direction}
+            rate={weightData.goal.weeklyRateGrams}
+            target={weightData.goal.targetGrams != null ? formatGramsAsKg(weightData.goal.targetGrams, locale) : null}
+          />
+        )}
         <WeightChart points={weightData.points} today={weightData.today} targetGrams={weightData.goal?.targetGrams ?? null} />
         <ul className="mg-coach-weights">
           {weights.map((w) => (
