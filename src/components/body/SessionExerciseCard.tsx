@@ -13,6 +13,7 @@ import { StrengthTier } from '@/components/gamification/StrengthTier';
 import type { ActiveSessionView } from '@/lib/fitness/types';
 import { SetInputRow, SetRow, useKg, useLoc, type SetValues } from './SetRow';
 import { formatDuration, timeUnit } from '@/lib/fitness/duration';
+import { freeWeightLoad } from '@/lib/fitness/load';
 import { useTargetText } from './WorkoutItemRow';
 
 type Item = ActiveSessionView['items'][number];
@@ -53,6 +54,8 @@ export function SessionExerciseCard({
   const kg = useKg();
   const { exercise } = item;
   const unit = timeUnit(exercise);
+  // Halteres: soma dos dois ou o peso de um (regra das medalhas), lembrada junto ao registo.
+  const load = freeWeightLoad(exercise);
   const loc = useLoc();
   const hasTarget = item.target.sets != null || item.target.repsMin != null || item.target.sec != null;
   const last = item.last
@@ -76,7 +79,7 @@ export function SessionExerciseCard({
     was.current = current;
   }, [current]);
   // Progressão dupla: o que fazer hoje (uma rep a mais que a última vez, ou mais carga com tudo no topo do alvo).
-  const suggestion = suggestProgression({ measure: exercise.measure, equipment: exercise.equipment, last: item.last, target: item.target });
+  const suggestion = suggestProgression({ measure: exercise.measure, equipment: exercise.equipment, load, last: item.last, target: item.target });
   const suggested = suggestion?.sets[sets.length];
   const prefill = suggested
     ? { reps: suggested.reps, ...(suggested.weightGrams != null && { weightGrams: suggested.weightGrams }) }
@@ -136,6 +139,7 @@ export function SessionExerciseCard({
           ))}
         </ol>
       )}
+      {load && <p className="mg-session-ex__load">{t(`load.${load}`)}</p>}
       <SetInputRow measure={exercise.measure} unit={unit} prefill={prefill} onDone={onLog} />
     </article>
   );

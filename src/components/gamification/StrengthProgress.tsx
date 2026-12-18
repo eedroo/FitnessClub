@@ -11,12 +11,13 @@ export async function StrengthProgress({
   level,
   e1rmGrams,
   bodyGrams,
-  dumbbells,
+  load,
 }: {
   level: StrengthLevel;
   e1rmGrams: number | null;
   bodyGrams: number | null;
-  dumbbells: boolean;
+  /** Dois halteres (soma) ou um (o peso dele). */
+  load: 'pair' | 'single' | null;
 }) {
   const [t, raw] = await Promise.all([getTranslations('game'), getLocale()]);
   const locale = intlLocale(isAppLocale(raw) ? raw : 'pt-PT');
@@ -47,7 +48,7 @@ export async function StrengthProgress({
         <span className={`mg-badges__fill mg-game__fill--${level.tier ?? 'none'}`} style={{ width: `${Math.round(level.progress * 100)}%` }} />
       </span>
       <p className="mg-strength-progress__line">{goal ?? t('strength.top')}</p>
-      {dumbbells && level.by === 'ratio' && <p className="mg-strength-progress__hint">{t('strength.dumbbells')}</p>}
+      {load && level.by === 'ratio' && <p className="mg-strength-progress__hint">{t(load === 'pair' ? 'strength.dumbbells' : 'strength.oneDumbbell')}</p>}
     </div>
   );
 }

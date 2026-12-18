@@ -1052,7 +1052,11 @@
       },
       "askCoach": "Ask my coach",
       "minutes": "Minutes",
-      "minutesShort": "{n} min"
+      "minutesShort": "{n} min",
+      "load": {
+        "pair": "Two dumbbells: log both together (2 × 22.5 kg = 45 kg). That's the load your medals use.",
+        "single": "One dumbbell: log its weight. That's the load your medals use."
+      }
     },
     "rest": {
       "label": "Rest",
@@ -1570,7 +1574,8 @@
       "bestNow": "Your best: {v}",
       "goal": "{tier} at {target} · {missing} to go",
       "top": "You've reached the top level.",
-      "dumbbells": "Dumbbells: log both together (2 × 22.5 kg = 45 kg)."
+      "dumbbells": "Dumbbells: log both together (2 × 22.5 kg = 45 kg).",
+      "oneDumbbell": "One dumbbell: log its weight."
     },
     "celebrate": {
       "kicker": "New badge!",

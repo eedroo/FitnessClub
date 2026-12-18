@@ -1,4 +1,5 @@
 import 'server-only';
+import { freeWeightLoad } from '@/lib/fitness/load';
 import { db } from '@/lib/db';
 import type { SessionSummary } from '@/lib/fitness/queries';
 import { reviewExercise, type ExerciseReview, type ReviewTarget } from './session-review';
@@ -23,7 +24,7 @@ export async function sessionReviews(summary: SessionSummary): Promise<Record<st
   return Object.fromEntries(
     summary.byExercise.map((g) => [
       g.exercise.id,
-      reviewExercise({ measure: g.exercise.measure, equipment: g.exercise.equipment, target: targets.get(g.exercise.id) ?? null, sets: g.sets, previous: g.previous?.sets ?? null }),
+      reviewExercise({ measure: g.exercise.measure, equipment: g.exercise.equipment, load: freeWeightLoad(g.exercise), target: targets.get(g.exercise.id) ?? null, sets: g.sets, previous: g.previous?.sets ?? null }),
     ]),
   );
 }

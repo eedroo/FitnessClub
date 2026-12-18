@@ -460,3 +460,9 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Os minutos aparecem na série (registar e editar, stepper ±1 min), no alvo do treino («1 × 20 min» e o campo «Minutos» ao editar), na «última vez», no resumo da sessão e no histórico do exercício; do lado do coach, na revisão do treino do aluno e no histórico do exercício do aluno.
 - Alvo por defeito ao juntar cardio a um treino (e nos programas da IA sem tempo indicado): 1 × 20 min. O limite de uma série de tempo passa de 1 h para 4 h.
 - Exercícios próprios de tempo continuam a ser criados como alongamento (em segundos); cardio próprio fica para depois, se for pedido.
+
+### R19 — carga com halteres explicada no treino
+- **Regra mantida:** com **dois** halteres regista-se a soma (2 × 22,5 kg = 45 kg); com **um** só (unilateral, goblet, pullover…), o peso desse halter. É essa a carga das medalhas de força. A dona preferiu manter a regra a mudar para «peso de cada lado».
+- `src/lib/fitness/load.ts` (`freeWeightLoad`, testado) decide dois/um pelo id da biblioteca e pelo nome (exercícios próprios: «unilateral», «um braço», «1 halter»). Kettlebells: dois só com «double/two/alternating».
+- Na sessão, cada exercício com halteres mostra a nota por cima do registo («Dois halteres: registre a soma…» / «Um halter: registre o peso dele»). Na página do exercício, a dica das medalhas segue a mesma regra.
+- Progressão coerente com a soma: com dois halteres a carga sobe +4 kg (2 kg em cada); com um, +2 kg.

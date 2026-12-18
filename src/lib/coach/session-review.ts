@@ -1,4 +1,5 @@
 import type { ExerciseMeasure } from '@prisma/client';
+import type { FreeWeightLoad } from '@/lib/fitness/load';
 import { suggestProgression, type ProgressionSuggestion } from '@/lib/fitness/progression';
 
 /**
@@ -36,14 +37,15 @@ export interface ExerciseReview {
 export function reviewExercise(i: {
   measure: ExerciseMeasure;
   equipment: string | null;
+  load?: FreeWeightLoad | null;
   target: ReviewTarget | null;
   sets: SetVals[];
   previous: SetVals[] | null;
 }): ExerciseReview {
   const t = i.target;
   const target = t ? { sets: t.sets, repsMin: t.repsMin, repsMax: t.repsMax } : null;
-  const planned = target && i.previous?.length ? suggestProgression({ measure: i.measure, equipment: i.equipment, last: { date: '2000-01-01', sets: i.previous }, target }) : null;
-  const next = target ? suggestProgression({ measure: i.measure, equipment: i.equipment, last: { date: '2000-01-01', sets: i.sets }, target }) : null;
+  const planned = target && i.previous?.length ? suggestProgression({ measure: i.measure, equipment: i.equipment, load: i.load, last: { date: '2000-01-01', sets: i.previous }, target }) : null;
+  const next = target ? suggestProgression({ measure: i.measure, equipment: i.equipment, load: i.load, last: { date: '2000-01-01', sets: i.sets }, target }) : null;
   const done = i.sets.length;
   const missing = t?.sets ? Math.max(0, t.sets - done) : 0;
   const min = t?.repsMin ?? t?.repsMax ?? null;

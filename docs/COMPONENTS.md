@@ -393,6 +393,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **ProgramGuide** — guia do programa em cartões, antes dos treinos. `mg-guide__*`.
 - **ProgramGuideForm** (client) — o coach edita os seis cartões do guia. `mg-guide-form__*`.
 - **MuscleVolume** (client) — mapa muscular e tabela de séries semanais por músculo. `mg-volume__*`.
+  - R19: `SessionExerciseCard` mostra `mg-session-ex__load` (nota da carga com halteres); `StrengthProgress` recebe `load` ('pair' | 'single' | null) em vez de `dumbbells`.
   - R18: `SetLine`, `SetRow`/`SetInputRow` e `ExerciseHistory` aceitam `unit` (`'min'` no cardio, `'sec'` por defeito); `useTargetText` aceita a unidade como terceiro argumento.
   - R11: conta por grupo (ombros e abdominais como um grupo só) e escala quando há mais treinos do que dias. Só aparece ao coach. O `ProgramGuide` ganhou `collapsible` (`<details>` `mg-guide--collapsible`, fechado para o aluno). O `WorkoutItemRow` em `readOnly` ganhou «Pedir troca» (`mg-workout-item__swap`) e a linha de pedido pendente.
 - **CoachLibrary** (client) — biblioteca do coach por nível: criar, atribuir a um aluno. `mg-library__*`.

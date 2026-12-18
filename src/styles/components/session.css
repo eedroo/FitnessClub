@@ -261,6 +261,13 @@
 }
 
 /* Notas pessoais do exercício, durante a sessão */
+/* Lembrete da carga com halteres (soma dos dois ou o peso de um), junto ao registo. */
+.mg-session-ex__load {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
 .mg-session-ex__note {
   margin: 0;
   padding-left: var(--space-3);

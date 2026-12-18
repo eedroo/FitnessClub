@@ -1052,7 +1052,11 @@
       },
       "askCoach": "Dúvida para o coach",
       "minutes": "Minutos",
-      "minutesShort": "{n} min"
+      "minutesShort": "{n} min",
+      "load": {
+        "pair": "Dois halteres: registre a soma (2 × 22,5 kg = 45 kg). É essa carga que vale para as medalhas.",
+        "single": "Um halter: registre o peso dele. É essa carga que vale para as medalhas."
+      }
     },
     "rest": {
       "label": "Descanso",
@@ -1570,7 +1574,8 @@
       "bestNow": "Sua melhor marca: {v}",
       "goal": "{tier} com {target} · faltam {missing}",
       "top": "Você chegou ao nível máximo.",
-      "dumbbells": "Halteres: registre a soma dos dois (2 × 22,5 kg = 45 kg)."
+      "dumbbells": "Halteres: registre a soma dos dois (2 × 22,5 kg = 45 kg).",
+      "oneDumbbell": "Um halter: registre o peso dele."
     },
     "celebrate": {
       "kicker": "Emblema novo!",

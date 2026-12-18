@@ -26,6 +26,7 @@ import { listExercises } from '@/lib/fitness/queries';
 import { getCoachContext } from '@/lib/coach/server';
 import Link from '@/components/ui/Link';
 import { timeUnit } from '@/lib/fitness/duration';
+import { freeWeightLoad } from '@/lib/fitness/load';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.exercises');
@@ -67,7 +68,7 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
         <ExerciseStrength level={strengthLvl} />
         <ExerciseDetail exercise={view} level={detail.level}>
           {strengthLvl && (
-            <StrengthProgress level={strengthLvl} e1rmGrams={best?.e1rmGrams ?? null} bodyGrams={strength.bodyGrams} dumbbells={view.equipment === 'dumbbell'} />
+            <StrengthProgress level={strengthLvl} e1rmGrams={best?.e1rmGrams ?? null} bodyGrams={strength.bodyGrams} load={freeWeightLoad(view)} />
           )}
           {/* Sem nota, adiciona-se aqui (em "Detalhes e ações"); com nota, ela aparece por baixo. */}
           {!note && <NotesCard kind="exercise" targetId={view.id} initial={null} />}
