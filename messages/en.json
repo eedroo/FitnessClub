@@ -2615,6 +2615,8 @@
       "sent": "Sent",
       "draftHint": "Only you can see this draft. Review the workouts and send it when it's ready.",
       "sentHint": "Your client already has this program. Changes show up for them right away; use “Send update” to let them know.",
+      "byStudent": "Client’s own",
+      "studentProgramHint": "Your client’s own program (you didn’t build it). You can view and edit it to follow the training they already do; changes show up for them right away.",
       "send": "Send to client",
       "sendUpdate": "Send update",
       "sentOk": "Sent. We've let your client know.",

@@ -88,6 +88,19 @@ describe('programas', () => {
     expect(canEditProgram('outro', prescribed, active)).toBe(false);
     expect(canViewProgram('coach', own, active)).toBe(false);
   });
+  it('o coach atual vê e edita todos os programas do aluno, feitos por ele ou não', () => {
+    const fromOldCoach: ProgramFacts = { userId: 'ana', authorId: 'antigo', ownerCanEdit: false, coachDraft: false, coachLinkId: 'l0' };
+    expect(canViewProgram('coach', own, null, active)).toBe(true);
+    expect(canEditProgram('coach', own, null, active)).toBe(true);
+    expect(canViewProgram('coach', fromOldCoach, null, active)).toBe(true);
+    expect(canEditProgram('coach', fromOldCoach, null, active)).toBe(true);
+    // Rascunhos de outro coach, vínculo terminado ou de outra pessoa: nada.
+    expect(canViewProgram('coach', { ...fromOldCoach, coachDraft: true }, null, active)).toBe(false);
+    expect(canViewProgram('coach', own, null, { ...active, status: 'ENDED' })).toBe(false);
+    expect(canViewProgram('coach', own, null, { ...active, consentAt: null })).toBe(false);
+    expect(canViewProgram('outro', own, null, active)).toBe(false);
+    expect(canViewProgram('coach', { ...own, userId: 'bia' }, null, active)).toBe(false);
+  });
 });
 
 describe('convites e módulo', () => {

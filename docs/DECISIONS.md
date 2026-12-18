@@ -488,3 +488,10 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Enquanto o coach não define, o ritmo fica **por definir** (`BodyGoal.weeklyRateGrams` passa a aceitar `null`, migração aditiva `20261218010000_goal_rate_by_coach`). Nesse estado a meta não diz «dentro/acima/abaixo do ritmo» (estado `pending` em `goalStatus`, testado): o cartão do aluno mostra «ritmo a definir pelo coach» e a ficha › Corpo mostra o cartão da meta em destaque. Na anamnese, a linha da meta diz o ritmo ou «ritmo a definir».
 - Na página do peso, o aluno com coach continua a poder mudar a direção e o alvo; os chips do ritmo dão lugar a «O ritmo semanal é definido por {coach}». Mudar de direção volta a deixar o ritmo por definir; manter a direção conserva o ritmo do coach. Sem coach, tudo como antes (o próprio escolhe o ritmo).
 - Substitui o ritmo por defeito do R22 (250/500 g por semana).
+
+### R24 — o coach vê e edita todos os programas do aluno
+- Com **vínculo ativo e consentimento**, o coach vê e edita **todos** os programas não arquivados do aluno, não só os que fez: os do próprio aluno e os de um coach anterior. Serve sobretudo quem escolheu «Acompanhar o que já faço». Os **rascunhos** continuam a ser só do coach que os fez.
+- Regra em `canViewProgram`/`canEditProgram` (`permissions.ts`, testada): novo argumento `ownerLink` (vínculo ativo entre quem vê e o dono), carregado em `programAccess`. Terminado o vínculo, o acesso acaba logo.
+- Na ficha › Resumo, os programas do aluno aparecem com a etiqueta «Do aluno». Na página do programa, o coach edita-os como os seus, mas sem a barra de rascunho/envio nem «Guardar na biblioteca» (`ProgramAccess.coachAuthor`; as actions `sendProgram`, `saveToLibrary`, etc. só aceitam programas feitos pelo próprio coach). O aluno continua a poder editar os seus.
+- Ainda não: aviso ao aluno quando o coach muda um programa dele, e «Próximos treinos» continua a usar só o último programa enviado pelo coach.
+

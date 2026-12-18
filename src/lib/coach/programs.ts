@@ -13,6 +13,12 @@ async function linkFor(p: ProgramFacts) {
   return db.coachLink.findUnique({ where: { id: p.coachLinkId }, select: { id: true, coachId: true, studentId: true, status: true, consentAt: true } });
 }
 
+/** Vínculo ativo entre `uid` (coach) e o dono do programa: dá acesso a todos os programas do aluno. */
+async function ownerLinkFor(uid: string, p: ProgramFacts) {
+  if (p.userId === uid) return null;
+  return db.coachLink.findFirst({ where: { coachId: uid, studentId: p.userId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
+}
+
 export interface ProgramAccess {
   id: string;
   ownerId: string;
@@ -20,20 +26,22 @@ export interface ProgramAccess {
   canEdit: boolean;
   isOwner: boolean;
   prescribed: boolean; // feito por um coach (autor ≠ dono)
+  coachAuthor: boolean; // quem vê é o coach que fez este programa (rascunhos, envios, biblioteca)
 }
 
 export async function programAccess(uid: string, programId: string): Promise<ProgramAccess | null> {
   const p = await db.fitnessProgram.findUnique({ where: { id: programId }, select: programSelect });
   if (!p) return null;
-  const link = await linkFor(p);
-  if (!canViewProgram(uid, p, link)) return null;
+  const [link, ownerLink] = await Promise.all([linkFor(p), ownerLinkFor(uid, p)]);
+  if (!canViewProgram(uid, p, link, ownerLink)) return null;
   return {
     id: p.id,
     ownerId: p.userId,
     kind: p.kind,
-    canEdit: canEditProgram(uid, p, link),
+    canEdit: canEditProgram(uid, p, link, ownerLink),
     isOwner: p.userId === uid,
     prescribed: (p.authorId ?? p.userId) !== p.userId,
+    coachAuthor: p.userId !== uid && !!p.coachLinkId && (p.authorId ?? p.userId) === uid,
   };
 }
 

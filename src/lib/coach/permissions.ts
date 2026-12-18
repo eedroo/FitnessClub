@@ -105,16 +105,32 @@ export interface ProgramFacts {
 
 export const programAuthor = (p: ProgramFacts): string => p.authorId ?? p.userId;
 
-/** Ver o programa: o dono (exceto rascunhos do coach) ou o coach autor com o vínculo ativo. */
-export function canViewProgram(viewerId: string, p: ProgramFacts, link: (LinkFacts & { id: string }) | null | undefined): boolean {
+/**
+ * Ver o programa: o dono (exceto rascunhos do coach); o coach autor com o vínculo ativo; ou o coach atual do dono
+ * (`ownerLink`: vínculo ativo entre os dois), que vê todos os programas do aluno, feitos por ele ou não.
+ */
+export function canViewProgram(
+  viewerId: string,
+  p: ProgramFacts,
+  link: (LinkFacts & { id: string }) | null | undefined,
+  ownerLink?: LinkFacts | null,
+): boolean {
   if (p.userId === viewerId) return !p.coachDraft;
-  return isCoachOfProgram(viewerId, p, link);
+  return isCoachOfProgram(viewerId, p, link) || isCoachOfOwner(viewerId, p, ownerLink);
 }
 
-/** Editar: o dono se puder editar (não prescrito e não rascunho); o coach autor enquanto o vínculo estiver ativo. */
-export function canEditProgram(viewerId: string, p: ProgramFacts, link: (LinkFacts & { id: string }) | null | undefined): boolean {
+/**
+ * Editar: o dono se puder editar (não prescrito e não rascunho); o coach autor enquanto o vínculo estiver ativo; o
+ * coach atual do dono, também nos programas do próprio aluno (para acompanhar o treino que ele já faz).
+ */
+export function canEditProgram(
+  viewerId: string,
+  p: ProgramFacts,
+  link: (LinkFacts & { id: string }) | null | undefined,
+  ownerLink?: LinkFacts | null,
+): boolean {
   if (p.userId === viewerId) return p.ownerCanEdit && !p.coachDraft;
-  return isCoachOfProgram(viewerId, p, link);
+  return isCoachOfProgram(viewerId, p, link) || isCoachOfOwner(viewerId, p, ownerLink);
 }
 
 /**
@@ -143,6 +159,11 @@ function isCoachOfProgram(viewerId: string, p: ProgramFacts, link: (LinkFacts & 
     link.id === p.coachLinkId &&
     canCoachRead(viewerId, p.userId, link)
   );
+}
+
+/** Coach com vínculo ativo com o dono: todos os programas do aluno, menos os rascunhos (de outro coach). */
+function isCoachOfOwner(viewerId: string, p: ProgramFacts, ownerLink: LinkFacts | null | undefined): boolean {
+  return !p.coachDraft && canCoachRead(viewerId, p.userId, ownerLink);
 }
 
 /** Conteúdo gerado pela IA só chega ao aluno depois de o coach aprovar. */

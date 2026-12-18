@@ -31,6 +31,7 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
   const access = await programAccess(userId, params.id.slice(0, 40));
   if (!access) notFound();
   const coachView = !access.isOwner; // só chega aqui com vínculo ativo (programAccess)
+  const coachOwn = coachView && access.coachAuthor; // feito por este coach; senão é um programa do próprio aluno
   const [t, tc, program] = await Promise.all([
     getTranslations('fitness'),
     getTranslations('coach.programs'),
@@ -52,16 +53,17 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
         backLabel={coachView ? tc('backToStudent') : library ? tc('backToLibrary') : t('nav.workouts')}
       />
       <div className="mg-body-shell__main">
-        {coachView && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
+        {coachOwn && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
+        {coachView && !coachOwn && <p className="mg-coach-hint">{tc('studentProgramHint')}</p>}
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
         {library && <LibraryLevelSelect programId={program.id} level={program.level} />}
-        <ProgramGuide guide={guideData} volume={volume} byAi={coachView && !!guideData} collapsible={!coachView && !library} />
+        <ProgramGuide guide={guideData} volume={volume} byAi={coachOwn && !!guideData} collapsible={!coachView && !library} />
         {(coachView || library) && !readOnly && <ProgramGuideForm programId={program.id} initial={guideData} />}
         <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
         <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />
         {!readOnly && <WorkoutForm programId={program.id} />}
-        {coachView && !readOnly && <SaveToLibrary programId={program.id} defaultLevel="BEGINNER" />}
+        {coachOwn && !readOnly && <SaveToLibrary programId={program.id} defaultLevel="BEGINNER" />}
         {!readOnly && <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} canArchive={!coachView} />}
       </div>
     </>

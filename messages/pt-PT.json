@@ -2615,6 +2615,8 @@
       "sent": "Enviado",
       "draftHint": "Só tu vês este rascunho. Revê os treinos e envia quando estiver pronto.",
       "sentHint": "O aluno já tem este programa. O que mudares aparece logo para o aluno; usa «Enviar atualização» para o avisar.",
+      "byStudent": "Do aluno",
+      "studentProgramHint": "Programa do aluno (não foi feito por ti). Podes vê-lo e editá-lo para acompanhar o treino que ele já faz; o que mudares aparece logo para o aluno.",
       "send": "Enviar ao aluno",
       "sendUpdate": "Enviar atualização",
       "sentOk": "Enviado. Avisámos o aluno.",

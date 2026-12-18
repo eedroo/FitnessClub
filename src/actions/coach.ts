@@ -294,7 +294,7 @@ async function activeLinkWith(coachId: string, studentId: string) {
 /** Programa do coach para um aluno, com o vínculo ativo (para gerir rascunhos e envios). */
 async function coachProgram(coachId: string, programId: string) {
   const access = await programAccess(coachId, programId);
-  if (!access || access.isOwner || !access.canEdit) return null;
+  if (!access || !access.coachAuthor || !access.canEdit) return null; // só os que ele fez (não os do próprio aluno)
   const p = await db.fitnessProgram.findUnique({ where: { id: programId }, select: { id: true, userId: true, coachDraft: true, coachLinkId: true, name: true } });
   return p?.coachLinkId ? p : null;
 }

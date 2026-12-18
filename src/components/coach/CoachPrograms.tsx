@@ -12,9 +12,10 @@ export interface CoachProgramRow {
   name: string;
   draft: boolean;
   workouts: number;
+  byStudent: boolean; // do próprio aluno (ou de outro coach): o coach vê e edita, mas não há envio
 }
 
-/** Programas do aluno feitos pelo coach (rascunhos e enviados) e «Novo programa»: pela IA, em branco ou de um modelo. */
+/** Todos os programas do aluno (os do coach, rascunhos e enviados, e os que o aluno já tinha) e «Novo programa»: pela IA, em branco ou de um modelo. */
 export function CoachPrograms({
   studentId,
   programs,
@@ -57,7 +58,11 @@ export function CoachPrograms({
                   <span className="mg-workout-row__name">{p.name}</span>
                   <span className="mg-workout-row__meta">{t('workoutsCount', { n: p.workouts })}</span>
                 </span>
-                <span className={p.draft ? 'mg-coach-status mg-coach-status--pending' : 'mg-coach-status mg-coach-status--verified'}>{p.draft ? t('draft') : t('sent')}</span>
+                {p.byStudent ? (
+                  <span className="mg-coach-status">{t('byStudent')}</span>
+                ) : (
+                  <span className={p.draft ? 'mg-coach-status mg-coach-status--pending' : 'mg-coach-status mg-coach-status--verified'}>{p.draft ? t('draft') : t('sent')}</span>
+                )}
               </Link>
             </li>
           ))}

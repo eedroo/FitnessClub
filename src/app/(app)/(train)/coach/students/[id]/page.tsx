@@ -66,11 +66,11 @@ export default async function CoachStudentPage({ params, searchParams }: { param
     displayName(studentId),
     db.trainingProfile.findUnique({ where: { userId: studentId } }),
     db.coachAnamnesis.findUnique({ where: { userId: studentId } }),
-    // Programas feitos por este coach neste vínculo (rascunhos e enviados).
+    // Todos os programas do aluno: os deste coach (rascunhos e enviados) e os que o aluno já tinha (dele ou de outro coach).
     db.fitnessProgram.findMany({
-      where: { userId: studentId, coachLinkId: link.id, archivedAt: null },
+      where: { userId: studentId, archivedAt: null, library: false, OR: [{ coachDraft: false }, { coachLinkId: link.id }] },
       orderBy: [{ coachDraft: 'desc' }, { order: 'asc' }],
-      select: { id: true, name: true, coachDraft: true, _count: { select: { workouts: { where: { archivedAt: null } } } } },
+      select: { id: true, name: true, coachDraft: true, coachLinkId: true, _count: { select: { workouts: { where: { archivedAt: null } } } } },
     }),
     db.aiRequest.count({ where: { coachId: userId, kind: 'COACH_PROGRAM', status: 'PENDING', facts: { path: ['linkId'], equals: link.id } } }),
     coachStudents(userId),
@@ -140,7 +140,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
         )}
         <CoachPrograms
           studentId={studentId}
-          programs={programs.map((p) => ({ id: p.id, name: p.name, draft: p.coachDraft, workouts: p._count.workouts }))}
+          programs={programs.map((p) => ({ id: p.id, name: p.name, draft: p.coachDraft, workouts: p._count.workouts, byStudent: p.coachLinkId !== link.id }))}
           templates={templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: tf(`templates.${tpl.id}.name`) }))}
           aiPending={aiPending > 0}
           aiAvailable={coachAiAvailable()}
