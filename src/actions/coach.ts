@@ -471,6 +471,22 @@ export async function sendProgram(programId: string): Promise<Result> {
   return ok();
 }
 
+/**
+ * «Avisar o aluno» num programa do próprio aluno que o coach editou (não há envio: as mudanças já lá estão).
+ * Usa o mesmo aviso de «Programa atualizado»; a etiqueta do push junta avisos seguidos num só.
+ */
+export async function notifyStudentProgram(programId: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(programId).success) return fail();
+  const access = await programAccess(uid, programId);
+  if (!access || access.isOwner || access.coachAuthor || !access.canEdit) return fail();
+  const p = await db.fitnessProgram.findUnique({ where: { id: access.id }, select: { name: true } });
+  if (!p) return fail();
+  await notifyCoach(access.ownerId, 'programUpdated', `/programs/${access.id}`, { name: await displayName(uid), program: p.name });
+  return ok();
+}
+
 /** Dias planeados do aluno (0 = domingo … 6 = sábado), definidos pelo coach. */
 export async function setPlannedDays(studentId: string, days: number[]): Promise<Result> {
   const uid = await me();

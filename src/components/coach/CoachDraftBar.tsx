@@ -3,11 +3,14 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { discardDraft, regenerateDraft, sendProgram } from '@/actions/coach';
+import { discardDraft, notifyStudentProgram, regenerateDraft, sendProgram } from '@/actions/coach';
 import { Button } from '@/components/ui/Button';
 
-/** Barra do coach no programa do aluno: enviar (ou enviar a atualização), pedir outro rascunho, descartar. */
-export function CoachDraftBar({ programId, studentId, draft }: { programId: string; studentId: string; draft: boolean }) {
+/**
+ * Barra do coach no programa do aluno: enviar (ou enviar a atualização), pedir outro rascunho, descartar. Num programa
+ * do próprio aluno (`byStudent`) só há «Avisar o aluno» das mudanças.
+ */
+export function CoachDraftBar({ programId, studentId, draft, byStudent = false }: { programId: string; studentId: string; draft: boolean; byStudent?: boolean }) {
   const t = useTranslations('coach.programs');
   const te = useTranslations();
   const router = useRouter();
@@ -22,6 +25,28 @@ export function CoachDraftBar({ programId, studentId, draft }: { programId: stri
       setStatus(okText ? { ok: true, text: okText } : null);
       router.refresh();
     });
+
+  const status_ = status && (
+    <p className={status.ok ? 'mg-form__status' : 'mg-form__status mg-form__status--error'} role={status.ok ? 'status' : 'alert'}>
+      {status.text}
+    </p>
+  );
+
+  if (byStudent)
+    return (
+      <section className="mg-coach-draft" aria-label={t('barLabel')}>
+        <p className="mg-coach-draft__state">
+          <span className="mg-coach-status">{t('byStudent')}</span>
+          <span className="mg-coach-hint">{t('studentProgramHint')}</span>
+        </p>
+        <div className="mg-coach-draft__actions">
+          <Button className="mg-btn--body" loading={pending} onClick={() => run(() => notifyStudentProgram(programId), 'refresh', t('notifiedOk'))}>
+            {t('notifyStudent')}
+          </Button>
+        </div>
+        {status_}
+      </section>
+    );
 
   return (
     <section className="mg-coach-draft" aria-label={t('barLabel')}>
@@ -44,11 +69,7 @@ export function CoachDraftBar({ programId, studentId, draft }: { programId: stri
           </>
         )}
       </div>
-      {status && (
-        <p className={status.ok ? 'mg-form__status' : 'mg-form__status mg-form__status--error'} role={status.ok ? 'status' : 'alert'}>
-          {status.text}
-        </p>
-      )}
+      {status_}
     </section>
   );
 }

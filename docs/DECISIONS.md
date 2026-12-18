@@ -493,5 +493,6 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Com **vínculo ativo e consentimento**, o coach vê e edita **todos** os programas não arquivados do aluno, não só os que fez: os do próprio aluno e os de um coach anterior. Serve sobretudo quem escolheu «Acompanhar o que já faço». Os **rascunhos** continuam a ser só do coach que os fez.
 - Regra em `canViewProgram`/`canEditProgram` (`permissions.ts`, testada): novo argumento `ownerLink` (vínculo ativo entre quem vê e o dono), carregado em `programAccess`. Terminado o vínculo, o acesso acaba logo.
 - Na ficha › Resumo, os programas do aluno aparecem com a etiqueta «Do aluno». Na página do programa, o coach edita-os como os seus, mas sem a barra de rascunho/envio nem «Guardar na biblioteca» (`ProgramAccess.coachAuthor`; as actions `sendProgram`, `saveToLibrary`, etc. só aceitam programas feitos pelo próprio coach). O aluno continua a poder editar os seus.
-- Ainda não: aviso ao aluno quando o coach muda um programa dele, e «Próximos treinos» continua a usar só o último programa enviado pelo coach.
+- **Avisar o aluno:** num programa do aluno, a barra do coach (`CoachDraftBar` com `byStudent`) tem só «Avisar o aluno» (ação `notifyStudentProgram`), com o mesmo aviso «Programa atualizado». É um botão e não um aviso a cada edição, para não encher o aluno de avisos (como o «Enviar atualização» dos programas do coach).
+- Ainda não: «Próximos treinos» continua a usar só o último programa enviado pelo coach.
 

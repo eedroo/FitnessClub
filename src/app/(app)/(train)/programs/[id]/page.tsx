@@ -54,7 +54,7 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
       />
       <div className="mg-body-shell__main">
         {coachOwn && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
-        {coachView && !coachOwn && <p className="mg-coach-hint">{tc('studentProgramHint')}</p>}
+        {coachView && !coachOwn && !readOnly && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={false} byStudent />}
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
         {library && <LibraryLevelSelect programId={program.id} level={program.level} />}
