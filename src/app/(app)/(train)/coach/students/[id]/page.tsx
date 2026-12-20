@@ -24,7 +24,7 @@ import { SessionRow } from '@/components/body/SessionSummary';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { CoachNotesForm } from '@/components/coach/CoachNotesForm';
 import { CoachAiButton } from '@/components/coach/CoachAiButton';
-import { generateMonthlyReport } from '@/actions/coach-ai';
+import { generateMonthlyReport, generateStudentWeeklyReport } from '@/actions/coach-ai';
 import { pendingSwapsForLink } from '@/lib/coach/swaps';
 import { CoachSwapRequests } from '@/components/coach/CoachSwapRequests';
 import { StudentTabs } from '@/components/coach/StudentTabs';
@@ -39,7 +39,7 @@ import { CoachGoalRate } from '@/components/coach/CoachGoalRate';
 import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { formatDateRange, formatWeekdayShort, toDbDate } from '@/lib/dates';
-import { upcomingWeekStart } from '@/lib/weeks';
+import { lastFinishedWeekStart, upcomingWeekStart } from '@/lib/weeks';
 import { progressPhotos } from '@/lib/body/photos';
 import { ProgressCompare } from '@/components/body/ProgressCompare';
 import { RequestPhotoButton } from '@/components/coach/RequestPhotoButton';
@@ -81,18 +81,23 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   const row = rows.find((r) => r.studentId === studentId);
   const flagged = healthFlags(health);
   const anamnesisKey = `anamnesisState.${anamnesisState(health)}`;
-  const [ta, monthly, me, swaps, tsw, tps] = await Promise.all([
+  const [ta, monthly, me, swaps, tsw, tps, weekly] = await Promise.all([
     getTranslations('coach.ai'),
     db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
     pendingSwapsForLink(link.id, userId),
     getTranslations('coach.swap'),
     getTranslations('social.profileStats'),
+    db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_STUDENT_WEEKLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
   ]);
   const report = monthly?.status === 'DONE' ? (monthly.result as { report: string; focus: string[] }) : null;
-  // Um relatório por aluno e por mês: o botão some quando o do mês anterior já está feito (ou a ser feito).
   const today = todayInTz(me?.timezone ?? 'UTC');
   const lastMonth = addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7);
+  // Relatório semanal: um por aluno e por semana (a que acabou, domingo a sábado); chega à segunda, ou pede-se.
+  const weekReport = weekly?.status === 'DONE' ? (weekly.result as { report: string; focus: string[] }) : null;
+  const lastWeek = lastFinishedWeekStart(today);
+  const weeklyTaken = !!weekly?.weekStart && weekly.status !== 'FAILED' && fromDbDate(weekly.weekStart) >= lastWeek;
+  // Um relatório por aluno e por mês: o botão some quando o do mês anterior já está feito (ou a ser feito).
   const monthlyTaken = !!monthly?.weekStart && monthly.status !== 'FAILED' && fromDbDate(monthly.weekStart).slice(0, 7) >= lastMonth;
   // Peso só com o consentimento de dados de saúde do aluno.
   const healthOk = canCoachSeeWeight(userId, studentId, link, !!student?.wellbeingConsentAt);
@@ -209,6 +214,30 @@ export default async function CoachStudentPage({ params, searchParams }: { param
           <p className="mg-coach-hint">{tfm('paidOnly')}</p>
         )}
       </StudentCard>
+      {coachAiAvailable() && (
+        <StudentCard
+          icon={Sparkles}
+          title={ta('weeklyReportTitle')}
+          meta={weekReport && weekly!.weekStart ? ta('weekOf', { date: formatDayMonth(fromDbDate(weekly!.weekStart), locale) }) : weekly?.status === 'PENDING' ? tt('cards.pending') : null}
+          tone={weekly?.status === 'PENDING' ? 'wait' : undefined}
+          fold
+          open={!!weekReport && fromDbDate(weekly!.weekStart!) >= lastWeek}
+        >
+          {weekReport ? (
+            <>
+              <p className="mg-coach-ai__summary">{weekReport.report}</p>
+              <ul className="mg-coach-ai__list">
+                {weekReport.focus.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mg-coach-hint">{weekly?.status === 'PENDING' ? ta('monthlyPending') : weekly?.status === 'FAILED' ? ta('monthlyFailed') : ta('weeklyReportNone')}</p>
+          )}
+          {!weeklyTaken && <CoachAiButton action={generateStudentWeeklyReport.bind(null, studentId)} label={ta('generateWeeklyReport')} />}
+        </StudentCard>
+      )}
       {coachAiAvailable() && (
         <StudentCard
           icon={Sparkles}

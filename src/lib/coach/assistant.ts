@@ -144,3 +144,40 @@ export function fakeMonthly(f: MonthFacts, locale: string): CoachMonthly {
     focus: [en ? 'Keep the planned days steady.' : 'Manter os dias planeados estáveis.'],
   };
 }
+
+/* ── Relatório semanal de um aluno (coach): o mesmo formato do mensal, para a semana que acabou ── */
+export interface StudentWeekFacts {
+  weekStart: string; // domingo (YYYY-MM-DD)
+  sessions: number;
+  prevWeekSessions: number;
+  avgPerWeekLast4: number; // média das 4 semanas anteriores
+  sets: number;
+  prs: number;
+  topExercises: string[];
+  questions: number;
+  plannedDaysPerWeek: number;
+}
+
+export const STUDENT_WEEK_SYSTEM = [
+  'You assist a certified strength coach with a weekly report about one client (no name given), for the week that just ended.',
+  'report: 3–5 sentences for the coach: training days vs. plan, comparison with the previous week and the 4-week average, records, anything to adjust next week.',
+  'focus: 1–3 short, concrete suggestions for the coach for next week.',
+  RULES,
+].join(' ');
+
+export function studentWeekPrompt(facts: StudentWeekFacts, locale: string): string {
+  return `Language: ${LANGUAGE[locale] ?? LANGUAGE['pt-PT']}.\n\nFACTS:\n${JSON.stringify(facts, null, 1)}`;
+}
+
+/** Mesmo esquema do mensal (relatório + até 4 focos). */
+export const checkStudentWeek = checkMonthly;
+
+export function fakeStudentWeek(f: StudentWeekFacts, locale: string): CoachMonthly {
+  const en = locale === 'en';
+  return {
+    report: en
+      ? `${f.sessions} sessions in the week of ${f.weekStart} (previous week: ${f.prevWeekSessions}; 4-week average: ${f.avgPerWeekLast4}), ${f.sets} sets and ${f.prs} records.`
+      : `${f.sessions} treinos na semana de ${f.weekStart} (semana anterior: ${f.prevWeekSessions}; média de 4 semanas: ${f.avgPerWeekLast4}), ${f.sets} séries e ${f.prs} recordes.`,
+    focus: [en ? 'Keep the planned days for next week.' : 'Manter os dias planeados para a próxima semana.'],
+  };
+}

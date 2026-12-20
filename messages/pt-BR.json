@@ -2800,7 +2800,11 @@
         "edit": "Mensagem para {name}",
         "askDays": "Perguntar também os dias da próxima semana"
       },
-      "monthlyFailed": "O último pedido falhou e não contou. Você pode pedir de novo."
+      "monthlyFailed": "O último pedido falhou e não contou. Você pode pedir de novo.",
+      "weeklyReportTitle": "Relatório da semana (IA)",
+      "weekOf": "semana de {date}",
+      "weeklyReportNone": "O relatório da semana que terminou chega na segunda-feira. Você também pode pedir agora.",
+      "generateWeeklyReport": "Gerar relatório da semana"
     },
     "profile": {
       "title": "Perfil do coach",

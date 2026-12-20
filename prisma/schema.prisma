@@ -455,6 +455,7 @@ enum AiKind {
   COACH_RETRO // retrospectiva do aluno: só lhe chega depois de o coach aprovar
   COACH_MONTHLY // relatório mensal: a IA rascunha, o coach revê e envia
   COACH_COMMENT // comentário de um treino do aluno: a IA rascunha, o coach revê e envia
+  COACH_STUDENT_WEEKLY // relatório semanal de um aluno, só para o coach (como o mensal)
 }
 
 enum AiStatus {

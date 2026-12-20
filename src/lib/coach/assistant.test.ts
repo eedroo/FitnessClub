@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkWeekly, fakeWeekly, studentFacts, type StudentFacts } from './assistant';
+import { checkStudentWeek, checkWeekly, fakeStudentWeek, fakeWeekly, studentFacts, studentWeekPrompt, type StudentFacts } from './assistant';
 import { aiVisibleToStudent } from './permissions';
 import { studentStats } from './stats';
 
@@ -23,5 +23,18 @@ describe('IA assistente do coach', () => {
     expect(aiVisibleToStudent({ approvedAt: null })).toBe(false);
     expect(aiVisibleToStudent({ approvedAt: new Date(), discardedAt: new Date() })).toBe(false);
     expect(aiVisibleToStudent({ approvedAt: new Date() })).toBe(true);
+  });
+});
+
+describe('relatório semanal de um aluno', () => {
+  const facts = { weekStart: '2026-12-13', sessions: 3, prevWeekSessions: 2, avgPerWeekLast4: 2.5, sets: 54, prs: 1, topExercises: ['Supino'], questions: 0, plannedDaysPerWeek: 3 };
+  it('o prompt leva os factos e a língua', () => {
+    const p = studentWeekPrompt(facts, 'pt-BR');
+    expect(p).toContain('Brazilian Portuguese');
+    expect(p).toContain('"sessions": 3');
+  });
+  it('a resposta falsa passa na validação', () => {
+    expect(checkStudentWeek(fakeStudentWeek(facts, 'pt-BR')).ok).toBe(true);
+    expect(checkStudentWeek({ report: 'curto', focus: [] }).ok).toBe(false);
   });
 });

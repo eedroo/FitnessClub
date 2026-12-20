@@ -2800,7 +2800,11 @@
         "edit": "Message for {name}",
         "askDays": "Also ask for next week's training days"
       },
-      "monthlyFailed": "The last request failed and didn't count. You can ask again."
+      "monthlyFailed": "The last request failed and didn't count. You can ask again.",
+      "weeklyReportTitle": "Weekly report (AI)",
+      "weekOf": "week of {date}",
+      "weeklyReportNone": "The report for the week that just ended arrives on Monday. You can also ask for it now.",
+      "generateWeeklyReport": "Generate weekly report"
     },
     "profile": {
       "title": "Coach profile",

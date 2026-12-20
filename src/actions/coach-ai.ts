@@ -16,7 +16,7 @@ import { sessionReviews } from '@/lib/coach/session-review-server';
 import { COMMENT_RESPONSE_SCHEMA, COMMENT_SYSTEM, checkComment, commentFacts, commentPrompt, fakeComment } from '@/lib/coach/session-comment';
 import { displayName, notifyCoach } from '@/lib/coach/notify';
 import { askWeekPlan } from '@/lib/coach/week-plan-server';
-import { requestCoachMonthly, requestCoachWeekly, type AssistantRequestResult } from '@/lib/coach/assistant-server';
+import { requestCoachMonthly, requestCoachStudentWeekly, requestCoachWeekly, type AssistantRequestResult } from '@/lib/coach/assistant-server';
 
 /** IA assistente do coach: pedir o resumo/relatório e a fila de aprovação das retrospetivas. */
 type Result = { ok: true } | { ok: false; error: string };
@@ -41,6 +41,16 @@ export async function generateMonthlyReport(studentId: string): Promise<Result> 
   if (!uid) return fail('common.errors.unauthorized');
   if (!z.string().min(1).max(40).safeParse(studentId).success) return fail();
   const r = asResult(await requestCoachMonthly(uid, studentId));
+  revalidatePath(`/coach/students/${studentId}`);
+  return r;
+}
+
+/** Relatório da semana que acabou de um aluno (ficha › Resumo). */
+export async function generateStudentWeeklyReport(studentId: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!z.string().min(1).max(40).safeParse(studentId).success) return fail();
+  const r = asResult(await requestCoachStudentWeekly(uid, studentId));
   revalidatePath(`/coach/students/${studentId}`);
   return r;
 }
