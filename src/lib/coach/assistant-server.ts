@@ -9,15 +9,15 @@ import { callValidated, dispatchAi, usage } from '@/lib/ai/server';
 import { coachStudents } from './area';
 import { coachAiAvailable } from './ai';
 import { canCoachRead } from './permissions';
-import { notifyCoach } from './notify';
+import { displayName, notifyCoach } from './notify';
 import {
   MONTHLY_RESPONSE_SCHEMA,
   MONTHLY_SYSTEM,
-  STUDENT_WEEK_SYSTEM,
-  checkStudentWeek,
-  fakeStudentWeek,
-  studentWeekPrompt,
-  type StudentWeekFacts,
+  RETRO_RESPONSE_SCHEMA,
+  RETRO_SYSTEM,
+  checkRetro,
+  fakeRetro,
+  retroPrompt,
   WEEKLY_RESPONSE_SCHEMA,
   WEEKLY_SYSTEM,
   checkMonthly,
@@ -32,7 +32,7 @@ import {
 
 /**
  * IA assistente do coach (servidor): resumo semanal (ao domingo) com retrospetivas por aluno para aprovar,
- * e relatórios semanal e mensal por aluno. Conta na quota mensal do coach (as retrospetivas vêm da mesma chamada do resumo).
+ * e relatório mensal por aluno. Conta na quota mensal do coach (as retrospetivas vêm da mesma chamada do resumo).
  */
 
 async function coachLocale(coachId: string) {
@@ -110,6 +110,55 @@ export async function runCoachWeekly(requestId: string): Promise<'done' | 'faile
   return 'done';
 }
 
+/**
+ * Relatório da semana de um aluno só, pedido na ficha (quando o de domingo ainda não existe ou foi descartado): a
+ * mesma retrospetiva, à espera de o coach rever e enviar. Nunca chega ao aluno sem aprovação.
+ */
+export async function requestStudentRetro(coachId: string, studentId: string): Promise<AssistantRequestResult> {
+  if (!coachAiAvailable()) return 'unavailable';
+  const link = await db.coachLink.findFirst({ where: { coachId, studentId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
+  if (!canCoachRead(coachId, studentId, link)) return 'no_students';
+  const { tz } = await coachLocale(coachId);
+  const start = toDbDate(lastFinishedWeekStart(todayInTz(tz)));
+  const key = { userId_kind_weekStart: { userId: studentId, kind: 'COACH_RETRO' as const, weekStart: start } };
+  const existing = await db.aiRequest.findUnique({ where: key, select: { status: true, approvedAt: true } });
+  // Já há um (a fazer, por rever ou enviado): não se repete. Descartado ou falhado: pode-se pedir outro.
+  if (existing && (existing.approvedAt || existing.status === 'PENDING' || existing.status === 'DONE')) return 'exists';
+  const data = { coachId, status: 'PENDING' as const, error: null, finishedAt: null, approvedAt: null, result: undefined };
+  const row = await db.aiRequest.upsert({ where: key, create: { userId: studentId, kind: 'COACH_RETRO', weekStart: start, coachId, status: 'PENDING' }, update: data, select: { id: true } });
+  await dispatchAi({ name: 'ai/coach-retro.requested', data: { requestId: row.id } }, () => runStudentRetro(row.id), row.id);
+  return 'queued';
+}
+
+export async function runStudentRetro(requestId: string): Promise<'done' | 'failed' | 'skipped'> {
+  const req = await db.aiRequest.findUnique({ where: { id: requestId }, select: { userId: true, coachId: true, status: true, kind: true, weekStart: true } });
+  if (!req || req.kind !== 'COACH_RETRO' || req.status !== 'PENDING' || !req.coachId || !req.weekStart) return 'skipped';
+  const coachId = req.coachId;
+  const fail = async (error: string, extra: Prisma.AiRequestUpdateInput = {}) => {
+    await db.aiRequest.update({ where: { id: requestId }, data: { status: 'FAILED', error: error.slice(0, 500), finishedAt: new Date(), ...extra } });
+    return 'failed' as const;
+  };
+  const row = (await coachStudents(coachId, { sort: 'name' })).find((x) => x.studentId === req.userId);
+  if (!row) return fail('vínculo inativo');
+  const weekStart = fromDbDate(req.weekStart);
+  const inWeek = { gte: toDbDate(weekStart), lte: toDbDate(addDays(weekStart, 6)) };
+  const [prs, questions] = await Promise.all([
+    db.sessionSet.count({ where: { userId: req.userId, NOT: { prKinds: { isEmpty: true } }, session: { date: inWeek } } }),
+    db.coachTicket.count({ where: { studentId: req.userId, status: 'OPEN', link: { coachId } } }),
+  ]);
+  const facts = studentFacts('A1', row.stats, { prs, plannedDays: row.plannedDays.length, openQuestions: questions });
+  const { locale } = await coachLocale(coachId);
+  const res = await callValidated(
+    { system: RETRO_SYSTEM, prompt: retroPrompt(facts, locale), schema: RETRO_RESPONSE_SCHEMA as unknown as Record<string, unknown>, temperature: 0.6, fake: () => fakeRetro(facts, locale) },
+    checkRetro,
+  );
+  if (!res.ok) return fail(res.reason, usage(res));
+  await db.aiRequest.update({ where: { id: requestId }, data: { status: 'DONE', result: { message: res.value.message } as Prisma.InputJsonValue, finishedAt: new Date(), ...usage(res) } });
+  // Para rever: o coach é avisado e abre a ficha do aluno.
+  await notifyCoach(coachId, 'retroReady', `/coach/students/${req.userId}`, { name: await displayName(req.userId) }, `coach-retro-ready-${req.userId}`);
+  return 'done';
+}
+
 /** Relatório do mês anterior (ou do mês `month` YYYY-MM) de um aluno, só para o coach. */
 export async function requestCoachMonthly(coachId: string, studentId: string, month?: string): Promise<AssistantRequestResult> {
   if (!coachAiAvailable()) return 'unavailable';
@@ -163,67 +212,6 @@ export async function runCoachMonthly(requestId: string): Promise<'done' | 'fail
   const res = await callValidated(
     { system: MONTHLY_SYSTEM, prompt: monthlyPrompt(facts, locale), schema: MONTHLY_RESPONSE_SCHEMA as unknown as Record<string, unknown>, temperature: 0.5, fake: () => fakeMonthly(facts, locale) },
     checkMonthly,
-  );
-  if (!res.ok) return fail(res.reason, usage(res));
-  await db.aiRequest.update({ where: { id: requestId }, data: { status: 'DONE', result: res.value as Prisma.InputJsonValue, facts: facts as unknown as Prisma.InputJsonValue, finishedAt: new Date(), ...usage(res) } });
-  return 'done';
-}
-
-/** Relatório da semana que acabou (domingo a sábado, no fuso do coach) de um aluno, só para o coach. */
-export async function requestCoachStudentWeekly(coachId: string, studentId: string): Promise<AssistantRequestResult> {
-  if (!coachAiAvailable()) return 'unavailable';
-  const link = await db.coachLink.findFirst({ where: { coachId, studentId, status: 'ACTIVE' }, select: { id: true, coachId: true, studentId: true, status: true, consentAt: true } });
-  if (!canCoachRead(coachId, studentId, link)) return 'no_students';
-  const { tz } = await coachLocale(coachId);
-  const start = toDbDate(lastFinishedWeekStart(todayInTz(tz)));
-  const key = { userId_kind_weekStart: { userId: studentId, kind: 'COACH_STUDENT_WEEKLY' as const, weekStart: start } };
-  const existing = await db.aiRequest.findUnique({ where: key, select: { id: true, status: true } });
-  // Um por aluno e por semana: só se repete quando o anterior falhou.
-  if (existing && existing.status !== 'FAILED') return 'exists';
-  const data = { coachId, status: 'PENDING' as const, error: null, finishedAt: null, facts: { linkId: link!.id } };
-  const row = await db.aiRequest.upsert({ where: key, create: { userId: studentId, kind: 'COACH_STUDENT_WEEKLY', weekStart: start, ...data }, update: data, select: { id: true } });
-  await dispatchAi({ name: 'ai/coach-student-weekly.requested', data: { requestId: row.id } }, () => runCoachStudentWeekly(row.id), row.id);
-  return 'queued';
-}
-
-export async function runCoachStudentWeekly(requestId: string): Promise<'done' | 'failed' | 'skipped'> {
-  const req = await db.aiRequest.findUnique({ where: { id: requestId }, select: { userId: true, coachId: true, status: true, kind: true, weekStart: true } });
-  if (!req || req.kind !== 'COACH_STUDENT_WEEKLY' || req.status !== 'PENDING' || !req.coachId || !req.weekStart) return 'skipped';
-  const fail = async (error: string, extra: Prisma.AiRequestUpdateInput = {}) => {
-    await db.aiRequest.update({ where: { id: requestId }, data: { status: 'FAILED', error: error.slice(0, 500), finishedAt: new Date(), ...extra } });
-    return 'failed' as const;
-  };
-  const link = await db.coachLink.findFirst({ where: { coachId: req.coachId, studentId: req.userId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true, plannedDays: true } });
-  if (!canCoachRead(req.coachId, req.userId, link)) return fail('vínculo inativo');
-  const from: DateISO = fromDbDate(req.weekStart);
-  const next = addDays(from, 7);
-  const prev4 = addDays(from, -28);
-  const { locale } = await coachLocale(req.coachId);
-  const inWeek = { gte: toDbDate(from), lt: toDbDate(next) };
-  const [sessions, before, prs, setCount, sets, questions] = await Promise.all([
-    db.fitnessSession.count({ where: { userId: req.userId, endedAt: { not: null }, date: inWeek } }),
-    db.fitnessSession.findMany({ where: { userId: req.userId, endedAt: { not: null }, date: { gte: toDbDate(prev4), lt: toDbDate(from) } }, select: { date: true } }),
-    db.sessionSet.count({ where: { userId: req.userId, NOT: { prKinds: { isEmpty: true } }, session: { date: inWeek } } }),
-    db.sessionSet.count({ where: { userId: req.userId, session: { date: inWeek } } }),
-    db.sessionSet.groupBy({ by: ['exerciseId'], where: { userId: req.userId, session: { date: inWeek } }, _count: { _all: true }, orderBy: { _count: { exerciseId: 'desc' } }, take: 5 }),
-    db.coachTicket.count({ where: { studentId: req.userId, createdAt: { gte: toDbDate(from), lt: toDbDate(next) } } }),
-  ]);
-  const names = await db.exercise.findMany({ where: { id: { in: sets.map((x) => x.exerciseId) } }, select: { id: true, names: true } });
-  const prevStart = addDays(from, -7);
-  const facts: StudentWeekFacts = {
-    weekStart: from,
-    sessions,
-    prevWeekSessions: before.filter((b) => fromDbDate(b.date) >= prevStart).length,
-    avgPerWeekLast4: Math.round((before.length / 4) * 10) / 10,
-    sets: setCount,
-    prs,
-    topExercises: sets.map((x) => exerciseName((names.find((n) => n.id === x.exerciseId)?.names ?? {}) as Record<string, string>, locale)).filter(Boolean),
-    questions,
-    plannedDaysPerWeek: link!.plannedDays.length,
-  };
-  const res = await callValidated(
-    { system: STUDENT_WEEK_SYSTEM, prompt: studentWeekPrompt(facts, locale), schema: MONTHLY_RESPONSE_SCHEMA as unknown as Record<string, unknown>, temperature: 0.5, fake: () => fakeStudentWeek(facts, locale) },
-    checkStudentWeek,
   );
   if (!res.ok) return fail(res.reason, usage(res));
   await db.aiRequest.update({ where: { id: requestId }, data: { status: 'DONE', result: res.value as Prisma.InputJsonValue, facts: facts as unknown as Prisma.InputJsonValue, finishedAt: new Date(), ...usage(res) } });

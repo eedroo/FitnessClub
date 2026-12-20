@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkStudentWeek, checkWeekly, fakeStudentWeek, fakeWeekly, studentFacts, studentWeekPrompt, type StudentFacts } from './assistant';
+import { checkRetro, checkWeekly, fakeRetro, fakeWeekly, retroPrompt, studentFacts, type StudentFacts } from './assistant';
 import { aiVisibleToStudent } from './permissions';
 import { studentStats } from './stats';
 
@@ -26,15 +26,15 @@ describe('IA assistente do coach', () => {
   });
 });
 
-describe('relatório semanal de um aluno', () => {
-  const facts = { weekStart: '2026-12-13', sessions: 3, prevWeekSessions: 2, avgPerWeekLast4: 2.5, sets: 54, prs: 1, topExercises: ['Supino'], questions: 0, plannedDaysPerWeek: 3 };
-  it('o prompt leva os factos e a língua', () => {
-    const p = studentWeekPrompt(facts, 'pt-BR');
+describe('relatório da semana de um aluno (retrospetiva pedida na ficha)', () => {
+  it('o prompt leva só o alias e a língua', () => {
+    const p = retroPrompt(facts[0]!, 'pt-BR');
     expect(p).toContain('Brazilian Portuguese');
-    expect(p).toContain('"sessions": 3');
+    expect(p).toContain('"student": "A1"');
   });
-  it('a resposta falsa passa na validação', () => {
-    expect(checkStudentWeek(fakeStudentWeek(facts, 'pt-BR')).ok).toBe(true);
-    expect(checkStudentWeek({ report: 'curto', focus: [] }).ok).toBe(false);
+  it('valida a mensagem e recusa aliases no texto', () => {
+    expect(checkRetro(fakeRetro(facts[0]!, 'pt-BR')).ok).toBe(true);
+    expect(checkRetro({ message: 'A1 treinou bem esta semana, continua.' }).ok).toBe(false);
+    expect(checkRetro({ message: 'curto' }).ok).toBe(false);
   });
 });

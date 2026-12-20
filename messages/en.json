@@ -320,6 +320,10 @@
         "goalRateSet": {
           "title": "Goal pace set",
           "body": "{coach} set the weekly pace for your weight goal."
+        },
+        "retroReady": {
+          "title": "Report to review",
+          "body": "{name}'s weekly report is ready. Review it and send it."
         }
       },
       "appBack": {
@@ -2793,8 +2797,8 @@
         "back": "Today",
         "hint": "The AI wrote a weekly message for each client. Review it, edit if you like and approve: only then does your client get it.",
         "empty": "Nothing to approve.",
-        "approveAll": "Approve all ({n})",
-        "approve": "Approve",
+        "approveAll": "Send all ({n})",
+        "approve": "Send to client",
         "discard": "Discard",
         "week": "Week of {date}",
         "edit": "Message for {name}",
@@ -2803,8 +2807,15 @@
       "monthlyFailed": "The last request failed and didn't count. You can ask again.",
       "weeklyReportTitle": "Weekly report (AI)",
       "weekOf": "week of {date}",
-      "weeklyReportNone": "The report for the week that just ended arrives on Monday. You can also ask for it now.",
-      "generateWeeklyReport": "Generate weekly report"
+      "generateWeeklyReport": "Generate weekly report",
+      "retro": {
+        "toReview": "To review",
+        "sent": "Sent",
+        "reviewHint": "AI draft for your client. Review it, edit if you like, and send it: nothing reaches them before that.",
+        "sentOn": "Sent to your client on {date}.",
+        "discarded": "The last draft was discarded. You can ask for another.",
+        "none": "Every Sunday the AI drafts the weekly report for you to review and send. You can also ask for it now."
+      }
     },
     "profile": {
       "title": "Coach profile",

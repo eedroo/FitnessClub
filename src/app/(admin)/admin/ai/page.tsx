@@ -56,7 +56,6 @@ export default async function AdminAiPage() {
     COACH_WEEKLY: 'Coach: resumos semanais',
     COACH_RETRO: 'Coach: retrospectivas (aprovação)',
     COACH_MONTHLY: 'Coach: relatórios mensais',
-    COACH_STUDENT_WEEKLY: 'Coach: relatórios semanais por aluno',
   COACH_COMMENT: 'Coach: comentários de treino',
   } as const;
   const n = (v: number | null) => (v ?? 0).toLocaleString('pt-PT');

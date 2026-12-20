@@ -12,7 +12,7 @@ type Events = {
   // Módulo Coach: resumo semanal do coach (com retrospetivas para aprovar) e relatório mensal de um aluno.
   'ai/coach-weekly.requested': { data: { requestId: string } };
   'ai/coach-monthly.requested': { data: { requestId: string } };
-  'ai/coach-student-weekly.requested': { data: { requestId: string } };
+  'ai/coach-retro.requested': { data: { requestId: string } };
   // Rede social: alguém terminou um treino (avisa os amigos).
   'social/friend.trained': { data: { userId: string; sessionId: string } };
 };

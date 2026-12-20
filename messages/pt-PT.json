@@ -320,6 +320,10 @@
         "goalRateSet": {
           "title": "Ritmo da meta definido",
           "body": "{coach} definiu o ritmo semanal da tua meta de peso."
+        },
+        "retroReady": {
+          "title": "Relatório para rever",
+          "body": "O relatório da semana de {name} está pronto. Revê e envia."
         }
       },
       "appBack": {
@@ -2793,8 +2797,8 @@
         "back": "Hoje",
         "hint": "A IA escreveu uma mensagem da semana para cada aluno. Revê, edita se quiseres e aprova: só depois o aluno a recebe.",
         "empty": "Nada para aprovar.",
-        "approveAll": "Aprovar todas ({n})",
-        "approve": "Aprovar",
+        "approveAll": "Enviar todos ({n})",
+        "approve": "Enviar ao aluno",
         "discard": "Descartar",
         "week": "Semana de {date}",
         "edit": "Mensagem para {name}",
@@ -2803,8 +2807,15 @@
       "monthlyFailed": "O último pedido falhou e não contou. Podes pedir de novo.",
       "weeklyReportTitle": "Relatório da semana (IA)",
       "weekOf": "semana de {date}",
-      "weeklyReportNone": "O relatório da semana que acabou chega à segunda-feira. Também o podes pedir agora.",
-      "generateWeeklyReport": "Gerar relatório da semana"
+      "generateWeeklyReport": "Gerar relatório da semana",
+      "retro": {
+        "toReview": "Para rever",
+        "sent": "Enviado",
+        "reviewHint": "Rascunho da IA para o aluno. Revê, edita se quiseres e envia: nada chega ao aluno antes disso.",
+        "sentOn": "Enviado ao aluno a {date}.",
+        "discarded": "O último rascunho foi descartado. Podes pedir outro.",
+        "none": "Todos os domingos a IA escreve um rascunho do relatório da semana para reveres e enviares. Também o podes pedir agora."
+      }
     },
     "profile": {
       "title": "Perfil do coach",

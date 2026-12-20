@@ -95,6 +95,33 @@ export function fakeWeekly(facts: StudentFacts[], locale: string): CoachWeekly {
   };
 }
 
+/* ── Relatório da semana de um aluno só (pedido na ficha): o mesmo texto da retrospetiva, para o coach rever e enviar ── */
+export const retroSchema = z.object({ message: z.string().min(10).max(600) });
+
+export const RETRO_RESPONSE_SCHEMA = { type: 'OBJECT', properties: { message: { type: 'STRING' } }, required: ['message'] } as const;
+
+export const RETRO_SYSTEM = [
+  'You assist a certified strength coach. FACTS describe one client (no name given) for the week that just ended.',
+  'message: a warm, specific 2–3 sentence weekly message the COACH will review, edit and send to that client (second person, encouraging, one concrete focus for next week). Never mention aliases.',
+  RULES,
+].join(' ');
+
+export function retroPrompt(facts: StudentFacts, locale: string): string {
+  return `Language: ${LANGUAGE[locale] ?? LANGUAGE['pt-PT']}.\n\nFACTS:\n${JSON.stringify(facts, null, 1)}`;
+}
+
+export function checkRetro(raw: unknown): { ok: true; value: { message: string } } | { ok: false; reason: string } {
+  const p = retroSchema.safeParse(raw);
+  if (!p.success) return { ok: false, reason: 'formato inválido' };
+  if (/\bA\d{1,2}\b/.test(p.data.message)) return { ok: false, reason: 'alias dentro da mensagem' };
+  return { ok: true, value: p.data };
+}
+
+/** A mesma mensagem falsa da retrospetiva de domingo, para um aluno. */
+export function fakeRetro(f: StudentFacts, locale: string): { message: string } {
+  return { message: fakeWeekly([f], locale).retros[0]!.message };
+}
+
 /* ── Relatório mensal de um aluno (coach) ── */
 export interface MonthFacts {
   month: string; // YYYY-MM
@@ -142,42 +169,5 @@ export function fakeMonthly(f: MonthFacts, locale: string): CoachMonthly {
       ? `${f.sessions} sessions in ${f.month} (previous month: ${f.prevMonthSessions}), training in ${f.weeksWithTraining} weeks, with ${f.prs} records.`
       : `${f.sessions} treinos em ${f.month} (mês anterior: ${f.prevMonthSessions}), com treino em ${f.weeksWithTraining} semanas e ${f.prs} recordes.`,
     focus: [en ? 'Keep the planned days steady.' : 'Manter os dias planeados estáveis.'],
-  };
-}
-
-/* ── Relatório semanal de um aluno (coach): o mesmo formato do mensal, para a semana que acabou ── */
-export interface StudentWeekFacts {
-  weekStart: string; // domingo (YYYY-MM-DD)
-  sessions: number;
-  prevWeekSessions: number;
-  avgPerWeekLast4: number; // média das 4 semanas anteriores
-  sets: number;
-  prs: number;
-  topExercises: string[];
-  questions: number;
-  plannedDaysPerWeek: number;
-}
-
-export const STUDENT_WEEK_SYSTEM = [
-  'You assist a certified strength coach with a weekly report about one client (no name given), for the week that just ended.',
-  'report: 3–5 sentences for the coach: training days vs. plan, comparison with the previous week and the 4-week average, records, anything to adjust next week.',
-  'focus: 1–3 short, concrete suggestions for the coach for next week.',
-  RULES,
-].join(' ');
-
-export function studentWeekPrompt(facts: StudentWeekFacts, locale: string): string {
-  return `Language: ${LANGUAGE[locale] ?? LANGUAGE['pt-PT']}.\n\nFACTS:\n${JSON.stringify(facts, null, 1)}`;
-}
-
-/** Mesmo esquema do mensal (relatório + até 4 focos). */
-export const checkStudentWeek = checkMonthly;
-
-export function fakeStudentWeek(f: StudentWeekFacts, locale: string): CoachMonthly {
-  const en = locale === 'en';
-  return {
-    report: en
-      ? `${f.sessions} sessions in the week of ${f.weekStart} (previous week: ${f.prevWeekSessions}; 4-week average: ${f.avgPerWeekLast4}), ${f.sets} sets and ${f.prs} records.`
-      : `${f.sessions} treinos na semana de ${f.weekStart} (semana anterior: ${f.prevWeekSessions}; média de 4 semanas: ${f.avgPerWeekLast4}), ${f.sets} séries e ${f.prs} recordes.`,
-    focus: [en ? 'Keep the planned days for next week.' : 'Manter os dias planeados para a próxima semana.'],
   };
 }
