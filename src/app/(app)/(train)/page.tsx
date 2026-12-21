@@ -21,6 +21,7 @@ import { getGamification } from '@/lib/gamification/server';
 import { LevelCard } from '@/components/gamification/LevelCard';
 import { addDays, fromDbDate, todayInTz } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
+import { pendingAliveWhere } from '@/lib/ai/queue';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -58,12 +59,19 @@ export default async function BodyHome() {
     const today = todayInTz(tz);
     if (weekStartOf(today) === today && fromDbDate(insight.weekStart) === addDays(today, -7)) redirect(`/insights/${insight.id}`);
   }
-  // Programa com IA pronto para rever (ou a ser gerado, ex.: pedido de novo pelo admin): leva à revisão.
-  const aiReady = await db.aiRequest.findFirst({
-    where: { userId, kind: 'PROGRAM', OR: [{ status: 'DONE' }, { status: 'PENDING', createdAt: { gte: new Date(Date.now() - 10 * 60_000) } }] },
+  // Programa com IA pronto para rever, a ser gerado, na fila (IA sobrecarregada) ou que falhou de vez (até a pessoa
+  // pedir outro ou descartar): leva à página do pedido. Nunca some sem dizer o que aconteceu.
+  const now = new Date();
+  const aiLatest = await db.aiRequest.findFirst({
+    where: {
+      userId,
+      kind: 'PROGRAM',
+      OR: [{ status: 'DONE' }, pendingAliveWhere(now, 10 * 60_000), { status: 'FAILED', finishedAt: { gte: new Date(now.getTime() - 7 * 24 * 3600_000) } }],
+    },
     orderBy: { createdAt: 'desc' },
-    select: { id: true, status: true },
+    select: { id: true, status: true, retryAt: true },
   });
+  const aiReady = aiLatest && { ...aiLatest, key: aiLatest.status === 'DONE' ? 'ready' : aiLatest.status === 'FAILED' ? 'failed' : aiLatest.retryAt ? 'queued' : 'pending' };
   const premiumRequested = !ai.feature && !!(await db.user.findUnique({ where: { id: userId }, select: { premiumRequestedAt: true } }))?.premiumRequestedAt;
   const insightHeadline = (insight?.result as { headline?: string } | null)?.headline;
   const templates = templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`) }));
@@ -78,8 +86,8 @@ export default async function BodyHome() {
         {aiReady && (
           <Link href={`/ai/program/${aiReady.id}`} className="mg-program-form__ai-link">
             <span className="mg-ai-card__text">
-              <span className="mg-ai-card__title">{ta2(aiReady.status === 'DONE' ? 'ready.title' : 'ready.pending')}</span>
-              <span className="mg-ai-card__meta">{ta2(aiReady.status === 'DONE' ? 'ready.text' : 'ready.pendingText')}</span>
+              <span className="mg-ai-card__title">{ta2(`card.${aiReady.key}.title`)}</span>
+              <span className="mg-ai-card__meta">{ta2(`card.${aiReady.key}.text`)}</span>
             </span>
           </Link>
         )}

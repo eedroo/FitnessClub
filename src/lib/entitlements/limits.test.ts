@@ -37,6 +37,12 @@ describe('countsForQuota', () => {
     expect(countsForQuota({ status: 'PENDING', createdAt: new Date(now.getTime() - 60_000) }, now)).toBe(true);
     expect(countsForQuota({ status: 'PENDING', createdAt: new Date(now.getTime() - AI_PENDING_STALE_MS) }, now)).toBe(false);
   });
+
+  it('na fila (IA sobrecarregada) continua a contar, mesmo criado há horas', () => {
+    const createdAt = new Date(now.getTime() - 5 * 3600_000);
+    expect(countsForQuota({ status: 'PENDING', createdAt, retryAt: new Date(now.getTime() + 30 * 60_000) }, now)).toBe(true);
+    expect(countsForQuota({ status: 'PENDING', createdAt, retryAt: new Date(now.getTime() - 3 * 3600_000) }, now)).toBe(false);
+  });
 });
 
 describe('chartMonthsLimit', () => {

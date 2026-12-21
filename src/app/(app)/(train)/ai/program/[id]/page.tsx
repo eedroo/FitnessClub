@@ -6,6 +6,7 @@ import { bodyPage } from '@/lib/fitness/page';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { aiProgramSchema } from '@/lib/ai/program';
 import { AI_JOB_TIMEOUT_MS } from '@/lib/ai/server';
+import { pendingAlive } from '@/lib/ai/queue';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { MagicIcon } from '@/components/ui/MagicIcon';
 import { AiPendingRefresh } from '@/components/ai/AiPendingRefresh';
@@ -22,11 +23,11 @@ export default async function AiProgramPage({ params }: { params: { id: string }
   const [t, tf, req] = await Promise.all([
     getTranslations('ai.program'),
     getTranslations('fitness'),
-    db.aiRequest.findFirst({ where: { id: params.id, userId, kind: 'PROGRAM' }, select: { id: true, status: true, result: true, createdAt: true } }),
+    db.aiRequest.findFirst({ where: { id: params.id, userId, kind: 'PROGRAM' }, select: { id: true, status: true, result: true, createdAt: true, retryAt: true } }),
   ]);
   if (!req || req.status === 'DISCARDED') notFound();
   // Job que nunca respondeu (Inngest sem chegar à app, por exemplo): ao fim de 75 s passa a falhado.
-  if (req.status === 'PENDING' && Date.now() - req.createdAt.getTime() > AI_JOB_TIMEOUT_MS) {
+  if (req.status === 'PENDING' && !pendingAlive(req, new Date(), AI_JOB_TIMEOUT_MS)) {
     await db.aiRequest.updateMany({ where: { id: req.id, status: 'PENDING' }, data: { status: 'FAILED', error: 'sem resposta do job', finishedAt: new Date() } });
     req.status = 'FAILED';
   }
@@ -46,10 +47,10 @@ export default async function AiProgramPage({ params }: { params: { id: string }
             <span className="mg-ai-wait__icon" aria-hidden="true">
               <MagicIcon name="sparkles" size="md" decorative />
             </span>
-            <p className="mg-ai-wait__title">{t('pendingTitle')}</p>
-            <p className="mg-ai-wait__text">{t('pendingText')}</p>
+            <p className="mg-ai-wait__title">{t(req.retryAt ? 'queuedTitle' : 'pendingTitle')}</p>
+            <p className="mg-ai-wait__text">{req.retryAt ? t('queuedText') : t('pendingText')}</p>
           </div>
-          <AiPendingRefresh />
+          <AiPendingRefresh queued={!!req.retryAt} />
         </div>
       </>
     );

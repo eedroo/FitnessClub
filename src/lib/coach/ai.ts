@@ -7,7 +7,8 @@ import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
 import { toProfileData, type TrainingProfileData } from '@/lib/fitness/profile';
 import type { ExerciseNames } from '@/lib/fitness/library';
 import { hasAi, isFakeAi } from '@/lib/ai/gemini';
-import { callValidated, dispatchAi, usage } from '@/lib/ai/server';
+import { callValidated, dispatchAi, failOrQueue, usage, type AiRunResult } from '@/lib/ai/server';
+import { pendingStaleWhere } from '@/lib/ai/queue';
 import { COACH_PROGRAM_RESPONSE_SCHEMA, COACH_PROGRAM_SYSTEM, aiProgramSchema, checkAiProgram, fakeCoachProgram, pickCandidates, programPrompt, type AiProgram, type CandidateExercise } from '@/lib/ai/program';
 import { briefPromptLines, briefSchema, profileWithBrief, type Brief } from './brief';
 import { canCoachRead } from './permissions';
@@ -29,11 +30,11 @@ export async function coachAiQuota(coachId: string, now = new Date()): Promise<{
   const cfg = await getConfig();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   await db.aiRequest.updateMany({
-    where: { coachId, status: 'PENDING', createdAt: { lt: new Date(now.getTime() - AI_PENDING_STALE_MS) } },
+    where: { coachId, ...pendingStaleWhere(now, AI_PENDING_STALE_MS) },
     data: { status: 'FAILED', error: 'timeout', finishedAt: now },
   });
   const [rows, profile] = await Promise.all([
-    db.aiRequest.findMany({ where: { coachId, kind: 'COACH_PROGRAM', createdAt: { gte: start } }, select: { status: true, createdAt: true }, orderBy: { createdAt: 'desc' } }),
+    db.aiRequest.findMany({ where: { coachId, kind: 'COACH_PROGRAM', createdAt: { gte: start } }, select: { status: true, createdAt: true, retryAt: true }, orderBy: { createdAt: 'desc' } }),
     db.coachProfile.findUnique({ where: { userId: coachId }, select: { paid: true } }),
   ]);
   const used = rows.filter((r) => countsForQuota(r, now)).length;
@@ -70,7 +71,7 @@ export async function requestCoachProgram(linkId: string, brief?: Brief): Promis
   return true;
 }
 
-export async function runCoachProgram(requestId: string): Promise<'done' | 'failed' | 'skipped'> {
+export async function runCoachProgram(requestId: string): Promise<AiRunResult> {
   const req = await db.aiRequest.findUnique({ where: { id: requestId }, select: { userId: true, coachId: true, status: true, kind: true, facts: true } });
   if (!req || req.kind !== 'COACH_PROGRAM' || req.status !== 'PENDING' || !req.coachId) return 'skipped';
   const fail = async (error: string, extra: Prisma.AiRequestUpdateInput = {}) => {
@@ -128,11 +129,15 @@ export async function runCoachProgram(requestId: string): Promise<'done' | 'fail
       return c.ok ? { ok: true, value: c.program } : c;
     },
   );
-  if (!res.ok) return fail(res.reason, usage(res));
+  if (!res.ok) {
+    const r = await failOrQueue(requestId, res);
+    if (r === 'failed') await notifyCoach(link.coachId, 'draftFailed', `/coach/students/${link.studentId}`, { name: await displayName(link.studentId) });
+    return r;
+  }
   const programId = await createDraft(res.value, link);
   await db.aiRequest.update({
     where: { id: requestId },
-    data: { status: 'DONE', result: { programId } as Prisma.InputJsonValue, finishedAt: new Date(), error: null, ...usage(res) },
+    data: { status: 'DONE', retryAt: null, result: { programId } as Prisma.InputJsonValue, finishedAt: new Date(), error: null, ...usage(res) },
   });
   await notifyCoach(link.coachId, 'draftReady', `/programs/${programId}`, { name: await displayName(link.studentId) });
   return 'done';

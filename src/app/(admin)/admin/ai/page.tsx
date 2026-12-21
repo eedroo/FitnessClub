@@ -29,6 +29,13 @@ export default async function AdminAiPage() {
     }),
     db.aiRequest.count({ where: { createdAt: { gte: since30 }, status: 'FAILED' } }),
   ]);
+  // Na fila: o modelo esteve sobrecarregado ou fora do ar e o job volta a tentar sozinho (R32).
+  const queued = await db.aiRequest.findMany({
+    where: { status: 'PENDING', retryAt: { not: null } },
+    orderBy: { retryAt: 'asc' },
+    take: 20,
+    select: { id: true, kind: true, error: true, attempts: true, retryAt: true },
+  });
   const lastFailed = await db.aiRequest.findMany({
     where: { status: 'FAILED' },
     orderBy: { createdAt: 'desc' },
@@ -104,6 +111,33 @@ export default async function AdminAiPage() {
         </table>
         <p className="mg-admin__note">Falhados: {failed}</p>
       </GlassCard>
+      {queued.length > 0 && (
+        <GlassCard title={`Na fila (${queued.length})`}>
+          <table className="mg-admin-table">
+            <thead>
+              <tr>
+                <th>Próxima tentativa</th>
+                <th>Tipo</th>
+                <th className="mg-admin-table__num">Tentativas</th>
+                <th>Último erro</th>
+              </tr>
+            </thead>
+            <tbody>
+              {queued.map((q) => (
+                <tr key={q.id}>
+                  <td>{q.retryAt!.toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon' })}</td>
+                  <td>{kindLabel[q.kind]}</td>
+                  <td className="mg-admin-table__num">{q.attempts}</td>
+                  <td>{q.error ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mg-admin__note">
+            Pedidos que apanharam o modelo sobrecarregado (429) ou fora do ar (5xx, tempo esgotado). Não falham: o job espera e tenta de novo (1, 3, 10, 20, 30 min, 1 h, 1 h, 2 h, 4 h, 8 h, 12 h). Só falham de vez depois de ~29 h sem resposta, e aí a pessoa recebe o aviso.
+          </p>
+        </GlassCard>
+      )}
       {lastFailed.length > 0 && (
         <GlassCard title="Últimas falhas (motivo técnico)">
           <table className="mg-admin-table">

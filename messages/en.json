@@ -325,11 +325,19 @@
         "retroReady": {
           "title": "Report to review",
           "body": "{name}'s weekly report is ready. Review it and send it."
+        },
+        "draftFailed": {
+          "title": "Draft not generated",
+          "body": "The AI couldn't generate the draft for {name}. Request it again from their profile."
         }
       },
       "appBack": {
         "title": "We're back 💪",
         "body": "FitnessClub was down for a while, but everything's working again. Thanks for your patience — ready to train?"
+      },
+      "aiProgramFailed": {
+        "title": "Couldn't create your programme",
+        "body": "The AI couldn't respond. Tap to ask again."
       }
     },
     "prompt": {
@@ -1468,11 +1476,25 @@
       "again": "Try another",
       "discard": "Discard",
       "slow": "This is taking a bit longer than usual. You can leave; you'll get a notification when it's ready.",
-      "ready": {
-        "title": "Your AI programme is ready",
-        "text": "Review it and save it to start training.",
-        "pending": "AI is building your programme",
-        "pendingText": "We'll let you know when it's ready."
+      "queuedTitle": "Your programme is in the queue",
+      "queuedText": "The AI is very busy right now. Your request hasn't been lost: we'll keep retrying and let you know when it's ready.",
+      "card": {
+        "ready": {
+          "title": "Your AI programme is ready",
+          "text": "Review it and save it to start training."
+        },
+        "pending": {
+          "title": "AI is building your programme",
+          "text": "We'll let you know when it's ready."
+        },
+        "queued": {
+          "title": "Your programme is in the queue",
+          "text": "The AI is very busy. We'll keep retrying and let you know when it's ready."
+        },
+        "failed": {
+          "title": "Couldn't create your programme",
+          "text": "Tap to ask again."
+        }
       }
     },
     "insights": {
@@ -1497,7 +1519,8 @@
         "prs": "Records",
         "planned": "of {n} planned",
         "note": "Compared with the week before."
-      }
+      },
+      "queuedText": "The AI is very busy right now. We'll keep retrying; your review will show up here when it's ready."
     },
     "settings": {
       "title": "Artificial intelligence",
@@ -2806,7 +2829,8 @@
         "quota": "You've reached this month's AI quota.",
         "unavailable": "AI isn't available right now.",
         "no_students": "You don't have active clients yet.",
-        "exists": "Already requested."
+        "exists": "Already requested.",
+        "busy": "The AI is very busy right now. Try again in a few minutes."
       },
       "queue": {
         "title": "Recaps to approve",
@@ -2955,7 +2979,8 @@
       "sent": "Sent",
       "library": "Library",
       "forms": "Forms",
-      "formsHint": "Intake, check-ins and assessments your way"
+      "formsHint": "Intake, check-ins and assessments your way",
+      "aiQueuedMeta": "In the queue: the AI is very busy and we'll keep retrying"
     },
     "inbox": {
       "title": "Messages",

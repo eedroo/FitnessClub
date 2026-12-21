@@ -1,4 +1,5 @@
 import 'server-only';
+import { isTransientStatus } from './queue';
 
 /**
  * Cliente mínimo do Gemini (REST, sem SDK). A chave vive só na Vercel (`GEMINI_API_KEY`).
@@ -46,10 +47,37 @@ export interface AiResponse {
   model: string;
 }
 
-export class AiError extends Error {}
+/** Erro da IA. `transient`: sobrecarga ou falha passageira (429, 5xx, rede): o pedido fica na fila (R32). */
+export class AiError extends Error {
+  constructor(
+    message: string,
+    readonly transient = false,
+  ) {
+    super(message);
+  }
+}
+
+/** `fetch` com as falhas de rede e o tempo esgotado como erros passageiros (o pedido fica na fila). */
+async function fetchOrFail(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    const timeout = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    throw new AiError(timeout ? 'Gemini demorou demasiado' : `Gemini sem ligação: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300), true);
+  }
+}
+
+let fakeFails = 0;
 
 export async function generateJson(call: AiCall): Promise<AiResponse> {
-  if (isFakeAi()) return { json: call.fake(), inputTokens: 0, outputTokens: 0, model: 'fake' };
+  if (isFakeAi()) {
+    // Testar a fila sem chave: `AI_FAKE_FAILS=n` faz as primeiras n chamadas deste processo darem 429 (só local).
+    if (fakeFails < Number(process.env.AI_FAKE_FAILS ?? 0)) {
+      fakeFails++;
+      throw new AiError('Gemini 429: fake RESOURCE_EXHAUSTED', true);
+    }
+    return { json: call.fake(), inputTokens: 0, outputTokens: 0, model: 'fake' };
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new AiError('GEMINI_API_KEY em falta');
   // Gemini 3: "pensamento" por nível e temperatura por defeito (recomendação da Google); 2.5: orçamento em tokens.
@@ -58,7 +86,7 @@ export async function generateJson(call: AiCall): Promise<AiResponse> {
   // Pensamento baixo: as respostas chegam em segundos e a validação (ids, números) apanha os erros.
   const thinking = gen3 ? { thinkingLevel: 'low' } : { thinkingBudget: call.thinkingBudget ?? 0 };
   const send = (withThinking: boolean) =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    fetchOrFail(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       signal: AbortSignal.timeout(150_000),
@@ -79,7 +107,7 @@ export async function generateJson(call: AiCall): Promise<AiResponse> {
     const text = await res.clone().text();
     if (/thinking/i.test(text)) res = await send(false);
   }
-  if (!res.ok) throw new AiError(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new AiError(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`, isTransientStatus(res.status));
   const body = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
     usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };

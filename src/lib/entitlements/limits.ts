@@ -1,6 +1,7 @@
 import type { Plan } from '@prisma/client';
 import type { AppConfig } from '@/lib/config/config';
 import type { DateISO } from '@/lib/dates';
+import { pendingAlive } from '@/lib/ai/queue';
 
 /**
  * Limites do plano grátis e do coach sem plano pago. Puro: contagens e configuração entram como argumentos.
@@ -38,9 +39,10 @@ export function coachSeats(profile: { seats: number; paid: boolean }, cfg: Pick<
 export const AI_PENDING_STALE_MS = 15 * 60 * 1000;
 
 /** Conta na quota? Só gerações concluídas ou ainda a correr há pouco; as falhadas e as perdidas não gastam tentativa. */
-export function countsForQuota(r: { status: string; createdAt: Date }, now: Date): boolean {
+export function countsForQuota(r: { status: string; createdAt: Date; retryAt?: Date | null }, now: Date): boolean {
   if (r.status === 'FAILED') return false;
-  if (r.status === 'PENDING') return now.getTime() - r.createdAt.getTime() < AI_PENDING_STALE_MS;
+  // Na fila (IA sobrecarregada) conta: o pedido continua de pé e vai ser feito.
+  if (r.status === 'PENDING') return pendingAlive(r, now, AI_PENDING_STALE_MS);
   return true; // DONE ou APPLIED
 }
 

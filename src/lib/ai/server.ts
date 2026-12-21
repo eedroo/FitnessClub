@@ -11,13 +11,14 @@ import { translatorFor } from '@/i18n/translator';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
 import { toProfileData, trainingProfileSchema, weeklyFrequency } from '@/lib/fitness/profile';
-import { aiInsightNotification, aiProgramNotification } from '@/lib/notifications/content';
+import { aiInsightNotification, aiProgramFailedNotification, aiProgramNotification } from '@/lib/notifications/content';
 import { pushToUser } from '@/lib/notifications/send';
 import { sendWithReason, type AppEvent } from '@/inngest/client';
 import { AiError, costMicroUsd, generateJson, hasAi, type AiCall } from './gemini';
 import { AI_PROGRAM_RESPONSE_SCHEMA, PROGRAM_SYSTEM, checkAiProgram, fakeProgram, pickCandidates, programPrompt, type CandidateExercise } from './program';
 import { INSIGHT_RESPONSE_SCHEMA, INSIGHT_SYSTEM, checkInsight, fakeInsight, insightPrompt, weekFacts, type FactSession, type WeekFacts } from './insights';
 import { getConfig } from '@/lib/config/server';
+import { pendingAliveWhere, retryDelayMs } from './queue';
 
 /**
  * Um programa completo leva normalmente 20–60 s. Sem resposta ao fim deste tempo (o Inngest não chegou à app, por
@@ -48,7 +49,7 @@ export async function programQuota(userId: string): Promise<{ day: number; month
   const counted = {
     userId,
     kind: 'PROGRAM' as const,
-    OR: [{ status: { in: ['DONE', 'APPLIED', 'DISCARDED'] as ('DONE' | 'APPLIED' | 'DISCARDED')[] } }, { status: 'PENDING' as const, createdAt: { gte: new Date(now.getTime() - AI_JOB_TIMEOUT_MS) } }],
+    OR: [{ status: { in: ['DONE', 'APPLIED', 'DISCARDED'] as ('DONE' | 'APPLIED' | 'DISCARDED')[] } }, pendingAliveWhere(now, AI_JOB_TIMEOUT_MS)],
   };
   // O admin pode repor as tentativas (`aiQuotaResetAt`): só contam os pedidos depois disso.
   const reset = (await db.user.findUnique({ where: { id: userId }, select: { aiQuotaResetAt: true } }))?.aiQuotaResetAt?.getTime() ?? 0;
@@ -66,24 +67,28 @@ export async function programQuota(userId: string): Promise<{ day: number; month
  * Envia o evento ao Inngest. Sem Inngest, fora de produção corre o job aqui mesmo (só para testar);
  * em produção marca o pedido como falhado (nunca corre a IA num pedido de página).
  */
-export async function dispatchAi(event: AppEvent, onNoJobs: () => Promise<unknown>, failId?: string): Promise<void> {
+export async function dispatchAi(event: AppEvent, onNoJobs: () => Promise<AiRunResult>, failId?: string): Promise<void> {
   const reason = await sendWithReason([event]);
   if (!reason) return;
   // Sem Inngest: em desenvolvimento (ou com JOBS_LOCAL=1 num `next start` local, nunca na Vercel) corre aqui.
   if (process.env.NODE_ENV !== 'production' || (process.env.JOBS_LOCAL === '1' && !process.env.VERCEL)) {
-    void onNoJobs().catch((err) => console.error('[ai] job local falhou:', err));
+    void runLocally(onNoJobs).catch((err) => console.error('[ai] job local falhou:', err));
     return;
   }
   console.error('[ai]', reason);
   if (failId) await db.aiRequest.update({ where: { id: failId }, data: { status: 'FAILED', error: reason, finishedAt: new Date() } });
 }
 
-/** Chama a IA até 2 vezes (a 2.ª só se a validação falhar), somando tokens e custo. */
+/**
+ * Chama a IA até 2 vezes (a 2.ª só se a validação falhar ou num erro do servidor), somando tokens e custo.
+ * `transient`: o último erro foi de sobrecarga ou passageiro — quem chama põe o pedido na fila (`failOrQueue`).
+ */
 export async function callValidated<T>(call: AiCall, check: (raw: unknown) => { ok: true; value: T } | { ok: false; reason: string }) {
   let inputTokens = 0;
   let outputTokens = 0;
   let model = '';
   let reason = '';
+  let transient = false;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await generateJson(attempt === 0 ? call : { ...call, prompt: `${call.prompt}\n\nYour previous answer was rejected: ${reason}. Fix it.` });
@@ -93,15 +98,55 @@ export async function callValidated<T>(call: AiCall, check: (raw: unknown) => { 
       const c = check(res.json);
       if (c.ok) return { ok: true as const, value: c.value, inputTokens, outputTokens, model };
       reason = c.reason;
+      transient = false;
     } catch (err) {
-      const e = (err instanceof Error && err.name === 'TimeoutError' ? new AiError('Gemini demorou demasiado') : err) as AiError & { inputTokens?: number; outputTokens?: number };
+      const e = (err instanceof Error && err.name === 'TimeoutError' ? new AiError('Gemini demorou demasiado', true) : err) as AiError & { inputTokens?: number; outputTokens?: number };
       inputTokens += e.inputTokens ?? 0;
       outputTokens += e.outputTokens ?? 0;
       reason = e instanceof Error ? e.message : String(e);
+      transient = e instanceof AiError && e.transient;
+      // Sobrecarga (429) e erros do pedido (4xx): não adianta repetir já; o 429 vai para a fila.
       if (!(e instanceof AiError) || /Gemini (4\d\d)/.test(reason)) break;
     }
   }
-  return { ok: false as const, reason, inputTokens, outputTokens, model };
+  return { ok: false as const, reason, transient, inputTokens, outputTokens, model };
+}
+
+/** Resultado de um job de IA: `retry` = ficou na fila e o job volta a tentar depois de `retryDelayMs`. */
+export type AiRunResult = 'done' | 'failed' | 'skipped' | 'retry';
+
+/**
+ * Falha passageira (sobrecarga, fora do ar): o pedido fica PENDING na fila com a hora da próxima tentativa.
+ * Falha de vez (erro do pedido, resposta inválida ou tentativas esgotadas): FAILED. Soma sempre tokens e custo.
+ */
+export async function failOrQueue(
+  requestId: string,
+  res: { reason: string; transient: boolean; inputTokens: number; outputTokens: number; model: string },
+): Promise<'failed' | 'retry'> {
+  const row = await db.aiRequest.findUnique({ where: { id: requestId }, select: { attempts: true } });
+  const delay = res.transient && row ? retryDelayMs(row.attempts) : null;
+  if (delay === null) {
+    await db.aiRequest.update({
+      where: { id: requestId },
+      data: { status: 'FAILED', error: (res.transient ? `fila esgotada: ${res.reason}` : res.reason).slice(0, 500), finishedAt: new Date(), retryAt: null, ...usage(res) },
+    });
+    return 'failed';
+  }
+  await db.aiRequest.update({
+    where: { id: requestId },
+    data: { error: `na fila: ${res.reason}`.slice(0, 500), attempts: { increment: 1 }, retryAt: new Date(Date.now() + delay), ...usage(res) },
+  });
+  return 'retry';
+}
+
+/**
+ * Sem Inngest (só local): corre o job aqui e, enquanto ficar na fila, volta a tentar com as mesmas esperas.
+ * Em produção é o Inngest que espera (`step.sleep`), sem ocupar nenhuma função.
+ */
+export async function runLocally(run: () => Promise<AiRunResult>, attempt = 0): Promise<void> {
+  const r = await run();
+  const delay = r === 'retry' ? retryDelayMs(attempt) : null;
+  if (delay !== null) setTimeout(() => void runLocally(run, attempt + 1).catch((err) => console.error('[ai] job local falhou:', err)), delay);
 }
 
 export const usage = (r: { inputTokens: number; outputTokens: number; model: string }) => ({
@@ -113,7 +158,7 @@ export const usage = (r: { inputTokens: number; outputTokens: number; model: str
 
 // ─── Programa ────────────────────────────────────────────────────────────────────────────────────
 
-export async function runProgramRequest(requestId: string): Promise<'done' | 'failed' | 'skipped'> {
+export async function runProgramRequest(requestId: string): Promise<AiRunResult> {
   const req = await db.aiRequest.findUnique({ where: { id: requestId }, select: { userId: true, status: true, kind: true, facts: true } });
   if (!req || req.kind !== 'PROGRAM' || req.status !== 'PENDING') return 'skipped';
   const fail = async (error: string, extra: Prisma.AiRequestUpdateInput = {}) => {
@@ -168,10 +213,15 @@ export async function runProgramRequest(requestId: string): Promise<'done' | 'fa
       return c.ok ? { ok: true, value: c.program } : c;
     },
   );
-  if (!res.ok) return fail(res.reason, usage(res));
+  if (!res.ok) {
+    const r = await failOrQueue(requestId, res);
+    // Falhou de vez: a pessoa pode já ter saído da página; o aviso leva-a ao pedido, com «Pedir outro».
+    if (r === 'failed' && user) await pushToUser(req.userId, { ...aiProgramFailedNotification(user.locale, requestId), tag: `ai-program-${requestId}` }).catch(() => 0);
+    return r;
+  }
   await db.aiRequest.update({
     where: { id: requestId },
-    data: { status: 'DONE', result: res.value as unknown as Prisma.InputJsonValue, finishedAt: new Date(), error: null, ...usage(res) },
+    data: { status: 'DONE', retryAt: null, result: res.value as unknown as Prisma.InputJsonValue, finishedAt: new Date(), error: null, ...usage(res) },
   });
   // Aviso no telemóvel (a pessoa pode ter saído da página enquanto a IA trabalhava).
   if (user) await pushToUser(req.userId, { ...aiProgramNotification(user.locale, requestId), tag: `ai-program-${requestId}` }).catch(() => 0);
@@ -226,7 +276,7 @@ export async function buildWeekFacts(userId: string, weekStart: DateISO): Promis
 }
 
 /** Cria (ou retoma) a retrospectiva da semana e corre a IA. Idempotente por (pessoa, semana). */
-export async function runInsight(userId: string, weekStart: DateISO, opts: { notify: boolean }): Promise<'done' | 'failed' | 'skipped'> {
+export async function runInsight(userId: string, weekStart: DateISO, opts: { notify: boolean }): Promise<AiRunResult> {
   const access = await getAiAccess(userId);
   if (!access.feature || !access.consent) return 'skipped';
   const key = { userId_kind_weekStart: { userId, kind: 'INSIGHT' as const, weekStart: toDbDate(weekStart) } };
@@ -234,7 +284,7 @@ export async function runInsight(userId: string, weekStart: DateISO, opts: { not
   if (existing && existing.status !== 'PENDING' && existing.status !== 'FAILED') return 'skipped';
   const facts = await buildWeekFacts(userId, weekStart);
   const row = existing
-    ? await db.aiRequest.update({ where: { id: existing.id }, data: { status: 'PENDING', error: null, facts: facts as unknown as Prisma.InputJsonValue }, select: { id: true } })
+    ? await db.aiRequest.update({ where: { id: existing.id }, data: { status: 'PENDING', facts: facts as unknown as Prisma.InputJsonValue, ...(existing.status === 'FAILED' && { error: null, attempts: 0, retryAt: null }) }, select: { id: true } })
     : await db.aiRequest.create({
         data: { userId, kind: 'INSIGHT', weekStart: toDbDate(weekStart), facts: facts as unknown as Prisma.InputJsonValue },
         select: { id: true },
@@ -255,13 +305,10 @@ export async function runInsight(userId: string, weekStart: DateISO, opts: { not
       return c.ok ? { ok: true, value: c.insight } : c;
     },
   );
-  if (!res.ok) {
-    await db.aiRequest.update({ where: { id: row.id }, data: { status: 'FAILED', error: res.reason.slice(0, 500), finishedAt: new Date(), ...usage(res) } });
-    return 'failed';
-  }
+  if (!res.ok) return failOrQueue(row.id, res);
   await db.aiRequest.update({
     where: { id: row.id },
-    data: { status: 'DONE', result: res.value as unknown as Prisma.InputJsonValue, finishedAt: new Date(), error: null, ...usage(res) },
+    data: { status: 'DONE', retryAt: null, result: res.value as unknown as Prisma.InputJsonValue, finishedAt: new Date(), error: null, ...usage(res) },
   });
   if (opts.notify && user) await pushToUser(userId, { ...aiInsightNotification(user.locale, row.id), tag: 'ai-insight' }, { ttl: 24 * 3600 });
   return 'done';

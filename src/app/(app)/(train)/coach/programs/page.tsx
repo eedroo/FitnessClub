@@ -46,7 +46,7 @@ export default async function CoachProgramsPage() {
     ? await Promise.all([
         db.fitnessProgram.findMany({ where: { coachLinkId: { in: linkIds }, coachDraft: true, archivedAt: null }, orderBy: { createdAt: 'desc' }, select }),
         db.fitnessProgram.findMany({ where: { coachLinkId: { in: linkIds }, coachDraft: false, archivedAt: null }, orderBy: [{ sentAt: 'desc' }, { createdAt: 'desc' }], take: 10, select }),
-        db.aiRequest.findMany({ where: { coachId: userId, kind: 'COACH_PROGRAM', status: 'PENDING' }, orderBy: { createdAt: 'asc' }, select: { id: true, userId: true } }),
+        db.aiRequest.findMany({ where: { coachId: userId, kind: 'COACH_PROGRAM', status: 'PENDING' }, orderBy: { createdAt: 'asc' }, select: { id: true, userId: true, retryAt: true } }),
         db.coachLink.findMany({ where: { id: { in: linkIds }, wantsProgram: true }, select: { id: true } }),
       ])
     : [[], [], [], []];
@@ -106,7 +106,11 @@ export default async function CoachProgramsPage() {
           <>
             <h2 className="mg-body-section-title">{t('aiPending')}</h2>
             <ul className="mg-coach-programs__list">
-              {pending.map((p) => byStudent.get(p.userId)).filter(Boolean).map((r) => student(r!, t('aiPendingMeta')))}
+              {pending.map((p) => {
+                const r = byStudent.get(p.userId);
+                // Na fila: a IA está sobrecarregada e o pedido volta a ser tentado sozinho.
+                return r ? student(r, t(p.retryAt ? 'aiQueuedMeta' : 'aiPendingMeta')) : null;
+              })}
             </ul>
           </>
         )}

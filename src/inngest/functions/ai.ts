@@ -2,10 +2,30 @@ import { inngest } from '../client';
 import { db } from '@/lib/db';
 import { dueInsights, runInsight, runProgramRequest } from '@/lib/ai/server';
 import { reportJobFailure } from '../sentry';
+import { AI_RETRY_MINUTES } from '@/lib/ai/queue';
+import type { AiRunResult } from '@/lib/ai/server';
 import { runCoachProgram } from '@/lib/coach/ai';
 import { activeLinksForMonthly, coachesWithStudents, requestCoachMonthly, requestCoachWeekly, runCoachMonthly, runCoachWeekly, runStudentRetro } from '@/lib/coach/assistant-server';
 
-/** Programa pedido pela pessoa (Fase B). Uma tentativa extra; se falhar de vez, o pedido fica FAILED. */
+/** Passos do Inngest usados pela fila (o tipo mínimo de `step` de que `withQueue` precisa). */
+interface QueueStep {
+  run: <T>(id: string, fn: () => Promise<T>) => Promise<unknown>;
+  sleep: (id: string, duration: string) => Promise<unknown>;
+}
+
+/**
+ * Corre o job da IA e, enquanto o modelo estiver sobrecarregado ou fora do ar (`retry`), espera e volta a tentar com
+ * as esperas de `AI_RETRY_MINUTES` (o `step.sleep` não ocupa nenhuma função). Esgotadas, o job grava FAILED.
+ */
+async function withQueue(step: QueueStep, run: () => Promise<AiRunResult>): Promise<AiRunResult> {
+  for (let i = 0; ; i++) {
+    const r = (await step.run(i === 0 ? 'generate' : `generate-${i}`, run)) as AiRunResult;
+    if (r !== 'retry' || i >= AI_RETRY_MINUTES.length) return r;
+    await step.sleep(`queue-${i}`, `${AI_RETRY_MINUTES[i]}m`);
+  }
+}
+
+/** Programa pedido pela pessoa (Fase B). Na fila enquanto a IA estiver sobrecarregada; se falhar de vez, FAILED. */
 export const aiProgram = inngest.createFunction(
   {
     id: 'ai-program',
@@ -19,14 +39,14 @@ export const aiProgram = inngest.createFunction(
     },
   },
   { event: 'ai/program.requested' },
-  async ({ event, step }) => step.run('generate', () => runProgramRequest(event.data.requestId)),
+  async ({ event, step }) => withQueue(step, () => runProgramRequest(event.data.requestId)),
 );
 
 /** Retrospectiva de uma semana (automática ao domingo ou pedida na app). */
 export const aiInsight = inngest.createFunction(
   { id: 'ai-insight', retries: 1, concurrency: { limit: 5 }, onFailure: reportJobFailure('ai-insight') },
   { event: 'ai/insight.requested' },
-  async ({ event, step }) => step.run('generate', () => runInsight(event.data.userId, event.data.weekStart, { notify: true })),
+  async ({ event, step }) => withQueue(step, () => runInsight(event.data.userId, event.data.weekStart, { notify: true })),
 );
 
 /**
@@ -47,28 +67,28 @@ export const aiInsightCron = inngest.createFunction(
 export const aiCoachProgram = inngest.createFunction(
   { id: 'ai-coach-program', retries: 1, concurrency: { limit: 5 }, onFailure: reportJobFailure('ai-coach-program') },
   { event: 'ai/coach-program.requested' },
-  async ({ event, step }) => step.run('generate', () => runCoachProgram(event.data.requestId)),
+  async ({ event, step }) => withQueue(step, () => runCoachProgram(event.data.requestId)),
 );
 
 /** Módulo Coach: resumo semanal do coach + retrospetivas por aluno (ficam à espera de aprovação). */
 export const aiCoachWeekly = inngest.createFunction(
   { id: 'ai-coach-weekly', retries: 1, concurrency: { limit: 3 }, onFailure: reportJobFailure('ai-coach-weekly') },
   { event: 'ai/coach-weekly.requested' },
-  async ({ event, step }) => step.run('generate', () => runCoachWeekly(event.data.requestId)),
+  async ({ event, step }) => withQueue(step, () => runCoachWeekly(event.data.requestId)),
 );
 
 /** Módulo Coach: relatório mensal de um aluno (só para o coach). */
 export const aiCoachMonthly = inngest.createFunction(
   { id: 'ai-coach-monthly', retries: 1, concurrency: { limit: 3 }, onFailure: reportJobFailure('ai-coach-monthly') },
   { event: 'ai/coach-monthly.requested' },
-  async ({ event, step }) => step.run('generate', () => runCoachMonthly(event.data.requestId)),
+  async ({ event, step }) => withQueue(step, () => runCoachMonthly(event.data.requestId)),
 );
 
 /** Módulo Coach: relatório da semana de um aluno, pedido na ficha (fica à espera de o coach rever e enviar). */
 export const aiCoachRetro = inngest.createFunction(
   { id: 'ai-coach-retro', retries: 1, concurrency: { limit: 3 }, onFailure: reportJobFailure('ai-coach-retro') },
   { event: 'ai/coach-retro.requested' },
-  async ({ event, step }) => step.run('generate', () => runStudentRetro(event.data.requestId)),
+  async ({ event, step }) => withQueue(step, () => runStudentRetro(event.data.requestId)),
 );
 
 /** Domingo às 18h (UTC): o resumo da semana para cada coach com alunos. Uma vez por semana, não acorda o Neon mais. */

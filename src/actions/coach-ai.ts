@@ -176,5 +176,6 @@ export async function draftSessionComment(sessionId: string): Promise<{ ok: true
       model: res.model || null,
     },
   });
-  return res.ok ? { ok: true, text: res.value.text } : fail('coach.ai.errors.unavailable');
+  // Sobrecarga (429) ou fora do ar: diz que é passageiro, em vez de «indisponível».
+  return res.ok ? { ok: true, text: res.value.text } : fail(res.transient ? 'coach.ai.errors.busy' : 'coach.ai.errors.unavailable');
 }

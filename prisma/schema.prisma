@@ -485,6 +485,9 @@ model AiRequest {
   // Módulo Coach: `userId` é o aluno; `coachId` paga a quota e vê o custo. Nada chega ao aluno sem `approvedAt`.
   coachId      String?
   approvedAt   DateTime?
+  // IA sobrecarregada ou fora do ar: o pedido fica PENDING na fila e o job tenta de novo em `retryAt` (R32).
+  attempts     Int       @default(0)
+  retryAt      DateTime?
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, kind, weekStart])

@@ -46,6 +46,12 @@ export function aiProgramNotification(locale: Locale, id: string): NotificationC
   return { title: t('notifications.push.aiProgram.title'), body: t('notifications.push.aiProgram.body'), url: `/ai/program/${id}` };
 }
 
+/** O programa pedido à IA falhou de vez (erro do pedido ou fila esgotada): a página diz o que fazer. */
+export function aiProgramFailedNotification(locale: Locale, id: string): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t('notifications.push.aiProgramFailed.title'), body: t('notifications.push.aiProgramFailed.body'), url: `/ai/program/${id}` };
+}
+
 /** O Premium pedido no app ficou activo (o admin libertou). */
 export function premiumActiveNotification(locale: Locale): NotificationContent {
   const t = translatorFor(locale);

@@ -6,6 +6,7 @@ import { addDays, formatDateRange, fromDbDate } from '@/lib/dates';
 import { bodyPage } from '@/lib/fitness/page';
 import { insightSchema, type WeekFacts } from '@/lib/ai/insights';
 import { AI_JOB_TIMEOUT_MS } from '@/lib/ai/server';
+import { pendingAlive } from '@/lib/ai/queue';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { MagicIcon } from '@/components/ui/MagicIcon';
 import { AiPendingRefresh } from '@/components/ai/AiPendingRefresh';
@@ -21,10 +22,10 @@ export default async function InsightPage({ params }: { params: { id: string } }
   const { userId, locale } = await bodyPage();
   const [t, req] = await Promise.all([
     getTranslations('ai.insights'),
-    db.aiRequest.findFirst({ where: { id: params.id, userId, kind: 'INSIGHT' }, select: { id: true, status: true, weekStart: true, facts: true, result: true, createdAt: true } }),
+    db.aiRequest.findFirst({ where: { id: params.id, userId, kind: 'INSIGHT' }, select: { id: true, status: true, weekStart: true, facts: true, result: true, createdAt: true, retryAt: true } }),
   ]);
   if (!req || !req.weekStart) notFound();
-  if (req.status === 'PENDING' && Date.now() - req.createdAt.getTime() > AI_JOB_TIMEOUT_MS) {
+  if (req.status === 'PENDING' && !pendingAlive(req, new Date(), AI_JOB_TIMEOUT_MS)) {
     await db.aiRequest.updateMany({ where: { id: req.id, status: 'PENDING' }, data: { status: 'FAILED', error: 'sem resposta do job', finishedAt: new Date() } });
     req.status = 'FAILED';
   }
@@ -76,7 +77,8 @@ export default async function InsightPage({ params }: { params: { id: string } }
               <MagicIcon name="sparkles" size="md" decorative />
             </span>
             <p className="mg-ai-wait__title">{t('pendingTitle')}</p>
-            <AiPendingRefresh />
+            {req.retryAt && <p className="mg-ai-wait__text">{t('queuedText')}</p>}
+            <AiPendingRefresh queued={!!req.retryAt} />
           </div>
         )}
         {req.status === 'FAILED' && (

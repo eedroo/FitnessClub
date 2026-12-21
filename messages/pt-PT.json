@@ -325,11 +325,19 @@
         "retroReady": {
           "title": "Relatório para rever",
           "body": "O relatório da semana de {name} está pronto. Revê e envia."
+        },
+        "draftFailed": {
+          "title": "Rascunho não gerado",
+          "body": "A IA não conseguiu gerar o rascunho para {name}. Pede outra vez na ficha."
         }
       },
       "appBack": {
         "title": "Estamos de volta 💪",
         "body": "O FitnessClub esteve em baixo umas horas, mas já está tudo a funcionar. Obrigado pela paciência — bora treinar?"
+      },
+      "aiProgramFailed": {
+        "title": "Não foi possível criar o teu programa",
+        "body": "A IA não conseguiu responder. Toca para pedires outra vez."
       }
     },
     "prompt": {
@@ -1468,11 +1476,25 @@
       "again": "Pedir outro",
       "discard": "Descartar",
       "slow": "Está a demorar um pouco mais do que o normal. Podes sair: quando estiver pronto, recebes uma notificação.",
-      "ready": {
-        "title": "O teu programa com IA está pronto",
-        "text": "Revê-o e guarda-o para começares a treinar.",
-        "pending": "A IA está a montar o teu programa",
-        "pendingText": "Avisamos quando estiver pronto."
+      "queuedTitle": "O teu programa está na fila",
+      "queuedText": "A IA está com muita procura neste momento. O teu pedido não se perdeu: tentamos outra vez sozinhos e avisamos quando estiver pronto.",
+      "card": {
+        "ready": {
+          "title": "O teu programa com IA está pronto",
+          "text": "Revê-o e guarda-o para começares a treinar."
+        },
+        "pending": {
+          "title": "A IA está a montar o teu programa",
+          "text": "Avisamos quando estiver pronto."
+        },
+        "queued": {
+          "title": "O teu programa está na fila",
+          "text": "A IA está com muita procura. Tentamos outra vez sozinhos e avisamos quando estiver pronto."
+        },
+        "failed": {
+          "title": "Não foi possível criar o teu programa",
+          "text": "Toca para pedires outra vez."
+        }
       }
     },
     "insights": {
@@ -1497,7 +1519,8 @@
         "prs": "Recordes",
         "planned": "de {n} planeadas",
         "note": "Comparado com a semana anterior."
-      }
+      },
+      "queuedText": "A IA está com muita procura neste momento. Tentamos outra vez sozinhos; a retrospectiva aparece aqui quando estiver pronta."
     },
     "settings": {
       "title": "Inteligência artificial",
@@ -2806,7 +2829,8 @@
         "quota": "Chegaste à quota de IA deste mês.",
         "unavailable": "A IA não está disponível agora.",
         "no_students": "Ainda não tens alunos ativos.",
-        "exists": "Já foi pedido."
+        "exists": "Já foi pedido.",
+        "busy": "A IA está com muita procura neste momento. Tenta outra vez daqui a uns minutos."
       },
       "queue": {
         "title": "Retrospetivas para aprovar",
@@ -2955,7 +2979,8 @@
       "sent": "Enviado",
       "library": "Biblioteca",
       "forms": "Formulários",
-      "formsHint": "Anamnese, check-ins e avaliações à tua medida"
+      "formsHint": "Anamnese, check-ins e avaliações à tua medida",
+      "aiQueuedMeta": "Na fila: a IA está com muita procura e tentamos outra vez sozinhos"
     },
     "inbox": {
       "title": "Mensagens",
