@@ -518,3 +518,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Verificação de email** passa a ser uma opção da configuração (Admin › Funcionalidades › Configuração › Conta, `account.emailVerification`), **desligada por defeito** enquanto o envio de emails (Resend) não está ligado. Desligada: sem o aviso «confirma o teu email», sem o estado «não verificado» nem «reenviar» nas Definições, e o registo não envia o email de confirmação. Liga-se sem deploy quando os emails estiverem a funcionar. O login nunca dependeu da verificação.
 - **Apagar conta no admin** (Admin › Utilizadores › a pessoa › «Apagar conta»): confirma-se escrevendo o email; a mesma remoção em cascata do «Apagar conta» das Definições (`removeUserAccount` em `src/lib/account/delete.ts`), sem email de despedida. O email fica livre para um registo novo. Nunca a própria conta do admin nem bots; sai também da lista das contas de teste que treinam sozinhas.
 
+### R29 — produção no branch `main`
+- O repositório passa a ter o branch `main`, que é o branch por defeito no GitHub e o único que a Vercel publica em Production (Environments › Production › Branch Tracking). Antes a produção saía de `claude/lucid-noether-rf7812`, o branch de uma sessão antiga.
+- Várias sessões trabalham em paralelo, cada uma no seu branch `claude/…`; no fim de cada fase juntam o `main`, verificam e enviam para o `main` só em avanço simples (regra no `CLAUDE.md`). Os previews dos outros branches falham por falta de `DIRECT_URL` e podem ser ignorados.
+
