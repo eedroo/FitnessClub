@@ -388,6 +388,16 @@
       "invalid": "Não foi possível salvar. Confira os valores.",
       "rateLimited": "Muitos testes seguidos. Tente de novo daqui a pouco.",
       "unavailable": "As notificações não estão disponíveis no momento."
+    },
+    "nudge": {
+      "title": "Ative as notificações",
+      "text": "Saiba na hora quando chegar um treino novo, uma mensagem ou o fim do descanso.",
+      "textCoach": "Saiba na hora quando {name} enviar seu programa ou responder uma mensagem, e quando o descanso acabar.",
+      "iosTitle": "Instale o app para receber notificações",
+      "enable": "Ativar notificações",
+      "later": "Agora não",
+      "continue": "Continuar",
+      "done": "Pronto! As notificações estão ativas."
     }
   },
   "emails": {

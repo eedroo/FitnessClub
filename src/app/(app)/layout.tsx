@@ -19,6 +19,7 @@ import { OfflineBanner } from '@/components/providers/OfflineBanner';
 import { PendingSync } from '@/components/providers/PendingSync';
 import { WeighInPrompt } from '@/components/body/WeighInPrompt';
 import { AppTour } from '@/components/body/AppTour';
+import { NotificationsNudge } from '@/components/notifications/NotificationsNudge';
 import { BadgeCelebration } from '@/components/gamification/BadgeCelebration';
 import { LeagueWinCelebration } from '@/components/gamification/LeagueWinCelebration';
 import { CheerCelebration } from '@/components/gamification/CheerCelebration';
@@ -114,6 +115,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {celebrate.length > 0 && <BadgeCelebration key={celebrate.map((b) => b.id).join()} badges={celebrate} />}
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         {cheers && <CheerCelebration key={cheers.key} cheers={cheers} />}
+        {/* Notificações ainda não ativas neste dispositivo: só quando nada mais abre por cima nesta visita. */}
+        {!!user && entitlements.features.pro && !policyPending && !showTour && !release && !celebrate.length && !leagueWin && !cheers && !weighIn && <NotificationsNudge />}
         {/* Só com a verificação de email ligada na configuração (precisa do envio de emails). */}
         {(await getConfig()).account.emailVerification && <VerifyEmailBanner verified={!user || user.emailVerifiedAt !== null} />}
         {children}

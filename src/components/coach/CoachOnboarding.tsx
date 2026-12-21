@@ -12,9 +12,10 @@ import { CoachConsent, type ConsentCoach } from './CoachConsent';
 import { AnamnesisForm, type AnamnesisOnboarding } from './AnamnesisForm';
 import type { AnamnesisBodyInitial } from '@/lib/coach/anamnesis-body';
 import { CoachExplainer } from './CoachExplainer';
-import { InstallGuide } from './InstallGuide';
+import { AppInstallGuide } from './AppInstallGuide';
+import { NotificationsNudge } from '@/components/notifications/NotificationsNudge';
 
-export type CoachStartStep = 'consent' | 'choice' | 'install' | 'anamnesis' | 'message' | 'explainer';
+export type CoachStartStep = 'consent' | 'choice' | 'install' | 'notify' | 'anamnesis' | 'message' | 'explainer';
 
 const clearInviteCookie = () => {
   document.cookie = 'fc_coach_invite=; Max-Age=0; path=/';
@@ -22,7 +23,7 @@ const clearInviteCookie = () => {
 
 /**
  * Arranque com coach. Conta nova (veio pelo convite público, onde já viu o coach e a animação): vincular → instalar o
- * app → anamnese (que faz de boas-vindas, já dentro do app) → «o coach vai analisar» → app (com o tour). Conta que já
+ * app → ativar as notificações → anamnese (que faz de boas-vindas, já dentro do app) → «o coach vai analisar» → app (com o tour). Conta que já
  * usa o app: escolha (acompanhar o que já faz ou programa novo) → anamnese → animação → Eu (sem tour). Retoma no passo
  * certo (o servidor calcula `start`; o passo de instalar salta sozinho quando já está aberto como app).
  */
@@ -52,7 +53,10 @@ export function CoachOnboarding({
   const [pending, run] = useTransition();
 
   // Cada passo começa no topo (o anterior pode ter ficado a meio da página).
-  useEffect(() => window.scrollTo(0, 0), [step]);
+  // Com chaves: nos Chromium recentes `scrollTo` devolve uma Promise, que o React não aceita como limpeza.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
 
   const choose = (v: boolean) =>
     run(async () => {
@@ -121,7 +125,9 @@ export function CoachOnboarding({
         </section>
       )}
 
-      {step === 'install' && <InstallGuide coachName={coach.name} onDone={() => setStep('anamnesis')} />}
+      {step === 'install' && <AppInstallGuide coachName={coach.name} onDone={() => setStep('notify')} />}
+
+      {step === 'notify' && <NotificationsNudge coachName={coach.name} step={{ onDone: () => setStep('anamnesis') }} />}
 
       {step === 'anamnesis' && (
         <AnamnesisForm coachName={coach.name} {...anamnesis} onSaved={() => setStep(wants === false ? 'explainer' : 'message')} />

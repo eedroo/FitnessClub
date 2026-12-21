@@ -388,6 +388,16 @@
       "invalid": "Couldn't save. Please check the values.",
       "rateLimited": "Too many tests in a row. Try again shortly.",
       "unavailable": "Notifications are unavailable right now."
+    },
+    "nudge": {
+      "title": "Turn on notifications",
+      "text": "Know right away when a new workout or message arrives, or when your rest is over.",
+      "textCoach": "Know right away when {name} sends your programme or replies to a message, and when your rest is over.",
+      "iosTitle": "Install the app to get notifications",
+      "enable": "Turn on notifications",
+      "later": "Not now",
+      "continue": "Continue",
+      "done": "Done! Notifications are on."
     }
   },
   "emails": {

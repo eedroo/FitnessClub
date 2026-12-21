@@ -22,7 +22,7 @@ const STEP_MS = 3400;
  * (Android/Chrome), «Instalar o app» abre o pedido do sistema. Aberto já como app (standalone), segue logo.
  * «Continuar no navegador» fica discreto, para quem não consegue instalar (ex.: navegador dentro de outro app).
  */
-export function InstallGuide({ coachName, onDone }: { coachName: string; onDone: () => void }) {
+export function AppInstallGuide({ coachName, onDone }: { coachName: string; onDone: () => void }) {
   const t = useTranslations('coach.install');
   const [platform, setPlatform] = useState<Platform | null>(null);
   const [inApp, setInApp] = useState(false);
@@ -63,12 +63,12 @@ export function InstallGuide({ coachName, onDone }: { coachName: string; onDone:
   if (!platform) return null;
   const Menu = platform === 'ios' ? Share : platform === 'android' ? EllipsisVertical : Download;
   return (
-    <section className="mg-install" aria-live="polite">
+    <section className="mg-app-install" aria-live="polite">
       <h2 className="mg-body-welcome__title">{t('title')}</h2>
       <p className="mg-body-welcome__text">{t('text', { name: coachName })}</p>
 
       {installed ? (
-        <div className="mg-install__done">
+        <div className="mg-app-install__done">
           <CircleCheck size={40} strokeWidth={1.75} aria-hidden="true" />
           <p>{t('installed')}</p>
         </div>
@@ -79,45 +79,45 @@ export function InstallGuide({ coachName, onDone }: { coachName: string; onDone:
               {t('inApp')}
             </p>
           )}
-          <div className={`mg-install__phone mg-install__phone--${platform}`} aria-hidden="true">
+          <div className={`mg-app-install__phone mg-app-install__phone--${platform}`} aria-hidden="true">
             {step < 2 ? (
-              <div className="mg-install__screen" key={step}>
+              <div className="mg-app-install__screen" key={step}>
                 {platform !== 'ios' && (
-                  <span className="mg-install__bar">
-                    <span className="mg-install__url">fitnessclub</span>
-                    <span className={step === 0 ? 'mg-install__tap mg-install__tap--now' : 'mg-install__tap'}>
+                  <span className="mg-app-install__bar">
+                    <span className="mg-app-install__url">fitnessclub</span>
+                    <span className={step === 0 ? 'mg-app-install__tap mg-app-install__tap--now' : 'mg-app-install__tap'}>
                       <Menu size={14} />
                     </span>
                   </span>
                 )}
-                <span className="mg-install__page">
+                <span className="mg-app-install__page">
                   <span />
                   <span />
                   <span />
                 </span>
                 {platform === 'ios' && (
-                  <span className="mg-install__bar mg-install__bar--bottom">
-                    <span className={step === 0 ? 'mg-install__tap mg-install__tap--now' : 'mg-install__tap'}>
+                  <span className="mg-app-install__bar mg-app-install__bar--bottom">
+                    <span className={step === 0 ? 'mg-app-install__tap mg-app-install__tap--now' : 'mg-app-install__tap'}>
                       <Menu size={14} />
                     </span>
                   </span>
                 )}
                 {step === 1 && (
-                  <span className={`mg-install__sheet mg-install__sheet--${platform}`}>
-                    <span className="mg-install__row" />
-                    <span className="mg-install__row mg-install__row--hit">
+                  <span className={`mg-app-install__sheet mg-app-install__sheet--${platform}`}>
+                    <span className="mg-app-install__row" />
+                    <span className="mg-app-install__row mg-app-install__row--hit">
                       <SquarePlus size={14} /> {t(`${platform}.add`)}
                     </span>
-                    <span className="mg-install__row" />
+                    <span className="mg-app-install__row" />
                   </span>
                 )}
               </div>
             ) : (
-              <div className="mg-install__home" key="home">
+              <div className="mg-app-install__home" key="home">
                 {Array.from({ length: 7 }, (_, n) => (
-                  <span key={n} className="mg-install__icon" />
+                  <span key={n} className="mg-app-install__icon" />
                 ))}
-                <span className="mg-install__app">
+                <span className="mg-app-install__app">
                   {/* eslint-disable-next-line @next/next/no-img-element -- ícone do app, estático e pequeno */}
                   <img src="/icons/icon-192.png" alt="" width={36} height={36} />
                   <small>FitnessClub</small>
@@ -125,19 +125,19 @@ export function InstallGuide({ coachName, onDone }: { coachName: string; onDone:
               </div>
             )}
           </div>
-          <ol className="mg-install__steps">
+          <ol className="mg-app-install__steps">
             {STEPS.map((n) => (
               <li key={n}>
                 <button
                   type="button"
-                  className={n === step ? 'mg-install__step mg-install__step--now' : 'mg-install__step'}
+                  className={n === step ? 'mg-app-install__step mg-app-install__step--now' : 'mg-app-install__step'}
                   aria-current={n === step ? 'step' : undefined}
                   onClick={() => {
                     setAuto(false);
                     setStep(n);
                   }}
                 >
-                  <span className="mg-install__num">{n + 1}</span>
+                  <span className="mg-app-install__num">{n + 1}</span>
                   {t(`${platform}.step${n + 1}`)}
                 </button>
               </li>
@@ -159,7 +159,7 @@ export function InstallGuide({ coachName, onDone }: { coachName: string; onDone:
           )}
         </>
       )}
-      <button type="button" className="mg-install__skip" onClick={onDone}>
+      <button type="button" className="mg-app-install__skip" onClick={onDone}>
         {t('skip')}
       </button>
     </section>

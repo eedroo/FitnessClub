@@ -40,3 +40,26 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
+
+/* NotificationsNudge: pedido para ativar as notificações (folha ao abrir o app e passo do arranque com coach). */
+.mg-notify-nudge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.mg-notify-nudge .mg-body-sheet__actions {
+  width: 100%;
+}
+
+.mg-notify-nudge__status:empty {
+  display: none;
+}
+
+.mg-notify-nudge__status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
