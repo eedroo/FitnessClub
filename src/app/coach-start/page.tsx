@@ -52,8 +52,16 @@ export default async function CoachStartPage() {
   const coachName = coachUser?.socialProfile?.displayName || coachUser?.name || '—';
   const mode = onboarded ? 'existing' : 'new';
   // Onde retomar: sem vínculo → convite; quem já usa o app e ainda não disse o que quer → escolha; anamnese por
-  // responder → anamnese; senão, a animação.
-  const start: CoachStartStep = !link ? 'consent' : mode === 'existing' && link.wantsProgram === null ? 'choice' : !health?.completedAt ? 'anamnesis' : 'explainer';
+  // responder → (conta nova: instalar o app, que salta sozinho já dentro do app) anamnese; senão, a animação.
+  const start: CoachStartStep = !link
+    ? 'consent'
+    : mode === 'existing' && link.wantsProgram === null
+      ? 'choice'
+      : !health?.completedAt
+        ? mode === 'new'
+          ? 'install'
+          : 'anamnesis'
+        : 'explainer';
   const current = info?.current;
   const name = (u: { name: string | null; socialProfile: { displayName: string } | null } | null | undefined) => u?.socialProfile?.displayName || u?.name || '—';
   return (

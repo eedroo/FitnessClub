@@ -74,6 +74,34 @@ export async function inspectInvite(token: string, studentId: string) {
 }
 
 /**
+ * O convite visto por quem ainda não tem conta (página pública `/invite/<token>`): o coach e se dá para aceitar.
+ * Sem dados de nenhum aluno.
+ */
+export async function inspectPublicInvite(token: string) {
+  const invite = await db.coachInvite.findUnique({
+    where: { token },
+    select: {
+      revokedAt: true,
+      coachId: true,
+      coach: { select: { name: true, socialProfile: { select: { displayName: true, avatarUrl: true } }, coachProfile: { select: { status: true, bio: true, gallery: true } } } },
+    },
+  });
+  if (!invite || invite.revokedAt) return { coach: null, problem: 'invalid' as InviteProblem };
+  const block = await coachInviteBlock(invite.coachId);
+  const c = invite.coach;
+  return {
+    coach: {
+      name: c.socialProfile?.displayName || c.name || '—',
+      avatarUrl: c.socialProfile?.avatarUrl ?? null,
+      verified: c.coachProfile?.status === 'VERIFIED',
+      bio: c.coachProfile?.bio ?? null,
+      gallery: c.coachProfile?.gallery ?? [],
+    },
+    problem: (block === 'full' ? 'full' : block ? 'unavailable' : null) as InviteProblem | null,
+  };
+}
+
+/**
  * Aceitar e ligar: consentimento explícito (data e versão). Se o aluno já tinha coach, esse vínculo termina antes
  * (no máximo um coach ativo). Avisa o coach.
  */

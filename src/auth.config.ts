@@ -29,12 +29,20 @@ export const authConfig = {
       // O blog é público (captação), com sessão ou sem.
       if (PUBLIC_PAGES.includes(pathname) || pathname === '/blog' || pathname.startsWith('/blog/')) return true;
 
-      // Convite de coach (/c/<token>) sem conta ou a meio das boas-vindas: guarda o convite num cookie e segue para
-      // o registo e depois para o arranque com coach (`/coach-start`), em vez das boas-vindas do app.
+      // Convite de coach (/c/<token>) sem conta ou a meio das boas-vindas: guarda o convite num cookie. Sem conta, abre
+      // primeiro o convite público (`/invite/<token>`: o coach e a animação), daí o registo e depois o arranque com
+      // coach (`/coach-start`), em vez das boas-vindas do app.
       const invite = /^\/c\/([\w-]{10,80})$/.exec(pathname)?.[1];
       if (invite && (!user || !user.onboarded)) {
-        const res = NextResponse.redirect(new URL(user ? '/coach-start' : '/register', request.nextUrl));
+        const res = NextResponse.redirect(new URL(user ? '/coach-start' : `/invite/${invite}`, request.nextUrl));
         res.cookies.set(INVITE_COOKIE, invite, { path: '/', maxAge: 7 * 86400, sameSite: 'lax' });
+        return res;
+      }
+      const landing = /^\/invite\/([\w-]{10,80})$/.exec(pathname)?.[1];
+      if (landing) {
+        if (user) return NextResponse.redirect(new URL(`/c/${landing}`, request.nextUrl));
+        const res = NextResponse.next();
+        res.cookies.set(INVITE_COOKIE, landing, { path: '/', maxAge: 7 * 86400, sameSite: 'lax' });
         return res;
       }
 

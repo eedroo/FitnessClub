@@ -59,6 +59,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   let leagueWin: Awaited<ReturnType<typeof newLeagueWin>> = null;
   let cheers: Awaited<ReturnType<typeof newCheers>> = null;
   let release: Parameters<typeof ReleaseDialog>[0] | null = null;
+  let tourAi = false;
   if (user && entitlements.features.pro && !policyPending) {
     const [prefs, last] = await Promise.all([
       db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true, releaseSeen: true } }),
@@ -67,6 +68,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         : null,
     ]);
     showTour = !prefs?.tourDoneAt;
+    // Quem tem coach recebe os programas dele: o tour não apresenta o programa feito pela IA.
+    if (showTour && entitlements.offered.ai) tourAi = !(await db.coachLink.findFirst({ where: { studentId: session.user.id, status: 'ACTIVE' }, select: { id: true } }));
     // Novidades da versão (uma vez por conta): nessa abertura, nada mais por cima.
     if (!showTour && releasePending(prefs?.releaseSeen)) {
       const [ctx, body] = await Promise.all([getCoachContext(session.user.id), anamnesisBodyInitial(session.user.id, 'pt-PT')]);
@@ -106,7 +109,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <OfflineBanner />
         <PendingSync />
         {weighIn && <WeighInPrompt {...weighIn} />}
-        {showTour && <AppTour ai={entitlements.offered.ai} />}
+        {showTour && <AppTour ai={tourAi} />}
         {release && <ReleaseDialog {...release} />}
         {celebrate.length > 0 && <BadgeCelebration key={celebrate.map((b) => b.id).join()} badges={celebrate} />}
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}

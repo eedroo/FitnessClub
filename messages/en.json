@@ -43,7 +43,8 @@
       "subtitle": "Start recording your growth today, one day at a time.",
       "submit": "Create account",
       "hasAccount": "Already have an account?",
-      "loginLink": "Sign in"
+      "loginLink": "Sign in",
+      "withCoach": "Create your account to start training with {name}."
     },
     "fields": {
       "name": "Name",
@@ -916,9 +917,9 @@
         "OFF": "No, thanks",
         "OFFText": "I'll log my weight when I want"
       },
-      "weighInConsent": "Weight is health data, so we only store it with your consent. It's just for you, and you can withdraw consent in settings.",
+      "weighInConsent": "To remind you and save your weight, we need your permission. You can change this in settings.",
       "weighInConsentToggle": "I agree to the app storing my weight",
-      "aiStart": "Let AI build my programme",
+      "aiStart": "A programme made for me",
       "aiStartText": "Answer a few questions and get a programme made for you, with sets, rest times and notes for every exercise."
     },
     "programs": {
@@ -1216,7 +1217,7 @@
     },
     "profile": {
       "title": "Training profile",
-      "intro": "This drives your programme suggestions and, soon, the AI-built programmes and weekly insights.",
+      "intro": "This drives the programme suggestions made for you.",
       "empty": "You haven't filled in your training profile yet.",
       "edit": "Edit profile",
       "create": "Fill in profile",
@@ -1261,7 +1262,7 @@
         },
         "wishes": {
           "title": "Anything else?",
-          "text": "Tell us what you'd like and what you don't want. The AI will take it into account.",
+          "text": "Tell us what you'd like and what you don't want. We'll take it into account.",
           "wishesLabel": "Comments and requests",
           "wishesPlaceholder": "e.g. I want a better bench press, I like short sessions, I prefer machines…",
           "avoidLabel": "What you don't want",
@@ -1337,7 +1338,7 @@
         }
       },
       "homeTitle": "Fill in your training profile",
-      "homeText": "Goals, level, equipment and days: the basis for suggestions and AI",
+      "homeText": "Goals, level, equipment and days: the basis for programme suggestions",
       "savedTitle": "Profile saved",
       "savedText": "Going back to settings…"
     },
@@ -2348,9 +2349,8 @@
         "workouts": "Your workouts and how often you train",
         "sessions": "Your sessions, with sets and PRs",
         "programs": "The programs they send you",
-        "anamnesis": "Your intake form (profile and health), for them only",
-        "weight": "Your weight and goal (you gave health data consent)",
-        "noWeight": "Not your weight: you haven't given health data consent"
+        "anamnesis": "Your profile and intake answers",
+        "weight": "Your weight and goal"
       },
       "hasCoach": "You're already connected to {name}. Accepting ends that connection.",
       "accept": "Accept and connect",
@@ -2361,8 +2361,7 @@
         "unavailable": "This coach can't take clients right now.",
         "full": "This coach's plan is full. Ask them to free a seat.",
         "same_coach": "You're already connected to this coach."
-      },
-      "termsLink": "How your coach and AI use your data (Terms)"
+      }
     },
     "join": {
       "title": "Coach code",
@@ -2887,6 +2886,10 @@
         "find": {
           "title": "It's all in “My coach”",
           "text": "On the Me tab, tap {name}'s card to open messages, questions and their profile."
+        },
+        "connectInvite": {
+          "title": "Train with {name}",
+          "text": "With your FitnessClub account, someone follows your training, right here in the app."
         }
       },
       "art": {
@@ -2906,7 +2909,10 @@
         "messages": "Messages",
         "questions": "My questions",
         "profile": "View coach profile"
-      }
+      },
+      "prev": "Back",
+      "pause": "Pause",
+      "play": "Play"
     },
     "nav": {
       "label": "Coach area",
@@ -3316,6 +3322,44 @@
       "maintain": "Maintain: no weekly pace.",
       "missing": "Not set: choose the weekly pace for this goal. Your client gets notified.",
       "hint": "Weekly pace for this goal. Only you can change it; your client gets notified."
+    },
+    "invitePage": {
+      "title": "Training invite",
+      "kicker": "You've been invited by",
+      "lead": "{name} wants to coach you on FitnessClub: a programme made for you, feedback on every workout and your questions answered in the app.",
+      "see": "See how it works",
+      "hasAccount": "Already have an account?",
+      "login": "Log in",
+      "you": "You",
+      "createAccount": "Create my account",
+      "discover": "Discover FitnessClub"
+    },
+    "install": {
+      "title": "Install the app on your phone",
+      "text": "Your workouts open with one tap from your home screen, and you'll get {name}'s notifications.",
+      "installed": "App installed! Open FitnessClub from your home screen to carry on.",
+      "inApp": "You opened the link inside another app. To install, open it in Safari (iPhone) or Chrome (Android).",
+      "iosLogin": "When the app opens, log in with the same email and password. You'll pick up where you left off.",
+      "button": "Install the app",
+      "skip": "Continue in the browser",
+      "ios": {
+        "add": "Add to Home Screen",
+        "step1": "In Safari, tap Share",
+        "step2": "Choose “Add to Home Screen”",
+        "step3": "Open FitnessClub from the icon"
+      },
+      "android": {
+        "add": "Install app",
+        "step1": "Tap the browser menu ⋮",
+        "step2": "Choose “Install app” (or “Add to Home screen”)",
+        "step3": "Open FitnessClub from the icon"
+      },
+      "desktop": {
+        "add": "Install",
+        "step1": "Click the install icon in the address bar",
+        "step2": "Confirm with “Install”",
+        "step3": "Open FitnessClub from the shortcut"
+      }
     }
   },
   "requests": {

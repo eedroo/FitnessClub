@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { CircleCheck } from 'lucide-react';
@@ -12,17 +12,19 @@ import { CoachConsent, type ConsentCoach } from './CoachConsent';
 import { AnamnesisForm, type AnamnesisOnboarding } from './AnamnesisForm';
 import type { AnamnesisBodyInitial } from '@/lib/coach/anamnesis-body';
 import { CoachExplainer } from './CoachExplainer';
+import { InstallGuide } from './InstallGuide';
 
-export type CoachStartStep = 'consent' | 'choice' | 'anamnesis' | 'message' | 'explainer';
+export type CoachStartStep = 'consent' | 'choice' | 'install' | 'anamnesis' | 'message' | 'explainer';
 
 const clearInviteCookie = () => {
   document.cookie = 'fc_coach_invite=; Max-Age=0; path=/';
 };
 
 /**
- * Arranque com coach. Conta nova (veio pelo convite): convite → anamnese (que faz de boas-vindas) → «o coach vai
- * analisar» → animação → app (com o tour). Conta que já usa o app: escolha (acompanhar o que já faz ou programa novo)
- * → anamnese → animação → Eu (sem tour). Retoma no passo certo (o servidor calcula `start`).
+ * Arranque com coach. Conta nova (veio pelo convite público, onde já viu o coach e a animação): vincular → instalar o
+ * app → anamnese (que faz de boas-vindas, já dentro do app) → «o coach vai analisar» → app (com o tour). Conta que já
+ * usa o app: escolha (acompanhar o que já faz ou programa novo) → anamnese → animação → Eu (sem tour). Retoma no passo
+ * certo (o servidor calcula `start`; o passo de instalar salta sozinho quando já está aberto como app).
  */
 export function CoachOnboarding({
   mode,
@@ -49,6 +51,9 @@ export function CoachOnboarding({
   const [error, setError] = useState<string | null>(null);
   const [pending, run] = useTransition();
 
+  // Cada passo começa no topo (o anterior pode ter ficado a meio da página).
+  useEffect(() => window.scrollTo(0, 0), [step]);
+
   const choose = (v: boolean) =>
     run(async () => {
       setError(null);
@@ -69,6 +74,7 @@ export function CoachOnboarding({
       {step === 'consent' && consent && (
         <CoachConsent
           {...consent}
+          compact={mode === 'new'}
           onAccepted={() =>
             mode === 'existing'
               ? setStep('choice')
@@ -76,7 +82,7 @@ export function CoachOnboarding({
                 run(async () => {
                   await setCoachGoal(true);
                   setWants(true);
-                  setStep('anamnesis');
+                  setStep('install');
                 })
           }
           onDecline={() => {
@@ -115,6 +121,8 @@ export function CoachOnboarding({
         </section>
       )}
 
+      {step === 'install' && <InstallGuide coachName={coach.name} onDone={() => setStep('anamnesis')} />}
+
       {step === 'anamnesis' && (
         <AnamnesisForm coachName={coach.name} {...anamnesis} onSaved={() => setStep(wants === false ? 'explainer' : 'message')} />
       )}
@@ -125,7 +133,7 @@ export function CoachOnboarding({
           <h2 className="mg-body-welcome__title">{t('sentTitle', { name: coach.name })}</h2>
           <p className="mg-body-welcome__text">{t('sentText', { name: coach.name })}</p>
           <p className="mg-coach-hint">{t('sentChat', { name: coach.name })}</p>
-          <Button block onClick={() => setStep('explainer')}>
+          <Button block onClick={() => (mode === 'new' ? finish() : setStep('explainer'))}>
             {t('continue')}
           </Button>
         </section>

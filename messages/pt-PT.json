@@ -43,7 +43,8 @@
       "subtitle": "Começa hoje a registar a tua evolução, dia após dia.",
       "submit": "Criar conta",
       "hasAccount": "Já tens conta?",
-      "loginLink": "Inicia sessão"
+      "loginLink": "Inicia sessão",
+      "withCoach": "Cria a tua conta para começares a treinar com {name}."
     },
     "fields": {
       "name": "Nome",
@@ -916,9 +917,9 @@
         "OFF": "Não, obrigado",
         "OFFText": "Registo o peso quando quiser"
       },
-      "weighInConsent": "O peso é um dado de saúde: só o guardamos com o teu consentimento. Fica só para ti e podes retirá-lo nas definições.",
+      "weighInConsent": "Para lembrar e guardar o teu peso, precisamos da tua autorização. Podes mudar isto nas definições.",
       "weighInConsentToggle": "Aceito que o app guarde o meu peso",
-      "aiStart": "A IA monta o meu programa",
+      "aiStart": "Um programa à minha medida",
       "aiStartText": "Respondes a umas perguntas e recebes um programa feito para ti, com séries, descansos e notas de cada exercício."
     },
     "programs": {
@@ -1216,7 +1217,7 @@
     },
     "profile": {
       "title": "Perfil de treino",
-      "intro": "É daqui que vêm as sugestões de programa e, em breve, os programas e as análises feitos pela IA.",
+      "intro": "É daqui que vêm as sugestões de programa feitas para ti.",
       "empty": "Ainda não preencheste o teu perfil de treino.",
       "edit": "Editar perfil",
       "create": "Preencher perfil",
@@ -1261,7 +1262,7 @@
         },
         "wishes": {
           "title": "Mais alguma coisa?",
-          "text": "Conta o que gostavas de ter e o que não queres. A IA vai ter isto em conta.",
+          "text": "Conta o que gostavas de ter e o que não queres. Vamos ter isto em conta.",
           "wishesLabel": "Comentários e pedidos",
           "wishesPlaceholder": "Ex.: quero melhorar o supino, gosto de treinos curtos, prefiro máquinas…",
           "avoidLabel": "O que não queres",
@@ -1337,7 +1338,7 @@
         }
       },
       "homeTitle": "Preenche o teu perfil de treino",
-      "homeText": "Objectivos, nível, equipamento e dias: é a base das sugestões e da IA",
+      "homeText": "Objectivos, nível, equipamento e dias: é a base das sugestões de programa",
       "savedTitle": "Perfil guardado",
       "savedText": "A voltar às definições…"
     },
@@ -2348,9 +2349,8 @@
         "workouts": "Os teus treinos e a frequência",
         "sessions": "As sessões, com séries e recordes",
         "programs": "Os programas que o coach te enviar",
-        "anamnesis": "A tua anamnese (perfil e saúde), só para o coach",
-        "weight": "O teu peso e a meta (deste consentimento de saúde)",
-        "noWeight": "O peso não: não deste o consentimento de dados de saúde"
+        "anamnesis": "O teu perfil e as respostas da anamnese",
+        "weight": "O teu peso e a meta"
       },
       "hasCoach": "Já estás ligado a {name}. Ao aceitar, essa ligação termina.",
       "accept": "Aceitar e ligar",
@@ -2361,8 +2361,7 @@
         "unavailable": "Este coach não pode receber alunos neste momento.",
         "full": "O plano deste coach está cheio. Pede ao coach que liberte uma vaga.",
         "same_coach": "Já estás ligado a este coach."
-      },
-      "termsLink": "Como o coach e a IA usam os teus dados (Termos)"
+      }
     },
     "join": {
       "title": "Código do coach",
@@ -2887,6 +2886,10 @@
         "find": {
           "title": "Tudo em «O meu coach»",
           "text": "No separador Eu, toca no cartão de {name} para abrir as mensagens, as dúvidas e o perfil."
+        },
+        "connectInvite": {
+          "title": "Treina com {name}",
+          "text": "Com a tua conta no FitnessClub, passas a ter alguém a acompanhar o teu treino, dentro do próprio app."
         }
       },
       "art": {
@@ -2906,7 +2909,10 @@
         "messages": "Mensagens",
         "questions": "As minhas dúvidas",
         "profile": "Ver perfil do coach"
-      }
+      },
+      "prev": "Voltar",
+      "pause": "Pausar",
+      "play": "Continuar"
     },
     "nav": {
       "label": "Área do coach",
@@ -3316,6 +3322,44 @@
       "maintain": "Manter o peso: sem ritmo semanal.",
       "missing": "Por definir: escolhe o ritmo semanal da meta. O aluno é avisado.",
       "hint": "Ritmo semanal da meta. Só tu o podes mudar; o aluno é avisado."
+    },
+    "invitePage": {
+      "title": "Convite para treinar",
+      "kicker": "Recebeste um convite de",
+      "lead": "{name} quer acompanhar os teus treinos no FitnessClub: um programa feito para ti, comentários a cada treino e dúvidas respondidas pelo app.",
+      "see": "Ver como funciona",
+      "hasAccount": "Já tens conta?",
+      "login": "Entrar",
+      "you": "Tu",
+      "createAccount": "Criar a minha conta",
+      "discover": "Conhecer o FitnessClub"
+    },
+    "install": {
+      "title": "Instala o app no teu telemóvel",
+      "text": "Assim os teus treinos abrem com um toque, a partir do ecrã principal, e recebes os avisos de {name}.",
+      "installed": "App instalado! Abre o FitnessClub a partir do ecrã principal para continuar.",
+      "inApp": "Abriste o link dentro de outra app. Para instalar, abre o link no Safari (iPhone) ou no Chrome (Android).",
+      "iosLogin": "Ao abrir o app, entra com o mesmo email e palavra-passe. Continuas onde paraste.",
+      "button": "Instalar o app",
+      "skip": "Continuar no navegador",
+      "ios": {
+        "add": "Adicionar ao ecrã principal",
+        "step1": "No Safari, toca em Partilhar",
+        "step2": "Escolhe «Adicionar ao ecrã principal»",
+        "step3": "Abre o FitnessClub pelo ícone"
+      },
+      "android": {
+        "add": "Instalar app",
+        "step1": "Toca no menu ⋮ do navegador",
+        "step2": "Escolhe «Instalar app» (ou «Adicionar ao ecrã principal»)",
+        "step3": "Abre o FitnessClub pelo ícone"
+      },
+      "desktop": {
+        "add": "Instalar",
+        "step1": "Clica no ícone de instalar, na barra de endereço",
+        "step2": "Confirma em «Instalar»",
+        "step3": "Abre o FitnessClub pelo atalho"
+      }
     }
   },
   "requests": {

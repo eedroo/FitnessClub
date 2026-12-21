@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import Link from '@/components/ui/Link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Check, ShieldCheck, X } from 'lucide-react';
+import { Check, ShieldCheck } from 'lucide-react';
 import { acceptCoachInvite } from '@/actions/coach';
 import { Avatar } from '@/components/social/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -18,8 +17,10 @@ export interface ConsentCoach {
 }
 
 /**
- * Ecrã de consentimento do convite: foto, nome e selo do coach; o que ele passa a ver (o peso só com o consentimento
- * de dados de saúde); aviso se já houver coach. «Aceitar e ligar» regista a data e a versão do consentimento.
+ * Ecrã de consentimento do convite: foto, nome e selo do coach; o que ele passa a ver (o peso só aparece na lista com
+ * o consentimento de dados de saúde); aviso se já houver coach. «Aceitar e ligar» regista a data e a versão do
+ * consentimento. Sem textos sobre tratamento de dados nem IA: isso fica nos Termos, aceites no registo.
+ * `compact`: conta nova que já viu o perfil no convite público (sem bio nem galeria outra vez).
  */
 export function CoachConsent({
   token,
@@ -27,6 +28,7 @@ export function CoachConsent({
   healthConsent,
   currentCoach,
   problem,
+  compact = false,
   onAccepted,
   onDecline,
 }: {
@@ -35,6 +37,7 @@ export function CoachConsent({
   healthConsent: boolean;
   currentCoach: string | null;
   problem: string | null;
+  compact?: boolean;
   /** Arranque com coach (`/coach-start`): segue para o passo seguinte; o cookie do convite só se apaga no fim. */
   onAccepted?: () => void;
   onDecline?: () => void;
@@ -61,9 +64,9 @@ export function CoachConsent({
             <ShieldCheck size={14} aria-hidden="true" /> {t('verified')}
           </span>
         )}
-        {coach.bio && <p className="mg-coach-consent__bio">{coach.bio}</p>}
+        {coach.bio && !compact && <p className="mg-coach-consent__bio">{coach.bio}</p>}
       </div>
-      {!!coach.gallery?.length && (
+      {!compact && !!coach.gallery?.length && (
         <div className="mg-coach-profile__gallery">
           {coach.gallery.map((url) => (
             // eslint-disable-next-line @next/next/no-img-element
@@ -79,16 +82,12 @@ export function CoachConsent({
             <Check size={16} aria-hidden="true" /> {t(`sees.${k}`)}
           </li>
         ))}
-        <li className={healthConsent ? undefined : 'mg-coach-consent__no'}>
-          {healthConsent ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}{' '}
-          {healthConsent ? t('sees.weight') : t('sees.noWeight')}
-        </li>
+        {healthConsent && (
+          <li>
+            <Check size={16} aria-hidden="true" /> {t('sees.weight')}
+          </li>
+        )}
       </ul>
-      <p className="mg-coach-hint">
-        <Link href="/terms" target="_blank">
-          {t('termsLink')}
-        </Link>
-      </p>
       {currentCoach && !problem && (
         <p className="mg-coach-status mg-coach-status--pending" role="note">
           {t('hasCoach', { name: currentCoach })}
