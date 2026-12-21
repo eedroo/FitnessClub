@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { dueInsights, runInsight, runProgramRequest } from '@/lib/ai/server';
 import { reportJobFailure } from '../sentry';
 import { runCoachProgram } from '@/lib/coach/ai';
-import { activeLinksForMonthly, coachesWithStudents, requestCoachMonthly, requestCoachWeekly, runCoachMonthly, runCoachWeekly } from '@/lib/coach/assistant-server';
+import { activeLinksForMonthly, coachesWithStudents, requestCoachMonthly, requestCoachWeekly, runCoachMonthly, runCoachWeekly, runStudentRetro } from '@/lib/coach/assistant-server';
 
 /** Programa pedido pela pessoa (Fase B). Uma tentativa extra; se falhar de vez, o pedido fica FAILED. */
 export const aiProgram = inngest.createFunction(
@@ -62,6 +62,13 @@ export const aiCoachMonthly = inngest.createFunction(
   { id: 'ai-coach-monthly', retries: 1, concurrency: { limit: 3 }, onFailure: reportJobFailure('ai-coach-monthly') },
   { event: 'ai/coach-monthly.requested' },
   async ({ event, step }) => step.run('generate', () => runCoachMonthly(event.data.requestId)),
+);
+
+/** Módulo Coach: relatório da semana de um aluno, pedido na ficha (fica à espera de o coach rever e enviar). */
+export const aiCoachRetro = inngest.createFunction(
+  { id: 'ai-coach-retro', retries: 1, concurrency: { limit: 3 }, onFailure: reportJobFailure('ai-coach-retro') },
+  { event: 'ai/coach-retro.requested' },
+  async ({ event, step }) => step.run('generate', () => runStudentRetro(event.data.requestId)),
 );
 
 /** Domingo às 18h (UTC): o resumo da semana para cada coach com alunos. Uma vez por semana, não acorda o Neon mais. */

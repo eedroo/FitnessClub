@@ -270,6 +270,7 @@ model FitnessPrefs {
   onboardedAt          DateTime?
   user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   planNoticeAt         DateTime? // aviso do plano (grátis/premium) visto
+  releaseSeen          String? // última versão cujas novidades a pessoa já viu (ex.: "1.1"; `src/lib/release.ts`)
 }
 
 model FitnessProgram {

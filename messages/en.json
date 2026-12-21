@@ -320,6 +320,10 @@
         "goalRateSet": {
           "title": "Goal pace set",
           "body": "{coach} set the weekly pace for your weight goal."
+        },
+        "retroReady": {
+          "title": "Report to review",
+          "body": "{name}'s weekly report is ready. Review it and send it."
         }
       },
       "appBack": {
@@ -2533,7 +2537,8 @@
           "invalid": "Check your height (in cm, between 100 and 250).",
           "age": "Check your age or year of birth.",
           "goalNeedsWeight": "Add your current weight to set a goal."
-        }
+        },
+        "consentTextSelf": "To save your weight, height, age and goal, allow health data. You can withdraw it anytime in Settings."
       },
       "bodyView": {
         "title": "Body",
@@ -2799,14 +2804,25 @@
         "back": "Today",
         "hint": "The AI wrote a weekly message for each client. Review it, edit if you like and approve: only then does your client get it.",
         "empty": "Nothing to approve.",
-        "approveAll": "Approve all ({n})",
-        "approve": "Approve",
+        "approveAll": "Send all ({n})",
+        "approve": "Send to client",
         "discard": "Discard",
         "week": "Week of {date}",
         "edit": "Message for {name}",
         "askDays": "Also ask for next week's training days"
       },
-      "monthlyFailed": "The last request failed and didn't count. You can ask again."
+      "monthlyFailed": "The last request failed and didn't count. You can ask again.",
+      "weeklyReportTitle": "Weekly report (AI)",
+      "weekOf": "week of {date}",
+      "generateWeeklyReport": "Generate weekly report",
+      "retro": {
+        "toReview": "To review",
+        "sent": "Sent",
+        "reviewHint": "AI draft for your client. Review it, edit if you like, and send it: nothing reaches them before that.",
+        "sentOn": "Sent to your client on {date}.",
+        "discarded": "The last draft was discarded. You can ask for another.",
+        "none": "Every Sunday the AI drafts the weekly report for you to review and send. You can also ask for it now."
+      }
     },
     "profile": {
       "title": "Coach profile",
@@ -3338,5 +3354,42 @@
       "freeCharts": "Charts with the last {n} months",
       "premiumTextNoAi": "Unlimited programs, workouts, exercises and history."
     }
+  },
+  "release": {
+    "badge": "Beta 1.1",
+    "title": "Beta 1.1 is here",
+    "text": "There's something new in the app. Take a look at what changed and finish your profile in under a minute.",
+    "items": {
+      "coach": {
+        "title": "Coach module",
+        "text": "Train with a personal trainer in the app: they build your programs, follow every workout, comment on your sets and chat with you."
+      },
+      "body": {
+        "title": "Your body",
+        "text": "Height, age and weight goal: the app works out your BMI and a healthy weight range for your height."
+      },
+      "photos": {
+        "title": "Progress in Body",
+        "text": "Progress photos and side-by-side comparisons now live inside Body."
+      },
+      "cardio": {
+        "title": "Cardio in minutes",
+        "text": "Treadmill, bike, elliptical and the like are now logged in minutes."
+      }
+    },
+    "coach": {
+      "noCoach": "Got a personal trainer? Ask them for their code or invite link.",
+      "haveCode": "I have a coach code",
+      "hasCoach": "You're already training with {name}.",
+      "isCoach": "Your coach area is in Me."
+    },
+    "next": "Finish my profile",
+    "later": "Not now",
+    "bodyTitle": "Finish your profile",
+    "bodyText": "With this the app tracks your goal and works out your BMI. It's stored with your health data and you can change it anytime.",
+    "bodyTextCoach": "With this, {name} can tailor your training and follow your goal. Only you and your coach can see it.",
+    "weight": "Today's weight",
+    "rateByCoach": "{name} sets the weekly pace for your goal.",
+    "save": "Save"
   }
 }

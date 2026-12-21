@@ -17,8 +17,9 @@ export interface RetroItem {
 /**
  * Fila de aprovação das retrospetivas da IA: rever, editar, aprovar (uma ou todas) ou descartar. Com «Perguntar os dias
  * da próxima semana» (ligado por defeito), o aluno recebe o formulário logo a seguir ao relatório.
+ * Com `single` (ficha do aluno): um só relatório, sem «Aprovar todas» nem o nome do aluno.
  */
-export function RetroQueue({ items }: { items: RetroItem[] }) {
+export function RetroQueue({ items, single = false }: { items: RetroItem[]; single?: boolean }) {
   const t = useTranslations('coach.ai.queue');
   const te = useTranslations();
   const router = useRouter();
@@ -37,9 +38,11 @@ export function RetroQueue({ items }: { items: RetroItem[] }) {
   return (
     <div className="mg-retro-queue">
       <CheckChip icon="calendar" label={t('askDays')} checked={askDays} onCheckedChange={setAskDays} />
-      <Button className="mg-btn--body" loading={pending} onClick={() => run(() => approveAllRetros(Object.fromEntries(items.filter((i) => texts[i.id] !== i.message).map((i) => [i.id, texts[i.id] ?? ''])), askDays))}>
-        {t('approveAll', { n: items.length })}
-      </Button>
+      {!single && (
+        <Button className="mg-btn--body" loading={pending} onClick={() => run(() => approveAllRetros(Object.fromEntries(items.filter((i) => texts[i.id] !== i.message).map((i) => [i.id, texts[i.id] ?? ''])), askDays))}>
+          {t('approveAll', { n: items.length })}
+        </Button>
+      )}
       {error && (
         <p className="mg-form__status mg-form__status--error" role="alert">
           {error}
@@ -48,11 +51,11 @@ export function RetroQueue({ items }: { items: RetroItem[] }) {
       <ul className="mg-coach-list">
         {items.map((i) => (
           <li key={i.id} className="mg-coach-list__row">
-            <span className="mg-coach-list__name">{i.studentName}</span>
+            {!single && <span className="mg-coach-list__name">{i.studentName}</span>}
             <span className="mg-coach-list__meta">{t('week', { date: i.week })}</span>
             <textarea className="mg-input mg-notes__input" rows={4} maxLength={600} value={texts[i.id] ?? ''} onChange={(e) => setTexts({ ...texts, [i.id]: e.target.value })} aria-label={t('edit', { name: i.studentName })} />
             <div className="mg-coach-list__actions">
-              <Button variant="subtle" disabled={pending || !(texts[i.id] ?? '').trim()} onClick={() => run(() => approveRetro(i.id, texts[i.id] ?? '', askDays))}>
+              <Button className="mg-btn--body" disabled={pending || !(texts[i.id] ?? '').trim()} onClick={() => run(() => approveRetro(i.id, texts[i.id] ?? '', askDays))}>
                 {t('approve')}
               </Button>
               <Button variant="ghost" disabled={pending} onClick={() => run(() => discardRetro(i.id))}>

@@ -95,6 +95,33 @@ export function fakeWeekly(facts: StudentFacts[], locale: string): CoachWeekly {
   };
 }
 
+/* ── Relatório da semana de um aluno só (pedido na ficha): o mesmo texto da retrospetiva, para o coach rever e enviar ── */
+export const retroSchema = z.object({ message: z.string().min(10).max(600) });
+
+export const RETRO_RESPONSE_SCHEMA = { type: 'OBJECT', properties: { message: { type: 'STRING' } }, required: ['message'] } as const;
+
+export const RETRO_SYSTEM = [
+  'You assist a certified strength coach. FACTS describe one client (no name given) for the week that just ended.',
+  'message: a warm, specific 2–3 sentence weekly message the COACH will review, edit and send to that client (second person, encouraging, one concrete focus for next week). Never mention aliases.',
+  RULES,
+].join(' ');
+
+export function retroPrompt(facts: StudentFacts, locale: string): string {
+  return `Language: ${LANGUAGE[locale] ?? LANGUAGE['pt-PT']}.\n\nFACTS:\n${JSON.stringify(facts, null, 1)}`;
+}
+
+export function checkRetro(raw: unknown): { ok: true; value: { message: string } } | { ok: false; reason: string } {
+  const p = retroSchema.safeParse(raw);
+  if (!p.success) return { ok: false, reason: 'formato inválido' };
+  if (/\bA\d{1,2}\b/.test(p.data.message)) return { ok: false, reason: 'alias dentro da mensagem' };
+  return { ok: true, value: p.data };
+}
+
+/** A mesma mensagem falsa da retrospetiva de domingo, para um aluno. */
+export function fakeRetro(f: StudentFacts, locale: string): { message: string } {
+  return { message: fakeWeekly([f], locale).retros[0]!.message };
+}
+
 /* ── Relatório mensal de um aluno (coach) ── */
 export interface MonthFacts {
   month: string; // YYYY-MM

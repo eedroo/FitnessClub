@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { db } from '@/lib/db';
 
 /**
- * Modo de edição do coach num programa do próprio aluno (R24). O coach abre «Editar», muda o que for preciso (no
+ * Modo de edição do coach num programa do próprio aluno (R26). O coach abre «Editar», muda o que for preciso (no
  * programa e nos treinos) e fecha com «Concluir»: se o programa ficou diferente, o aluno é avisado.
  *
  * A sessão vive num cookie httpOnly com o programa e a impressão digital do conteúdo ao abrir. Ao fechar compara-se

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkWeekly, fakeWeekly, studentFacts, type StudentFacts } from './assistant';
+import { checkRetro, checkWeekly, fakeRetro, fakeWeekly, retroPrompt, studentFacts, type StudentFacts } from './assistant';
 import { aiVisibleToStudent } from './permissions';
 import { studentStats } from './stats';
 
@@ -23,5 +23,18 @@ describe('IA assistente do coach', () => {
     expect(aiVisibleToStudent({ approvedAt: null })).toBe(false);
     expect(aiVisibleToStudent({ approvedAt: new Date(), discardedAt: new Date() })).toBe(false);
     expect(aiVisibleToStudent({ approvedAt: new Date() })).toBe(true);
+  });
+});
+
+describe('relatório da semana de um aluno (retrospetiva pedida na ficha)', () => {
+  it('o prompt leva só o alias e a língua', () => {
+    const p = retroPrompt(facts[0]!, 'pt-BR');
+    expect(p).toContain('Brazilian Portuguese');
+    expect(p).toContain('"student": "A1"');
+  });
+  it('valida a mensagem e recusa aliases no texto', () => {
+    expect(checkRetro(fakeRetro(facts[0]!, 'pt-BR')).ok).toBe(true);
+    expect(checkRetro({ message: 'A1 treinou bem esta semana, continua.' }).ok).toBe(false);
+    expect(checkRetro({ message: 'curto' }).ok).toBe(false);
   });
 });

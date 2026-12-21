@@ -9,10 +9,15 @@ import { callValidated, dispatchAi, usage } from '@/lib/ai/server';
 import { coachStudents } from './area';
 import { coachAiAvailable } from './ai';
 import { canCoachRead } from './permissions';
-import { notifyCoach } from './notify';
+import { displayName, notifyCoach } from './notify';
 import {
   MONTHLY_RESPONSE_SCHEMA,
   MONTHLY_SYSTEM,
+  RETRO_RESPONSE_SCHEMA,
+  RETRO_SYSTEM,
+  checkRetro,
+  fakeRetro,
+  retroPrompt,
   WEEKLY_RESPONSE_SCHEMA,
   WEEKLY_SYSTEM,
   checkMonthly,
@@ -102,6 +107,55 @@ export async function runCoachWeekly(requestId: string): Promise<'done' | 'faile
     await db.aiRequest.upsert({ where: key, create: { userId: studentId, kind: 'COACH_RETRO', weekStart: toDbDate(weekStart), ...data }, update: data });
   }
   await notifyCoach(coachId, 'weeklyReady', '/coach/ai', { n: res.value.retros.length });
+  return 'done';
+}
+
+/**
+ * Relatório da semana de um aluno só, pedido na ficha (quando o de domingo ainda não existe ou foi descartado): a
+ * mesma retrospetiva, à espera de o coach rever e enviar. Nunca chega ao aluno sem aprovação.
+ */
+export async function requestStudentRetro(coachId: string, studentId: string): Promise<AssistantRequestResult> {
+  if (!coachAiAvailable()) return 'unavailable';
+  const link = await db.coachLink.findFirst({ where: { coachId, studentId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
+  if (!canCoachRead(coachId, studentId, link)) return 'no_students';
+  const { tz } = await coachLocale(coachId);
+  const start = toDbDate(lastFinishedWeekStart(todayInTz(tz)));
+  const key = { userId_kind_weekStart: { userId: studentId, kind: 'COACH_RETRO' as const, weekStart: start } };
+  const existing = await db.aiRequest.findUnique({ where: key, select: { status: true, approvedAt: true } });
+  // Já há um (a fazer, por rever ou enviado): não se repete. Descartado ou falhado: pode-se pedir outro.
+  if (existing && (existing.approvedAt || existing.status === 'PENDING' || existing.status === 'DONE')) return 'exists';
+  const data = { coachId, status: 'PENDING' as const, error: null, finishedAt: null, approvedAt: null, result: undefined };
+  const row = await db.aiRequest.upsert({ where: key, create: { userId: studentId, kind: 'COACH_RETRO', weekStart: start, coachId, status: 'PENDING' }, update: data, select: { id: true } });
+  await dispatchAi({ name: 'ai/coach-retro.requested', data: { requestId: row.id } }, () => runStudentRetro(row.id), row.id);
+  return 'queued';
+}
+
+export async function runStudentRetro(requestId: string): Promise<'done' | 'failed' | 'skipped'> {
+  const req = await db.aiRequest.findUnique({ where: { id: requestId }, select: { userId: true, coachId: true, status: true, kind: true, weekStart: true } });
+  if (!req || req.kind !== 'COACH_RETRO' || req.status !== 'PENDING' || !req.coachId || !req.weekStart) return 'skipped';
+  const coachId = req.coachId;
+  const fail = async (error: string, extra: Prisma.AiRequestUpdateInput = {}) => {
+    await db.aiRequest.update({ where: { id: requestId }, data: { status: 'FAILED', error: error.slice(0, 500), finishedAt: new Date(), ...extra } });
+    return 'failed' as const;
+  };
+  const row = (await coachStudents(coachId, { sort: 'name' })).find((x) => x.studentId === req.userId);
+  if (!row) return fail('vínculo inativo');
+  const weekStart = fromDbDate(req.weekStart);
+  const inWeek = { gte: toDbDate(weekStart), lte: toDbDate(addDays(weekStart, 6)) };
+  const [prs, questions] = await Promise.all([
+    db.sessionSet.count({ where: { userId: req.userId, NOT: { prKinds: { isEmpty: true } }, session: { date: inWeek } } }),
+    db.coachTicket.count({ where: { studentId: req.userId, status: 'OPEN', link: { coachId } } }),
+  ]);
+  const facts = studentFacts('A1', row.stats, { prs, plannedDays: row.plannedDays.length, openQuestions: questions });
+  const { locale } = await coachLocale(coachId);
+  const res = await callValidated(
+    { system: RETRO_SYSTEM, prompt: retroPrompt(facts, locale), schema: RETRO_RESPONSE_SCHEMA as unknown as Record<string, unknown>, temperature: 0.6, fake: () => fakeRetro(facts, locale) },
+    checkRetro,
+  );
+  if (!res.ok) return fail(res.reason, usage(res));
+  await db.aiRequest.update({ where: { id: requestId }, data: { status: 'DONE', result: { message: res.value.message } as Prisma.InputJsonValue, finishedAt: new Date(), ...usage(res) } });
+  // Para rever: o coach é avisado e abre a ficha do aluno.
+  await notifyCoach(coachId, 'retroReady', `/coach/students/${req.userId}`, { name: await displayName(req.userId) }, `coach-retro-ready-${req.userId}`);
   return 'done';
 }
 

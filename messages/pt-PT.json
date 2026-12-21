@@ -320,6 +320,10 @@
         "goalRateSet": {
           "title": "Ritmo da meta definido",
           "body": "{coach} definiu o ritmo semanal da tua meta de peso."
+        },
+        "retroReady": {
+          "title": "Relatório para rever",
+          "body": "O relatório da semana de {name} está pronto. Revê e envia."
         }
       },
       "appBack": {
@@ -2533,7 +2537,8 @@
           "invalid": "Confirma a altura (em cm, entre 100 e 250).",
           "age": "Confirma a idade ou o ano de nascimento.",
           "goalNeedsWeight": "Para definires a meta, indica o teu peso atual."
-        }
+        },
+        "consentTextSelf": "Para guardares peso, altura, idade e meta, autoriza os dados de saúde. Podes retirar a autorização quando quiseres nas Definições."
       },
       "bodyView": {
         "title": "Corpo",
@@ -2799,14 +2804,25 @@
         "back": "Hoje",
         "hint": "A IA escreveu uma mensagem da semana para cada aluno. Revê, edita se quiseres e aprova: só depois o aluno a recebe.",
         "empty": "Nada para aprovar.",
-        "approveAll": "Aprovar todas ({n})",
-        "approve": "Aprovar",
+        "approveAll": "Enviar todos ({n})",
+        "approve": "Enviar ao aluno",
         "discard": "Descartar",
         "week": "Semana de {date}",
         "edit": "Mensagem para {name}",
         "askDays": "Perguntar também os dias da próxima semana"
       },
-      "monthlyFailed": "O último pedido falhou e não contou. Podes pedir de novo."
+      "monthlyFailed": "O último pedido falhou e não contou. Podes pedir de novo.",
+      "weeklyReportTitle": "Relatório da semana (IA)",
+      "weekOf": "semana de {date}",
+      "generateWeeklyReport": "Gerar relatório da semana",
+      "retro": {
+        "toReview": "Para rever",
+        "sent": "Enviado",
+        "reviewHint": "Rascunho da IA para o aluno. Revê, edita se quiseres e envia: nada chega ao aluno antes disso.",
+        "sentOn": "Enviado ao aluno a {date}.",
+        "discarded": "O último rascunho foi descartado. Podes pedir outro.",
+        "none": "Todos os domingos a IA escreve um rascunho do relatório da semana para reveres e enviares. Também o podes pedir agora."
+      }
     },
     "profile": {
       "title": "Perfil do coach",
@@ -3338,5 +3354,42 @@
       "freeCharts": "Gráficos com os últimos {n} meses",
       "premiumTextNoAi": "Programas, treinos, exercícios e histórico sem limite."
     }
+  },
+  "release": {
+    "badge": "Beta 1.1",
+    "title": "Lançámos a versão beta 1.1",
+    "text": "Há novidades no app. Vê o que mudou e completa o teu perfil em menos de um minuto.",
+    "items": {
+      "coach": {
+        "title": "Módulo Coach",
+        "text": "Treina com um personal trainer pelo app: ele monta os teus programas, acompanha cada treino, comenta as tuas séries e fala contigo pelo chat."
+      },
+      "body": {
+        "title": "O teu corpo",
+        "text": "Altura, idade e meta de peso: o app calcula o teu IMC e o intervalo de peso adequado para a tua altura."
+      },
+      "photos": {
+        "title": "Evolução no Corpo",
+        "text": "As fotos de acompanhamento e a comparação lado a lado passam a estar dentro de Corpo."
+      },
+      "cardio": {
+        "title": "Cardio em minutos",
+        "text": "Passadeira, bicicleta, elíptica e afins passam a registar-se em minutos."
+      }
+    },
+    "coach": {
+      "noCoach": "Tens um personal trainer? Pede-lhe o código ou o link de convite.",
+      "haveCode": "Tenho um código de coach",
+      "hasCoach": "Já treinas com {name}.",
+      "isCoach": "A tua área de coach está no Eu."
+    },
+    "next": "Completar o meu perfil",
+    "later": "Agora não",
+    "bodyTitle": "Completa o teu perfil",
+    "bodyText": "Com estes dados o app acompanha a tua meta e calcula o teu IMC. Ficam nos teus dados de saúde e podes mudá-los quando quiseres.",
+    "bodyTextCoach": "Com estes dados {name} ajusta o teu treino e acompanha a tua meta. Só tu e o teu coach os veem.",
+    "weight": "Peso de hoje",
+    "rateByCoach": "O ritmo semanal da meta é definido por {name}.",
+    "save": "Guardar"
   }
 }

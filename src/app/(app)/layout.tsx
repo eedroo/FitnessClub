@@ -27,6 +27,11 @@ import { newBadges, newLeagueWin } from '@/lib/gamification/celebrate';
 import { weighInPeriod } from '@/lib/body/weighIn';
 import { fromDbDate, todayInTz, type DateISO } from '@/lib/dates';
 import { formatGramsAsKg } from '@/lib/weight';
+import { releasePending } from '@/lib/release';
+import { getCoachContext } from '@/lib/coach/server';
+import { displayName } from '@/lib/coach/notify';
+import { anamnesisBodyInitial } from '@/lib/coach/anamnesis-body-server';
+import { ReleaseDialog } from '@/components/body/ReleaseDialog';
 
 /** Tudo o que precisa de sessão e de boas-vindas concluídas: treinos, definições. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -53,23 +58,34 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   let celebrate: Awaited<ReturnType<typeof newBadges>> = [];
   let leagueWin: Awaited<ReturnType<typeof newLeagueWin>> = null;
   let cheers: Awaited<ReturnType<typeof newCheers>> = null;
+  let release: Parameters<typeof ReleaseDialog>[0] | null = null;
   if (user && entitlements.features.pro && !policyPending) {
     const [prefs, last] = await Promise.all([
-      db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true } }),
+      db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true, releaseSeen: true } }),
       user.wellbeingConsentAt
         ? db.bodyWeightEntry.findFirst({ where: { userId: session.user.id }, orderBy: { date: 'desc' }, select: { date: true, grams: true } })
         : null,
     ]);
     showTour = !prefs?.tourDoneAt;
+    // Novidades da versão (uma vez por conta): nessa abertura, nada mais por cima.
+    if (!showTour && releasePending(prefs?.releaseSeen)) {
+      const [ctx, body] = await Promise.all([getCoachContext(session.user.id), anamnesisBodyInitial(session.user.id, 'pt-PT')]);
+      release = {
+        coach: { visible: ctx.visible, coachName: ctx.studentLink ? await displayName(ctx.studentLink.coachId) : null, isCoach: !!ctx.profile },
+        consent: !!user.wellbeingConsentAt,
+        initialBody: body.value,
+        lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '',
+      };
+    }
     // Emblema novo: o pop-up de celebração (e, nessa abertura, sem o pedido de pesagem).
-    celebrate = showTour ? [] : await newBadges(session.user.id);
+    celebrate = showTour || release ? [] : await newBadges(session.user.id);
     // Pódio no ranking da semana (uma vez): o pop-up com a medalha da liga, se não houver emblema novo a celebrar.
-    leagueWin = showTour || celebrate.length ? null : await newLeagueWin(session.user.id);
+    leagueWin = showTour || release || celebrate.length ? null : await newLeagueWin(session.user.id);
     // Parabéns de amigos por um treino: confetes e o XP ganho (um pop-up de cada vez).
-    cheers = showTour || celebrate.length || leagueWin ? null : await newCheers(session.user.id);
+    cheers = showTour || release || celebrate.length || leagueWin ? null : await newCheers(session.user.id);
     const freq = prefs?.weighInFrequency ?? 'OFF';
     const today = todayInTz(user.timezone);
-    const period = user.wellbeingConsentAt && !showTour && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
+    const period = user.wellbeingConsentAt && !showTour && !release && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
     if (period) weighIn = { period, today, weekly: freq === 'WEEKLY', lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '' };
   }
   // Um registo por dia em que a pessoa abre o app (métricas do admin). Sem esperar.
@@ -91,6 +107,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <PendingSync />
         {weighIn && <WeighInPrompt {...weighIn} />}
         {showTour && <AppTour ai={entitlements.offered.ai} />}
+        {release && <ReleaseDialog {...release} />}
         {celebrate.length > 0 && <BadgeCelebration key={celebrate.map((b) => b.id).join()} badges={celebrate} />}
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         {cheers && <CheerCelebration key={cheers.key} cheers={cheers} />}
