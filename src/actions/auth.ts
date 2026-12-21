@@ -10,6 +10,7 @@ import { db } from '@/lib/db';
 import { registerSchema, loginSchema } from '@/lib/validation/auth';
 import { legalVersions } from '@/lib/env';
 import { sendVerificationEmail } from '@/lib/account/mail';
+import { getConfig } from '@/lib/config/server';
 import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS, dbToAppLocale, type DbLocale } from '@/i18n/locales';
 import { track } from '@vercel/analytics/server';
 
@@ -80,8 +81,8 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
     return { fieldErrors: { email: 'auth.errors.emailTaken' } };
   }
 
-  // Confirmação de email: não bloqueia o uso; uma falha no envio só fica registada.
-  await sendVerificationEmail({ id: userId, email, name, locale });
+  // Confirmação de email: não bloqueia o uso; uma falha no envio só fica registada. Só com a verificação ligada.
+  if ((await getConfig()).account.emailVerification) await sendVerificationEmail({ id: userId, email, name, locale });
 
   setLocaleCookie(locale);
   // Registo concluído (Vercel Analytics, sem propriedades); nunca impede o registo.

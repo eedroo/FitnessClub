@@ -9,6 +9,8 @@ import { planLabel } from '@/components/admin/UserTable';
 import { UserPlanForm } from '@/components/admin/UserPlanForm';
 import { FeatureOverrideRow } from '@/components/admin/FeatureOverrideRow';
 import { AiUserActions } from '@/components/admin/AiUserActions';
+import { AdminDeleteUser } from '@/components/admin/AdminDeleteUser';
+import { requireAdmin } from '@/lib/admin';
 import { getAiAccess, programQuota, PROGRAM_LIMIT_DAY, PROGRAM_LIMIT_MONTH } from '@/lib/ai/server';
 
 const date = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : '–');
@@ -106,6 +108,16 @@ export default async function AdminUserPage({ params }: { params: { id: string }
           <FeatureOverrideRow key={key} userId={user.id} featureKey={key} override={overrides.get(key) ?? null} effective={ent.features[key]} />
         ))}
       </GlassCard>
+      {/* Apagar: nunca a própria conta do admin (essa apaga-se nas Definições). */}
+      {user.id !== (await requireAdmin()).userId && (
+        <GlassCard title="Apagar conta">
+          <p className="mg-admin__note">
+            Remove a conta de vez, com treinos, programas, publicações e fotos; os vínculos de coach terminam. O email fica livre para criar
+            uma conta nova.
+          </p>
+          <AdminDeleteUser userId={user.id} email={user.email} />
+        </GlassCard>
+      )}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { legalVersions } from '@/lib/env';
+import { getConfig } from '@/lib/config/server';
 import { touchActivity } from '@/lib/activity';
 import { getEntitlements } from '@/lib/entitlements/server';
 import { AmbientBackground } from '@/components/shell/AmbientBackground';
@@ -93,7 +94,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {celebrate.length > 0 && <BadgeCelebration key={celebrate.map((b) => b.id).join()} badges={celebrate} />}
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         {cheers && <CheerCelebration key={cheers.key} cheers={cheers} />}
-        <VerifyEmailBanner verified={!user || user.emailVerifiedAt !== null} />
+        {/* Só com a verificação de email ligada na configuração (precisa do envio de emails). */}
+        {(await getConfig()).account.emailVerification && <VerifyEmailBanner verified={!user || user.emailVerifiedAt !== null} />}
         {children}
         {policyPending && <PolicyUpdateDialog askWellbeing={!user?.wellbeingConsentAt} />}
       </EntitlementsProvider>

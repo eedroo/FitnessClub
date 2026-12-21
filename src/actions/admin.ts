@@ -14,6 +14,7 @@ import { generateJson } from '@/lib/ai/gemini';
 import { pushToUser } from '@/lib/notifications/send';
 import { premiumActiveNotification } from '@/lib/notifications/content';
 import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
+import { removeUserAccount } from '@/lib/account/delete';
 import { createBots, deleteBots, runAutoTrainDay, runBotsDay, setAutoTrain, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
 import { announceAppBack } from '@/lib/notifications/broadcast';
@@ -193,6 +194,26 @@ export async function catchUpRankingWeeks(): Promise<{ ok: true; weeks: string[]
   const r = await catchUpLeagueWeeks(4);
   revalidatePath('/achievements');
   return { ok: true, ...r };
+}
+
+/**
+ * Apagar uma conta (Admin › Utilizadores): a mesma remoção em cascata do «Apagar conta» da pessoa, e o email fica
+ * livre para um registo novo. Confirma-se escrevendo o email; nunca a própria conta do admin nem um bot (os bots
+ * apagam-se em Admin › Bots). Sem email de despedida.
+ */
+export async function adminDeleteUser(userId: string, confirmEmail: string): Promise<AdminResult> {
+  const { userId: adminId } = await requireAdmin();
+  const p = z.object({ userId: z.string().min(1).max(40), confirmEmail: z.string().trim().toLowerCase().max(320) }).safeParse({ userId, confirmEmail });
+  if (!p.success) return { ok: false, error: 'Dados inválidos.' };
+  if (p.data.userId === adminId) return { ok: false, error: 'Não podes apagar a tua própria conta aqui.' };
+  const user = await db.user.findUnique({ where: { id: p.data.userId }, select: { email: true, isBot: true } });
+  if (!user) return { ok: false, error: 'Conta não encontrada.' };
+  if (user.isBot) return { ok: false, error: 'Os bots apagam-se em Admin › Bots.' };
+  if (user.email.toLowerCase() !== p.data.confirmEmail) return { ok: false, error: 'O email escrito não coincide.' };
+  await setAutoTrain(p.data.userId, false).catch(() => false); // sai da lista das contas de teste
+  await removeUserAccount(p.data.userId);
+  revalidatePath('/admin/users');
+  return { ok: true };
 }
 
 // ─── Bots (contas de demonstração) ───────────────────────────────────────────────────────────────

@@ -1,6 +1,5 @@
 'use server';
 
-import { del, list } from '@vercel/blob';
 import bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
@@ -8,7 +7,7 @@ import { Prisma } from '@prisma/client';
 import { auth, signIn, signOut } from '@/auth';
 import { db } from '@/lib/db';
 import { deletePrivate } from '@/lib/media/private-server';
-import { endLink } from '@/lib/coach/links';
+import { removeUserAccount } from '@/lib/account/delete';
 import { adminEmails } from '@/lib/admin';
 import { pushToUser } from '@/lib/notifications/send';
 import { legalVersions } from '@/lib/env';
@@ -179,18 +178,7 @@ export async function deleteAccount(input: { password: string; confirmText: stri
   if (!(await bcrypt.compare(parsed.data.password, user.passwordHash))) return fail('account.errors.wrongPassword', 'password');
 
   const { email, name, locale } = user;
-  // Remoção imediata, em cascata. Séries e itens de treino apontam para exercícios (sem cascata, para não perder
-  // histórico ao arquivar): apagá-los primeiro, senão os exercícios próprios da pessoa bloqueiam a remoção.
-  // Fotos da pessoa no Blob (publicações e perfil): best-effort antes de apagar a conta.
-  await deleteUserBlobs(user.id);
-  // Módulo Coach: os vínculos ativos terminam antes (o outro lado é avisado; o coach fica só com as suas notas).
-  const links = await db.coachLink.findMany({ where: { status: { not: 'ENDED' }, OR: [{ studentId: user.id }, { coachId: user.id }] }, select: { id: true } });
-  for (const l of links) await endLink(l.id, user.id).catch(() => false);
-  await db.$transaction([
-    db.sessionSet.deleteMany({ where: { userId: user.id } }),
-    db.fitnessProgram.deleteMany({ where: { userId: user.id } }),
-    db.user.delete({ where: { id: user.id } }),
-  ]);
+  await removeUserAccount(user.id);
   await sendAccountEmail(email, { kind: 'account-deleted', locale, name });
   await signOut({ redirectTo: '/goodbye' });
   return { ok: true };
@@ -245,22 +233,6 @@ export async function withdrawWellbeingConsent(input: { deleteData: boolean }): 
   }
   revalidatePath('/', 'layout');
   return { ok: true };
-}
-
-async function deleteUserBlobs(userId: string): Promise<void> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return;
-  for (const prefix of [`posts/${userId}/`, `avatars/${userId}/`]) {
-    try {
-      let cursor: string | undefined;
-      do {
-        const page = await list({ prefix, cursor, limit: 1000 });
-        if (page.blobs.length) await del(page.blobs.map((b) => b.url));
-        cursor = page.hasMore ? page.cursor : undefined;
-      } while (cursor);
-    } catch (err) {
-      console.error('[account] Falha a apagar fotos do Blob:', err instanceof Error ? err.message : err);
-    }
-  }
 }
 
 // ─── Pedido de Premium ────────────────────────────────────────────────────────────────────────────

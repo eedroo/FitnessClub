@@ -35,6 +35,7 @@ import { CoachModeSwitch } from '@/components/coach/CoachModeSwitch';
 import { CoachReminderMute } from '@/components/coach/CoachReminderMute';
 import { FeatureRequestForm } from '@/components/feedback/FeatureRequestForm';
 import { getCoachContext } from '@/lib/coach/server';
+import { getConfig } from '@/lib/config/server';
 
 // Coach primeiro (a seguir ao cartão do admin): é onde se muda entre «Para mim» e «Como coach».
 const SECTIONS = ['coach', 'profile', 'account', 'preferences', 'trainingProfile', 'training', 'notifications', 'privacy', 'requests', 'sessions', 'danger'] as const;
@@ -81,6 +82,8 @@ export default async function SettingsPage() {
   // Módulo Coach: o cartão aparece a quem já tem perfil de coach (todos os coaches são convidados pelo admin; o pedido
   // para virar coach fica escondido) e a quem tem coach.
   const coachCtx = await getCoachContext(session.user.id);
+  // Verificação de email só com o envio de emails ligado (configuração do admin).
+  const emailVerification = (await getConfig()).account.emailVerification;
   const coachProfile = coachCtx.profile
     ? await db.coachProfile.findUnique({ where: { userId: session.user.id }, select: { status: true, documentId: true, country: true, bio: true, rejectReason: true, seats: true, paid: true, gallery: true } })
     : null;
@@ -160,13 +163,18 @@ export default async function SettingsPage() {
               <dl className="mg-dl">
                 <dt>{t('email')}</dt>
                 <dd>
-                  {user.email}{' '}
-                  <span className={user.emailVerifiedAt ? 'mg-form__status mg-form__status--ok' : 'mg-form__status'}>
-                    {user.emailVerifiedAt ? ta('email.verified') : ta('email.unverified')}
-                  </span>
+                  {user.email}
+                  {emailVerification && (
+                    <>
+                      {' '}
+                      <span className={user.emailVerifiedAt ? 'mg-form__status mg-form__status--ok' : 'mg-form__status'}>
+                        {user.emailVerifiedAt ? ta('email.verified') : ta('email.unverified')}
+                      </span>
+                    </>
+                  )}
                 </dd>
               </dl>
-              {!user.emailVerifiedAt && (
+              {emailVerification && !user.emailVerifiedAt && (
                 <div className="mg-banner__actions">
                   <ResendVerificationButton />
                 </div>

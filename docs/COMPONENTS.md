@@ -170,6 +170,7 @@ Só para os emails em `ADMIN_EMAILS` (`requireAdmin()` em `lib/admin.ts`; os out
 | `ActivityBars` | server | `admin.css` | `mg-admin-bars`, `__bar`, `__fill`, `__label` | activos por dia nos últimos 30 dias, barras em CSS (altura relativa ao máximo; valor no `title` e numa tabela escondida) |
 | `UserTable` | server | `admin.css` | `mg-admin-table` | email, nome, criado, última actividade, plano (origem, fim), boas-vindas; link para a ficha |
 | `UserPlanForm` | client | `admin.css` | `mg-admin-form` | plano FREE/PREMIUM, origem MANUAL/GIFT, data de fim opcional → `setUserPlan` |
+| `AdminDeleteUser` | client | `admin.css` | `mg-admin-form` | «Apagar conta» na página do utilizador: escrever o email para confirmar → `adminDeleteUser` (mesma remoção de `removeUserAccount`); nunca a conta do próprio admin nem bots |
 | `FeatureOverrideRow` | client | `admin.css` | `mg-admin-row` | por funcionalidade: seguir regra · forçar ligado · forçar desligado → `setFeatureOverride` |
 | `FeatureRolloutRow` | client | `admin.css` | `mg-admin-row` | interruptor de uma funcionalidade: HIDDEN · PREMIUM · ALL, nº de excepções → `setFeatureRollout`; `premiumLabel="Beta"` no módulo coach |
 | `Link` (`ui/Link.tsx`) | servidor/cliente | — | — | `next/link` com `prefetch` desligado por omissão; é o único sítio que importa `next/link` (regra do ESLint) |

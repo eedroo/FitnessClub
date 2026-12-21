@@ -35,6 +35,16 @@ export const CONFIG_GROUPS: ConfigGroup[] = [
     ],
   },
   {
+    title: 'Conta',
+    fields: [
+      {
+        path: 'account.emailVerification',
+        label: 'Verificação de email',
+        hint: 'Ligar só com o envio de emails (Resend) a funcionar. Desligado: sem o aviso «confirma o teu email» e sem enviar o email de confirmação no registo.',
+      },
+    ],
+  },
+  {
     title: 'IA',
     fields: [
       { path: 'ai.usersEnabled', label: 'IA para os utilizadores', hint: 'Desligado: só o coach usa IA (programa gerado e análises somem para todos).' },

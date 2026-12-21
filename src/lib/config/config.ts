@@ -34,6 +34,9 @@ export interface AppConfig {
     coachMonthlyQuota: number; // coach com plano pago: gerações de programa pela IA por mês
     usersEnabled: boolean; // IA para os utilizadores (programa e análises); desligado: só o coach usa IA
   };
+  account: {
+    emailVerification: boolean; // desligado (sem envio de email ligado): sem aviso nem pedido de verificação
+  };
 }
 
 export const DEFAULT_CONFIG: AppConfig = {
@@ -67,6 +70,9 @@ export const DEFAULT_CONFIG: AppConfig = {
   ai: {
     coachMonthlyQuota: 60,
     usersEnabled: false,
+  },
+  account: {
+    emailVerification: false,
   },
 };
 
