@@ -14,7 +14,7 @@ import { generateJson } from '@/lib/ai/gemini';
 import { pushToUser } from '@/lib/notifications/send';
 import { premiumActiveNotification } from '@/lib/notifications/content';
 import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
-import { createBots, deleteBots, runBotsDay, setBotsVisible } from '@/lib/bots/server';
+import { createBots, deleteBots, runAutoTrainDay, runBotsDay, setAutoTrain, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
 import { announceAppBack } from '@/lib/notifications/broadcast';
 
@@ -217,6 +217,34 @@ export async function botAction(action: BotAction): Promise<{ ok: true; message:
     message = 'Bots visíveis outra vez.';
   } else message = `${await deleteBots()} bot(s) apagado(s), com treinos e publicações.`;
   revalidatePath('/', 'layout');
+  return { ok: true, message };
+}
+
+/** Contas de teste com treinos automáticos: marcar pelo email, desmarcar, ou treinar todas já. */
+export async function autoTrainAction(
+  action: 'add' | 'remove' | 'run',
+  target = '',
+): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
+  await requireAdmin();
+  const a = z.enum(['add', 'remove', 'run']).safeParse(action);
+  if (!a.success) return { ok: false, error: 'Acção inválida.' };
+  let message: string;
+  if (a.data === 'run') {
+    const r = await runAutoTrainDay(true);
+    message = `${r.trained} treino(s) gravado(s)${r.skipped ? `, ${r.skipped} conta(s) sem programa com exercícios` : ''}.`;
+  } else if (a.data === 'add') {
+    const email = z.string().trim().toLowerCase().email().safeParse(target);
+    if (!email.success) return { ok: false, error: 'Email inválido.' };
+    const user = await db.user.findUnique({ where: { email: email.data }, select: { id: true } });
+    if (!user || !(await setAutoTrain(user.id, true))) return { ok: false, error: 'Não há conta (que não seja bot) com esse email.' };
+    message = 'Conta marcada: passa a treinar sozinha no job diário.';
+  } else {
+    const id = z.string().min(1).max(40).safeParse(target);
+    if (!id.success) return { ok: false, error: 'Conta inválida.' };
+    await setAutoTrain(id.data, false);
+    message = 'Conta desmarcada: deixa de treinar sozinha (os treinos feitos ficam).';
+  }
+  revalidatePath('/admin/bots');
   return { ok: true, message };
 }
 

@@ -67,6 +67,7 @@
 @import './components/carousel.css';
 @import './components/story.css';
 @import './components/celebrate.css';
+@import './components/mode-transition.css';
 @import './components/coach.css';
 @import './components/coach-explainer.css';
 @import './components/coach-brief.css';

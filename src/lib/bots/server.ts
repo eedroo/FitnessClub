@@ -65,10 +65,11 @@ function lisbonTime(date: DateISO, hour: number, minute: number): Date {
 type Item = { exerciseId: string; sets: number; min: number; max: number; sec: number | null; withKg: boolean };
 type Workout = { id: string; name: string; items: Item[] };
 
-async function botWorkouts(userId: string): Promise<Workout[]> {
+/** Treinos do programa do bot (ou de `programId`, nas contas de teste). */
+async function botWorkouts(userId: string, programId?: string): Promise<Workout[]> {
   const program = await db.fitnessProgram.findFirst({
-    where: { userId, library: false },
-    include: { workouts: { orderBy: { order: 'asc' }, include: { items: { orderBy: { order: 'asc' }, include: { exercise: { select: { measure: true } } } } } } },
+    where: programId ? { id: programId, userId } : { userId, library: false },
+    include: { workouts: { where: { archivedAt: null }, orderBy: { order: 'asc' }, include: { items: { orderBy: { order: 'asc' }, include: { exercise: { select: { measure: true } } } } } } },
   });
   return (program?.workouts ?? []).map((w) => ({
     id: w.id,
@@ -339,6 +340,106 @@ export async function runBotsDay(): Promise<{ trained: number; posted: number }>
   // Pedidos de amizade feitos a bots: aceites (ninguém fica à espera de um placeholder).
   await db.friendship.updateMany({ where: { status: 'PENDING', addressee: { isBot: true } }, data: { status: 'ACCEPTED' } });
   return { trained, posted };
+}
+
+// ─── Contas de teste com treinos automáticos ─────────────────────────────────────────────────────
+
+/**
+ * Contas reais (com login) marcadas pelo admin para treinarem sozinhas, para testar o lado do coach com um aluno que
+ * treina: no job dos bots, ~3 vezes por semana, fazem o treino seguinte do programa ativo (o último enviado pelo
+ * coach; sem coach, o primeiro programa delas) com a progressão dupla dos bots. Não publicam. A lista vive em
+ * `AppSetting` (`autotrain`: `{ userIds }`), sem migração; não depende de os bots estarem visíveis.
+ */
+const AUTO_SETTING = 'autotrain';
+const AUTO_DEF: BotDef = { handle: '', name: '', bio: '', level: 99, perWeek: 3, template: 'fullbody', strength: 0.8 };
+
+export async function autoTrainIds(): Promise<string[]> {
+  const row = await db.appSetting.findUnique({ where: { key: AUTO_SETTING } });
+  const ids = ((row?.value ?? {}) as { userIds?: unknown }).userIds;
+  return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : [];
+}
+
+async function saveAutoTrainIds(ids: string[]): Promise<void> {
+  const value = { userIds: [...new Set(ids)] };
+  await db.appSetting.upsert({ where: { key: AUTO_SETTING }, create: { key: AUTO_SETTING, value }, update: { value } });
+}
+
+/** Marca ou desmarca uma conta (nunca um bot). Devolve false se a conta não existir. */
+export async function setAutoTrain(userId: string, on: boolean): Promise<boolean> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { isBot: true } });
+  if (!user || user.isBot) return false;
+  const ids = await autoTrainIds();
+  await saveAutoTrainIds(on ? [...ids, userId] : ids.filter((id) => id !== userId));
+  return true;
+}
+
+/** Programa ativo: o último enviado pelo coach do vínculo ativo; sem esse, o primeiro programa próprio com exercícios. */
+async function activeProgramId(userId: string): Promise<string | null> {
+  const withItems = { workouts: { some: { archivedAt: null, items: { some: {} } } } };
+  const link = await db.coachLink.findFirst({ where: { studentId: userId, status: 'ACTIVE' }, select: { id: true } });
+  const fromCoach = link
+    ? await db.fitnessProgram.findFirst({ where: { userId, coachLinkId: link.id, coachDraft: false, archivedAt: null, ...withItems }, orderBy: { sentAt: 'desc' }, select: { id: true } })
+    : null;
+  if (fromCoach) return fromCoach.id;
+  const own = await db.fitnessProgram.findFirst({ where: { userId, library: false, coachDraft: false, archivedAt: null, ...withItems }, orderBy: { order: 'asc' }, select: { id: true } });
+  return own?.id ?? null;
+}
+
+/** Um treino para uma conta de teste (hoje, a acabar antes de agora). Devolve o nome do treino, ou null. */
+async function autoTrainOne(userId: string, today: DateISO, r: () => number): Promise<string | null> {
+  const programId = await activeProgramId(userId);
+  if (!programId) return null;
+  const workouts = (await botWorkouts(userId, programId)).filter((w) => w.items.length > 0);
+  if (!workouts.length) return null;
+  const last = await db.fitnessSession.findFirst({ where: { userId, workoutId: { in: workouts.map((w) => w.id) } }, orderBy: { startedAt: 'desc' }, select: { workoutId: true } });
+  const i = workouts.findIndex((w) => w.id === last?.workoutId);
+  const workout = workouts[(i + 1) % workouts.length]!;
+  const progress = await lastProgress(userId, workout.items.map((it) => it.exerciseId));
+  const nowHour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: TZ }).format(new Date()));
+  const latest = Math.max(1, nowHour - 1);
+  const s = await logSession({ id: userId, def: AUTO_DEF }, workout, today, progress, r, latest, Math.max(0, Math.min(6, latest - 3)));
+  for (const ex of new Set(workout.items.map((it) => it.exerciseId))) await recomputeExercisePrs(userId, ex);
+  await markGameDirty(userId);
+  await notifyFriendsTrained(userId, s.id).catch(() => undefined);
+  return workout.name;
+}
+
+/**
+ * O dia das contas de teste (no job dos bots). Com `force` (botão do admin), treinam já, mesmo que já tenham treinado
+ * hoje; sem ele, ao acaso ao ritmo de 3 por semana e no máximo um treino por dia.
+ */
+export async function runAutoTrainDay(force = false): Promise<{ trained: number; skipped: number }> {
+  const ids = await autoTrainIds();
+  if (!ids.length) return { trained: 0, skipped: 0 };
+  const users = await db.user.findMany({ where: { id: { in: ids }, isBot: false }, select: { id: true, timezone: true } });
+  const r = rng(Date.now() % 2_147_483_647);
+  const nowHour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: TZ }).format(new Date()));
+  let trained = 0;
+  let skipped = 0;
+  for (const u of users) {
+    const today = todayInTz(u.timezone);
+    if (!force) {
+      const recent = await db.fitnessSession.findMany({ where: { userId: u.id, date: { gte: toDbDate(addDays(today, -1)) } }, select: { date: true } });
+      if (nowHour < 8 || recent.some((s) => s.date.getTime() === toDbDate(today).getTime()) || !trainsToday(AUTO_DEF.perWeek, recent.length > 0, r())) {
+        skipped++;
+        continue;
+      }
+    }
+    if (await autoTrainOne(u.id, today, r)) trained++;
+    else skipped++;
+  }
+  return { trained, skipped };
+}
+
+/** Para o admin: cada conta de teste com o email, o nº de treinos e o último. */
+export async function autoTrainStatus() {
+  const ids = await autoTrainIds();
+  if (!ids.length) return [];
+  const users = await db.user.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true, email: true, _count: { select: { fitnessSessions: true } }, fitnessSessions: { orderBy: { startedAt: 'desc' }, take: 1, select: { startedAt: true } } },
+  });
+  return users.map((u) => ({ id: u.id, name: u.name, email: u.email, sessions: u._count.fitnessSessions, lastAt: u.fitnessSessions[0]?.startedAt ?? null }));
 }
 
 /** Apaga todos os bots (contas, treinos, publicações). */

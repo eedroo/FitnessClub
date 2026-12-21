@@ -369,6 +369,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 ### Administração no telemóvel e bots
 - Definições → **Administração** (só para os emails de `ADMIN_EMAILS`): botão "Abrir a administração", para chegar ao admin sem escrever `/admin`.
 - **BotActions** (client, admin) — em `/admin/bots`: "Criar os bots", "Rodar o dia agora", "Ocultar os bots" / "Mostrar os bots outra vez" e "Apagar"; a página mostra cada bot com a liga, o nível, os treinos, as publicações e o último treino.
+- **AutoTrainForm** (client, admin) — em `/admin/bots`, cartão «Contas de teste com treinos automáticos»: marcar uma conta pelo email, «Desmarcar» e «Treinar agora» (`autoTrainAction`). Reaproveita `mg-admin-form`, `mg-admin-row`.
 - **BadgeCelebration** (client) — pop-up de emblema novo, em qualquer página da app (nunca a meio de um treino): arte em grande, nome, como se ganhou, confetes (sem animação com movimento reduzido), "Compartilhar" e "Seguinte"/"Fechar"; fechar marca como celebrado (`markBadgesSeen`). `mg-celebrate`.
 
 - **CheerSend** (client) — `/cheer/[sessão]`, aberto pelo aviso «Fulana treinou»: envia os parabéns ao abrir (uma vez por treino) e mostra confetes, o avatar do amigo e o XP que ele ganhou; botões «Fechar» (vai para o Feed) e «Ver perfil» — sem levar a treinar (quem vê no trabalho só quer fechar). Classes `mg-celebrate` + `mg-cheer__*` (`celebrate.css`).
@@ -425,6 +426,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachProfileView** (server) — perfil de coach: foto, selo, bio e galeria. `mg-coach-profile__*`.
 - **CoachGalleryForm** (client) — Definições › Coach: até 4 fotos do perfil (plano pago) e «Ver o meu perfil de coach». `mg-coach-gallery`.
 - `CoachEntry` ficou retrátil (`mg-coach-entry__summary`, `__links`, `__count`); `EndLinkButton` ganhou `subtle` e `afterHref`.
+- **ModeTransition** (client) — ecrã da marca ao mudar de modo em Definições › Coach (`CoachModeSwitch`): portal no `body` com o fundo de orbes, o ícone da app (`/icons/icon-192.png`) a entrar com um brilho, «FitnessClub», «Modo coach»/«Modo pessoal» e uma barra a carregar; dura pelo menos 1,2 s (0,4 s e sem movimento com `prefers-reduced-motion`) e fica até abrir Hoje (coach) ou Treinos. `mg-mode-transition__*` em `mode-transition.css`.
 - **CoachOnboarding** (client) — arranque com coach (`/coach-start`): convite, escolha, anamnese, mensagem e animação; retoma no passo certo. `mg-coach-start__*`.
 - **CoachExplainer** (client) — animação «o que muda com um coach» em cinco cenas tipo stories, feita em CSS. `mg-explainer__*` em `coach-explainer.css`.
 - **CoachModeSwitch** (client) — interruptor «Para mim / Como coach» nas Definições; muda a barra de baixo para a do coach.

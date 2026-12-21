@@ -1,0 +1,116 @@
+/* ModeTransition: ecrã da marca ao mudar entre «Para mim» e «Como coach» */
+
+.mg-mode-transition {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) + 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  background: var(--system-bg);
+  color: var(--text-primary);
+  animation: mg-mode-transition-in var(--duration) var(--ease) both;
+}
+
+.mg-mode-transition__brand {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-mode-transition__mark {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  animation: mg-mode-transition-mark 700ms var(--ease-spring) both;
+}
+
+/* Brilho que atravessa a marca uma vez (vidro). */
+.mg-mode-transition__mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--highlight) 45%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: mg-mode-transition-sheen 900ms var(--ease) 350ms both;
+}
+
+.mg-mode-transition__name {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-logo);
+  animation: mg-mode-transition-up var(--duration) var(--ease) 250ms both;
+}
+
+.mg-mode-transition__mode {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  animation: mg-mode-transition-up var(--duration) var(--ease) 420ms both;
+}
+
+.mg-mode-transition__bar {
+  position: relative;
+  z-index: var(--z-content);
+  width: min(160px, 40%);
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill-3);
+}
+
+.mg-mode-transition__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  animation: mg-mode-transition-load 1200ms var(--ease) both;
+}
+
+@keyframes mg-mode-transition-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mg-mode-transition-mark {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mg-mode-transition-sheen {
+  to { transform: translateX(120%); }
+}
+
+@keyframes mg-mode-transition-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mg-mode-transition-load {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-mode-transition,
+  .mg-mode-transition__mark,
+  .mg-mode-transition__name,
+  .mg-mode-transition__mode,
+  .mg-mode-transition__bar::after {
+    animation: none;
+  }
+
+  .mg-mode-transition__mark::after {
+    display: none;
+  }
+}

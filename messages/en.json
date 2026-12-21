@@ -2902,6 +2902,8 @@
     },
     "mode": {
       "legend": "How you use the app",
+      "toCoach": "Coach mode",
+      "toUser": "Personal mode",
       "user": "For me",
       "coach": "As a coach",
       "hint": "In coach mode, the bottom bar shows Today, Clients, Programs and Messages. Your own training and your coach stay under Me. Switch back here, under the gear."

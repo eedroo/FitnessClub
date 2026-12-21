@@ -2902,6 +2902,8 @@
     },
     "mode": {
       "legend": "Como usas a app",
+      "toCoach": "Modo coach",
+      "toUser": "Modo pessoal",
       "user": "Para mim",
       "coach": "Como coach",
       "hint": "No modo coach, a barra de baixo passa a ter Hoje, Alunos, Programas e Mensagens. Os teus treinos e o teu coach continuam em «Eu». Voltas atrás aqui, na roda dentada."

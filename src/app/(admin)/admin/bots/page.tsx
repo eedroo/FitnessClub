@@ -1,13 +1,14 @@
 import { GlassCard } from '@/components/ui/GlassCard';
 import { BotActions } from '@/components/admin/BotActions';
-import { botStatus, getBotSettings } from '@/lib/bots/server';
+import { autoTrainStatus, botStatus, getBotSettings } from '@/lib/bots/server';
+import { AutoTrainForm } from '@/components/admin/AutoTrainForm';
 import { BOTS } from '@/lib/bots/roster';
 import { levelsFor } from '@/lib/gamification/server';
 import { leagueOf } from '@/lib/social/leagues';
 
-/** Bots (contas de demonstração): estado, nível e liga de cada um, e os botões. */
+/** Bots (contas de demonstração): estado, nível e liga de cada um, e os botões. No fim, as contas de teste que treinam sozinhas. */
 export default async function AdminBotsPage() {
-  const [bots, settings] = await Promise.all([botStatus(), getBotSettings()]);
+  const [bots, settings, tests] = await Promise.all([botStatus(), getBotSettings(), autoTrainStatus()]);
   const levels = await levelsFor(bots.map((b) => b.id));
   const league = { bronze: 'Bronze', silver: 'Prata', gold: 'Ouro', platinum: 'Platina', diamond: 'Diamante' } as const;
   return (
@@ -57,6 +58,20 @@ export default async function AdminBotsPage() {
           </table>
         </GlassCard>
       )}
+      <GlassCard title="Contas de teste com treinos automáticos">
+        <p className="mg-admin__note">
+          Contas reais (com login), para testar o coach com um aluno que treina. No mesmo job diário, ~3 vezes por semana, fazem o treino
+          seguinte do programa ativo (o último enviado pelo coach; sem coach, o primeiro programa delas), com a progressão dos bots. Não
+          publicam. «Treinar agora» grava já um treino em cada uma.
+        </p>
+        <AutoTrainForm
+          accounts={tests.map((a) => ({
+            id: a.id,
+            label: `${a.name} (${a.email})`,
+            meta: `${a.sessions} treino(s) · último: ${a.lastAt ? a.lastAt.toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon' }) : '—'}`,
+          }))}
+        />
+      </GlassCard>
     </>
   );
 }
