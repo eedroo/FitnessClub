@@ -343,6 +343,10 @@
         "weekPlanAnsweredNow": {
           "title": "Week planned",
           "body": "{name} will train {n, plural, =0 {no days} one {# day} other {# days}} this week."
+        },
+        "studentTrained": {
+          "title": "{name} just trained 💪",
+          "body": "{workout} · {sets, plural, one {# set} other {# sets}}. Tap to see it and comment."
         }
       },
       "appBack": {
@@ -2656,7 +2660,9 @@
       "weekPlanNone": "no days",
       "weekPlanWaiting": "Question sent; waiting for an answer.",
       "weekPlanHint": "Ask the student which days they will train. Without an answer, the planned days apply.",
-      "weekPlanNowTitle": "This week ({week})"
+      "weekPlanNowTitle": "This week ({week})",
+      "endTitle": "End coaching",
+      "endHint": "Once you end it, you stop seeing this client's data and the spot frees up."
     },
     "programs": {
       "blankName": "New program",

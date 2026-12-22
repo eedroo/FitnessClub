@@ -2,6 +2,7 @@ import 'server-only';
 import type { Exercise, Prisma, WeighInFrequency } from '@prisma/client';
 import { unstable_cache } from 'next/cache';
 import { db } from '@/lib/db';
+import { notifyCoachTrained } from '@/lib/coach/trained';
 import { fromDbDate, type DateISO } from '@/lib/dates';
 import type { AppLocale } from '@/i18n/locales';
 import { exerciseInstructions, exerciseName, type ExerciseNames } from './library';
@@ -169,7 +170,11 @@ async function closeIfStale(s: { id: string; startedAt: Date }, now: Date): Prom
   if (!end) return false;
   await db.fitnessSession.update({ where: { id: s.id }, data: { endedAt: end, restEndsAt: null } });
   const owner = await db.fitnessSession.findUnique({ where: { id: s.id }, select: { userId: true } });
-  if (owner) await markGameDirty(owner.userId);
+  if (owner) {
+    await markGameDirty(owner.userId);
+    // R36: o treino fechou sozinho (a pessoa esqueceu-se de terminar): o coach também fica a saber.
+    await notifyCoachTrained(owner.userId, s.id).catch(() => false);
+  }
   return true;
 }
 

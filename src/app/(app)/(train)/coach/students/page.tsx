@@ -65,7 +65,7 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
         <CoachTabs active="students" hidden={ctx.coachMode} />
         {chips(t('sortLabel'), STUDENT_SORTS, sort, 'sort')}
         {chips(t('filterLabel'), STUDENT_FILTERS, filter, 'filter')}
-        {rows.length ? <CoachStudentList rows={rows} end /> : <p className="mg-coach-hint">{used ? t('filteredEmpty') : ta('noStudents')}</p>}
+        {rows.length ? <CoachStudentList rows={rows} chat /> : <p className="mg-coach-hint">{used ? t('filteredEmpty') : ta('noStudents')}</p>}
         <GlassCard title={ta('inviteTitle')}>
           <CoachInviteCard url={`${base}/c/${invite.token}`} code={invite.code} block={block} used={used} seats={ctx.profile.seats} />
         </GlassCard>

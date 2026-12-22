@@ -14,7 +14,7 @@ type Events = {
   'ai/coach-monthly.requested': { data: { requestId: string } };
   'ai/coach-retro.requested': { data: { requestId: string } };
   // Rede social: alguém terminou um treino (avisa os amigos).
-  'social/friend.trained': { data: { userId: string; sessionId: string } };
+  'social/friend.trained': { data: { userId: string; sessionId: string; coach?: boolean } };
 };
 
 export const inngest = new Inngest({ id: 'fitnessclub', schemas: new EventSchemas().fromRecord<Events>() });

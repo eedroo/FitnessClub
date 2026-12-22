@@ -22,6 +22,7 @@ import { addDays, formatDayMonth, fromDbDate, todayInTz } from '@/lib/dates';
 import { formatGramsAsKg } from '@/lib/weight';
 import { SessionRow } from '@/components/body/SessionSummary';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
+import { EndLinkButton } from '@/components/coach/EndLinkButton';
 import { CoachNotesForm } from '@/components/coach/CoachNotesForm';
 import { CoachAiButton } from '@/components/coach/CoachAiButton';
 import { generateMonthlyReport, generateStudentRetro } from '@/actions/coach-ai';
@@ -474,6 +475,11 @@ export default async function CoachStudentPage({ params, searchParams }: { param
             { id: 'strength', label: tt('strength'), content: strengthTab },
           ]}
         />
+        {/* R36: encerrar o vínculo só aqui, como último botão da ficha (já não na lista de alunos). */}
+        <section className="mg-student-end" aria-label={t('endTitle')}>
+          <p className="mg-coach-hint">{t('endHint')}</p>
+          <EndLinkButton linkId={link.id} side="coach" name={name} afterHref="/coach/students" />
+        </section>
       </div>
     </>
   );

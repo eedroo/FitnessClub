@@ -343,6 +343,10 @@
         "weekPlanAnsweredNow": {
           "title": "Semana planejada",
           "body": "{name} vai treinar {n, plural, =0 {nenhum dia} one {# dia} other {# dias}} nesta semana."
+        },
+        "studentTrained": {
+          "title": "{name} treinou 💪",
+          "body": "{workout} · {sets, plural, one {# série} other {# séries}}. Toque para ver e comentar."
         }
       },
       "appBack": {
@@ -2656,7 +2660,9 @@
       "weekPlanNone": "nenhum dia",
       "weekPlanWaiting": "Pergunta enviada; esperando a resposta.",
       "weekPlanHint": "Pergunte ao aluno quais dias ele vai treinar. Sem resposta, valem os dias planejados.",
-      "weekPlanNowTitle": "Esta semana ({week})"
+      "weekPlanNowTitle": "Esta semana ({week})",
+      "endTitle": "Encerrar vínculo",
+      "endHint": "Ao encerrar, você deixa de ver os dados deste aluno e a vaga fica livre."
     },
     "programs": {
       "blankName": "Novo programa",

@@ -386,7 +386,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachConsent** (client) — `/c/[token]`: foto, nome e selo do coach, o que passa a ver (o peso só aparece com consentimento de saúde), aviso se já houver coach; sem textos sobre dados nem IA (ficam nos Termos); `compact` sem bio nem galeria; «Aceitar e ligar» / «Agora não». `mg-coach-consent__*`.
 - **CoachCodeForm** (client) — `/c`: escrever o código do coach. `mg-coach-code`.
 - **CoachInviteCard** (client) — Área do coach: código, link, copiar/partilhar, gerar novo (revoga o anterior), vagas usadas; bloqueado com mensagem se pendente/recusado/plano cheio. `mg-coach-invite__*`.
-- **EndLinkButton** (client) — terminar a ligação (aluno ou coach) com confirmação que explica a tabela de fim.
+- **EndLinkButton** (client) — terminar a ligação (aluno ou coach) com confirmação que explica a tabela de fim. Do lado do coach, só no fim da ficha do aluno (`mg-student-end`, R36).
 - **CoachEntry** (server) — no Eu: «Área do coach», «O meu coach» (com selo e terminar) ou «Tenho um código». `mg-coach-entry__*`.
 - **AnamnesisForm** (client) — `/anamnesis` (aluno com coach ativo; abre logo depois de aceitar o convite): as perguntas do perfil de treino (`ProfileStep`) e a secção de saúde privada (lesões/dores, limitações, condições, liberação médica sim/não/não sei, observações). `mg-anamnesis-health__*`.
 - **AnamnesisBody** (client) — cartão «O teu corpo» do `AnamnesisForm`, logo a seguir ao peso: altura, idade (ano de nascimento ou idade), sexo opcional, meta de peso (manter e tonificar / perder / ganhar, peso-alvo opcional) e as fotos do antes (de frente e de lado, enviadas ao escolher). Sem consentimento de saúde, pede-o ali. `mg-anamnesis-body__*`.
@@ -411,7 +411,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **PlanNotice** + **PlanNoticeDismiss** (client) — aviso do plano grátis/premium e do plano de coach, até «Entendido». `mg-plan-notice__*`.
 - **Avatar** (`level`) — com o nível, envolve o avatar na moldura da faixa (`mg-avatar-frame--<faixa>`, `__level`, `__art`).
 - **AutoRefresh** (client) — `router.refresh()` de N em N segundos só com a página visível (sem polling em segundo plano).
-- **CoachStudentList** (server) — linhas de aluno com indicadores, alertas (`mg-coach-alert`), lembrete e terminar ligação. `mg-coach-list__*`. Contadores de Hoje: `mg-coach-counters__*`; ordenar/filtrar: `mg-coach-chips__*`.
+- **CoachStudentList** (server) — linhas de aluno com indicadores, alertas (`mg-coach-alert`), mensagens e lembrete (`chat`, `remind`; terminar a ligação saiu daqui na R36). `mg-coach-list__*`. Contadores de Hoje: `mg-coach-counters__*`; ordenar/filtrar: `mg-coach-chips__*`.
 - **RemindButton** (client) — «Lembrar de treinar» com o estado do dia (enviado, já treinou, silenciado).
 - **CoachAlertsForm** (client) — alertas do coach (dias sem treinar, queda %).
 - **CoachNotesForm** (client) — notas privadas na ficha. `mg-coach-notes`.

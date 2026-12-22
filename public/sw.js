@@ -149,8 +149,19 @@ self.addEventListener('notificationclick', (event) => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       const client = windows.find((c) => new URL(c.url).origin === self.location.origin);
       if (client) {
-        await client.focus();
-        if ('navigate' in client) return client.navigate(url);
+        // R36: abrir sempre a página do aviso. `navigate` falha em janelas que o SW não controla (e no iPhone), e
+        // `focus` sozinho deixava a pessoa na página onde estava: nesse caso a própria página navega (mensagem).
+        try {
+          await client.focus();
+        } catch {
+          /* sem foco, segue */
+        }
+        try {
+          if ('navigate' in client && (await client.navigate(url))) return undefined;
+        } catch {
+          /* segue para a mensagem */
+        }
+        client.postMessage({ type: 'fc-navigate', url });
         return undefined;
       }
       return self.clients.openWindow(url);

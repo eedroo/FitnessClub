@@ -3,10 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import { Avatar } from '@/components/social/Avatar';
 import type { StudentRow } from '@/lib/coach/area';
 import { RemindButton } from './RemindButton';
-import { EndLinkButton } from './EndLinkButton';
 
 /** Lista de alunos com estado, último treino, treinos por semana, sequência, dias planeados e alertas. */
-export async function CoachStudentList({ rows, remind = false, end = false }: { rows: StudentRow[]; remind?: boolean; end?: boolean }) {
+export async function CoachStudentList({ rows, remind = false, chat = false }: { rows: StudentRow[]; remind?: boolean; chat?: boolean }) {
   const [t, td] = await Promise.all([getTranslations('coach.students'), getTranslations('fitness.profile.days')]);
   return (
     <ul className="mg-coach-list">
@@ -42,13 +41,12 @@ export async function CoachStudentList({ rows, remind = false, end = false }: { 
                 ))}
               </div>
             )}
-            {(remind || end) && (
+            {(remind || chat) && (
               <div className="mg-coach-list__actions">
                 <Link href={`/chat/${r.linkId}`} className="mg-coach-chips__chip">
                   {r.unread ? t('messagesUnread', { n: r.unread }) : t('messages')}
                 </Link>
                 {remind && <RemindButton studentId={r.studentId} state={state} />}
-                {end && <EndLinkButton linkId={r.linkId} side="coach" name={r.name} />}
               </div>
             )}
           </li>

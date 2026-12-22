@@ -6,6 +6,7 @@ import { sendWithReason } from '@/inngest/client';
 import { pushToUser } from '@/lib/notifications/send';
 import { friendWorkoutNotification } from '@/lib/notifications/content';
 import { blockedIds, friendIds } from './server';
+import { notifyCoachTrained } from '@/lib/coach/trained';
 
 /**
  * «A Jaqueline treinou»: quando alguém termina um treino com séries, os amigos recebem um aviso (no máximo um por
@@ -62,7 +63,10 @@ async function whoTrainedToday(people: { id: string; timezone: string }[]): Prom
 }
 
 /** Depois de terminar um treino: pelo Inngest (sem atrasar a pessoa); sem Inngest, aqui mesmo. */
-export async function dispatchFriendTrained(userId: string, sessionId: string): Promise<void> {
-  const reason = await sendWithReason([{ name: 'social/friend.trained', data: { userId, sessionId } }]);
-  if (reason) await notifyFriendsTrained(userId, sessionId).catch((err) => console.error('[friend-trained]', err));
+export async function dispatchFriendTrained(userId: string, sessionId: string, coach = false): Promise<void> {
+  const reason = await sendWithReason([{ name: 'social/friend.trained', data: { userId, sessionId, coach } }]);
+  if (!reason) return;
+  await notifyFriendsTrained(userId, sessionId).catch((err) => console.error('[friend-trained]', err));
+  // R36: e o coach (só quando o treino termina pela primeira vez).
+  if (coach) await notifyCoachTrained(userId, sessionId).catch((err) => console.error('[coach-trained]', err));
 }

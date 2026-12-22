@@ -53,7 +53,8 @@ export async function endSessionFor(uid: string, sessionId: string, clientEndedA
   await db.fitnessSession.update({ where: { id: s.id }, data: { endedAt, restEndsAt: null, restExerciseId: null, clientHidden: false } });
   await markGameDirty(uid);
   // Os amigos ficam a saber (um aviso por dia; repetir o fim não volta a avisar).
-  await dispatchFriendTrained(uid, s.id);
+  // R36: o coach é avisado só na primeira vez que o treino termina.
+  await dispatchFriendTrained(uid, s.id, !s.endedAt);
   return { ok: true, data: { id: s.id, next: `/sessions/${encodeURIComponent(s.id)}?done=1` } };
 }
 
