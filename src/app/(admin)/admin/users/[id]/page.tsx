@@ -15,7 +15,7 @@ import { getAiAccess, programQuota, PROGRAM_LIMIT_DAY, PROGRAM_LIMIT_MONTH } fro
 
 const date = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : '–');
 
-/** Ficha de uma pessoa: dados da conta (sem treinos nem peso), plano, IA (estado, pedidos, repor e gerar de novo) e excepções por funcionalidade. */
+/** Ficha de uma pessoa: dados da conta (sem treinos nem peso; de programas e treinos, só as contagens), plano, IA (estado, pedidos, repor e gerar de novo) e excepções por funcionalidade. */
 export default async function AdminUserPage({ params }: { params: { id: string } }) {
   const user = await db.user.findUnique({
     where: { id: params.id },
@@ -38,6 +38,14 @@ export default async function AdminUserPage({ params }: { params: { id: string }
       select: { id: true, status: true, error: true, createdAt: true },
     }),
     db.user.findUnique({ where: { id: user.id }, select: { aiConsentAt: true, aiQuotaResetAt: true } }),
+  ]);
+  // Só contagens (sem nomes nem conteúdo): para perceber, por exemplo, se a conta que se ligou a um coach é nova.
+  const [ownPrograms, coachPrograms, archivedPrograms, sessions, link] = await Promise.all([
+    db.fitnessProgram.count({ where: { userId: user.id, archivedAt: null, library: false, coachLinkId: null } }),
+    db.fitnessProgram.count({ where: { userId: user.id, archivedAt: null, library: false, coachLinkId: { not: null }, coachDraft: false } }),
+    db.fitnessProgram.count({ where: { userId: user.id, archivedAt: { not: null }, library: false } }),
+    db.fitnessSession.count({ where: { userId: user.id } }),
+    db.coachLink.findFirst({ where: { studentId: user.id, status: 'ACTIVE' }, select: { acceptedAt: true, coach: { select: { email: true } } } }),
   ]);
   const statusLabel = { PENDING: 'A gerar', DONE: 'Pronto (por guardar)', APPLIED: 'Guardado', DISCARDED: 'Descartado', FAILED: 'Falhou' } as const;
   const overrides = new Map(user.featureOverrides.map((o) => [o.key, o.enabled]));
@@ -64,6 +72,9 @@ export default async function AdminUserPage({ params }: { params: { id: string }
             { k: 'Plano', v: planLabel(user) },
             { k: 'Premium desde', v: date(user.planSince) },
             { k: 'Boas-vindas', v: user.onboardedAt ? date(user.onboardedAt) : 'Não' },
+            { k: 'Programas', v: `${ownPrograms} dela(e) · ${coachPrograms} de coach · ${archivedPrograms} arquivados` },
+            { k: 'Treinos registados', v: sessions },
+            { k: 'Coach', v: link ? `${link.coach.email} desde ${date(link.acceptedAt)}` : '—' },
           ]}
         />
       </GlassCard>

@@ -545,3 +545,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Prazos e quota:** os prazos que davam um pedido por perdido (3 min no programa, 15 min no coach) contam a partir da próxima tentativa (`retryAt`) e não da criação (`pendingAlive`/`pendingAliveWhere`/`pendingStaleWhere`). Um pedido na fila conta na quota (vai ser feito); falhado não conta.
 - **Admin › IA:** novo cartão «Na fila» com a próxima tentativa, o tipo, as tentativas e o último erro.
 - **Testar localmente:** `AI_FAKE=1 AI_FAKE_FAILS=1` faz a primeira chamada dar 429; o pedido aparece na fila e fica pronto na tentativa seguinte, um minuto depois.
+
+### R33 — contagens de programas e treinos na ficha do admin
+- Admin › Utilizadores › a pessoa › «Conta» mostra também os **programas** (dela, de coach, arquivados), os **treinos registados** e o **coach** ativo (email e data). Só contagens, sem nomes nem conteúdo, como o resto da ficha.
+- Serve para casos como «a aluna ligou-se a mim e não vejo o programa que ela tinha»: a ficha do aluno no coach já mostra todos os programas não arquivados do aluno (R26), por isso, se aqui aparece «0 dela(e)», a conta ligada é nova (por exemplo, criada pelo convite com outro email) e o programa está na conta antiga.
