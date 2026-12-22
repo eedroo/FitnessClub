@@ -562,7 +562,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Admin › pessoa › Testes:** «Repor o dia de hoje» apaga os treinos de hoje (no fuso da pessoa, com séries, comentários e parabéns) e os lembretes do coach de hoje, para voltar a testar o lembrete.
 
 ### R35 — convite do coach: «Já tenho conta» ou «Não tenho conta» logo no início
-- Quem já tinha conta seguia «Ver como funciona», acabava no registo, via «email já em uso» e criava outra conta. Agora o convite pergunta primeiro, com dois botões do mesmo tamanho: **«Já tenho conta»** e **«Não tenho conta»**. Os dois veem a mesma animação; no fim, um vai para **entrar** e o outro para **criar a conta**.
+- Quem já tinha conta seguia «Ver como funciona», acabava no registo, via «email já em uso» e criava outra conta. Agora o convite pergunta primeiro, com dois botões do mesmo tamanho: **«Já tenho conta»** e **«Não tenho conta»**. Os dois veem a mesma animação; no fim, um vai para **entrar** e o outro para **criar a conta**. Por baixo dos botões, a frase da marca: «Bem-vindo ao Club. Aqui ninguém treina sozinho.»
 - O login mostra o coach do convite («Entre com a sua conta para aceitar o convite de X»); depois de entrar, o convite continua (o cookie leva a `/c/<token>`, como antes).
 - No registo, «já existe uma conta com esse e-mail» passa a vir com «Se a conta é sua, é só entrar com ela» e o link para entrar (o convite, se houver, continua depois de entrar).
 
