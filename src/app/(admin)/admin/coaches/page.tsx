@@ -3,6 +3,8 @@ import { requireAdmin } from '@/lib/admin';
 import { mediaUrl } from '@/lib/media/private-server';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { AdminCoachAdd, AdminCoachRow, type AdminCoach } from '@/components/admin/AdminCoachRow';
+import { AdminCoachSignupLinks } from '@/components/admin/AdminCoachSignupLinks';
+import { appUrl } from '@/lib/env';
 
 /** Coaches: fila de verificação (pendentes primeiro), documento por link privado que expira, vagas e beta. */
 export default async function AdminCoachesPage() {
@@ -40,6 +42,13 @@ export default async function AdminCoachesPage() {
       })),
   );
   const pendingCount = coaches.filter((c) => c.status === 'PENDING').length;
+  // Convites para se tornar coach (R37): os mais recentes primeiro.
+  const signups = await db.coachSignupInvite.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+    select: { id: true, token: true, note: true, createdAt: true, usedAt: true, revokedAt: true, usedBy: { select: { name: true, email: true } } },
+  });
+  const when = (d: Date) => d.toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon' });
   return (
     <>
       <h1 className="mg-admin__title">Coaches</h1>
@@ -47,7 +56,26 @@ export default async function AdminCoachesPage() {
         PT: título profissional de técnico de exercício físico. BR: CREF. Pendente ou recusado não convida alunos; recusado mantém os alunos que já tem.
         O módulo liga-se em Funcionalidades → Módulo Coach.
       </p>
-      <GlassCard title="Acrescentar coach">
+      <GlassCard title="Convidar coach">
+        <p className="mg-admin__note">
+          Um link por pessoa, que só funciona uma vez. Quem o abre cria a conta (ou entra com a que tem), aceita o convite e envia ali o
+          documento profissional; o pedido aparece na fila abaixo para aprovares (recebes um aviso). Começa com o beta e o plano pago.
+        </p>
+        <AdminCoachSignupLinks
+          invites={signups.map((s) => ({
+            id: s.id,
+            note: s.note,
+            url: `${appUrl()}/coach-join/${s.token}`,
+            open: !s.usedAt && !s.revokedAt,
+            state: s.revokedAt
+              ? `Revogado em ${when(s.revokedAt)}`
+              : s.usedAt
+                ? `Usado por ${s.usedBy ? `${s.usedBy.name} (${s.usedBy.email})` : 'conta apagada'} em ${when(s.usedAt)}`
+                : `Por usar · criado em ${when(s.createdAt)}`,
+          }))}
+        />
+      </GlassCard>
+      <GlassCard title="Acrescentar coach (conta que já existe)">
         <AdminCoachAdd />
       </GlassCard>
       <GlassCard title={`Fila (${pendingCount} pendente${pendingCount === 1 ? '' : 's'})`}>

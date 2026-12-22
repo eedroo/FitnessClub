@@ -92,30 +92,31 @@ model User {
   activities        Activity[]
   // Rede social (Fase C)
   socialProfile     SocialProfile?
-  friendRequestsOut Friendship[]       @relation("FriendRequester")
-  friendRequestsIn  Friendship[]       @relation("FriendAddressee")
-  blocksMade        Block[]            @relation("Blocker")
-  blocksReceived    Block[]            @relation("Blocked")
+  friendRequestsOut Friendship[]        @relation("FriendRequester")
+  friendRequestsIn  Friendship[]        @relation("FriendAddressee")
+  blocksMade        Block[]             @relation("Blocker")
+  blocksReceived    Block[]             @relation("Blocked")
   posts             Post[]
   postLikes         PostLike[]
   postComments      PostComment[]
   reports           Report[]
-  socialNotices     SocialNotice[]     @relation("NoticeTo")
-  socialNoticesSent SocialNotice[]     @relation("NoticeFrom")
+  socialNotices     SocialNotice[]      @relation("NoticeTo")
+  socialNoticesSent SocialNotice[]      @relation("NoticeFrom")
   groupsOwned       Group[]
   groupMemberships  GroupMember[]
   invitesHosted     WorkoutInvite[]
   inviteGuests      InviteGuest[]
   leagueResults     LeagueResult[]
-  cheersSent        Cheer[]            @relation("CheerFrom")
-  cheersReceived    Cheer[]            @relation("CheerTo")
+  cheersSent        Cheer[]             @relation("CheerFrom")
+  cheersReceived    Cheer[]             @relation("CheerTo")
   proGrants         ProGrant[]
   coachProfile      CoachProfile?
   coachInvites      CoachInvite[]
-  coachLinks        CoachLink[]        @relation("LinkCoach")
+  coachSignupUsed   CoachSignupInvite[]
+  coachLinks        CoachLink[]         @relation("LinkCoach")
   mediaFiles        MediaFile[]
   anamnesis         CoachAnamnesis?
-  studentLinks      CoachLink[]        @relation("LinkStudent")
+  studentLinks      CoachLink[]         @relation("LinkStudent")
   featureRequests   FeatureRequest[]
   coachForms        CoachForm[]
 }
@@ -850,6 +851,22 @@ model CoachInvite {
   links     CoachLink[]
 
   @@index([coachId])
+}
+
+/// Convite do admin para alguém se tornar coach (R37): um link por pessoa, usado uma vez. Quem o aceita fica com um
+/// perfil de coach PENDING (beta, plano pago) e envia ali o documento profissional; o admin aprova na fila.
+model CoachSignupInvite {
+  id          String    @id @default(cuid())
+  token       String    @unique
+  note        String? // para quem é (só o admin vê)
+  createdById String
+  createdAt   DateTime  @default(now())
+  usedAt      DateTime?
+  usedById    String?
+  revokedAt   DateTime?
+  usedBy      User?     @relation(fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@index([usedById])
 }
 
 enum CoachLinkStatus {

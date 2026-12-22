@@ -2415,6 +2415,28 @@
       }
     },
     "join": {
+      "invite": {
+        "title": "Coach invitation to FitnessClub",
+        "text": "You’ve been invited to coach clients on FitnessClub as a personal trainer.",
+        "step1": "Create your account, or log in with the one you already have.",
+        "step2": "Send your professional certification and a short bio.",
+        "step3": "We check your certification and let you know. Then you can start inviting clients.",
+        "register": "Create account",
+        "login": "I already have an account",
+        "accept": "Accept invitation",
+        "later": "Not now",
+        "applyTitle": "We still need your certification",
+        "sentTitle": "Coach application",
+        "invalidTitle": "Invitation unavailable",
+        "invalidText": "This invitation has already been used or no longer works. Ask whoever sent it for a new one.",
+        "alreadyTitle": "You’re already a coach",
+        "alreadyText": "Your account is already a verified coach. Your coach area is in Settings.",
+        "openApp": "Open the app",
+        "openCoach": "Go to coach area",
+        "errors": {
+          "invalid": "This invitation is no longer available."
+        }
+      },
       "title": "Coach code",
       "text": "Got a code from your personal trainer? Enter it here.",
       "label": "Code",

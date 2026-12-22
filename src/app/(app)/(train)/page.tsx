@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from '@/components/ui/Link';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
-import { INVITE_COOKIE } from '@/auth.config';
+import { COACH_JOIN_COOKIE, INVITE_COOKIE } from '@/auth.config';
+import { signupInviteFor } from '@/lib/coach/signup-invite-server';
 import { getCoachContext } from '@/lib/coach/server';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
@@ -34,6 +35,12 @@ export default async function BodyHome() {
   // Convite de coach aberto antes de ter conta: volta ao ecrã de consentimento (que apaga o cookie).
   const pendingInvite = cookies().get(INVITE_COOKIE)?.value;
   if (pendingInvite && /^[\w-]{10,80}$/.test(pendingInvite)) redirect(`/c/${pendingInvite}`);
+  // Convite para se tornar coach aberto antes de ter conta (ou de entrar): volta lá enquanto houver o que fazer.
+  const coachJoin = cookies().get(COACH_JOIN_COOKIE)?.value;
+  if (coachJoin) {
+    const j = await signupInviteFor(coachJoin, userId);
+    if (j.view === 'accept' || (j.view === 'apply' && !j.hasDocument)) redirect(`/coach-join/${coachJoin}`);
+  }
   // Modo coach: a página inicial é o Hoje do coach (para treinar, volta-se ao modo pessoal nas Definições).
   if ((await getCoachContext(userId)).coachMode) redirect('/coach');
   const [t, ti, ta, ta2, programs, custom, profile, ai, insight, game] = await Promise.all([

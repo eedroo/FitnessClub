@@ -9,6 +9,8 @@ import { NextResponse } from 'next/server';
 const AUTH_PAGES = ['/login', '/register'];
 /** Convite de coach à espera (quem abriu o link antes de ter conta). */
 export const INVITE_COOKIE = 'fc_coach_invite';
+/** Convite para se tornar coach (`/coach-join/<token>`, R37), à espera de conta ou das boas-vindas. */
+export const COACH_JOIN_COOKIE = 'fc_coach_join';
 /** Páginas abertas com ou sem sessão (links dos emails e documentos legais). */
 const PUBLIC_PAGES = ['/start', '/forgot-password', '/reset-password', '/verify-email', '/confirm-email-change', '/privacy', '/terms', '/goodbye', '/offline'];
 
@@ -36,6 +38,14 @@ export const authConfig = {
       if (invite && (!user || !user.onboarded)) {
         const res = NextResponse.redirect(new URL(user ? '/coach-start' : `/invite/${invite}`, request.nextUrl));
         res.cookies.set(INVITE_COOKIE, invite, { path: '/', maxAge: 7 * 86400, sameSite: 'lax' });
+        return res;
+      }
+      // Convite para se tornar coach: a página é pública (criar conta ou entrar). Sem conta ou a meio das boas-vindas,
+      // guarda o convite num cookie; a página inicial volta a abri-lo depois (R37).
+      const join = /^\/coach-join\/([\w-]{20,80})$/.exec(pathname)?.[1];
+      if (join && (!user || !user.onboarded)) {
+        const res = user ? NextResponse.redirect(new URL('/welcome', request.nextUrl)) : NextResponse.next();
+        res.cookies.set(COACH_JOIN_COOKIE, join, { path: '/', maxAge: 14 * 86400, sameSite: 'lax' });
         return res;
       }
       const landing = /^\/invite\/([\w-]{10,80})$/.exec(pathname)?.[1];

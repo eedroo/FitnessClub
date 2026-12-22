@@ -15,6 +15,8 @@ import { pushToUser } from '@/lib/notifications/send';
 import { premiumActiveNotification } from '@/lib/notifications/content';
 import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
 import { removeUserAccount } from '@/lib/account/delete';
+import { createSignupInvite } from '@/lib/coach/signup-invite-server';
+import { appUrl } from '@/lib/env';
 import { createBots, deleteBots, runAutoTrainDay, runBotsDay, setAutoTrain, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
 import { announceAppBack } from '@/lib/notifications/broadcast';
@@ -195,6 +197,25 @@ export async function catchUpRankingWeeks(): Promise<{ ok: true; weeks: string[]
   const r = await catchUpLeagueWeeks(4);
   revalidatePath('/achievements');
   return { ok: true, ...r };
+}
+
+/** Convite para alguém se tornar coach (R37): cria o link (um por pessoa, usado uma vez). */
+export async function createCoachSignupLink(note: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const { userId } = await requireAdmin();
+  const p = z.string().trim().max(80).safeParse(note);
+  if (!p.success) return { ok: false, error: 'Nota demasiado longa.' };
+  const token = await createSignupInvite(userId, p.data || null);
+  revalidatePath('/admin/coaches');
+  return { ok: true, url: `${appUrl()}/coach-join/${token}` };
+}
+
+/** Revoga um convite para coach ainda por usar. */
+export async function revokeCoachSignupLink(id: string): Promise<AdminResult> {
+  await requireAdmin();
+  if (!z.string().min(1).max(40).safeParse(id).success) return { ok: false, error: 'Convite inválido.' };
+  await db.coachSignupInvite.updateMany({ where: { id, usedAt: null, revokedAt: null }, data: { revokedAt: new Date() } });
+  revalidatePath('/admin/coaches');
+  return { ok: true };
 }
 
 /**

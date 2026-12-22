@@ -2415,6 +2415,28 @@
       }
     },
     "join": {
+      "invite": {
+        "title": "Convite para coach no FitnessClub",
+        "text": "Foste convidado para acompanhar alunos no FitnessClub como personal trainer.",
+        "step1": "Cria a tua conta ou entra com a que já tens.",
+        "step2": "Envia o teu documento profissional e uma bio curta.",
+        "step3": "Verificamos o documento e avisamos-te. Depois já podes convidar alunos.",
+        "register": "Criar conta",
+        "login": "Já tenho conta",
+        "accept": "Aceitar convite",
+        "later": "Agora não",
+        "applyTitle": "Falta o teu documento",
+        "sentTitle": "Pedido de coach",
+        "invalidTitle": "Convite indisponível",
+        "invalidText": "Este convite já foi usado ou deixou de funcionar. Pede um novo a quem to enviou.",
+        "alreadyTitle": "Já és coach",
+        "alreadyText": "A tua conta já é de coach verificado. A tua área de coach está nas Definições.",
+        "openApp": "Abrir o app",
+        "openCoach": "Ir para a área de coach",
+        "errors": {
+          "invalid": "Este convite já não está disponível."
+        }
+      },
       "title": "Código do coach",
       "text": "Recebeste um código do teu personal trainer? Escreve-o aqui.",
       "label": "Código",
