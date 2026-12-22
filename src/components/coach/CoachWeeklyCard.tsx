@@ -1,5 +1,6 @@
 import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
+import { ChevronDown } from 'lucide-react';
 import { db } from '@/lib/db';
 import { coachAiAvailable, coachAiQuota } from '@/lib/coach/ai';
 import { generateWeeklyNow } from '@/actions/coach-ai';
@@ -19,18 +20,25 @@ export async function CoachWeeklyCard({ coachId, names }: { coachId: string; nam
   return (
     <GlassCard title={t('weeklyTitle')}>
       {result ? (
-        <>
-          <p className="mg-coach-ai__summary">{result.summary}</p>
+        // R34: retrátil: fechado, o começo do resumo; aberto, o resumo inteiro e a nota de cada aluno.
+        <details className="mg-coach-weekly__fold">
+          <summary>
+            <p className="mg-coach-ai__summary mg-coach-weekly__summary">{result.summary}</p>
+            <span className="mg-coach-weekly__toggle">
+              {result.highlights.length ? t('weeklyMore', { n: result.highlights.length }) : t('weeklyMoreText')}
+              <ChevronDown size={16} className="mg-coach-weekly__chevron" aria-hidden="true" />
+            </span>
+          </summary>
           {result.highlights.length > 0 && (
             <ul className="mg-coach-ai__list">
               {result.highlights.map((h) => (
                 <li key={h.studentId}>
-                  <strong>{names.get(h.studentId) ?? '—'}</strong> · {h.note}
+                  <strong>{names.get(h.studentId) ?? t('formerStudent')}</strong> · {h.note}
                 </li>
               ))}
             </ul>
           )}
-        </>
+        </details>
       ) : (
         <p className="mg-coach-hint">{weekly?.status === 'PENDING' ? t('weeklyPending') : t('weeklyNone')}</p>
       )}

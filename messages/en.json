@@ -244,7 +244,7 @@
         },
         "comment": {
           "title": "Comment from your coach",
-          "body": "{name} commented on your workout."
+          "body": "{name} commented on your {workout} workout. Tap to read and reply."
         },
         "chat": {
           "title": "{name}",
@@ -329,6 +329,18 @@
         "draftFailed": {
           "title": "Draft not generated",
           "body": "The AI couldn't generate the draft for {name}. Request it again from their profile."
+        },
+        "monthlyReport": {
+          "title": "Monthly report",
+          "body": "{name} sent you your monthly report."
+        },
+        "weekPlanAskedNow": {
+          "title": "Which days are you still training?",
+          "body": "{coach} wants to know your training days for this week."
+        },
+        "weekPlanAnsweredNow": {
+          "title": "Week planned",
+          "body": "{name} will train {n, plural, =0 {no days} one {# day} other {# days}} this week."
         }
       },
       "appBack": {
@@ -2477,7 +2489,11 @@
       "openReport": "See the weekly report",
       "weekPlan": "{name} wants to know which days you will train",
       "photoAsked": "{name} asked for a progress photo",
-      "form": "{name} sent you “{form}”"
+      "form": "{name} sent you “{form}”",
+      "reports": "My reports",
+      "reportsUnread": "My reports · {n} new",
+      "monthly": "Monthly report from {name}",
+      "openMonthly": "Open the monthly report"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -2637,7 +2653,8 @@
       "weekPlanTitle": "Week of {week}",
       "weekPlanNone": "no days",
       "weekPlanWaiting": "Question sent; waiting for an answer.",
-      "weekPlanHint": "Ask the student which days they will train. Without an answer, the planned days apply."
+      "weekPlanHint": "Ask the student which days they will train. Without an answer, the planned days apply.",
+      "weekPlanNowTitle": "This week ({week})"
     },
     "programs": {
       "blankName": "New program",
@@ -2767,7 +2784,9 @@
         "limit": "You've reached today's message limit.",
         "empty": "Write a message or pick a photo.",
         "photo": "This photo isn't valid or is too large."
-      }
+      },
+      "quoteTitle": "Comment on {workout} · {date}",
+      "freeWorkout": "Free workout"
     },
     "tickets": {
       "title": "Questions",
@@ -2820,7 +2839,7 @@
       "pendingRetros": "{n, plural, one {# recap to approve} other {# recaps to approve}}",
       "quota": "AI-generated programs this month: {used} of {limit}. Summaries and reports don't count.",
       "queued": "Request sent. It'll be ready shortly.",
-      "monthlyTitle": "Monthly report (AI)",
+      "monthlyTitle": "Monthly report",
       "monthlyOf": "Month {month} · only you can see this report.",
       "monthlyPending": "The AI is preparing the report…",
       "monthlyNone": "Last month's report arrives on the 1st. You can also ask for it now.",
@@ -2845,7 +2864,7 @@
         "askDays": "Also ask for next week's training days"
       },
       "monthlyFailed": "The last request failed and didn't count. You can ask again.",
-      "weeklyReportTitle": "Weekly report (AI)",
+      "weeklyReportTitle": "Weekly report",
       "weekOf": "week of {date}",
       "generateWeeklyReport": "Generate weekly report",
       "retro": {
@@ -2854,8 +2873,16 @@
         "reviewHint": "AI draft for your client. Review it, edit if you like, and send it: nothing reaches them before that.",
         "sentOn": "Sent to your client on {date}.",
         "discarded": "The last draft was discarded. You can ask for another.",
-        "none": "Every Sunday the AI drafts the weekly report for you to review and send. You can also ask for it now."
-      }
+        "none": "Every Sunday the AI drafts the weekly report for you to review and send. You can also ask for it now.",
+        "write": "Write it yourself or ask the AI for a draft. If you haven't sent one by Sunday, the AI drafts one for you to review.",
+        "writeNoAi": "Write the report and send it to your client."
+      },
+      "monthlyReviewHint": "AI draft. Review it, edit if you like and send it: your client only sees it after that.",
+      "monthlyWrite": "Write last month's report yourself or ask the AI for a draft.",
+      "monthlyWriteNoAi": "Write last month's report and send it to your client.",
+      "weeklyMore": "See each client ({n})",
+      "weeklyMoreText": "See all",
+      "formerStudent": "Former client"
     },
     "profile": {
       "title": "Coach profile",
@@ -3142,7 +3169,12 @@
       "notePlaceholder": "Anything to tell your coach? (optional)",
       "noteLabel": "Note for your coach",
       "send": "Send to coach",
-      "answeredTitle": "Your days in the week of {week}"
+      "answeredTitle": "Your days in the week of {week}",
+      "pageTitle": "Week planning",
+      "back": "Me",
+      "questionNow": "Which days are you still training this week ({week})?",
+      "askNow": "Ask for this week's days",
+      "nothing": "{name} hasn't asked for your training days yet."
     },
     "report": {
       "title": "Weekly report",
@@ -3152,7 +3184,8 @@
       "volumeTitle": "Sets per muscle",
       "volumeMeta": "{sessions, plural, one {# workout} other {# workouts}} · {sets, plural, one {# set} other {# sets}}",
       "volumeEmpty": "No sets logged on these days.",
-      "volumeCaption": "Sets done"
+      "volumeCaption": "Sets done",
+      "volumeNoSets": "{n, plural, one {The workout was logged} other {The workouts were logged}} without any sets ticked, so there are no sets per muscle."
     },
     "studentTabs": {
       "label": "Student profile",
@@ -3395,6 +3428,44 @@
         "step2": "Confirm with “Install”",
         "step3": "Open FitnessClub from the shortcut"
       }
+    },
+    "reports": {
+      "title": "My reports",
+      "back": "Me",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "new": "New",
+      "emptyWeekly": "Your coach's weekly reports will show up here.",
+      "emptyMonthly": "Your coach's monthly reports will show up here.",
+      "weeklyTitle": "Weekly report",
+      "monthlyTitle": "Monthly report",
+      "focus": "Focus for next month",
+      "monthSessions": "{n, plural, =0 {No workouts logged that month.} one {# workout logged that month.} other {# workouts logged that month.}}",
+      "errors": {
+        "text": "Write the report (up to 2000 characters).",
+        "no_link": "You're no longer connected with this client.",
+        "exists": "This report has already been sent."
+      },
+      "writer": {
+        "placeholderWeekly": "Write this week's report for your client…",
+        "placeholderMonthly": "Write the monthly report for your client…",
+        "labelWeekly": "Weekly report",
+        "labelMonthly": "Monthly report",
+        "askDays": "Ask for next week's days",
+        "send": "Send to client"
+      }
+    },
+    "commentSheet": {
+      "eyebrow": "{name} commented on your workout",
+      "freeWorkout": "Free workout",
+      "sent": "Reply sent in your chat with {name}.",
+      "openChat": "Open the chat",
+      "next": "Close ({n} more)",
+      "close": "Close",
+      "placeholder": "Reply to {name}…",
+      "replyLabel": "Your reply",
+      "send": "Send reply",
+      "viewWorkout": "See the workout"
     }
   },
   "requests": {

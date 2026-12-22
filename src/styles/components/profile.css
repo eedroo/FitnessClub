@@ -191,3 +191,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* R34: dias que já passaram (planeamento da semana em curso) */
+.mg-profile-step__day:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

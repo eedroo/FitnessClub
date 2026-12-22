@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { askNextWeekDays, askNextWeekDaysAll } from '@/actions/coach';
 import { Button } from '@/components/ui/Button';
 
-/** «Perguntar os dias da próxima semana» a um aluno (`studentId`) ou a todos os alunos ativos. */
-export function AskWeekDaysButton({ studentId }: { studentId?: string }) {
+/** «Perguntar os dias da próxima semana» a um aluno (`studentId`) ou a todos os alunos ativos; com `which="current"` (R34), os desta semana. */
+export function AskWeekDaysButton({ studentId, which = 'next' }: { studentId?: string; which?: 'next' | 'current' }) {
   const t = useTranslations('coach.weekPlan');
   const te = useTranslations();
   const router = useRouter();
@@ -16,7 +16,7 @@ export function AskWeekDaysButton({ studentId }: { studentId?: string }) {
   const ask = () =>
     start(async () => {
       if (studentId) {
-        const res = await askNextWeekDays(studentId);
+        const res = await askNextWeekDays(studentId, which);
         if (!res.ok) return setMsg(te(res.error));
         setMsg(t(res.data.status === 'answered' ? 'alreadyAnswered' : 'asked'));
       } else {
@@ -29,7 +29,7 @@ export function AskWeekDaysButton({ studentId }: { studentId?: string }) {
   return (
     <div className="mg-week-ask">
       <Button variant="ghost" loading={pending} onClick={ask}>
-        {studentId ? t('ask') : t('askAll')}
+        {studentId ? t(which === 'current' ? 'askNow' : 'ask') : t('askAll')}
       </Button>
       {msg && (
         <p className="mg-form__status" role="status">

@@ -18,6 +18,7 @@ import { removeUserAccount } from '@/lib/account/delete';
 import { createBots, deleteBots, runAutoTrainDay, runBotsDay, setAutoTrain, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
 import { announceAppBack } from '@/lib/notifications/broadcast';
+import { toDbDate, todayInTz } from '@/lib/dates';
 
 export type AdminResult = { ok: true } | { ok: false; error: string };
 
@@ -286,6 +287,24 @@ export async function aiUserAction(id: string, action: 'reset' | 'retry'): Promi
   return r.ok ? { ok: true, message: 'Pedido enviado. Quando ficar pronto, ela recebe o aviso e vê-o em Treinos.' } : r;
 }
 
+
+/**
+ * R34, para testes: apaga os treinos de hoje (no fuso da pessoa, com as séries, comentários e parabéns) e os lembretes
+ * do coach de hoje, para voltar a testar o lembrete «bora treinar» e o resto do dia como se nada tivesse sido feito.
+ */
+export async function resetTodayForTests(id: string): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!userId.safeParse(id).success) return { ok: false, error: 'Dados inválidos.' };
+  const u = await db.user.findUnique({ where: { id }, select: { timezone: true } });
+  if (!u) return { ok: false, error: 'Pessoa não encontrada.' };
+  const today = toDbDate(todayInTz(u.timezone));
+  const [sessions, reminders] = await db.$transaction([
+    db.fitnessSession.deleteMany({ where: { userId: id, date: today } }),
+    db.coachReminder.deleteMany({ where: { studentId: id, date: today } }),
+  ]);
+  revalidatePath(`/admin/users/${id}`);
+  return { ok: true, message: `Apagados ${sessions.count} treino(s) e ${reminders.count} lembrete(s) de hoje.` };
+}
 
 /** Configuração do app pelo formulário do admin: valida cada campo e guarda só o que difere dos valores por omissão. */
 export async function saveAppConfig(input: Record<string, number | boolean>): Promise<AdminResult> {

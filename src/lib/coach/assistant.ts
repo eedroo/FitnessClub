@@ -9,6 +9,7 @@ import type { StudentStats } from './stats';
 export interface StudentFacts {
   student: string; // alias: A1, A2…
   sessions: number; // treinos na semana analisada
+  weekInProgress?: boolean; // R34: a semana ainda decorre (relatório adiantado pelo coach)
   avgPerWeek: number; // média das 4 semanas anteriores
   weekStreak: number;
   daysSinceLast: number | null;
@@ -101,7 +102,7 @@ export const retroSchema = z.object({ message: z.string().min(10).max(600) });
 export const RETRO_RESPONSE_SCHEMA = { type: 'OBJECT', properties: { message: { type: 'STRING' } }, required: ['message'] } as const;
 
 export const RETRO_SYSTEM = [
-  'You assist a certified strength coach. FACTS describe one client (no name given) for the week that just ended.',
+  'You assist a certified strength coach. FACTS describe one client (no name given) for the week that just ended (if weekInProgress is true, for the current week so far: talk about the rest of this week, not next week).',
   'message: a warm, specific 2–3 sentence weekly message the COACH will review, edit and send to that client (second person, encouraging, one concrete focus for next week). Never mention aliases.',
   RULES,
 ].join(' ');

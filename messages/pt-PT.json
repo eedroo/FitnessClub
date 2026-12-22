@@ -244,7 +244,7 @@
         },
         "comment": {
           "title": "Comentário do teu coach",
-          "body": "{name} comentou o teu treino."
+          "body": "{name} comentou o teu treino {workout}. Toca para ver e responder."
         },
         "chat": {
           "title": "{name}",
@@ -329,6 +329,18 @@
         "draftFailed": {
           "title": "Rascunho não gerado",
           "body": "A IA não conseguiu gerar o rascunho para {name}. Pede outra vez na ficha."
+        },
+        "monthlyReport": {
+          "title": "Relatório do mês",
+          "body": "{name} enviou-te o relatório do mês."
+        },
+        "weekPlanAskedNow": {
+          "title": "Que dias ainda vais treinar?",
+          "body": "{coach} quer saber os teus dias de treino desta semana."
+        },
+        "weekPlanAnsweredNow": {
+          "title": "Semana planeada",
+          "body": "{name} vai treinar {n, plural, =0 {nenhum dia} one {# dia} other {# dias}} esta semana."
         }
       },
       "appBack": {
@@ -2477,7 +2489,11 @@
       "openReport": "Ver o relatório da semana",
       "weekPlan": "{name} quer saber que dias vais treinar",
       "photoAsked": "{name} pediu uma foto de acompanhamento",
-      "form": "{name} enviou-te «{form}»"
+      "form": "{name} enviou-te «{form}»",
+      "reports": "Os meus relatórios",
+      "reportsUnread": "Os meus relatórios · {n, plural, one {# novo} other {# novos}}",
+      "monthly": "Relatório do mês de {name}",
+      "openMonthly": "Ver o relatório do mês"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -2637,7 +2653,8 @@
       "weekPlanTitle": "Semana de {week}",
       "weekPlanNone": "nenhum dia",
       "weekPlanWaiting": "Pergunta enviada; à espera da resposta.",
-      "weekPlanHint": "Pergunta ao aluno que dias vai treinar. Sem resposta, valem os dias planeados."
+      "weekPlanHint": "Pergunta ao aluno que dias vai treinar. Sem resposta, valem os dias planeados.",
+      "weekPlanNowTitle": "Esta semana ({week})"
     },
     "programs": {
       "blankName": "Novo programa",
@@ -2767,7 +2784,9 @@
         "limit": "Chegaste ao limite de mensagens por hoje.",
         "empty": "Escreve uma mensagem ou escolhe uma foto.",
         "photo": "Esta foto não é válida ou é demasiado grande."
-      }
+      },
+      "quoteTitle": "Comentário no treino {workout} · {date}",
+      "freeWorkout": "Treino livre"
     },
     "tickets": {
       "title": "Dúvidas",
@@ -2820,7 +2839,7 @@
       "pendingRetros": "{n, plural, one {# retrospetiva para aprovar} other {# retrospetivas para aprovar}}",
       "quota": "Programas gerados pela IA este mês: {used} de {limit}. Resumos e relatórios não contam.",
       "queued": "Pedido enviado. Fica pronto daqui a pouco.",
-      "monthlyTitle": "Relatório do mês (IA)",
+      "monthlyTitle": "Relatório do mês",
       "monthlyOf": "Mês {month} · só tu vês este relatório.",
       "monthlyPending": "A IA está a preparar o relatório…",
       "monthlyNone": "O relatório do mês anterior chega no dia 1. Também o podes pedir agora.",
@@ -2845,7 +2864,7 @@
         "askDays": "Perguntar também os dias da próxima semana"
       },
       "monthlyFailed": "O último pedido falhou e não contou. Podes pedir de novo.",
-      "weeklyReportTitle": "Relatório da semana (IA)",
+      "weeklyReportTitle": "Relatório da semana",
       "weekOf": "semana de {date}",
       "generateWeeklyReport": "Gerar relatório da semana",
       "retro": {
@@ -2854,8 +2873,16 @@
         "reviewHint": "Rascunho da IA para o aluno. Revê, edita se quiseres e envia: nada chega ao aluno antes disso.",
         "sentOn": "Enviado ao aluno a {date}.",
         "discarded": "O último rascunho foi descartado. Podes pedir outro.",
-        "none": "Todos os domingos a IA escreve um rascunho do relatório da semana para reveres e enviares. Também o podes pedir agora."
-      }
+        "none": "Todos os domingos a IA escreve um rascunho do relatório da semana para reveres e enviares. Também o podes pedir agora.",
+        "write": "Escreve-o tu ou pede um rascunho à IA. Se não o enviares até domingo, a IA prepara um para reveres.",
+        "writeNoAi": "Escreve o relatório e envia-o ao aluno."
+      },
+      "monthlyReviewHint": "Rascunho da IA. Revê, edita se quiseres e envia: o aluno só o vê depois disso.",
+      "monthlyWrite": "Escreve tu o relatório do mês anterior ou pede um rascunho à IA.",
+      "monthlyWriteNoAi": "Escreve o relatório do mês anterior e envia-o ao aluno.",
+      "weeklyMore": "Ver por aluno ({n})",
+      "weeklyMoreText": "Ver tudo",
+      "formerStudent": "Ex-aluno"
     },
     "profile": {
       "title": "Perfil do coach",
@@ -3142,7 +3169,12 @@
       "notePlaceholder": "Alguma nota para o coach? (opcional)",
       "noteLabel": "Nota para o coach",
       "send": "Enviar ao coach",
-      "answeredTitle": "Os teus dias na semana de {week}"
+      "answeredTitle": "Os teus dias na semana de {week}",
+      "pageTitle": "Planeamento da semana",
+      "back": "Eu",
+      "questionNow": "Que dias ainda vais treinar esta semana ({week})?",
+      "askNow": "Perguntar os dias desta semana",
+      "nothing": "{name} não pediu os teus dias de treino por agora."
     },
     "report": {
       "title": "Relatório da semana",
@@ -3150,9 +3182,10 @@
       "from": "Mensagem de {name}",
       "noMessage": "Ainda não há mensagem de {name} esta semana.",
       "volumeTitle": "Séries por músculo",
-      "volumeMeta": "{sessions, plural, one {# treino} other {# treinos}} · {sets, plural, one {# série} other {# séries}}",
+      "volumeMeta": "{sessions, plural, =0 {nenhum treino} one {# treino} other {# treinos}} · {sets, plural, =0 {nenhuma série} one {# série} other {# séries}}",
       "volumeEmpty": "Sem séries registadas nestes dias.",
-      "volumeCaption": "Séries feitas"
+      "volumeCaption": "Séries feitas",
+      "volumeNoSets": "{n, plural, one {O treino foi registado} other {Os treinos foram registados}} sem nenhuma série marcada, por isso não há séries por músculo."
     },
     "studentTabs": {
       "label": "Ficha do aluno",
@@ -3395,6 +3428,44 @@
         "step2": "Confirma em «Instalar»",
         "step3": "Abre o FitnessClub pelo atalho"
       }
+    },
+    "reports": {
+      "title": "Os meus relatórios",
+      "back": "Eu",
+      "weekly": "Semanais",
+      "monthly": "Mensais",
+      "new": "Novo",
+      "emptyWeekly": "Os relatórios da semana do teu coach vão aparecer aqui.",
+      "emptyMonthly": "Os relatórios do mês do teu coach vão aparecer aqui.",
+      "weeklyTitle": "Relatório da semana",
+      "monthlyTitle": "Relatório do mês",
+      "focus": "Foco para o próximo mês",
+      "monthSessions": "{n, plural, =0 {Nenhum treino registado nesse mês.} one {# treino registado nesse mês.} other {# treinos registados nesse mês.}}",
+      "errors": {
+        "text": "Escreve o relatório (até 2000 caracteres).",
+        "no_link": "A ligação com este aluno não está ativa.",
+        "exists": "Este relatório já foi enviado."
+      },
+      "writer": {
+        "placeholderWeekly": "Escreve o relatório da semana para o aluno…",
+        "placeholderMonthly": "Escreve o relatório do mês para o aluno…",
+        "labelWeekly": "Relatório da semana",
+        "labelMonthly": "Relatório do mês",
+        "askDays": "Perguntar os dias da próxima semana",
+        "send": "Enviar ao aluno"
+      }
+    },
+    "commentSheet": {
+      "eyebrow": "{name} comentou o teu treino",
+      "freeWorkout": "Treino livre",
+      "sent": "Resposta enviada na conversa com {name}.",
+      "openChat": "Abrir a conversa",
+      "next": "Fechar (mais {n})",
+      "close": "Fechar",
+      "placeholder": "Responder a {name}…",
+      "replyLabel": "A tua resposta",
+      "send": "Enviar resposta",
+      "viewWorkout": "Ver o treino"
     }
   },
   "requests": {

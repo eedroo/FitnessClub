@@ -14,8 +14,9 @@ import { costMicroUsd } from '@/lib/ai/gemini';
 import { coachAiAvailable } from '@/lib/coach/ai';
 import { sessionReviews } from '@/lib/coach/session-review-server';
 import { COMMENT_RESPONSE_SCHEMA, COMMENT_SYSTEM, checkComment, commentFacts, commentPrompt, fakeComment } from '@/lib/coach/session-comment';
-import { displayName, notifyCoach } from '@/lib/coach/notify';
 import { askWeekPlan } from '@/lib/coach/week-plan-server';
+import { sendReport } from '@/lib/coach/reports';
+import { fromDbDate } from '@/lib/dates';
 import { requestCoachMonthly, requestCoachWeekly, requestStudentRetro, type AssistantRequestResult } from '@/lib/coach/assistant-server';
 
 /** IA assistente do coach: pedir o resumo/relatório e a fila de aprovação das retrospetivas. */
@@ -57,7 +58,7 @@ export async function generateStudentRetro(studentId: string): Promise<Result> {
 
 /** Retrospetiva pendente deste coach, com o vínculo ainda ativo. */
 async function pendingRetro(coachId: string, id: string) {
-  const r = await db.aiRequest.findFirst({ where: { id, coachId, kind: 'COACH_RETRO', status: 'DONE', approvedAt: null }, select: { id: true, userId: true, result: true } });
+  const r = await db.aiRequest.findFirst({ where: { id, coachId, kind: 'COACH_RETRO', status: 'DONE', approvedAt: null }, select: { id: true, userId: true, result: true, weekStart: true } });
   if (!r) return null;
   const link = await db.coachLink.findFirst({ where: { coachId, studentId: r.userId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
   return canCoachRead(coachId, r.userId, link) ? r : null;
@@ -68,11 +69,16 @@ async function approve(coachId: string, id: string, text?: string, askDays = fal
   if (!r) return false;
   const original = (r.result as { message?: string } | null)?.message;
   const message = text?.trim() || original;
-  if (!message) return false;
+  if (!message || !r.weekStart) return false;
+  // O aluno recebe-o em «Os meus relatórios» (R34). Se o coach já tinha escrito o dessa semana, o rascunho fica descartado.
+  const sent = await sendReport({ coachId, studentId: r.userId, kind: 'WEEKLY', periodStart: fromDbDate(r.weekStart), text: message, aiRequestId: r.id });
+  if (!sent.ok) {
+    if (sent.reason === 'exists') await db.aiRequest.update({ where: { id }, data: { status: 'DISCARDED' } });
+    return false;
+  }
   await db.aiRequest.update({ where: { id }, data: { approvedAt: new Date(), result: { message, edited: message !== original } as Prisma.InputJsonValue } });
-  // O relatório da semana abre em /coach-report; com «perguntar os dias», o formulário aparece logo a seguir.
+  // Com «perguntar os dias», o planeamento da semana seguinte chega logo a seguir.
   if (askDays) await askWeekPlan(coachId, r.userId);
-  await notifyCoach(r.userId, 'retroApproved', '/coach-report', { name: await displayName(coachId) }, 'coach-retro');
   return true;
 }
 

@@ -8,7 +8,7 @@ import { AdminTable } from '@/components/admin/AdminTable';
 import { planLabel } from '@/components/admin/UserTable';
 import { UserPlanForm } from '@/components/admin/UserPlanForm';
 import { FeatureOverrideRow } from '@/components/admin/FeatureOverrideRow';
-import { AiUserActions } from '@/components/admin/AiUserActions';
+import { AiUserActions, ResetTodayButton } from '@/components/admin/AiUserActions';
 import { AdminDeleteUser } from '@/components/admin/AdminDeleteUser';
 import { requireAdmin } from '@/lib/admin';
 import { getAiAccess, programQuota, PROGRAM_LIMIT_DAY, PROGRAM_LIMIT_MONTH } from '@/lib/ai/server';
@@ -77,6 +77,10 @@ export default async function AdminUserPage({ params }: { params: { id: string }
             { k: 'Coach', v: link ? `${link.coach.email} desde ${date(link.acceptedAt)}` : '—' },
           ]}
         />
+      </GlassCard>
+      <GlassCard title="Testes">
+        <p className="mg-admin__note">Apaga os treinos de hoje (no fuso da pessoa) e os lembretes do coach de hoje, para voltar a testar o lembrete e o dia do zero.</p>
+        <ResetTodayButton userId={user.id} />
       </GlassCard>
       <GlassCard title="Plano">
         <UserPlanForm

@@ -2,7 +2,7 @@ import 'server-only';
 import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { addDays, fromDbDate, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
-import { lastFinishedWeekStart, weekStartOf } from '@/lib/weeks';
+import { lastFinishedWeekStart, reportWeekStart, weekInProgress, weekStartOf } from '@/lib/weeks';
 import { dbToAppLocale } from '@/i18n/locales';
 import { exerciseName } from '@/lib/fitness/library';
 import { callValidated, dispatchAi, failOrQueue, usage, type AiRunResult } from '@/lib/ai/server';
@@ -100,6 +100,9 @@ export async function runCoachWeekly(requestId: string): Promise<AiRunResult> {
   // Uma retrospetiva por aluno, à espera de aprovação (o aluno não vê nada até o coach aprovar).
   for (const r of res.value.retros) {
     const studentId = alias.get(r.student)!;
+    // O coach já enviou o relatório desta semana (escrito por ele ou aprovado antes): a automação não o repete.
+    const linkId = rows.find((x) => x.studentId === studentId)?.linkId;
+    if (linkId && (await db.coachReport.findUnique({ where: { linkId_kind_periodStart: { linkId, kind: 'WEEKLY', periodStart: toDbDate(weekStart) } }, select: { id: true } }))) continue;
     const key = { userId_kind_weekStart: { userId: studentId, kind: 'COACH_RETRO' as const, weekStart: toDbDate(weekStart) } };
     const prev = await db.aiRequest.findUnique({ where: key, select: { approvedAt: true } });
     if (prev?.approvedAt) continue;
@@ -119,7 +122,9 @@ export async function requestStudentRetro(coachId: string, studentId: string): P
   const link = await db.coachLink.findFirst({ where: { coachId, studentId, status: 'ACTIVE' }, select: { coachId: true, studentId: true, status: true, consentAt: true } });
   if (!canCoachRead(coachId, studentId, link)) return 'no_students';
   const { tz } = await coachLocale(coachId);
-  const start = toDbDate(lastFinishedWeekStart(todayInTz(tz)));
+  // R34: de segunda a sábado, a semana em curso (o coach adianta-se ao domingo); ao domingo, a que acabou.
+  const start = toDbDate(reportWeekStart(todayInTz(tz)));
+  if (await db.coachReport.findFirst({ where: { kind: 'WEEKLY', periodStart: start, link: { coachId, studentId, status: 'ACTIVE' } }, select: { id: true } })) return 'exists';
   const key = { userId_kind_weekStart: { userId: studentId, kind: 'COACH_RETRO' as const, weekStart: start } };
   const existing = await db.aiRequest.findUnique({ where: key, select: { status: true, approvedAt: true } });
   // Já há um (a fazer, por rever ou enviado): não se repete. Descartado ou falhado: pode-se pedir outro.
@@ -142,11 +147,14 @@ export async function runStudentRetro(requestId: string): Promise<AiRunResult> {
   if (!row) return fail('vínculo inativo');
   const weekStart = fromDbDate(req.weekStart);
   const inWeek = { gte: toDbDate(weekStart), lte: toDbDate(addDays(weekStart, 6)) };
-  const [prs, questions] = await Promise.all([
+  const [prs, questions, sessions] = await Promise.all([
     db.sessionSet.count({ where: { userId: req.userId, NOT: { prKinds: { isEmpty: true } }, session: { date: inWeek } } }),
     db.coachTicket.count({ where: { studentId: req.userId, status: 'OPEN', link: { coachId } } }),
+    db.fitnessSession.count({ where: { userId: req.userId, endedAt: { not: null }, date: inWeek } }),
   ]);
-  const facts = studentFacts('A1', row.stats, { prs, plannedDays: row.plannedDays.length, openQuestions: questions });
+  // Os treinos contam-se na própria semana do relatório (a mesma que o aluno vê no volume por músculo).
+  const inProgress = weekInProgress(weekStart, row.today);
+  const facts = { ...studentFacts('A1', row.stats, { prs, plannedDays: row.plannedDays.length, openQuestions: questions }), sessions, ...(inProgress ? { weekInProgress: true } : {}) };
   const { locale } = await coachLocale(coachId);
   const res = await callValidated(
     { system: RETRO_SYSTEM, prompt: retroPrompt(facts, locale), schema: RETRO_RESPONSE_SCHEMA as unknown as Record<string, unknown>, temperature: 0.6, fake: () => fakeRetro(facts, locale) },

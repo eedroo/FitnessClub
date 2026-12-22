@@ -5,7 +5,6 @@ import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
 import { anamnesisState } from '@/lib/coach/anamnesis';
 import { unreadByLink } from '@/lib/coach/chat';
-import { aiVisibleToStudent } from '@/lib/coach/permissions';
 import { pendingWeekPlan } from '@/lib/coach/week-plan-server';
 import { Avatar } from '@/components/social/Avatar';
 
@@ -24,15 +23,13 @@ export async function CoachEntry({ userId }: { userId: string }) {
   });
   if (!ctx.visible && !ctx.studentLink && !archives.length) return null;
   const t = await getTranslations('coach.entry');
-  // A última retrospetiva aprovada pelo coach (nada da IA chega aqui sem aprovação).
-  const retro = ctx.studentLink
-    ? await db.aiRequest.findFirst({
-        where: { userId, kind: 'COACH_RETRO', status: 'DONE', approvedAt: { not: null, gte: new Date(Date.now() - 14 * 86_400_000) } },
-        orderBy: { approvedAt: 'desc' },
-        select: { result: true, approvedAt: true },
-      })
-    : null;
-  const retroText = retro && aiVisibleToStudent(retro) ? (retro.result as { message?: string } | null)?.message : null;
+  // R34: o último relatório do coach por ler (depois de aberto fica em «Os meus relatórios»).
+  const [report, unseenReports] = ctx.studentLink
+    ? await Promise.all([
+        db.coachReport.findFirst({ where: { studentId: userId, seenAt: null }, orderBy: { sentAt: 'desc' }, select: { id: true, kind: true, text: true } }),
+        db.coachReport.count({ where: { studentId: userId, seenAt: null } }),
+      ])
+    : [null, 0];
   const unread = ctx.studentLink ? (await unreadByLink(userId, [ctx.studentLink.id])).get(ctx.studentLink.id) ?? 0 : 0;
   // Fecho semanal: o coach perguntou os dias da próxima semana e ainda não respondeu.
   const weekPlan = ctx.studentLink ? await pendingWeekPlan(userId) : null;
@@ -86,6 +83,10 @@ export async function CoachEntry({ userId }: { userId: string }) {
               <span>{unread ? t('messagesUnread', { name: coachName, n: unread }) : t('messages', { name: coachName })}</span>
               <ChevronRight size={18} aria-hidden="true" />
             </Link>
+            <Link href="/coach-reports" className="mg-coach-entry__link">
+              <span>{unseenReports ? t('reportsUnread', { n: unseenReports }) : t('reports')}</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
             <Link href="/tickets" className="mg-coach-entry__link">
               <span>{t('tickets')}</span>
               <ChevronRight size={18} aria-hidden="true" />
@@ -97,12 +98,12 @@ export async function CoachEntry({ userId }: { userId: string }) {
           </div>
         </details>
       )}
-      {retroText && (
-        // Abre o relatório da semana (mensagem, volume da semana e, se o coach perguntou, os dias da próxima).
-        <Link href="/coach-report" className="mg-coach-comments__item mg-coach-entry__report">
-          <span className="mg-coach-comments__who">{t('retro', { name: coachName })}</span>
-          <p className="mg-coach-comments__text">{retroText}</p>
-          <span className="mg-coach-entry__more">{t('openReport')}</span>
+      {report && (
+        // Abre o relatório (mensagem e, no semanal, as séries por músculo dessa semana).
+        <Link href={`/coach-reports/${report.id}`} className="mg-coach-comments__item mg-coach-entry__report">
+          <span className="mg-coach-comments__who">{t(report.kind === 'WEEKLY' ? 'retro' : 'monthly', { name: coachName })}</span>
+          <p className="mg-coach-comments__text">{report.text}</p>
+          <span className="mg-coach-entry__more">{t(report.kind === 'WEEKLY' ? 'openReport' : 'openMonthly')}</span>
         </Link>
       )}
       {forms.map((f) => (
@@ -118,7 +119,7 @@ export async function CoachEntry({ userId }: { userId: string }) {
         </Link>
       )}
       {weekPlan && (
-        <Link href="/coach-report" className="mg-coach-entry__row mg-coach-entry__row--todo">
+        <Link href="/coach-plan" className="mg-coach-entry__row mg-coach-entry__row--todo">
           <span className="mg-coach-entry__title">{t('weekPlan', { name: coachName })}</span>
           <ChevronRight size={18} aria-hidden="true" />
         </Link>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { legalVersions } from '@/lib/env';
@@ -26,7 +26,10 @@ import { CheerCelebration } from '@/components/gamification/CheerCelebration';
 import { newCheers } from '@/lib/social/cheers';
 import { newBadges, newLeagueWin } from '@/lib/gamification/celebrate';
 import { weighInPeriod } from '@/lib/body/weighIn';
-import { fromDbDate, todayInTz, type DateISO } from '@/lib/dates';
+import { formatDayMonth, formatWeekdayLong, fromDbDate, todayInTz, type DateISO } from '@/lib/dates';
+import { newCoachComment } from '@/lib/coach/comments';
+import { CoachCommentSheet } from '@/components/coach/CoachCommentSheet';
+import { isAppLocale } from '@/i18n/locales';
 import { formatGramsAsKg } from '@/lib/weight';
 import { releasePending } from '@/lib/release';
 import { getCoachContext } from '@/lib/coach/server';
@@ -61,6 +64,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   let cheers: Awaited<ReturnType<typeof newCheers>> = null;
   let release: Parameters<typeof ReleaseDialog>[0] | null = null;
   let tourAi = false;
+  let coachComment: Awaited<ReturnType<typeof newCoachComment>> = null;
   if (user && entitlements.features.pro && !policyPending) {
     const [prefs, last] = await Promise.all([
       db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true, releaseSeen: true } }),
@@ -81,20 +85,24 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '',
       };
     }
+    // R34: comentário novo do coach num treino: o pop-up com o treino comentado e a resposta (antes das celebrações).
+    coachComment = showTour || release ? null : await newCoachComment(session.user.id);
     // Emblema novo: o pop-up de celebração (e, nessa abertura, sem o pedido de pesagem).
-    celebrate = showTour || release ? [] : await newBadges(session.user.id);
+    celebrate = showTour || release || coachComment ? [] : await newBadges(session.user.id);
     // Pódio no ranking da semana (uma vez): o pop-up com a medalha da liga, se não houver emblema novo a celebrar.
     leagueWin = showTour || release || celebrate.length ? null : await newLeagueWin(session.user.id);
     // Parabéns de amigos por um treino: confetes e o XP ganho (um pop-up de cada vez).
     cheers = showTour || release || celebrate.length || leagueWin ? null : await newCheers(session.user.id);
     const freq = prefs?.weighInFrequency ?? 'OFF';
     const today = todayInTz(user.timezone);
-    const period = user.wellbeingConsentAt && !showTour && !release && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
+    const period = user.wellbeingConsentAt && !showTour && !release && !coachComment && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
     if (period) weighIn = { period, today, weekly: freq === 'WEEKLY', lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '' };
   }
   // Um registo por dia em que a pessoa abre o app (métricas do admin). Sem esperar.
   if (user) touchActivity(session.user.id, user.timezone, user.lastActiveAt);
 
+  const rawLocale = await getLocale();
+  const appLocale = isAppLocale(rawLocale) ? rawLocale : 'pt-PT';
   return (
     <>
       <a href="#main" className="mg-visually-hidden">
@@ -112,11 +120,18 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {weighIn && <WeighInPrompt {...weighIn} />}
         {showTour && <AppTour ai={tourAi} />}
         {release && <ReleaseDialog {...release} />}
+        {coachComment && (
+          <CoachCommentSheet
+            key={coachComment.id}
+            {...coachComment}
+            dateLabel={`${formatWeekdayLong(coachComment.date, appLocale)}, ${formatDayMonth(coachComment.date, appLocale)}`}
+          />
+        )}
         {celebrate.length > 0 && <BadgeCelebration key={celebrate.map((b) => b.id).join()} badges={celebrate} />}
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         {cheers && <CheerCelebration key={cheers.key} cheers={cheers} />}
         {/* Notificações ainda não ativas neste dispositivo: só quando nada mais abre por cima nesta visita. */}
-        {!!user && entitlements.features.pro && !policyPending && !showTour && !release && !celebrate.length && !leagueWin && !cheers && !weighIn && <NotificationsNudge />}
+        {!!user && entitlements.features.pro && !policyPending && !showTour && !release && !coachComment && !celebrate.length && !leagueWin && !cheers && !weighIn && <NotificationsNudge />}
         {/* Só com a verificação de email ligada na configuração (precisa do envio de emails). */}
         {(await getConfig()).account.emailVerification && <VerifyEmailBanner verified={!user || user.emailVerifiedAt !== null} />}
         {children}

@@ -118,6 +118,19 @@ export function weeksBetween(a: DateISO, b: DateISO): number {
   return Math.round(dt(b).diff(dt(a), 'days').days / 7);
 }
 
+/**
+ * Semana de que fala o relatório semanal escrito ou pedido hoje: de segunda a sábado, a semana em curso (o coach
+ * adianta-se ao domingo); ao domingo, a que acabou de terminar (a mesma que a automação de domingo usa).
+ */
+export function reportWeekStart(today: DateISO): DateISO {
+  return weekStartOf(iso(dt(today).minus({ days: 1 })));
+}
+
+/** O relatório da semana `start` é de uma semana ainda a decorrer em `today`. */
+export function weekInProgress(start: DateISO, today: DateISO): boolean {
+  return iso(dt(start).plus({ days: 6 })) >= today;
+}
+
 /** Domingo da última semana completa (domingo a sábado) antes de `today`: a semana que a retrospectiva analisa. */
 export function lastFinishedWeekStart(today: DateISO): DateISO {
   return iso(dt(weekStartOf(today)).minus({ days: 7 }));

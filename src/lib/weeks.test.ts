@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, monthKey, shiftWeek, upcomingWeekStart, weekDays, weekKey, weekStartOf, weeksOfMonth, weekdayIndex, weekStreak } from './weeks';
+import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, reportWeekStart, weekInProgress, monthKey, shiftWeek, upcomingWeekStart, weekDays, weekKey, weekStartOf, weeksOfMonth, weekdayIndex, weekStreak } from './weeks';
 
 describe('semanas (começam ao domingo)', () => {
   it('quarta 6 de maio → domingo 3 de maio, semana 1 de maio', () => {
@@ -103,5 +103,20 @@ describe('upcomingWeekStart (fecho semanal do coach)', () => {
   it('nos outros dias é a semana seguinte', () => {
     expect(upcomingWeekStart('2026-12-14')).toBe('2026-12-20');
     expect(upcomingWeekStart('2026-12-19')).toBe('2026-12-20');
+  });
+});
+
+describe('reportWeekStart (R34)', () => {
+  it('de segunda a sábado é a semana em curso', () => {
+    expect(reportWeekStart('2026-12-22')).toBe('2026-12-20'); // terça
+    expect(reportWeekStart('2026-12-26')).toBe('2026-12-20'); // sábado
+  });
+  it('ao domingo é a semana que acabou', () => {
+    expect(reportWeekStart('2026-12-27')).toBe('2026-12-20');
+  });
+  it('sabe se a semana ainda decorre', () => {
+    expect(weekInProgress('2026-12-20', '2026-12-22')).toBe(true);
+    expect(weekInProgress('2026-12-20', '2026-12-26')).toBe(true);
+    expect(weekInProgress('2026-12-20', '2026-12-27')).toBe(false);
   });
 });

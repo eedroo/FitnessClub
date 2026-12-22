@@ -892,6 +892,7 @@ model CoachLink {
   tickets          CoachTicket[]
   swaps            CoachSwapRequest[]
   weekPlans        CoachWeekPlan[]
+  reports          CoachReport[]
   formResponses    CoachFormResponse[]
 
   @@index([coachId, status])
@@ -981,23 +982,50 @@ model CoachComment {
   seenAt    DateTime?
   link      CoachLink      @relation(fields: [linkId], references: [id], onDelete: Cascade)
   session   FitnessSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  replies   CoachMessage[]
 
   @@index([sessionId])
   @@index([linkId, createdAt])
 }
 
+enum CoachReportKind {
+  WEEKLY
+  MONTHLY
+}
+
+// Relatório que o aluno recebeu do coach (escrito pelo coach ou rascunhado pela IA e aprovado). O aluno guarda-os em «Os meus relatórios».
+model CoachReport {
+  id          String          @id @default(cuid())
+  linkId      String
+  studentId   String
+  kind        CoachReportKind
+  periodStart DateTime        @db.Date // domingo da semana ou dia 1 do mês
+  text        String
+  focus       String[]        @default([])
+  byAi        Boolean         @default(false)
+  aiRequestId String?         @unique
+  sentAt      DateTime        @default(now())
+  seenAt      DateTime?
+  link        CoachLink       @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, kind, periodStart])
+  @@index([studentId, sentAt])
+}
+
 // Chat 1:1 do vínculo (texto e fotos). Só se escreve com o vínculo ativo; depois fica como arquivo só de leitura.
 model CoachMessage {
-  id        String     @id @default(cuid())
+  id        String        @id @default(cuid())
   linkId    String
   senderId  String
   text      String?
   mediaId   String? // MediaFile CHAT (foto)
-  createdAt DateTime   @default(now())
+  commentId String? // resposta do aluno a um comentário do coach num treino (o chat mostra o comentário citado)
+  createdAt DateTime      @default(now())
   readAt    DateTime?
   hiddenAt  DateTime? // escondida pela moderação
-  link      CoachLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
-  media     MediaFile? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  link      CoachLink     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  media     MediaFile?    @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  comment   CoachComment? @relation(fields: [commentId], references: [id], onDelete: SetNull)
 
   @@index([linkId, createdAt])
   @@index([senderId, createdAt])

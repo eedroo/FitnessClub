@@ -26,7 +26,8 @@ import { clearEditSession, programFingerprint, readEditSession, writeEditSession
 import { copyTemplateFor } from '@/lib/fitness/template-copy';
 import { translatorFor } from '@/i18n/translator';
 import { reminderBlock } from '@/lib/coach/reminder';
-import { isDateISO, toDbDate, todayInTz } from '@/lib/dates';
+import { fromDbDate, isDateISO, toDbDate, todayInTz } from '@/lib/dates';
+import { weekStartOf } from '@/lib/weeks';
 import { decideSwap, requestSwap } from '@/lib/coach/swaps';
 import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
 import { cleanDays } from '@/lib/coach/week-plan';
@@ -547,12 +548,15 @@ export async function commentSession(sessionId: string, text: string): Promise<R
   if (!uid) return fail('common.errors.unauthorized');
   const p = z.object({ sessionId: z.string().min(1).max(40), text: z.string().trim().min(1).max(1000) }).safeParse({ sessionId, text });
   if (!p.success) return fail();
-  const s = await db.fitnessSession.findUnique({ where: { id: p.data.sessionId }, select: { id: true, userId: true } });
+  const s = await db.fitnessSession.findUnique({ where: { id: p.data.sessionId }, select: { id: true, userId: true, workout: { select: { name: true } } } });
   if (!s) return fail();
   const link = await activeLinkWith(uid, s.userId);
   if (!link) return fail();
   await db.coachComment.create({ data: { linkId: link.id, sessionId: s.id, text: p.data.text } });
-  await notifyCoach(s.userId, 'comment', `/sessions/${s.id}`, { name: await displayName(uid) });
+  // R34: o aviso abre o app, onde o pop-up mostra o treino comentado e deixa responder (a resposta vai para o chat).
+  const student = await db.user.findUnique({ where: { id: s.userId }, select: { locale: true } });
+  const workout = s.workout?.name ?? translatorFor(student?.locale ?? 'PT_PT')('coach.commentSheet.freeWorkout');
+  await notifyCoach(s.userId, 'comment', '/', { name: await displayName(uid), workout }, `coach-comment-${s.id}`);
   revalidatePath(`/coach/students/${s.userId}/sessions/${s.id}`);
   return ok();
 }
@@ -617,11 +621,11 @@ export async function decideExerciseSwap(requestId: string, approve: boolean): P
 /* ── R12: fecho semanal — «que dias vais treinar na próxima semana?» ── */
 
 /** O coach pergunta a um aluno os dias da semana seguinte (no fuso do aluno). */
-export async function askNextWeekDays(studentId: string): Promise<Result<{ status: AskResult }>> {
+export async function askNextWeekDays(studentId: string, which: 'next' | 'current' = 'next'): Promise<Result<{ status: AskResult }>> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
-  if (!z.string().min(1).max(40).safeParse(studentId).success) return fail();
-  const status = await askWeekPlan(uid, studentId);
+  if (!z.string().min(1).max(40).safeParse(studentId).success || !z.enum(['next', 'current']).safeParse(which).success) return fail();
+  const status = await askWeekPlan(uid, studentId, which);
   if (status === 'no_link') return fail();
   revalidatePath(`/coach/students/${studentId}`);
   return { ok: true, data: { status } };
@@ -646,13 +650,14 @@ export async function answerWeekPlan(planId: string, days: number[], note: strin
   if (!p.success) return fail();
   const plan = await db.coachWeekPlan.findFirst({
     where: { id: p.data.planId, link: { studentId: uid, status: 'ACTIVE', consentAt: { not: null } } },
-    select: { id: true, link: { select: { coachId: true } } },
+    select: { id: true, weekStart: true, link: { select: { coachId: true, student: { select: { timezone: true } } } } },
   });
   if (!plan) return fail();
   const clean = cleanDays(p.data.days);
   await db.coachWeekPlan.update({ where: { id: plan.id }, data: { days: clean, note: p.data.note || null, answeredAt: new Date() } });
-  await notifyCoach(plan.link.coachId, 'weekPlanAnswered', `/coach/students/${uid}`, { name: await displayName(uid), n: clean.length }, `coach-week-plan-${uid}`);
-  revalidatePath('/coach-report');
+  const current = fromDbDate(plan.weekStart) === weekStartOf(todayInTz(plan.link.student.timezone));
+  await notifyCoach(plan.link.coachId, current ? 'weekPlanAnsweredNow' : 'weekPlanAnswered', `/coach/students/${uid}`, { name: await displayName(uid), n: clean.length }, `coach-week-plan-${uid}`);
+  revalidatePath('/coach-plan');
   revalidatePath('/corpo');
   return ok();
 }

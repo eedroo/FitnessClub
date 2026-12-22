@@ -133,3 +133,88 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
+
+/* R34: «Os meus relatórios» */
+.mg-reports__section {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.mg-reports__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-reports__row--new .mg-workout-row__name {
+  font-weight: 700;
+}
+
+.mg-reports__new {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--body-accent);
+  color: var(--body-on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.mg-reports__preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mg-reports__focus-title {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* R34: o coach escreve o relatório (CoachReportWriter) */
+.mg-report-writer {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* R34: resumo da semana (IA) no Hoje do coach: fechado mostra o começo do resumo; aberto, tudo e os alunos */
+.mg-coach-weekly__fold > summary {
+  display: grid;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mg-coach-weekly__fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-coach-weekly__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.mg-coach-weekly__fold[open] .mg-coach-weekly__summary {
+  display: block;
+}
+
+.mg-coach-weekly__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--body-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.mg-coach-weekly__fold[open] .mg-coach-weekly__chevron {
+  transform: rotate(180deg);
+}

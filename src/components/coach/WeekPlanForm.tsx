@@ -10,7 +10,22 @@ import { Button } from '@/components/ui/Button';
  * Formulário do fecho semanal (aluno): «que dias vais treinar na semana de …?». Começa com os dias habituais; a
  * resposta vale só para essa semana e avisa o coach.
  */
-export function WeekPlanForm({ planId, initial, coachName, weekLabel }: { planId: string; initial: number[]; coachName: string; weekLabel: string }) {
+export function WeekPlanForm({
+  planId,
+  initial,
+  coachName,
+  weekLabel,
+  minDay = 0,
+  thisWeek = false,
+}: {
+  planId: string;
+  initial: number[];
+  coachName: string;
+  weekLabel: string;
+  /** R34: na semana em curso, os dias antes deste (0 = domingo) já passaram e não se escolhem. */
+  minDay?: number;
+  thisWeek?: boolean;
+}) {
   const t = useTranslations('coach.weekPlan');
   const td = useTranslations('fitness.profile.days');
   const te = useTranslations();
@@ -22,7 +37,7 @@ export function WeekPlanForm({ planId, initial, coachName, weekLabel }: { planId
   const toggle = (d: number) => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort((a, b) => a - b)));
   const send = () =>
     start(async () => {
-      const res = await answerWeekPlan(planId, days, note);
+      const res = await answerWeekPlan(planId, days.filter((d) => d >= minDay), note);
       if (!res.ok) return setError(te(res.error));
       setError(null);
       router.refresh();
@@ -30,7 +45,7 @@ export function WeekPlanForm({ planId, initial, coachName, weekLabel }: { planId
   return (
     <section className="mg-body-card mg-week-plan" aria-labelledby="week-plan-title">
       <h2 id="week-plan-title" className="mg-week-plan__title">
-        {t('question', { week: weekLabel })}
+        {thisWeek ? t('questionNow', { week: weekLabel }) : t('question', { week: weekLabel })}
       </h2>
       <p className="mg-coach-hint">{t('questionHint', { name: coachName })}</p>
       <div className="mg-profile-step__days" role="group" aria-label={t('daysLabel')}>
@@ -40,6 +55,7 @@ export function WeekPlanForm({ planId, initial, coachName, weekLabel }: { planId
             type="button"
             role="checkbox"
             aria-checked={days.includes(d)}
+            disabled={d < minDay}
             aria-label={td(`long.${d}`)}
             className={days.includes(d) ? 'mg-profile-step__day mg-profile-step__day--on' : 'mg-profile-step__day'}
             onClick={() => toggle(d)}

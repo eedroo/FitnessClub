@@ -12,6 +12,8 @@ export interface ChatMessageView {
   createdAt: string;
   read: boolean;
   hidden: boolean;
+  /** R34: resposta a um comentário do coach num treino: o comentário e o treino citados por cima da mensagem. */
+  quote: { text: string; workout: string | null; date: string } | null;
 }
 
 const linkSelect = { id: true, coachId: true, studentId: true, status: true, consentAt: true } as const;
@@ -31,7 +33,16 @@ export async function chatMessages(viewerId: string, linkId: string, opts: { aft
     where: { linkId, ...(after ? { createdAt: { gt: after } } : {}) },
     orderBy: { createdAt: 'desc' },
     take: opts.take ?? 100,
-    select: { id: true, senderId: true, text: true, mediaId: true, createdAt: true, readAt: true, hiddenAt: true },
+    select: {
+      id: true,
+      senderId: true,
+      text: true,
+      mediaId: true,
+      createdAt: true,
+      readAt: true,
+      hiddenAt: true,
+      comment: { select: { text: true, session: { select: { date: true, workout: { select: { name: true } } } } } },
+    },
   });
   rows.reverse();
   const unread = rows.filter((r) => r.senderId !== viewerId && !r.readAt).map((r) => r.id);
@@ -45,6 +56,7 @@ export async function chatMessages(viewerId: string, linkId: string, opts: { aft
       createdAt: r.createdAt.toISOString(),
       read: !!r.readAt || unread.includes(r.id),
       hidden: !!r.hiddenAt,
+      quote: r.comment && !r.hiddenAt ? { text: r.comment.text, workout: r.comment.session.workout?.name ?? null, date: r.comment.session.date.toISOString().slice(0, 10) } : null,
     })),
   );
 }

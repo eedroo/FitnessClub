@@ -1,41 +1,48 @@
 import 'server-only';
 import { db } from '@/lib/db';
 import { addDays, fromDbDate, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
-import { upcomingWeekStart } from '@/lib/weeks';
+import { upcomingWeekStart, weekStartOf } from '@/lib/weeks';
 import { displayName, notifyCoach } from './notify';
 
 /**
- * Fecho semanal: o coach pergunta «que dias vais treinar?» para a semana seguinte (no fuso do aluno). Um pedido por
+ * Fecho semanal: o coach pergunta «que dias vais treinar?» para a semana seguinte (no fuso do aluno), ou para a semana
+ * em curso (`current`, R34: o aluno que chegou a meio da semana planeia os dias que faltam). Um pedido por
  * vínculo e semana; se o aluno já respondeu, não se pergunta outra vez.
  */
 export type AskResult = 'asked' | 'answered' | 'no_link';
 
-export async function askWeekPlan(coachId: string, studentId: string): Promise<AskResult> {
+export async function askWeekPlan(coachId: string, studentId: string, which: 'next' | 'current' = 'next'): Promise<AskResult> {
   const link = await db.coachLink.findFirst({
     where: { coachId, studentId, status: 'ACTIVE', consentAt: { not: null } },
     select: { id: true, plannedDays: true, student: { select: { timezone: true } } },
   });
   if (!link) return 'no_link';
-  const weekStart = upcomingWeekStart(todayInTz(link.student.timezone));
+  const today = todayInTz(link.student.timezone);
+  const weekStart = which === 'current' ? weekStartOf(today) : upcomingWeekStart(today);
   const key = { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(weekStart) } };
   const existing = await db.coachWeekPlan.findUnique({ where: key, select: { answeredAt: true } });
   if (existing?.answeredAt) return 'answered';
   // Sugestão inicial: os dias habituais (o aluno muda o que quiser).
   await db.coachWeekPlan.upsert({ where: key, create: { linkId: link.id, weekStart: toDbDate(weekStart), days: link.plannedDays }, update: { askedAt: new Date() } });
-  await notifyCoach(studentId, 'weekPlanAsked', '/coach-report', { coach: await displayName(coachId) }, 'coach-week-plan');
+  await notifyCoach(studentId, which === 'current' ? 'weekPlanAskedNow' : 'weekPlanAsked', '/coach-plan', { coach: await displayName(coachId) }, 'coach-week-plan');
   return 'asked';
 }
 
-/** Pedido por responder do aluno (o mais recente, só com o vínculo ativo). */
-export async function pendingWeekPlan(studentId: string): Promise<{ id: string; weekStart: DateISO; days: number[] } | null> {
-  const p = await db.coachWeekPlan.findFirst({
+/** Pedido por responder do aluno (o mais antigo ainda a tempo: a semana em curso antes da seguinte; só com o vínculo ativo). */
+export async function pendingWeekPlan(studentId: string): Promise<{ id: string; weekStart: DateISO; days: number[]; today: DateISO } | null> {
+  const list = await pendingWeekPlans(studentId);
+  return list[0] ?? null;
+}
+
+/** Todos os pedidos por responder ainda a tempo (no máximo a semana em curso e a seguinte). */
+export async function pendingWeekPlans(studentId: string): Promise<{ id: string; weekStart: DateISO; days: number[]; today: DateISO }[]> {
+  const rows = await db.coachWeekPlan.findMany({
     where: { answeredAt: null, link: { studentId, status: 'ACTIVE', consentAt: { not: null } } },
-    orderBy: { weekStart: 'desc' },
+    orderBy: { weekStart: 'asc' },
     select: { id: true, weekStart: true, days: true, link: { select: { student: { select: { timezone: true } } } } },
   });
-  if (!p) return null;
-  const weekStart = fromDbDate(p.weekStart);
-  // Uma semana que já acabou (o sábado ficou para trás) deixa de se perguntar.
-  if (addDays(weekStart, 6) < todayInTz(p.link.student.timezone)) return null;
-  return { id: p.id, weekStart, days: p.days };
+  return rows
+    .map((p) => ({ id: p.id, weekStart: fromDbDate(p.weekStart), days: p.days, today: todayInTz(p.link.student.timezone) }))
+    // Uma semana que já acabou (o sábado ficou para trás) deixa de se perguntar.
+    .filter((p) => addDays(p.weekStart, 6) >= p.today);
 }

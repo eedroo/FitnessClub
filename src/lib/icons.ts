@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Sparkles, PersonStanding, Dumbbell, Droplet, Heart, CalendarDays, Scale, Flame, Star, Bell, Trophy } from 'lucide-react';
+import { Sparkles, PersonStanding, Dumbbell, Droplet, Heart, CalendarDays, Scale, Flame, Star, Bell, Trophy, MessageCircle } from 'lucide-react';
 
 export type MagicIconKind = '3d' | 'glyph';
 
@@ -11,6 +11,8 @@ export const MAGIC_ICON_NAMES = [
   'stretch', 'water-drop', 'scale', 'heart', 'calendar',
   // Notificações (o sino do cartão e o badge monocromático do push, 96×96)
   'bell', 'notification-badge',
+  // Coach (comentário num treino)
+  'chat',
 ] as const;
 export type MagicIconName = (typeof MAGIC_ICON_NAMES)[number];
 
@@ -42,6 +44,7 @@ export const MAGIC_ICONS: Record<MagicIconName, MagicIconDef> = {
   heart: icon(Heart),
   calendar: icon(CalendarDays),
   bell: icon(Bell),
+  chat: icon(MessageCircle),
   'notification-badge': icon(Bell),
 };
 

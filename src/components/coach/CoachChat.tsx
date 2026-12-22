@@ -106,6 +106,14 @@ export function CoachChat({
                     <img src={m.photoUrl} alt={t('photo')} className="mg-chat__photo" loading="lazy" />
                   </a>
                 )}
+                {m.quote && (
+                  <blockquote className="mg-chat__quote">
+                    <span className="mg-chat__quote-title">
+                      {t('quoteTitle', { workout: m.quote.workout ?? t('freeWorkout'), date: new Date(`${m.quote.date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }) })}
+                    </span>
+                    <span className="mg-chat__quote-text">{m.quote.text}</span>
+                  </blockquote>
+                )}
                 {m.text && <p className="mg-chat__text">{m.text}</p>}
               </>
             )}

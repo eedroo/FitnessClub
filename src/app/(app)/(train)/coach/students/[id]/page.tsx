@@ -26,6 +26,8 @@ import { CoachNotesForm } from '@/components/coach/CoachNotesForm';
 import { CoachAiButton } from '@/components/coach/CoachAiButton';
 import { generateMonthlyReport, generateStudentRetro } from '@/actions/coach-ai';
 import { RetroQueue } from '@/components/coach/RetroQueue';
+import { CoachReportWriter } from '@/components/coach/CoachReportWriter';
+import { reportPeriod, sentReport } from '@/lib/coach/reports';
 import { pendingSwapsForLink } from '@/lib/coach/swaps';
 import { CoachSwapRequests } from '@/components/coach/CoachSwapRequests';
 import { StudentTabs } from '@/components/coach/StudentTabs';
@@ -40,7 +42,7 @@ import { CoachGoalRate } from '@/components/coach/CoachGoalRate';
 import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { formatDateRange, formatWeekdayShort, toDbDate } from '@/lib/dates';
-import { lastFinishedWeekStart, upcomingWeekStart } from '@/lib/weeks';
+import { upcomingWeekStart, weekStartOf } from '@/lib/weeks';
 import { progressPhotos } from '@/lib/body/photos';
 import { ProgressCompare } from '@/components/body/ProgressCompare';
 import { RequestPhotoButton } from '@/components/coach/RequestPhotoButton';
@@ -84,7 +86,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   const anamnesisKey = `anamnesisState.${anamnesisState(health)}`;
   const [ta, monthly, me, swaps, tsw, tps, retro] = await Promise.all([
     getTranslations('coach.ai'),
-    db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true } }),
+    db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true, approvedAt: true } }),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
     pendingSwapsForLink(link.id, userId),
     getTranslations('coach.swap'),
@@ -95,17 +97,24 @@ export default async function CoachStudentPage({ params, searchParams }: { param
       select: { id: true, status: true, result: true, weekStart: true, approvedAt: true },
     }),
   ]);
-  const report = monthly?.status === 'DONE' ? (monthly.result as { report: string; focus: string[] }) : null;
   const today = todayInTz(me?.timezone ?? 'UTC');
   const lastMonth = addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7);
-  // Relatório da semana (a retrospetiva): a IA rascunha, o coach revê e envia. Nunca vai sozinho ao aluno.
-  const lastWeek = lastFinishedWeekStart(today);
+  // R34: o relatório de que se fala hoje (semana em curso de segunda a sábado, ao domingo a que acabou; o mês anterior).
+  const reportWeek = reportPeriod('WEEKLY', today);
+  const [weeklySent, monthlySent] = await Promise.all([sentReport(userId, studentId, 'WEEKLY', reportWeek), sentReport(userId, studentId, 'MONTHLY', `${lastMonth}-01`)]);
+  // Relatório da semana: o coach escreve-o ou pede um rascunho à IA, revê e envia. Nada vai sozinho ao aluno.
   const retroWeek = retro?.weekStart ? fromDbDate(retro.weekStart) : null;
   const retroText = (retro?.result as { message?: string } | null)?.message ?? '';
-  const retroState = !retro ? 'none' : retro.approvedAt ? 'sent' : retro.status === 'PENDING' ? 'pending' : retro.status === 'DONE' ? 'review' : 'none';
-  const retroCanAsk = retroState === 'none' || (retroWeek !== null && retroWeek < lastWeek && retroState !== 'review' && retroState !== 'pending');
-  // Um relatório por aluno e por mês: o botão some quando o do mês anterior já está feito (ou a ser feito).
-  const monthlyTaken = !!monthly?.weekStart && monthly.status !== 'FAILED' && fromDbDate(monthly.weekStart).slice(0, 7) >= lastMonth;
+  // Um rascunho por rever (desta semana ou de uma anterior, por exemplo o de domingo) aparece sempre; o estado é o da semana atual.
+  const retroDraft = retro && retro.status === 'DONE' && !retro.approvedAt ? retro : null;
+  const retroState = weeklySent ? 'sent' : retroDraft && retroWeek === reportWeek ? 'review' : retro?.status === 'PENDING' && retroWeek === reportWeek ? 'pending' : 'none';
+  const retroCanAsk = retroState === 'none' && coachAiAvailable();
+  // Relatório do mês: rascunho da IA por enviar, a ser feito, enviado, ou nada (escrever ou pedir à IA).
+  const monthlyOfLast = !!monthly?.weekStart && fromDbDate(monthly.weekStart).slice(0, 7) === lastMonth;
+  const report = monthly?.status === 'DONE' && !monthly.approvedAt && monthlyOfLast ? (monthly.result as { report: string; focus: string[] }) : null;
+  const monthState = monthlySent ? 'sent' : report ? 'review' : monthlyOfLast && monthly?.status === 'PENDING' ? 'pending' : 'none';
+  // Um pedido à IA por aluno e por mês: o botão some quando o do mês anterior já foi feito (ou está a ser feito).
+  const monthlyTaken = monthlyOfLast && monthly!.status !== 'FAILED';
   // Peso só com o consentimento de dados de saúde do aluno.
   const healthOk = canCoachSeeWeight(userId, studentId, link, !!student?.wellbeingConsentAt);
   const weights = healthOk
@@ -114,12 +123,15 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   // Volume feito nos últimos 7 dias (no dia local do aluno), próximos treinos, fecho semanal, peso, força.
   const studentToday = row?.today ?? today;
   const nextWeek = upcomingWeekStart(studentToday);
-  const [tt, td, volume, upcoming, weekPlan, sessionCount, weightData, photos, photoAsk, myForms, sentForms, strength, game, tfm] = await Promise.all([
+  const thisWeek = weekStartOf(studentToday);
+  const [tt, td, volume, upcoming, weekPlan, nowPlan, sessionCount, weightData, photos, photoAsk, myForms, sentForms, strength, game, tfm] = await Promise.all([
     getTranslations('coach.studentTabs'),
     getTranslations('fitness.profile.days'),
     doneVolume(studentId, addDays(studentToday, -6), studentToday),
     row ? upcomingWorkouts([row], 7, true) : Promise.resolve([]),
     db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(nextWeek) } }, select: { days: true, answeredAt: true, note: true } }),
+    // R34: planeamento da semana em curso (para quem chegou a meio da semana).
+    db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(thisWeek) } }, select: { days: true, answeredAt: true, note: true } }),
     db.fitnessSession.count({ where: { userId: studentId, endedAt: { not: null } } }),
     healthOk ? getWeightData(studentId) : Promise.resolve(null),
     healthOk ? progressPhotos(studentId) : Promise.resolve(null),
@@ -167,6 +179,18 @@ export default async function CoachStudentPage({ params, searchParams }: { param
       >
         <p className="mg-student-card__sub">{t('plannedDays')}</p>
         <PlannedDays studentId={studentId} initial={link.plannedDays} />
+        <hr className="mg-student-card__divider" />
+        <p className="mg-student-card__sub">{t('weekPlanNowTitle', { week: formatDateRange(thisWeek, addDays(thisWeek, 6), locale) })}</p>
+        {nowPlan?.answeredAt ? (
+          <div className="mg-coach-week-plan">
+            <p className="mg-coach-week-plan__days">{dayList(nowPlan.days)}</p>
+            {nowPlan.note && <p className="mg-coach-hint">«{nowPlan.note}»</p>}
+          </div>
+        ) : nowPlan ? (
+          <p className="mg-coach-hint">{t('weekPlanWaiting')}</p>
+        ) : (
+          <AskWeekDaysButton studentId={studentId} which="current" />
+        )}
         <hr className="mg-student-card__divider" />
         <p className="mg-student-card__sub">{t('weekPlanTitle', { week: formatDateRange(nextWeek, addDays(nextWeek, 6), locale) })}</p>
         {weekPlan?.answeredAt ? (
@@ -221,56 +245,78 @@ export default async function CoachStudentPage({ params, searchParams }: { param
           <p className="mg-coach-hint">{tfm('paidOnly')}</p>
         )}
       </StudentCard>
-      {coachAiAvailable() && (
-        <StudentCard
-          icon={Sparkles}
-          title={ta('weeklyReportTitle')}
-          meta={retroState === 'review' ? ta('retro.toReview') : retroState === 'sent' ? ta('retro.sent') : retroState === 'pending' ? tt('cards.pending') : null}
-          tone={retroState === 'review' || retroState === 'pending' ? 'wait' : undefined}
-          fold
-          open={retroState === 'review'}
-        >
-          {retroWeek && (retroState === 'sent' || retroState === 'pending') && <p className="mg-coach-hint">{ta('weekOf', { date: formatDayMonth(retroWeek, locale) })}</p>}
-          {retroState === 'review' && retro && (
-            <>
-              <p className="mg-coach-hint">{ta('retro.reviewHint')}</p>
-              <RetroQueue single items={[{ id: retro.id, studentName: name, message: retroText, week: retroWeek ? formatDayMonth(retroWeek, locale) : '' }]} />
-            </>
-          )}
-          {retroState === 'sent' && (
-            <>
-              <p className="mg-coach-ai__summary">{retroText}</p>
-              <p className="mg-coach-hint">{ta('retro.sentOn', { date: formatDayMonth(retro!.approvedAt!.toISOString().slice(0, 10), locale) })}</p>
-            </>
-          )}
-          {retroState === 'pending' && <p className="mg-coach-hint">{ta('monthlyPending')}</p>}
-          {retroState === 'none' && <p className="mg-coach-hint">{retro?.status === 'FAILED' ? ta('monthlyFailed') : retro?.status === 'DISCARDED' ? ta('retro.discarded') : ta('retro.none')}</p>}
-          {retroCanAsk && <CoachAiButton action={generateStudentRetro.bind(null, studentId)} label={ta('generateWeeklyReport')} />}
-        </StudentCard>
-      )}
-      {coachAiAvailable() && (
-        <StudentCard
-          icon={Sparkles}
-          title={ta('monthlyTitle')}
-          meta={report ? (monthly!.weekStart ? fromDbDate(monthly!.weekStart).slice(0, 7) : null) : monthly?.status === 'PENDING' ? tt('cards.pending') : null}
-          tone={monthly?.status === 'PENDING' ? 'wait' : undefined}
-          fold
-        >
-          {report ? (
-            <>
-              <p className="mg-coach-ai__summary">{report.report}</p>
+      <StudentCard
+        icon={Sparkles}
+        title={ta('weeklyReportTitle')}
+        meta={retroDraft ? ta('retro.toReview') : retroState === 'sent' ? ta('retro.sent') : retroState === 'pending' ? tt('cards.pending') : null}
+        tone={retroDraft || retroState === 'pending' ? 'wait' : undefined}
+        fold
+        open={!!retroDraft}
+      >
+        {retroState === 'sent' && <p className="mg-coach-hint">{ta('weekOf', { date: formatDayMonth(reportWeek, locale) })}</p>}
+        {retroWeek && retroState === 'pending' && <p className="mg-coach-hint">{ta('weekOf', { date: formatDayMonth(retroWeek, locale) })}</p>}
+        {retroDraft && (
+          <>
+            <p className="mg-coach-hint">{ta('retro.reviewHint')}</p>
+            <RetroQueue single items={[{ id: retroDraft.id, studentName: name, message: retroText, week: retroWeek ? formatDayMonth(retroWeek, locale) : '' }]} />
+            {retroState === 'none' && <hr className="mg-student-card__divider" />}
+          </>
+        )}
+        {retroState === 'sent' && weeklySent && (
+          <>
+            <p className="mg-coach-ai__summary">{weeklySent.text}</p>
+            <p className="mg-coach-hint">{ta('retro.sentOn', { date: formatDayMonth(weeklySent.sentAt.toISOString().slice(0, 10), locale) })}</p>
+          </>
+        )}
+        {retroState === 'pending' && <p className="mg-coach-hint">{ta('monthlyPending')}</p>}
+        {retroState === 'none' && (
+          <>
+            <p className="mg-coach-hint">
+              {ta('weekOf', { date: formatDayMonth(reportWeek, locale) })} · {coachAiAvailable() ? ta('retro.write') : ta('retro.writeNoAi')}
+            </p>
+            {retro?.status === 'FAILED' && <p className="mg-coach-hint">{ta('monthlyFailed')}</p>}
+            <CoachReportWriter studentId={studentId} kind="WEEKLY" />
+          </>
+        )}
+        {retroCanAsk && <CoachAiButton action={generateStudentRetro.bind(null, studentId)} label={ta('generateWeeklyReport')} />}
+      </StudentCard>
+      <StudentCard
+        icon={Sparkles}
+        title={ta('monthlyTitle')}
+        meta={monthState === 'sent' ? ta('retro.sent') : monthState === 'review' ? ta('retro.toReview') : monthState === 'pending' ? tt('cards.pending') : lastMonth}
+        tone={monthState === 'pending' || monthState === 'review' ? 'wait' : undefined}
+        fold
+        open={monthState === 'review'}
+      >
+        {monthState === 'sent' && monthlySent && (
+          <>
+            <p className="mg-coach-ai__summary">{monthlySent.text}</p>
+            <p className="mg-coach-hint">{ta('retro.sentOn', { date: formatDayMonth(monthlySent.sentAt.toISOString().slice(0, 10), locale) })}</p>
+          </>
+        )}
+        {monthState === 'review' && report && (
+          <>
+            <p className="mg-coach-hint">{ta('monthlyReviewHint')}</p>
+            {report.focus.length > 0 && (
               <ul className="mg-coach-ai__list">
                 {report.focus.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-            </>
-          ) : (
-            <p className="mg-coach-hint">{monthly?.status === 'PENDING' ? ta('monthlyPending') : monthly?.status === 'FAILED' ? ta('monthlyFailed') : ta('monthlyNone')}</p>
-          )}
-          {!monthlyTaken && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
-        </StudentCard>
-      )}
+            )}
+            <CoachReportWriter studentId={studentId} kind="MONTHLY" initial={report.report} fromAi />
+          </>
+        )}
+        {monthState === 'pending' && <p className="mg-coach-hint">{ta('monthlyPending')}</p>}
+        {monthState === 'none' && (
+          <>
+            <p className="mg-coach-hint">{coachAiAvailable() ? ta('monthlyWrite') : ta('monthlyWriteNoAi')}</p>
+            {monthlyOfLast && monthly?.status === 'FAILED' && <p className="mg-coach-hint">{ta('monthlyFailed')}</p>}
+            <CoachReportWriter studentId={studentId} kind="MONTHLY" />
+          </>
+        )}
+        {monthState === 'none' && coachAiAvailable() && !monthlyTaken && <CoachAiButton action={generateMonthlyReport.bind(null, studentId)} label={ta('generateMonthly')} />}
+      </StudentCard>
       <StudentCard icon={NotebookPen} title={t('notes.title')} meta={notes?.privateNotes ? tt('cards.hasNotes') : tt('cards.private')} fold open={!!notes?.privateNotes}>
         <CoachNotesForm studentId={studentId} initial={notes?.privateNotes ?? null} />
       </StudentCard>
