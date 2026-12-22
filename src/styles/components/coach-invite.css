@@ -40,3 +40,10 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+
+/* R35: «Já tenho conta» / «Não tenho conta», lado a lado em importância */
+.mg-invite__choice {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}

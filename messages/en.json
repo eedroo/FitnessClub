@@ -36,7 +36,8 @@
       "subtitle": "Sign in to continue your journey.",
       "submit": "Sign in",
       "noAccount": "Don't have an account yet?",
-      "registerLink": "Sign up"
+      "registerLink": "Sign up",
+      "withCoach": "Sign in to your account to accept {name}'s invite."
     },
     "register": {
       "title": "Create your account",
@@ -44,7 +45,8 @@
       "submit": "Create account",
       "hasAccount": "Already have an account?",
       "loginLink": "Sign in",
-      "withCoach": "Create your account to start training with {name}."
+      "withCoach": "Create your account to start training with {name}.",
+      "emailTakenLogin": "If it's your account, just sign in with it."
     },
     "fields": {
       "name": "Name",
@@ -3400,7 +3402,11 @@
       "login": "Log in",
       "you": "You",
       "createAccount": "Create my account",
-      "discover": "Discover FitnessClub"
+      "discover": "Discover FitnessClub",
+      "haveAccount": "I have an account",
+      "noAccount": "I don't have an account",
+      "choiceHint": "Either way, you'll first see a quick look at how it works.",
+      "loginDone": "Sign in to my account"
     },
     "install": {
       "title": "Install the app on your phone",

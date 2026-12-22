@@ -36,7 +36,8 @@
       "subtitle": "Entre para continuar sua jornada.",
       "submit": "Entrar",
       "noAccount": "Ainda não tem conta?",
-      "registerLink": "Cadastre-se"
+      "registerLink": "Cadastre-se",
+      "withCoach": "Entre com a sua conta para aceitar o convite de {name}."
     },
     "register": {
       "title": "Crie sua conta",
@@ -44,7 +45,8 @@
       "submit": "Cadastrar",
       "hasAccount": "Já tem conta?",
       "loginLink": "Entrar",
-      "withCoach": "Crie sua conta para começar a treinar com {name}."
+      "withCoach": "Crie sua conta para começar a treinar com {name}.",
+      "emailTakenLogin": "Se a conta é sua, é só entrar com ela."
     },
     "fields": {
       "name": "Nome",
@@ -3400,7 +3402,11 @@
       "login": "Entrar",
       "you": "Você",
       "createAccount": "Criar minha conta",
-      "discover": "Conhecer o FitnessClub"
+      "discover": "Conhecer o FitnessClub",
+      "haveAccount": "Já tenho conta",
+      "noAccount": "Não tenho conta",
+      "choiceHint": "Nos dois casos, primeiro você vê rapidinho como funciona.",
+      "loginDone": "Entrar com minha conta"
     },
     "install": {
       "title": "Instale o app no seu celular",

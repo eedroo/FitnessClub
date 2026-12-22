@@ -60,6 +60,12 @@ export function RegisterForm() {
           required
         />
       </Field>
+      {errors.email === 'auth.errors.emailTaken' && (
+        // R35: o email já tem conta: o caminho é entrar com ela, não criar outra.
+        <p className="mg-form-error" role="alert">
+          {t('auth.register.emailTakenLogin')} <Link href="/login">{t('auth.register.loginLink')}</Link>
+        </p>
+      )}
       <Field
         id="register-password"
         label={t('auth.fields.password')}

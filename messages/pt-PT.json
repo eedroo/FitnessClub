@@ -36,7 +36,8 @@
       "subtitle": "Inicia sessão para continuares a tua jornada.",
       "submit": "Iniciar sessão",
       "noAccount": "Ainda não tens conta?",
-      "registerLink": "Regista-te"
+      "registerLink": "Regista-te",
+      "withCoach": "Inicia sessão com a tua conta para aceitares o convite de {name}."
     },
     "register": {
       "title": "Cria a tua conta",
@@ -44,7 +45,8 @@
       "submit": "Criar conta",
       "hasAccount": "Já tens conta?",
       "loginLink": "Inicia sessão",
-      "withCoach": "Cria a tua conta para começares a treinar com {name}."
+      "withCoach": "Cria a tua conta para começares a treinar com {name}.",
+      "emailTakenLogin": "Se a conta é tua, basta iniciares sessão com ela."
     },
     "fields": {
       "name": "Nome",
@@ -3400,7 +3402,11 @@
       "login": "Entrar",
       "you": "Tu",
       "createAccount": "Criar a minha conta",
-      "discover": "Conhecer o FitnessClub"
+      "discover": "Conhecer o FitnessClub",
+      "haveAccount": "Já tenho conta",
+      "noAccount": "Não tenho conta",
+      "choiceHint": "Nos dois casos, primeiro vês rapidamente como funciona.",
+      "loginDone": "Entrar com a minha conta"
     },
     "install": {
       "title": "Instala o app no teu telemóvel",
