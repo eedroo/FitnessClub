@@ -2426,6 +2426,7 @@
         "accept": "Accept invitation",
         "later": "Not now",
         "applyTitle": "We still need your certification",
+        "applyIntro": "To verify you as a coach, choose your country and upload your professional certification. Once we approve it, you’ll get a notification and can start inviting clients.",
         "sentTitle": "Coach application",
         "invalidTitle": "Invitation unavailable",
         "invalidText": "This invitation has already been used or no longer works. Ask whoever sent it for a new one.",

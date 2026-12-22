@@ -89,6 +89,7 @@ export default async function CoachJoinPage({ params }: { params: { token: strin
               <h1 className="mg-coach-join__title">{profile?.documentId ? t('sentTitle') : t('applyTitle')}</h1>
               <CoachApplyCard
                 userId={uid}
+                intro={profile?.documentId ? undefined : t('applyIntro')}
                 defaultCountry={locale === 'pt-BR' ? 'BR' : 'PT'}
                 initial={{
                   status: profile?.status ?? 'PENDING',

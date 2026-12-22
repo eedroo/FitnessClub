@@ -21,8 +21,9 @@ export interface CoachApplyState {
 /**
  * Definições → «Sou coach / personal trainer»: país, documento profissional (PDF ou imagem, privado) e bio curta.
  * Mostra o estado: em análise (sem convites até verificar), verificado (selo) ou recusado (com o motivo, pode reenviar).
+ * `intro` troca o texto de abertura (no convite para coach, R37).
  */
-export function CoachApplyCard({ userId, initial, defaultCountry }: { userId: string; initial: CoachApplyState; defaultCountry: 'PT' | 'BR' }) {
+export function CoachApplyCard({ userId, initial, defaultCountry, intro }: { userId: string; initial: CoachApplyState; defaultCountry: 'PT' | 'BR'; intro?: string }) {
   const t = useTranslations('coach.apply');
   const te = useTranslations();
   const router = useRouter();
@@ -51,7 +52,7 @@ export function CoachApplyCard({ userId, initial, defaultCountry }: { userId: st
 
   return (
     <div className="mg-form">
-      <p className="mg-form__status">{t('intro')}</p>
+      <p className="mg-form__status">{intro ?? t('intro')}</p>
       {initial.status === 'VERIFIED' && (
         <div className="mg-coach-status mg-coach-status--verified" role="status">
           <span className="mg-coach-status__title">
