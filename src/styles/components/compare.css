@@ -44,18 +44,19 @@
 }
 
 .mg-compare__label {
-  color: var(--text-primary);
+  color: var(--text-muted);
 }
 
 .mg-compare__bar {
   grid-row: 1 / span 3;
   align-self: stretch;
   border-radius: var(--radius-pill);
-  background: var(--metric-color, var(--glass-border));
+  background: var(--highlight);
 }
 
 .mg-compare__value {
-  color: var(--text-muted);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .mg-compare__delta {
@@ -64,11 +65,7 @@
 }
 
 .mg-compare__delta--up {
-  color: var(--success);
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
 }
 
-.mg-compare__cell--sets { --metric-color: var(--metric-sets); }
-.mg-compare__cell--reps { --metric-color: var(--metric-reps); }
-.mg-compare__cell--volume { --metric-color: var(--metric-volume); }
-.mg-compare__cell--kg { --metric-color: var(--metric-kg); }
-.mg-compare__cell--top { --metric-color: var(--metric-weight); }

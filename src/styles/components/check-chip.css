@@ -1,4 +1,4 @@
-/* CheckChip — linha com interruptor do iOS (51 × 31 pt, verde quando ligado) */
+/* CheckChip — linha sólida com interruptor do iOS (51 × 31 pt, verde quando ligado; desligado em `--border-control`) */
 
 .mg-check-chip {
   position: relative;
@@ -6,10 +6,10 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: var(--row-height);
+  min-height: 52px;
   padding: var(--space-2) var(--space-4);
-  background: var(--system-bg-2);
-  border-radius: var(--radius-md);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
   color: var(--text-primary);
   font-size: var(--text-md);
   cursor: pointer;
@@ -64,7 +64,7 @@
   width: 51px;
   height: 31px;
   border-radius: var(--radius-pill);
-  background: var(--fill);
+  background: var(--border-control);
   transition: background-color 200ms linear;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .mg-check-chip--checked .mg-check-chip__box {
-  background: var(--system-green);
+  background: var(--success);
 }
 
 .mg-check-chip--checked .mg-check-chip__thumb {

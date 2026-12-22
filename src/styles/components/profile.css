@@ -16,8 +16,9 @@
 .mg-profile-step__weight .mg-input {
   font-family: var(--font-rounded);
   font-size: var(--text-2xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-display);
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .mg-profile-step__map {

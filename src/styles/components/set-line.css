@@ -38,9 +38,12 @@
   font-size: var(--text-xs);
 }
 
-.mg-set-line__metric--reps { color: var(--metric-reps); }
-.mg-set-line__metric--kg { color: var(--metric-kg); }
-.mg-set-line__metric--time { color: var(--metric-time); }
+/* Os números são todos --text-primary (design system: não há uma cor por métrica) */
+.mg-set-line__metric--reps,
+.mg-set-line__metric--kg,
+.mg-set-line__metric--time {
+  color: var(--text-primary);
+}
 
 .mg-set-line__end {
   display: inline-flex;

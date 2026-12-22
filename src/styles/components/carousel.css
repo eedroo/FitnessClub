@@ -82,7 +82,7 @@
   margin: var(--space-3) 0 var(--space-5);
   font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
@@ -120,7 +120,7 @@
   margin: 2px 0 0;
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
 }
 

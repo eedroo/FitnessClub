@@ -80,7 +80,7 @@ export async function renderStory(input: StoryInput): Promise<Blob> {
   const { content, text, photo, author, appName } = input;
 
   // Fundo: a foto a cobrir tudo, escurecida em cima e em baixo; sem foto, o grafite do app.
-  ctx.fillStyle = token('--story-bg', '#14161B');
+  ctx.fillStyle = token('--story-bg', '#131a25');
   ctx.fillRect(0, 0, STORY_W, STORY_H);
   const [bg, art] = await Promise.all([
     photo ? loadImage(photo).catch(() => null) : null,

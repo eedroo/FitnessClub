@@ -1,0 +1,179 @@
+/* Valores finais do design system. Referência: não importar. O destino é src/styles/tokens.css. */
+:root,[data-theme="dark"] {
+  --system-bg:#05060b;
+  --glow-1:#3f5273;
+  --glow-2:#1c2a42;
+  --surface:#12151d;
+  --surface-2:#1a1f2a;
+  --system-elevated:#1c2230;
+  --glass-float:rgba(18, 24, 37, 0.7);
+  --glass-stroke:rgba(255, 255, 255, 0.18);
+  --steel-900:#131a25;
+  --steel-700:#2b3b54;
+  --steel-500:#4d6388;
+  --steel-300:#8694ae;
+  --accent:#e8eaee;
+  --accent-pressed:#ffffff;
+  --accent-soft:rgba(232, 234, 238, 0.14);
+  --on-accent:#0b0c10;
+  --highlight:#4c9bff;
+  --highlight-soft:rgba(76, 155, 255, 0.2);
+  --on-highlight:#0b0c10;
+  --text-primary:#ffffff;
+  --text-secondary:#c3c8d2;
+  --text-muted:#a0a6b2;
+  --info:var(--text-muted);
+  --separator:rgba(255, 255, 255, 0.1);
+  --border-control:#6b7280;
+  --focus:var(--highlight);
+  --scrim:rgba(0, 0, 0, 0.6);
+  --success:#30d158;
+  --warning:#ffb340;
+  --danger:#ff6961;
+  --on-danger:#0b0c10;
+  --recovery-just:var(--highlight);
+  --recovery-mid:#3a6fbf;
+  --recovery-rested:#6a707c;
+  --tier-bronze:#d48a4e;
+  --tier-silver:#c3ccd6;
+  --tier-gold:#ffd24a;
+  --tier-platinum:#6fd3d5;
+  --tier-diamond:#8ca4ff;
+  --shadow-float:0 12px 40px rgba(0, 0, 0, 0.45);
+  --shadow-sheet:0 -10px 40px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="light"] {
+  --system-bg:#eceef4;
+  --glow-1:#b9c6dc;
+  --glow-2:#dde3ee;
+  --surface:#ffffff;
+  --surface-2:#f5f6fa;
+  --system-elevated:#fbfbfd;
+  --glass-float:rgba(255, 255, 255, 0.66);
+  --glass-stroke:rgba(255, 255, 255, 0.9);
+  --steel-900:#131a25;
+  --steel-700:#2b3b54;
+  --steel-500:#4d6388;
+  --steel-300:#8694ae;
+  --accent:#1e2026;
+  --accent-pressed:#000000;
+  --accent-soft:rgba(30, 32, 38, 0.08);
+  --on-accent:#ffffff;
+  --highlight:#1f62d0;
+  --highlight-soft:rgba(31, 98, 208, 0.12);
+  --on-highlight:#ffffff;
+  --text-primary:#0b0c10;
+  --text-secondary:#4a5060;
+  --text-muted:#5d6472;
+  --info:var(--text-muted);
+  --separator:rgba(11, 12, 16, 0.1);
+  --border-control:#7d8491;
+  --focus:var(--highlight);
+  --scrim:rgba(0, 0, 0, 0.4);
+  --success:#1b7a37;
+  --warning:#8a5a00;
+  --danger:#c4291f;
+  --on-danger:#ffffff;
+  --recovery-just:var(--highlight);
+  --recovery-mid:#5f93e6;
+  --recovery-rested:#8c93a0;
+  --tier-bronze:#b0703a;
+  --tier-silver:#8e9aa6;
+  --tier-gold:#d9a400;
+  --tier-platinum:#4fa3a5;
+  --tier-diamond:#5b7cff;
+  --shadow-float:0 10px 30px rgba(20, 24, 40, 0.1);
+  --shadow-sheet:0 -10px 40px rgba(20, 24, 40, 0.14);
+}
+
+:root {
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:32px;
+  --space-7:48px;
+  --space-8:64px;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:20px;
+  --radius-xl:28px;
+  --radius-pill:999px;
+  --control-height:44px;
+  --button-height:50px;
+  --set-control:56px;
+  --nav-height:60px;
+  --content-max:680px;
+  --coach-max:1200px;
+  --font-display:"Instrument Sans", -apple-system, "SF Pro Display", system-ui, sans-serif;
+  --font-system:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+.number-xl {
+  font-family:var(--font-display);
+  font-size:4.5rem;
+  line-height:1;
+  font-weight:500;
+  letter-spacing:-0.045em}
+.number-l {
+  font-family:var(--font-display);
+  font-size:2.875rem;
+  line-height:1;
+  font-weight:500;
+  letter-spacing:-0.04em}
+.number-m {
+  font-family:var(--font-display);
+  font-size:1.75rem;
+  line-height:1.1;
+  font-weight:500;
+  letter-spacing:-0.03em}
+.display {
+  font-family:var(--font-display);
+  font-size:2.5rem;
+  line-height:1.05;
+  font-weight:500;
+  letter-spacing:-0.035em}
+.title-1 {
+  font-family:var(--font-display);
+  font-size:1.875rem;
+  line-height:1.12;
+  font-weight:500;
+  letter-spacing:-0.03em}
+.title-2 {
+  font-family:var(--font-display);
+  font-size:1.375rem;
+  line-height:1.2;
+  font-weight:500;
+  letter-spacing:-0.02em}
+.headline {
+  font-family:var(--font-system);
+  font-size:1.0625rem;
+  line-height:1.3;
+  font-weight:600;
+  letter-spacing:normal}
+.body {
+  font-family:var(--font-system);
+  font-size:1.0625rem;
+  line-height:1.35;
+  font-weight:400;
+  letter-spacing:normal}
+.subhead {
+  font-family:var(--font-system);
+  font-size:0.9375rem;
+  line-height:1.35;
+  font-weight:400;
+  letter-spacing:normal}
+.footnote {
+  font-family:var(--font-system);
+  font-size:0.8125rem;
+  line-height:1.4;
+  font-weight:400;
+  letter-spacing:normal}
+.caption {
+  font-family:var(--font-system);
+  font-size:0.6875rem;
+  line-height:1.2;
+  font-weight:600;
+  letter-spacing:normal}

@@ -36,7 +36,7 @@
 
 .mg-social-join__hint {
   font-size: var(--text-2xs);
-  color: var(--text-tertiary);
+  color: var(--text-muted);
 }
 
 /* Barra do feed: o meu @, amigos, avisos, perfil */
@@ -83,16 +83,16 @@
 
 .mg-feed-scope {
   display: flex;
-  padding: 2px;
-  border-radius: var(--radius-sm);
-  background: var(--system-bg-2);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
 }
 
 .mg-feed-scope__tab {
   flex: 1;
-  padding: var(--space-1) var(--space-2);
-  border-radius: calc(var(--radius-sm) - 2px);
-  color: inherit;
+  padding: var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   text-align: center;
@@ -100,8 +100,9 @@
 }
 
 .mg-feed-scope__tab--on {
-  background: var(--system-bg);
-  box-shadow: var(--shadow-segment);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
 }
 
 /* Escrever */
@@ -229,7 +230,7 @@
 }
 
 .mg-post__action--liked {
-  color: var(--danger);
+  color: var(--highlight);
 }
 
 .mg-post__menu {
@@ -382,7 +383,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-tertiary);
+  color: var(--text-muted);
   font: inherit;
   font-size: var(--text-2xs);
   cursor: pointer;
@@ -629,7 +630,7 @@ a.mg-level__seal {
   flex: none;
   width: 22px;
   font-family: var(--font-rounded);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--text-secondary);
@@ -638,7 +639,7 @@ a.mg-level__seal {
 .mg-ranking__value {
   flex: none;
   font-family: var(--font-rounded);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -812,7 +813,7 @@ a.mg-level__seal {
   box-shadow: 0 0 0 2px var(--system-bg), 0 0 0 4px var(--frame-ring, var(--separator));
 }
 
-.mg-avatar-frame--bronze { --frame-ring: var(--system-orange); }
+.mg-avatar-frame--bronze { --frame-ring: var(--tier-bronze); }
 .mg-avatar-frame--silver { --frame-ring: var(--system-gray); }
 .mg-avatar-frame--gold { --frame-ring: var(--gold-500); }
 .mg-avatar-frame--platinum { --frame-ring: var(--system-teal); }

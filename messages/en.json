@@ -1184,7 +1184,8 @@
         "session": "Session time",
         "prs": "Records",
         "kg": "{kg} kg",
-        "top": "Top weight"
+        "top": "Top weight",
+        "showAll": "See all stats"
       },
       "share": "Share this training day"
     },

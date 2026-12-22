@@ -10,76 +10,9 @@
   pointer-events: none;
 }
 
-.mg-ambient__orb {
-  position: absolute;
-  border-radius: var(--radius-pill);
-  filter: blur(var(--orb-blur));
-  will-change: transform;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-
-.mg-ambient__orb--1 {
-  top: -10vmax;
-  left: -10vmax;
-  width: 55vmax;
-  height: 55vmax;
-  background: var(--orb-1);
-  animation-name: mg-orb-drift-1;
-  animation-duration: 48s;
-}
-
-.mg-ambient__orb--2 {
-  top: 30vh;
-  right: -15vmax;
-  width: 50vmax;
-  height: 50vmax;
-  background: var(--orb-2);
-  animation-name: mg-orb-drift-2;
-  animation-duration: 56s;
-}
-
-.mg-ambient__orb--3 {
-  bottom: -20vmax;
-  left: 10vw;
-  width: 45vmax;
-  height: 45vmax;
-  background: var(--orb-3);
-  animation-name: mg-orb-drift-3;
-  animation-duration: 42s;
-}
-
-.mg-ambient__orb--4 {
-  top: 10vh;
-  left: 40vw;
-  width: 28vmax;
-  height: 28vmax;
-  background: var(--orb-4);
-  animation-name: mg-orb-drift-4;
-  animation-duration: 60s;
-}
-
-@keyframes mg-orb-drift-1 {
-  to { transform: translate(12vw, 10vh) scale(1.08); }
-}
-
-@keyframes mg-orb-drift-2 {
-  to { transform: translate(-14vw, -8vh) scale(0.94); }
-}
-
-@keyframes mg-orb-drift-3 {
-  to { transform: translate(10vw, -12vh) scale(1.1); }
-}
-
-@keyframes mg-orb-drift-4 {
-  to { transform: translate(-8vw, 14vh) scale(1.05); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mg-ambient__orb {
-    animation: none !important;
-  }
+/* Brilho azul-aço no topo: glow-1 → glow-2 → system-bg (sem animação) */
+.mg-glow {
+  background: radial-gradient(130% 420px at 75% 0, var(--glow-1), var(--glow-2) 48%, var(--system-bg) 100%) var(--system-bg);
 }
 
 /* ---------- AppShell ---------- */
@@ -139,7 +72,7 @@
 .mg-topbar__wordmark {
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-display);
   letter-spacing: var(--tracking-logo);
 }
 
@@ -248,7 +181,7 @@
 .mg-page-header__title {
   font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   letter-spacing: 0.01em;
   color: var(--text-primary);
 }
@@ -293,14 +226,14 @@
 .mg-auth__wordmark {
   font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   letter-spacing: 0.01em;
 }
 
 .mg-auth__title {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-display);
 }
 
 .mg-auth__tagline {

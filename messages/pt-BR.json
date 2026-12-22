@@ -1184,7 +1184,8 @@
         "session": "Tempo de sessão",
         "prs": "Recordes",
         "kg": "{kg} kg",
-        "top": "Carga máxima"
+        "top": "Carga máxima",
+        "showAll": "Ver todos os dados"
       },
       "share": "Compartilhar este dia de treino"
     },

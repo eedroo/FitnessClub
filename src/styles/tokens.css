@@ -1,10 +1,10 @@
 /*
  * FitnessClub — design tokens. Única fonte de cores, espaços, raios, sombras, blur e tipografia.
- * Linguagem visual de app nativo do iPhone (Human Interface Guidelines) com materiais de vidro líquido: superfícies
- * translúcidas e desfocadas sobre um fundo vivo (orbes tingidas pelo acento), brilho fino nas arestas, cápsulas.
- * Fonte do sistema (SF Pro no iPhone e no Mac). Cor oficial: grafite com reflexos de prata; o azul (`--highlight`,
- * `--body-accent`) fica só para os detalhes do corpo (mapa muscular, exercício em foco, descanso, gráficos).
- * Os nomes antigos (gold-*, glass-*, body-*) mantêm-se como aliases para os componentes herdados do MYGLOW.
+ * Valores do design system 2026-12 (docs/design-system/valores.css): app nativo de iPhone em azul-aço e prata.
+ * Fundo com brilho azul-aço no topo (`--glow-*`), superfícies sólidas (`--surface*`) e vidro só no que flutua
+ * (`--glass-float`). Botão principal prata/grafite (`--accent`); azul vivo (`--highlight`) só em progresso,
+ * seleção, gráficos e subidas. Instrument Sans (`--font-display`) só em títulos e números grandes.
+ * Os nomes antigos (gold-*, glass-*, body-*, metric-*, act-*, system-bg-2/3, bar-bg) mantêm-se como atalhos.
  */
 
 :root,
@@ -12,40 +12,58 @@
   color-scheme: light;
 
   /* Acento da marca: grafite (prata no escuro) */
-  --accent: #1E2026;
+  --accent: #1e2026;
   --accent-pressed: #000000;
   --accent-soft: rgba(30, 32, 38, 0.08);
-  --accent-2: #AEB5C2; /* prata: segunda cor das orbes */
-  --on-accent: #FFFFFF;
+  --accent-2: #AEB5C2; /* prata (herdado) */
+  --on-accent: #ffffff;
+
+  /* Design system 2026-12 (fase 1): fundo, superfícies sólidas, vidro só no que flutua */
+  --glow-1: #b9c6dc;
+  --glow-2: #dde3ee;
+  --surface: #ffffff;
+  --surface-2: #f5f6fa;
+  --glass-float: rgba(255, 255, 255, 0.66);
+  --steel-900: #131a25;
+  --steel-700: #2b3b54;
+  --steel-500: #4d6388;
+  --steel-300: #8694ae;
+  --on-highlight: #ffffff;
+  --border-control: #7d8491;
+  --info: var(--text-muted);
+  --warning: #8a5a00;
+  --on-danger: #ffffff;
+  --focus: var(--highlight);
+  --shadow-float: 0 10px 30px rgba(20, 24, 40, 0.1);
   /* Destaque do corpo: azul (o "glow" do corpo) */
-  --highlight: #2F7BFF;
-  --highlight-soft: rgba(47, 123, 255, 0.12);
+  --highlight: #1f62d0;
+  --highlight-soft: rgba(31, 98, 208, 0.12);
 
   /* Fundos de sistema (agrupados) */
-  --system-bg: #ECEEF4; /* fundo por baixo das orbes */
-  --system-bg-2: rgba(255, 255, 255, 0.56); /* vidro: células e cartões */
-  --system-bg-3: rgba(255, 255, 255, 0.4); /* vidro dentro de vidro */
-  --system-elevated: rgba(250, 250, 252, 0.86); /* folhas e menus (vidro mais espesso) */
+  --system-bg: #eceef4; /* fundo por baixo do brilho do topo */
+  --system-bg-2: var(--surface); /* vidro: células e cartões */
+  --system-bg-3: var(--surface-2); /* vidro dentro de vidro */
+  --system-elevated: #fbfbfd; /* folhas e menus (vidro mais espesso) */
   --glass-filter: blur(28px) saturate(190%);
-  --glass-stroke: rgba(255, 255, 255, 0.85); /* aresta de luz em cima */
+  --glass-stroke: rgba(255, 255, 255, 0.9); /* aresta de luz em cima */
   --glass-edge: rgba(20, 24, 40, 0.07); /* contorno fino à volta */
   --glass-shadow: 0 10px 30px rgba(20, 24, 40, 0.08), 0 1px 2px rgba(20, 24, 40, 0.04);
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%);
+  --glass-sheen: none;
   --fill: rgba(120, 120, 128, 0.2); /* systemFill: interruptores desligados, trilhos */
   --fill-2: rgba(120, 120, 128, 0.16);
   --fill-3: rgba(118, 118, 128, 0.12); /* campos de texto, segmented control */
-  --separator: rgba(60, 60, 67, 0.29);
+  --separator: rgba(11, 12, 16, 0.1);
   --separator-opaque: #C6C6C8;
-  --bar-bg: rgba(255, 255, 255, 0.72); /* barra de navegação e tab bar (vidro) */
+  --bar-bg: var(--glass-float); /* barra de navegação e tab bar (vidro) */
   --bar-blur: blur(28px) saturate(190%);
   --segment-thumb: rgba(255, 255, 255, 0.95);
   --switch-thumb: #FFFFFF;
   --grabber: rgba(60, 60, 67, 0.3);
 
   /* Texto (label, secondaryLabel, tertiaryLabel) */
-  --text-primary: #000000;
-  --text-secondary: rgba(60, 60, 67, 0.6);
-  --text-muted: #8A8A8E;
+  --text-primary: #0b0c10;
+  --text-secondary: #4a5060;
+  --text-muted: #5d6472;
   --text-tertiary: rgba(60, 60, 67, 0.3);
   --text-on-gold: var(--on-accent);
 
@@ -64,8 +82,8 @@
   --bg-base: var(--system-bg);
   --bg-base-2: var(--system-bg);
   --bg-gradient: none;
-  --glass-bg: var(--system-bg-2);
-  --glass-bg-strong: var(--system-bg-2);
+  --glass-bg: var(--surface);
+  --glass-bg-strong: var(--surface);
   --glass-bg-solid: var(--system-elevated);
   --glass-border: transparent;
   --glass-border-strong: var(--separator);
@@ -77,7 +95,7 @@
   --scrim: rgba(0, 0, 0, 0.4);
   --photo-text: #FFFFFF; /* texto por cima de uma foto (slide editorial com fundo) */
   --photo-shade: rgba(0, 0, 0, 0.55); /* escurece a foto por baixo do texto */
-  --story-bg: #14161B; /* fundo da imagem para o Story sem foto (grafite) */
+  --story-bg: var(--steel-900); /* fundo da imagem para o Story sem foto (grafite) */
 
   /* "Dourados" herdados = acento */
   --gold-300: var(--accent-soft);
@@ -90,19 +108,14 @@
   --gold-icon: var(--accent);
   --line-rule: var(--separator);
 
-  /* Fundo vivo: orbes desfocadas tingidas pelo acento */
-  --orb-1: color-mix(in srgb, var(--accent-2) 55%, transparent);
-  --orb-2: color-mix(in srgb, var(--highlight) 18%, transparent);
-  --orb-3: color-mix(in srgb, var(--accent) 12%, transparent);
-  --orb-4: color-mix(in srgb, var(--accent-2) 40%, transparent);
-  --orb-blur: 90px;
 
   /* Estado */
-  --danger: var(--system-red);
+  --danger: #c4291f;
   --danger-bg: rgba(255, 59, 48, 0.12);
-  --text-on-danger: #FFFFFF;
-  --success: var(--system-green);
+  --text-on-danger: var(--on-danger);
+  --success: #1b7a37;
   --success-bg: rgba(52, 199, 89, 0.14);
+  --warning-bg: color-mix(in srgb, var(--warning) 14%, transparent); /* avisos só para o coach */
   --ready-on: var(--system-green);
   --ready-off: var(--fill);
 
@@ -111,51 +124,51 @@
   --shadow-card-hover: none;
   --shadow-glow: none;
   --shadow-button: none;
-  --shadow-sheet: 0 -10px 40px rgba(20, 24, 40, 0.14), inset 0 1px 0 var(--glass-stroke);
+  --shadow-sheet: 0 -10px 40px rgba(20, 24, 40, 0.14);
   --shadow-menu: 0 10px 40px rgba(0, 0, 0, 0.18);
   --shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
   --shadow-segment: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
   --shadow-app-icon: 0 0 0 var(--hairline) var(--separator), 0 10px 30px rgba(0, 0, 0, 0.14);
-  --focus-ring: 0 0 0 3px rgba(0, 122, 255, 0.45);
-  --premium-gold: var(--system-orange);
+  --focus-ring: 0 0 0 3px var(--focus);
+  --premium-gold: var(--accent);
   --premium-glow: none;
 
   /* Treino */
   --body-accent: var(--highlight);
   --body-accent-soft: var(--highlight-soft);
-  --body-surface: var(--system-bg-2);
+  --body-surface: var(--surface);
   --body-timer: var(--text-primary);
   --body-on-accent: var(--on-accent);
   /* Cores fixas por métrica (sem significado de bom/mau) */
-  --metric-reps: #30B0C7;
-  --metric-kg: #FF9500;
-  --metric-volume: #5856D6;
-  --metric-time: #007AFF;
-  --metric-sets: #FF2D55;
-  --metric-exercises: #34C759;
-  --metric-rest: #A2845E;
-  --metric-weight: #8E8E93;
+  --metric-reps: var(--highlight);
+  --metric-kg: var(--highlight);
+  --metric-volume: var(--highlight);
+  --metric-time: var(--highlight);
+  --metric-sets: var(--highlight);
+  --metric-exercises: var(--highlight);
+  --metric-rest: var(--highlight);
+  --metric-weight: var(--highlight);
   --recovery-just: var(--highlight);
-  --recovery-mid: #8DB8FF;
-  --recovery-rested: #D1D1D6;
-  --pr-gold: #FFB800;
+  --recovery-mid: #5f93e6;
+  --recovery-rested: #8c93a0;
+  --pr-gold: var(--tier-gold);
   /* Níveis de força (Fase D): bronze, prata, ouro, platina, diamante */
-  --tier-bronze: #B0703A;
-  --tier-silver: #8E9AA6;
-  --tier-gold: #D9A400;
-  --tier-platinum: #4FA3A5;
-  --tier-diamond: #5B7CFF;
+  --tier-bronze: #b0703a;
+  --tier-silver: #8e9aa6;
+  --tier-gold: #d9a400;
+  --tier-platinum: #4fa3a5;
+  --tier-diamond: #5b7cff;
   --tier-none: var(--text-tertiary);
   /* Atividades: cor por grupo, como no app Saúde */
-  --act-green: #2FB24C;
-  --act-orange: #F2780C;
-  --act-teal: #0FA3A8;
-  --act-pink: #E5407A;
-  --act-red: #E0383E;
-  --act-yellow: #D49A00;
-  --act-blue: #2F7BFF;
-  --act-purple: #8A5CF0;
-  --act-gray: #8E8E93;
+  --act-green: var(--highlight);
+  --act-orange: var(--highlight);
+  --act-teal: var(--highlight);
+  --act-pink: var(--highlight);
+  --act-red: var(--highlight);
+  --act-yellow: var(--highlight);
+  --act-blue: var(--highlight);
+  --act-purple: var(--highlight);
+  --act-gray: var(--highlight);
   /* Número do nível: branco com um toque de ciano e rosa (como o vidro das molduras) */
   --level-num-a: #FFFFFF;
   --level-num-b: #DDF8FF;
@@ -166,8 +179,8 @@
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
 
   /* Espaços (grelha de 4 pt) */
@@ -187,21 +200,24 @@
   --icon-xl: 120px;
   --control-height: 44px; /* alvo mínimo de toque */
   --button-height: 50px;
+  --set-control: 56px; /* controlos da série na sessão */
   --row-height: 44px;
   --topbar-height: 44px;
   --topbar-safe-gap: 0px;
   --topbar-offset: calc(var(--topbar-height) + env(safe-area-inset-top));
-  --bottom-nav-height: 50px;
+  --bottom-nav-height: calc(var(--nav-height) + var(--space-2)); /* espaço da tab bar flutuante (altura + folga) */
+  --nav-height: 60px; /* tab bar flutuante em cápsula */
   --rail-width: 96px;
   --content-max: 680px;
+  --coach-max: 1200px;
   --border-width: 0.5px;
   --hairline: 0.5px;
 
   /* Tipografia: fonte do sistema (SF Pro no Apple, Roboto/Segoe noutros) e a escala de texto do iOS */
   --font-system: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-instrument), "Instrument Sans", -apple-system, "SF Pro Display", system-ui, sans-serif;
   --font-ui: var(--font-system);
-  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-rounded: var(--font-display);
   --font-symbol: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols', var(--font-ui);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-2xs: 0.6875rem; /* caption2 11 */
@@ -221,16 +237,17 @@
   --weight-medium: 600;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --weight-display: 500; /* Instrument Sans: títulos e números grandes */
   --tracking-label: 0;
   --tracking-logo: -0.02em;
-  --tracking-title: -0.022em;
+  --tracking-title: -0.03em;
 
   /* Movimento (molas do UIKit aproximadas) */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --duration-fast: 150ms;
   --duration: 320ms;
-  --z-ambient: 0;
+  --z-ambient: -1; /* atrás de todo o conteúdo, mesmo o que não está posicionado (o brilho é opaco) */
   --z-content: 1;
   --z-nav: 20;
   --z-popover: 30;
@@ -241,39 +258,48 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --accent: #E8EAEE;
-  --accent-pressed: #FFFFFF;
+  --accent: #e8eaee;
+  --accent-pressed: #ffffff;
   --accent-soft: rgba(232, 234, 238, 0.14);
   --accent-2: #4A5262;
-  --on-accent: #0B0C10;
-  --highlight: #4C9BFF;
-  --highlight-soft: rgba(76, 155, 255, 0.2);
-  --orb-1: color-mix(in srgb, var(--accent-2) 55%, transparent);
-  --orb-2: color-mix(in srgb, var(--highlight) 22%, transparent);
-  --orb-3: color-mix(in srgb, var(--accent) 8%, transparent);
-  --orb-4: color-mix(in srgb, var(--accent-2) 35%, transparent);
+  --on-accent: #0b0c10;
 
-  --system-bg: #05060B;
-  --system-bg-2: rgba(255, 255, 255, 0.07);
-  --system-bg-3: rgba(255, 255, 255, 0.05);
-  --system-elevated: rgba(30, 32, 42, 0.82);
-  --glass-stroke: rgba(255, 255, 255, 0.16);
+  --glow-1: #3f5273;
+  --glow-2: #1c2a42;
+  --surface: #12151d;
+  --surface-2: #1a1f2a;
+  --glass-float: rgba(18, 24, 37, 0.7);
+  --on-highlight: #0b0c10;
+  --border-control: #6b7280;
+  --warning: #ffb340;
+  --danger: #ff6961;
+  --on-danger: #0b0c10;
+  --success: #30d158;
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --highlight: #4c9bff;
+  --highlight-soft: rgba(76, 155, 255, 0.2);
+
+  --system-bg: #05060b;
+  --system-bg-2: var(--surface);
+  --system-bg-3: var(--surface-2);
+  --system-elevated: #1c2230;
+  --glass-stroke: rgba(255, 255, 255, 0.18);
   --glass-edge: rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 40%);
+  --glass-sheen: none;
   --fill: rgba(120, 120, 128, 0.36);
   --fill-2: rgba(120, 120, 128, 0.32);
   --fill-3: rgba(118, 118, 128, 0.24);
-  --separator: rgba(84, 84, 88, 0.65);
+  --separator: rgba(255, 255, 255, 0.1);
   --separator-opaque: #38383A;
-  --bar-bg: rgba(22, 24, 32, 0.74);
+  --bar-bg: var(--glass-float);
   --segment-thumb: rgba(255, 255, 255, 0.2);
   --switch-thumb: #FFFFFF;
   --grabber: rgba(235, 235, 245, 0.3);
 
-  --text-primary: #FFFFFF;
-  --text-secondary: rgba(235, 235, 245, 0.6);
-  --text-muted: #98989F;
+  --text-primary: #ffffff;
+  --text-secondary: #c3c8d2;
+  --text-muted: #a0a6b2;
   --text-tertiary: rgba(235, 235, 245, 0.3);
 
   --system-red: #FF453A;
@@ -291,36 +317,36 @@
   --scrim: rgba(0, 0, 0, 0.6);
   --photo-text: #FFFFFF;
   --photo-shade: rgba(0, 0, 0, 0.6);
-  --story-bg: #14161B;
-  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-stroke);
+  --story-bg: var(--steel-900);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.5);
   --shadow-menu: 0 10px 40px rgba(0, 0, 0, 0.6);
   --shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.35);
-  --focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.6);
+  --focus-ring: 0 0 0 3px var(--focus);
 
-  --metric-reps: #40C8E0;
-  --metric-kg: #FF9F0A;
-  --metric-volume: #7D7AFF;
-  --metric-time: #0A84FF;
-  --metric-sets: #FF375F;
-  --metric-exercises: #30D158;
-  --metric-rest: #AC8E68;
-  --metric-weight: #98989F;
-  --recovery-mid: #2D5A9E;
-  --recovery-rested: #3A3A3C;
-  --pr-gold: #FFD60A;
-  --tier-bronze: #D48A4E;
-  --tier-silver: #C3CCD6;
-  --tier-gold: #FFD24A;
-  --tier-platinum: #6FD3D5;
-  --tier-diamond: #8CA4FF;
+  --metric-reps: var(--highlight);
+  --metric-kg: var(--highlight);
+  --metric-volume: var(--highlight);
+  --metric-time: var(--highlight);
+  --metric-sets: var(--highlight);
+  --metric-exercises: var(--highlight);
+  --metric-rest: var(--highlight);
+  --metric-weight: var(--highlight);
+  --recovery-mid: #3a6fbf;
+  --recovery-rested: #6a707c;
+  --pr-gold: var(--tier-gold);
+  --tier-bronze: #d48a4e;
+  --tier-silver: #c3ccd6;
+  --tier-gold: #ffd24a;
+  --tier-platinum: #6fd3d5;
+  --tier-diamond: #8ca4ff;
   --level-num-shadow: rgba(0, 0, 0, 0.6);
-  --act-green: #4CD964;
-  --act-orange: #FF9F0A;
-  --act-teal: #40C8E0;
-  --act-pink: #FF5C93;
-  --act-red: #FF5A5F;
-  --act-yellow: #FFD60A;
-  --act-blue: #4C9BFF;
-  --act-purple: #B08CFF;
-  --act-gray: #98989D;
+  --act-green: var(--highlight);
+  --act-orange: var(--highlight);
+  --act-teal: var(--highlight);
+  --act-pink: var(--highlight);
+  --act-red: var(--highlight);
+  --act-yellow: var(--highlight);
+  --act-blue: var(--highlight);
+  --act-purple: var(--highlight);
+  --act-gray: var(--highlight);
 }

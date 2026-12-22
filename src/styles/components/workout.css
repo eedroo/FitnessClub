@@ -89,7 +89,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg);
+  background: var(--accent-soft);
   color: var(--text-primary);
   cursor: pointer;
 }

@@ -95,10 +95,13 @@
   color: var(--text-muted);
 }
 
-.mg-metric--reps { color: var(--metric-reps); }
-.mg-metric--kg { color: var(--metric-kg); }
-.mg-metric--volume { color: var(--metric-volume); }
-.mg-metric--time { color: var(--metric-time); }
+/* Os números são todos --text-primary (design system: não há uma cor por métrica) */
+.mg-metric--reps,
+.mg-metric--kg,
+.mg-metric--volume,
+.mg-metric--time {
+  color: var(--text-primary);
+}
 .mg-metric--pr { color: var(--pr-gold); }
 
 .mg-ex-howto {
@@ -139,4 +142,7 @@
   flex: 1 1 200px;
   min-height: 48px;
 }
-.mg-metric--weight { color: var(--metric-weight); }
+/* Os números são todos --text-primary (design system: não há uma cor por métrica) */
+.mg-metric--weight {
+  color: var(--text-primary);
+}

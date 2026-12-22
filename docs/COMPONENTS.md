@@ -10,9 +10,17 @@ Fonte de verdade da UI. Todo o componente listado aqui tem:
 
 **Inline style** só é permitido para um ajuste pontual numa instância de um componente reutilizado. Nunca Tailwind.
 
-**Material: vidro líquido** (`glass.css`, pedido da dona do projecto): cartões, listas, células soltas, folhas e barras são vidro translúcido e desfocado sobre um fundo vivo (`AmbientBackground`, orbes tingidas pelo acento), com brilho no topo (`--glass-sheen`), aresta de luz (`--glass-stroke`), contorno fino (`--glass-edge`) e sombra suave; vidro dentro de vidro fica sem segundo desfoque. Botões em cápsula, o preenchido como gota brilhante. Tab bar em cápsula de vidro a flutuar. Cor oficial: grafite com reflexos de prata (`--accent`); azul (`--highlight`, `--body-accent`) só nos detalhes do corpo.
+## Linguagem visual (design system 2026-12, fase 1)
 
-**Linguagem visual: app nativo do iPhone** (Human Interface Guidelines). Fonte do sistema (SF Pro no Apple) e a escala de texto do iOS (corpo 17, título grande 34 bold); cores de sistema claras e escuras (`--system-bg` agrupado, `--system-bg-2` nas células, `--fill-*` em campos e trilhos, `--separator` em traços finos de 0,5 pt); um único acento (`--accent`, grafite; prata no escuro); sem dourado, vidro nem sombras nos cartões (sombra só em folhas, menus e no polegar dos controlos). Padrões: listas agrupadas (inset grouped) com separador recolhido e chevron cinzento, barra de navegação translúcida com título grande, tab bar translúcida, folhas que sobem de baixo com pega, interruptores verdes, segmented control com polegar branco, números arredondados (`--font-rounded`) nos temporizadores e métricas. Tema por defeito: o do sistema.
+Referência completa em `docs/design-system/` (README, `valores.css`, `componentes.css`, ecrãs e voz). Os valores vivem em `src/styles/tokens.css`; o CSS de referência adapta-se, não se importa.
+
+- **Cor.** Fundo `--system-bg` com brilho azul-aço fixo no topo (`AmbientBackground` → `.mg-glow`, `--glow-1/2`). Cartões e listas em `--surface`; dentro de um cartão, `--surface-2`. Botão principal prata/grafite (`--accent` com `--on-accent`), nunca azul, um por ecrã. Azul vivo (`--highlight`) só em progresso, seleção, linhas e barras de gráficos, dias treinados e subidas. Descidas e «igual» em cinza; um treino em falta nunca fica a vermelho (o vermelho `--danger` é só para erros e ações destrutivas; avisos ao coach em `--warning`).
+- **Materiais.** Dois: sólido (cartões, listas, folhas, campos — sem desfoque, brilho, contorno nem sombra) e vidro (`--glass-float` + desfoque, só no que flutua: tab bar em cápsula, barras de topo, rodapé do seletor). Com «Reduzir transparência», o vidro passa a `--system-elevated`.
+- **Tipografia.** Instrument Sans (`--font-display`, `next/font/local`, 400–700) só em títulos e números grandes, peso 500 (`--weight-display`) e espaçamento negativo; o resto na fonte do sistema (`--font-ui`). Números que mudam com algarismos tabulares (`.mg-num`); a unidade mais pequena e leve (`.mg-unit`).
+- **Forma.** Botões, segmentados, tab bar e etiquetas em cápsula; cartões `--radius-lg` (20 px); campos `--radius-md` com contorno `--border-control` (obrigatório no escuro); folhas `--radius-xl` (28 px).
+- **Números.** Todos em `--text-primary`; rótulos em `--text-muted`; não há uma cor por métrica (os tokens `--metric-*` e `--act-*` ficam como atalhos para `--highlight`, usados só em gráficos).
+- **Foco.** Contorno de 3 px em `--focus` com 2 px de folga.
+- **Nomes antigos** (`--system-bg-2/3`, `--glass-bg*`, `--bar-bg`, `--gold-*`, `--body-accent*`, `--pr-gold`, `--premium-gold`, `--text-on-danger`, `--font-rounded`) continuam como atalhos para os novos.
 
 Os componentes vieram do MYGLOW (commit `73f7028`); as etiquetas `F…` indicam a fase do MYGLOW em que nasceram.
 
@@ -77,8 +85,8 @@ Os componentes vieram do MYGLOW (commit `73f7028`); as etiquetas `F…` indicam 
 
 ### AmbientBackground — F1
 - **TSX:** `AmbientBackground.tsx` (Server)
-- **Classes:** `mg-ambient`, `mg-ambient__orb`, `mg-ambient__orb--1 … --4`
-- Fundo vivo do vidro líquido: 4 orbes desfocadas em prata e um brilho azul (`--orb-*` com `color-mix`), animação lenta; parado com `prefers-reduced-motion`. Em todos os layouts e na página de entrada
+- **Classes:** `mg-ambient`, `mg-glow`
+- Brilho azul-aço fixo que desce do topo até `--system-bg` (`--glow-1`, `--glow-2`), sem animação (as orbes saíram no design system 2026-12). Em todos os layouts e na página de entrada
 - `aria-hidden`, `position: fixed`, atrás de tudo
 
 ### PageHeader — F1
@@ -246,7 +254,7 @@ Peso diário com média semanal, objectivo em linguagem neutra, recordes e evolu
 | `BodyDayView` | server | `day-metrics.css` | — | tab Dia: título (Hoje ou a data), `DayStrip`, `DayMetrics`, `SetDetails` e as sessões; sem treino "Dia de descanso" e "Começar treino" (só hoje) |
 | `DayStrip` | client | `day-strip.css` | `mg-day-strip`, `__day`, `--trained`, `--selected`, `--today` | 7 dias (domingo a sábado) com marcador de treino; tocar abre o dia; setas para a semana anterior e seguinte; botão do calendário |
 | `TrainingCalendar` | client | `train-cal.css` | `mg-train-cal`, `__month`, `__day--trained`, `--today` | folha (`dialog`) com os meses (do mais antigo, em cima, ao actual, em baixo; abre no actual), dias treinados preenchidos com `--body-accent`; tocar abre o dia |
-| `DayMetrics` | server | `day-metrics.css` | `mg-day-metrics`, `__metric`, `--{kind}`, `__delta`, `--up`, `__note`, `__wrap` | grelha 2 colunas: Séries, Repetições, Exercícios, Volume, Carga máxima, Duração, Descanso médio, Tempo de sessão, Recordes (cor fixa por métrica); com `compare`, a variação contra a última vez de cada treino do dia fica dentro do próprio mosaico (▲ verde, ▼ e "igual" neutros) e uma nota diz as datas — sem cartão de comparação à parte |
+| `DayMetrics` | server | `day-metrics.css` | `mg-day-metrics`, `__metric`, `--{kind}`, `__delta`, `--up`, `__note`, `__wrap`, `__more`, `--more` | grelha 2 colunas sempre com Séries, Volume, Repetições e Duração (sem duração, Tempo de sessão), por esta ordem; Exercícios, Carga máxima, Descanso médio, Tempo de sessão e Recordes abrem em «Ver todos os dados» (`__more`, `<details>`); números em `--text-primary`; com `compare`, a variação contra a última vez de cada treino do dia fica dentro do próprio mosaico (▲ azul, ▼ e "igual" em cinza) e uma nota diz as datas — sem cartão de comparação à parte |
 | `SetDetails` | server | `set-details.css` | `mg-set-details`, `__ex`, `__line` | por exercício: "60 kg: 11, 10, 10 rep" (troféu quando há recorde) |
 | `BodyWeightCard` | server | `weight-card.css` | `mg-weight-card`, `__value`, `__delta` | último peso e média da semana com a diferença (seta neutra) → `/weight` |
 | `MuscleMap` | client | `muscle-map.css` | `mg-muscle-map`, `__views`, `__view`, `__shape--{just,mid,rested,neutral}`, `__glow`, `__legend` | SVG próprio (formas de `mapShapes.ts`) frente e costas, com gradiente, cantos suaves, brilho a pulsar nos músculos acabados de treinar e teclado; cores `--recovery-just`, `--recovery-mid`, `--recovery-rested`; tocar num músculo abre a `MuscleExercisesSheet` |

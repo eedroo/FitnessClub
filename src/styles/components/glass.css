@@ -1,7 +1,9 @@
 /*
- * Vidro líquido: o material partilhado pelas superfícies (cartões, listas, células soltas, folhas e barras).
- * Desfoque + saturação do que está por trás, brilho no topo (sheen), aresta de luz e contorno fino, sombra suave.
- * As cores vêm dos tokens (`--system-bg-2`, `--glass-*`); este ficheiro só aplica o material.
+ * Materiais (design system 2026-12, docs/design-system): dois e só dois.
+ * - Sólido (`--surface`): cartões, listas, métricas e texto. Sem desfoque, brilho, contorno nem sombra.
+ * - Vidro (`--glass-float`): só no que flutua (tab bar, barras; o cartão principal do Hoje e o descanso nas fases
+ *   seguintes). Nunca vidro sobre vidro; com "Reduzir transparência" passa a `--system-elevated`.
+ * As cores vêm dos tokens; este ficheiro só aplica o material.
  */
 
 .mg-card,
@@ -31,20 +33,20 @@
 .mg-route-error,
 .mg-body-welcome__option,
 .mg-ex-picker__list {
-  background-color: var(--system-bg-2);
-  background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: inset 0 1px 0 var(--glass-stroke), 0 0 0 var(--hairline) var(--glass-edge), var(--glass-shadow);
+  background-color: var(--surface);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
-/* Linhas soltas (fora de uma lista) também são vidro; dentro de uma lista ficam transparentes */
+/* Linhas soltas (fora de uma lista) também são cartões sólidos; dentro de uma lista ficam transparentes */
 a.mg-program-row:not(.mg-program-list a) {
-  background-color: var(--system-bg-2);
-  background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: inset 0 1px 0 var(--glass-stroke), 0 0 0 var(--hairline) var(--glass-edge), var(--glass-shadow);
+  background-color: var(--surface);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 .mg-program-list .mg-program-row,
@@ -53,73 +55,73 @@ a.mg-program-row:not(.mg-program-list a) {
   background: transparent;
 }
 
-/* Vidro dentro de vidro: sem segundo desfoque nem sombra */
+/* Cartão dentro de cartão: segunda superfície, sem contorno */
 .mg-card .mg-check-chip,
 .mg-card .mg-notes,
 .mg-card .mg-compare,
 .mg-session-ex .mg-compare,
 .mg-session-summary__ex .mg-compare,
 .mg-card .mg-body-empty {
-  background-color: var(--system-bg-3);
+  background-color: var(--surface-2);
   background-image: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow: inset 0 0 0 var(--hairline) var(--glass-edge);
+  box-shadow: none;
 }
 
-/* O exercício em foco: aresta acesa no azul do corpo */
+/* O exercício em foco: contorno azul (seleção), sem brilho */
 .mg-session-ex--current {
-  box-shadow: inset 0 1px 0 var(--glass-stroke), 0 0 0 2px var(--highlight), 0 10px 30px color-mix(in srgb, var(--highlight) 25%, transparent);
+  box-shadow: 0 0 0 2px var(--highlight);
 }
 
-/* Folhas e diálogos: vidro espesso */
+/* Folhas e diálogos: superfície elevada sólida */
 .mg-body-sheet,
 .mg-ex-picker,
 .mg-policy-dialog,
 .mg-danger__dialog {
   background-color: var(--system-elevated);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* Barras (navegação, rodapé da folha de exercícios): vidro fino com aresta de luz */
+/* Barras (navegação, rodapé da folha de exercícios): vidro */
 .mg-body-header,
 .mg-ex-picker__footer {
-  background-image: var(--glass-sheen);
+  background-color: var(--glass-float);
+  background-image: none;
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
 }
 
-/* Descanso: vidro espesso, para se ler por cima das séries */
+/* Descanso: superfície elevada, para se ler por cima das séries (vidro na fase 3) */
 .mg-rest {
   background-color: var(--system-elevated);
-  background-image: var(--glass-sheen);
+  background-image: none;
+  box-shadow: var(--shadow-float);
 }
 
-/* Botões como gotas: o preenchido ganha brilho; o tingido e os de ícone são vidro */
+/* Botões em cápsula, sólidos: o principal é prata (escuro) / grafite (claro), nunca azul; sem brilho nem sombra */
 .mg-btn--primary,
 .mg-btn--body,
 .mg-btn--danger {
   border-radius: var(--radius-pill);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 8px 22px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-.mg-btn--danger {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px color-mix(in srgb, var(--danger) 28%, transparent);
+  background-image: none;
+  box-shadow: none;
 }
 
 .mg-btn--ghost {
-  background-color: var(--system-bg-2);
-  background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: inset 0 1px 0 var(--glass-stroke), 0 0 0 var(--hairline) var(--glass-edge);
+  background-color: var(--accent-soft);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 .mg-stepper__btn,
 .mg-rest__actions .mg-btn:not(.mg-btn--primary):not(.mg-btn--ghost) {
-  background-color: var(--system-bg-2);
-  background-image: var(--glass-sheen);
-  box-shadow: inset 0 1px 0 var(--glass-stroke), 0 0 0 var(--hairline) var(--glass-edge);
+  background-color: var(--surface-2);
+  background-image: none;
+  box-shadow: none;
 }
 
 /* Tab bar flutuante em cápsula de vidro (como no iOS 26) */
@@ -127,14 +129,17 @@ a.mg-program-row:not(.mg-program-list a) {
   right: var(--space-4);
   bottom: calc(env(safe-area-inset-bottom) + var(--space-2));
   left: var(--space-4);
-  height: 62px;
+  height: var(--nav-height);
   max-width: 520px;
   margin: 0 auto;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--glass-stroke);
   border-radius: var(--radius-pill);
-  background-color: var(--bar-bg);
-  background-image: var(--glass-sheen);
-  box-shadow: inset 0 1px 0 var(--glass-stroke), 0 0 0 var(--hairline) var(--glass-edge), 0 12px 36px rgba(0, 0, 0, 0.16);
+  background-color: var(--glass-float);
+  background-image: none;
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--shadow-float);
 }
 
 .mg-body-nav__item {
@@ -150,39 +155,47 @@ a.mg-program-row:not(.mg-program-list a) {
 }
 
 .mg-body-shell {
-  padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--space-7));
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-7));
 }
 
 .mg-session-pill {
-  bottom: calc(62px + env(safe-area-inset-bottom) + var(--space-4));
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-4));
 }
 
 .mg-rest {
-  bottom: calc(62px + env(safe-area-inset-bottom) + var(--space-4));
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-4));
 }
 
-/* Segmented control e separadores em vidro */
+/* Segmented control e separadores: trilho sólido em cápsula */
 .mg-segmented__track,
 .mg-ex-tabs {
-  background-color: var(--fill-3);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: inset 0 0 0 var(--hairline) var(--glass-edge);
+  background-color: var(--surface-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
-/* Campos: vidro escavado */
-.mg-input,
-.mg-select,
+/* Campos: o contorno vive em input.css; nada de sombra escavada */
 .mg-stepper__value {
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 0 0 var(--hairline) var(--glass-edge);
+  box-shadow: none;
 }
 
+/* Sem desfoque disponível ou com "Reduzir transparência": o vidro passa a superfície elevada sólida */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .mg-card,
-  .mg-program-list,
-  .mg-ex-list,
   .mg-body-nav,
-  .mg-body-header {
+  .mg-body-header,
+  .mg-ex-picker__footer {
     background-color: var(--system-elevated);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mg-body-nav,
+  .mg-body-header,
+  .mg-ex-picker__footer,
+  .mg-session-pill {
+    background-color: var(--system-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

@@ -44,7 +44,7 @@
 .mg-mode-transition__name {
   font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-display);
   letter-spacing: var(--tracking-logo);
   animation: mg-mode-transition-up var(--duration) var(--ease) 250ms both;
 }

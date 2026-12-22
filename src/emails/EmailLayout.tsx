@@ -6,17 +6,18 @@ import { Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, S
  * constantes (única excepção à regra dos tokens — ver docs/ARCHITECTURE.md). Valores alinhados com o tema claro.
  */
 export const EMAIL_COLORS = {
-  cream: '#FBF6EC',
-  card: '#FFFDF8',
-  ink: '#2B2340',
-  muted: '#6E6680',
-  gold: '#C9A24B',
-  goldInk: '#2B2340',
-  line: '#E9DFCB',
+  // Design system (tema claro): fundo system-bg, cartão surface, texto text-primary/muted, botão accent/on-accent.
+  cream: '#eceef4',
+  card: '#ffffff',
+  ink: '#0b0c10',
+  muted: '#5d6472',
+  gold: '#1e2026',
+  goldInk: '#ffffff',
+  line: '#dcdfe6',
 } as const;
 
-const FONT_SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
-const FONT_SANS = "Jost, 'Helvetica Neue', Arial, sans-serif";
+const FONT_SERIF = "'Instrument Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif"; // títulos (nome mantido)
+const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
 
 export interface EmailLayoutProps {
   lang: string;
@@ -47,7 +48,7 @@ export function EmailLayout({
             <Text style={{ fontFamily: FONT_SERIF, fontSize: 20, letterSpacing: 4, margin: '8px 0 0', color: EMAIL_COLORS.ink }}>FitnessClub</Text>
           </Section>
           <Section style={{ backgroundColor: EMAIL_COLORS.card, border: `1px solid ${EMAIL_COLORS.line}`, borderRadius: 16, padding: '28px 24px' }}>
-            <Heading as="h1" style={{ fontFamily: FONT_SERIF, fontWeight: 600, fontSize: 28, lineHeight: '34px', margin: '0 0 16px', color: EMAIL_COLORS.ink }}>
+            <Heading as="h1" style={{ fontFamily: FONT_SERIF, fontWeight: 500, fontSize: 28, lineHeight: '34px', margin: '0 0 16px', color: EMAIL_COLORS.ink }}>
               {title}
             </Heading>
             {greeting && <Text style={{ fontSize: 16, lineHeight: '24px', margin: '0 0 12px' }}>{greeting}</Text>}

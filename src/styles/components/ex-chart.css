@@ -25,5 +25,5 @@
 }
 
 .mg-ex-chart--weight { --metric-color: var(--metric-kg); }
-.mg-ex-chart--e1rm { --metric-color: var(--pr-gold); }
+.mg-ex-chart--e1rm { --metric-color: var(--highlight); }
 .mg-ex-chart--volume { --metric-color: var(--metric-volume); }

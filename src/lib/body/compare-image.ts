@@ -31,7 +31,7 @@ export async function renderComparison(a: ComparePhoto, b: ComparePhoto, footer:
   const ctx = canvas.getContext('2d')!;
   const font = getComputedStyle(document.body).fontFamily;
   const ink = token('--photo-text', '#FFFFFF');
-  ctx.fillStyle = token('--story-bg', '#14161B');
+  ctx.fillStyle = token('--story-bg', '#131a25');
   ctx.fillRect(0, 0, W, H);
   const pw = (W - GAP) / 2;
   const ph = H - FOOT;

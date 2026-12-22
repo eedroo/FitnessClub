@@ -1,11 +1,7 @@
-/** Fundo com orbes dourados desfocados em movimento lento (parado com prefers-reduced-motion). */
+/**
+ * Fundo dos ecrãs: brilho azul-aço fixo que desce do topo (`mg-glow`, design system 2026-12) até `--system-bg`.
+ * Substitui as orbes desfocadas em movimento; parado, por isso nada a desligar com "Reduzir movimento".
+ */
 export function AmbientBackground() {
-  return (
-    <div className="mg-ambient" aria-hidden="true">
-      <span className="mg-ambient__orb mg-ambient__orb--1" />
-      <span className="mg-ambient__orb mg-ambient__orb--2" />
-      <span className="mg-ambient__orb mg-ambient__orb--3" />
-      <span className="mg-ambient__orb mg-ambient__orb--4" />
-    </div>
-  );
+  return <div className="mg-ambient mg-glow" aria-hidden="true" />;
 }

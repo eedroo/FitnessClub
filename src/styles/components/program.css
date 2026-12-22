@@ -48,7 +48,7 @@ a.mg-workout-row:active {
 .mg-program-row > svg,
 .mg-workout-row > svg {
   flex: none;
-  color: var(--text-tertiary);
+  color: var(--text-muted);
 }
 
 .mg-program-row:focus-visible,

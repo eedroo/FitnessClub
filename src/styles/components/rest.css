@@ -56,7 +56,7 @@
   justify-content: center;
   font-family: var(--font-rounded);
   font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   color: var(--body-timer);
 }

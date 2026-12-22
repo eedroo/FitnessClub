@@ -8,7 +8,16 @@ import { AuthSessionProvider } from '@/components/providers/AuthSessionProvider'
 import { ServiceWorkerRegister } from '@/components/providers/ServiceWorkerRegister';
 import { SYSTEM_COLORS, prefToNextTheme } from '@/lib/theme';
 import { appUrl } from '@/lib/env';
+import localFont from 'next/font/local';
 import '@/styles/index.css';
+
+/** Instrument Sans: só títulos e números grandes (`--font-display`); o resto usa a fonte do sistema. */
+const instrument = localFont({
+  src: './fonts/InstrumentSans-latin.woff2',
+  weight: '400 700',
+  display: 'swap',
+  variable: '--font-instrument',
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common');
@@ -46,7 +55,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const defaultTheme = session?.user ? prefToNextTheme(session.user.theme) : 'system';
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={instrument.variable} suppressHydrationWarning>
       <body>
         <ThemeProvider defaultTheme={defaultTheme}>
           <AuthSessionProvider session={session}>

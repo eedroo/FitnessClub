@@ -182,5 +182,5 @@
 }
 
 .mg-form-answers__a--empty {
-  color: var(--text-tertiary);
+  color: var(--text-muted);
 }

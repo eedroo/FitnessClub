@@ -64,7 +64,7 @@
   overflow: hidden;
   font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   letter-spacing: 0.01em;
   line-height: 41px;
   text-overflow: ellipsis;
@@ -90,8 +90,8 @@
   margin: 0;
   padding: 0;
   border-radius: var(--radius-pill);
-  background: var(--system-bg-2);
-  box-shadow: var(--glass-shadow);
+  background: var(--accent-soft);
+  box-shadow: none;
 }
 
 .mg-body-header--sub .mg-body-header__title {
@@ -155,7 +155,7 @@
 .mg-btn--body {
   min-height: var(--button-height);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: var(--weight-semibold);

@@ -1,4 +1,4 @@
-/* Field — rótulo (footnote cinzento), controlo, ajuda e erro, como nos formulários do iOS */
+/* Field — rótulo sempre visível (subhead, semibold), controlo, dica em cinza e erro (design system 2026-12) */
 
 .mg-field {
   display: flex;
@@ -9,17 +9,17 @@
 .mg-field__label {
   padding: 0 var(--space-1);
   font-family: var(--font-ui);
-  font-weight: var(--weight-regular);
-  font-size: var(--text-footnote);
-  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  text-transform: none;
   letter-spacing: 0;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .mg-field__hint {
   padding: 0 var(--space-1);
   font-size: var(--text-footnote);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .mg-field__error {
@@ -57,7 +57,7 @@
   width: 22px;
   height: 22px;
   margin: 0;
-  border: 1.5px solid var(--text-tertiary);
+  border: 1.5px solid var(--border-control);
   border-radius: var(--radius-pill);
   background: transparent;
   -webkit-appearance: none;

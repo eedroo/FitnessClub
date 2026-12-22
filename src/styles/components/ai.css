@@ -257,7 +257,7 @@
 
 .mg-ai-workout__cue {
   font-size: var(--text-footnote);
-  color: var(--text-tertiary);
+  color: var(--text-muted);
 }
 
 /* Retrospectiva */

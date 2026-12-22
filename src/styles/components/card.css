@@ -1,4 +1,5 @@
-/* GlassCard — no iOS, uma secção agrupada: fundo branco (cinzento escuro no escuro), cantos de 12 pt, sem sombra */
+/* GlassCard — cartão sólido (design system 2026-12): fundo `--surface`, raio `--radius-lg`, sem sombra nem contorno.
+ * O vidro (`--glass-float`) fica só para o que flutua; ver glass.css. */
 
 .mg-card {
   position: relative;
@@ -6,9 +7,9 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--system-bg-2);
+  background: var(--surface);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   color: var(--text-primary);
 }
 
@@ -22,7 +23,7 @@
 .mg-card__title {
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-display);
   letter-spacing: var(--tracking-title);
   color: var(--text-primary);
 }
@@ -49,5 +50,5 @@
 }
 
 .mg-card--interactive:active {
-  background: var(--fill-3);
+  background: var(--surface-2);
 }

@@ -10,7 +10,7 @@
 }
 
 .mg-session-review dt {
-  color: var(--text-tertiary);
+  color: var(--text-muted);
   font-size: var(--text-xs);
   align-self: center;
 }
@@ -37,13 +37,13 @@
 
 .mg-session-review__verdict--above {
   background: var(--system-bg-3);
-  color: var(--system-orange);
+  color: var(--warning);
 }
 
 .mg-session-review__verdict--below,
 .mg-session-review__verdict--mixed {
-  background: var(--danger-bg);
-  color: var(--danger);
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 /* «Sugerir comentário com IA» (plano avançado), por cima da caixa do comentário. */

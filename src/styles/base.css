@@ -73,7 +73,7 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-title);
 }
@@ -88,9 +88,8 @@ a:active {
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 ::selection {
@@ -137,6 +136,19 @@ a:active {
 }
 
 .mg-text-secondary {
+  color: var(--text-secondary);
+}
+
+/* Números que mudam: algarismos tabulares. Unidade mais pequena e leve do que o número (100 kg, 3 × 8, 52 min). */
+.mg-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-unit {
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
   color: var(--text-secondary);
 }
 

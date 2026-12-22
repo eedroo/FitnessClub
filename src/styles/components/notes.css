@@ -47,7 +47,7 @@
 .mg-notes__empty {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--text-tertiary);
+  color: var(--text-muted);
 }
 
 .mg-notes__input {

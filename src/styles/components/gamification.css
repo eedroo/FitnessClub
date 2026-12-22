@@ -36,7 +36,7 @@
   justify-content: center;
   font-family: var(--font-rounded);
   font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   /* Branco perolado com ciano e rosa muito leves; a sombra separa-o do vidro em fundo claro */

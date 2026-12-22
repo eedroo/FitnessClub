@@ -73,19 +73,19 @@
 .mg-ex-tabs {
   display: flex;
   gap: 0;
-  padding: 2px;
-  border-radius: 9px;
-  background: var(--fill-3);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
 }
 
 .mg-ex-tabs__tab {
   flex: 1 1 0;
-  min-height: 32px;
+  min-height: 38px;
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font: inherit;
   font-size: var(--text-footnote);
   font-weight: var(--weight-medium);
@@ -95,8 +95,9 @@
 }
 
 .mg-ex-tabs__tab[aria-selected='true'] {
-  background: var(--segment-thumb);
-  box-shadow: var(--shadow-segment);
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
   font-weight: var(--weight-semibold);
 }
 

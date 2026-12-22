@@ -115,7 +115,7 @@
 }
 
 .mg-coach-goal-rate--missing {
-  border-color: var(--system-orange);
+  border-color: var(--warning);
 }
 
 .mg-coach-goal-rate__line {

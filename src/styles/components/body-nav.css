@@ -1,4 +1,5 @@
-/* BodyNav — UITabBar: translúcida, linha fina em cima, ícone e rótulo de 10 pt; o separador activo no acento */
+/* BodyNav — cápsula de vidro flutuante (design system 2026-12; forma final em glass.css): ícone e rótulo de 11 pt,
+ * o separador activo com fundo `--accent-soft` e texto `--text-primary`; contador por ver em azul. */
 
 .mg-body-nav {
   position: fixed;
@@ -24,26 +25,26 @@
   justify-content: flex-start;
   gap: 2px;
   padding-top: 6px;
-  color: var(--system-gray);
-  font-size: 10px;
-  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.01em;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .mg-body-nav__item svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
 
 .mg-body-nav__item--active {
-  color: var(--accent);
+  color: var(--text-primary);
 }
 
 .mg-body-nav__item:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
 }
 
 /* Número por ver (modo coach: mensagens e dúvidas) */
@@ -58,8 +59,8 @@
   min-width: 18px;
   padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--system-red);
-  color: var(--text-on-danger);
+  background: var(--highlight);
+  color: var(--on-highlight);
   font-size: 10px;
   font-weight: var(--weight-semibold);
   line-height: 18px;

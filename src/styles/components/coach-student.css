@@ -71,8 +71,8 @@
 }
 
 .mg-student-card__meta--alert {
-  background: var(--danger-bg);
-  color: var(--danger);
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 .mg-student-card__chevron {
@@ -99,7 +99,7 @@
   font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--text-tertiary);
+  color: var(--text-muted);
 }
 
 .mg-student-card__divider {

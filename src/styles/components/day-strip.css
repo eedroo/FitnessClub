@@ -1,4 +1,5 @@
-/* DayStrip: a semana (domingo a sábado) como no Calendário do iPhone; hoje no acento, o dia escolhido num círculo */
+/* DayStrip (WeekStrip do design system): a semana de domingo a sábado. Hoje preenchido no acento, dia treinado
+ * preenchido em azul (`--highlight`), dia escolhido com contorno. Um dia sem treino fica sem marca, nunca a vermelho. */
 
 .mg-day-strip {
   display: flex;
@@ -33,10 +34,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  font-size: var(--text-lg);
+  font-size: var(--text-sm);
   font-weight: var(--weight-regular);
   font-variant-numeric: tabular-nums;
   text-transform: none;
@@ -50,18 +52,21 @@
   background: transparent;
 }
 
-.mg-day-strip__day--trained .mg-day-strip__dot {
-  background: var(--system-gray);
+.mg-day-strip__day--trained .mg-day-strip__num {
+  background: var(--highlight);
+  color: var(--on-highlight);
 }
 
 .mg-day-strip__day--today .mg-day-strip__num {
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: var(--weight-semibold);
 }
 
-.mg-day-strip__day--selected .mg-day-strip__num {
-  background: var(--text-primary);
-  color: var(--system-bg-2);
+/* O dia escolhido (quando não é hoje): contorno; mantém o preenchimento azul se foi treinado */
+.mg-day-strip__day--selected:not(.mg-day-strip__day--today) .mg-day-strip__num {
+  border-color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--text-primary);
   font-weight: var(--weight-semibold);
 }
 
@@ -72,8 +77,8 @@
 
 .mg-day-strip__day:focus-visible,
 .mg-day-strip__nav:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .mg-day-strip__nav {
@@ -85,7 +90,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--accent);
+  color: var(--text-secondary);
   cursor: pointer;
   text-decoration: none;
 }

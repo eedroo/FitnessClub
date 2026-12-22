@@ -1,4 +1,5 @@
-/* Button — estilos de botão do iOS: preenchido (primary), tingido (ghost), simples (subtle) e destrutivo (danger) */
+/* Button — cápsulas (design system 2026-12): principal prata/grafite com texto escuro/claro (um por ecrã, nunca azul),
+ * tingido (ghost), só texto (subtle) e destrutivo (danger, sempre com confirmação). */
 
 .mg-btn {
   position: relative;
@@ -9,7 +10,7 @@
   min-height: var(--control-height);
   padding: 0 var(--space-4);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--accent);
   font-family: var(--font-ui);
@@ -24,7 +25,7 @@
 }
 
 .mg-btn:focus-visible {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
 }
 
 .mg-btn:active:not(:disabled) {
@@ -40,10 +41,17 @@
 .mg-btn--primary {
   min-height: var(--button-height);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: var(--weight-semibold);
+}
+
+.mg-btn--primary:disabled,
+.mg-btn--danger:disabled {
+  opacity: 1;
+  background: var(--surface-2);
+  color: var(--text-muted);
 }
 
 .mg-btn--primary:active:not(:disabled) {
@@ -58,14 +66,14 @@
   padding: 0 14px;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--text-primary);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }
 
 .mg-btn--ghost.mg-btn--block {
   min-height: var(--button-height);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   font-size: var(--text-md);
 }
 
@@ -73,7 +81,7 @@
 .mg-btn--subtle {
   min-height: var(--control-height);
   padding: 0 var(--space-2);
-  color: var(--accent);
+  color: var(--text-primary);
 }
 
 .mg-btn--block {
@@ -83,6 +91,12 @@
 
 .mg-btn--loading {
   cursor: progress;
+}
+
+.mg-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .mg-btn--loading .mg-btn__label {
@@ -106,7 +120,7 @@
 .mg-btn--danger {
   min-height: var(--button-height);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   background: var(--danger);
   color: var(--text-on-danger);
   font-weight: var(--weight-semibold);

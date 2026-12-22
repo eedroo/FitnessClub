@@ -10,7 +10,7 @@
 .mg-weight-card__value {
   font-size: var(--text-2xl);
   font-variant-numeric: tabular-nums;
-  color: var(--metric-weight);
+  color: var(--text-primary);
 }
 
 .mg-weight-card__delta {

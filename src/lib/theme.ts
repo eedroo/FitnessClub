@@ -19,7 +19,7 @@ export function nextThemeToPref(theme: string | undefined): ThemePref | undefine
  * Espelham `--system-bg` e `--accent` de src/styles/tokens.css — manter em sincronia.
  */
 export const SYSTEM_COLORS = {
-  lightBackground: '#F2F2F7',
-  darkBackground: '#000000',
+  lightBackground: '#eceef4',
+  darkBackground: '#05060b',
   accent: '#1E2026',
 } as const;
