@@ -5,7 +5,7 @@ import { getConfig } from '@/lib/config/server';
 import { dbToAppLocale } from '@/i18n/locales';
 import { FITNESS_TEMPLATES } from '@/lib/fitness/templates';
 import { toProfileData, type TrainingProfileData } from '@/lib/fitness/profile';
-import type { ExerciseNames } from '@/lib/fitness/library';
+import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { hasAi, isFakeAi } from '@/lib/ai/gemini';
 import { callValidated, dispatchAi, failOrQueue, usage, type AiRunResult } from '@/lib/ai/server';
 import { pendingStaleWhere } from '@/lib/ai/queue';
@@ -103,6 +103,7 @@ export async function runCoachProgram(requestId: string): Promise<AiRunResult> {
       (e): CandidateExercise => ({
         id: e.id,
         name: (e.names as ExerciseNames).en ?? e.id,
+        localName: exerciseName(e.names as ExerciseNames, locale),
         category: e.category,
         equipment: e.equipment,
         level: e.level,

@@ -577,3 +577,10 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Quem já é coach verificado vê «Já és coach» e não gasta o convite; um convite usado por outra pessoa ou revogado mostra «Convite indisponível». Regras em `src/lib/coach/signup-invite.ts` (puro, testado).
 - Ao enviar o documento, os admins recebem um push «Pedido de coach» que abre Admin › Coaches; aprovar ou recusar continua na fila. O envio do pedido já não depende de o módulo estar visível: basta ter perfil de coach (que só existe por convite).
 
+### R38 — nomes dos exercícios em pt-BR
+- Os **876 nomes** da biblioteca estão traduzidos em `content/exercises/i18n/pt-BR.json` (as instruções ficam vazias, por isso continuam em inglês até à fase delas). O seed do deploy leva-os para a base. O **pt-PT mostra os nomes em pt-BR** até ter os seus (ordem de recurso que já existia).
+- **Glossário pt-BR:** termos de academia (supino, rosca, crucifixo, tríceps testa/francês/coice/corda, puxada, remada, desenvolvimento, encolhimento, panturrilha, stiff, afundo; «passada» é o afundo andando; elevação pélvica; cadeira/mesa flexora). No levantamento olímpico, «arranco» para snatch e «arremesso» para clean and jerk; clean, jerk, push press e split ficam em inglês. SMR é «liberação miofascial»; alongamentos dizem «Alongamento de…».
+- **Nomes únicos:** cada exercício tem um nome diferente (também dos da casa); a pegada ou o banco entre parênteses só onde distingue. A pesquisa continua a encontrar também pelo inglês.
+- **A tradução não muda regras:** a medida vem do nome em inglês, e um teste garante que «dois halteres/um halter» (`freeWeightLoad`) dá o mesmo com o nome traduzido.
+- **IA:** a escolha dos exercícios continua pelo nome em inglês, mas o catálogo leva também o nome que a pessoa vê, para as notas o citarem assim.
+- Publicações e notas já guardadas ficam com o nome que tinham.

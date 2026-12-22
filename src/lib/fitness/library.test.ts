@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { exerciseName, extraToExerciseRow, inferMeasure, searchExercises, toExerciseRow, type ExtraExerciseItem, type FreeExerciseDbItem } from './library';
 import { STRENGTH_STANDARDS } from '@/lib/gamification/strength';
+import { freeWeightLoad } from './load';
 import type { ExerciseView } from './types';
 
 const SOURCE = path.join(process.cwd(), 'content', 'exercises', 'source', 'exercises.json');
@@ -106,5 +107,27 @@ describe('exercícios próprios (extra)', () => {
       expect(['REPS', 'DURATION', 'REPS_WEIGHT']).toContain(e.measure);
       expect(extraToExerciseRow(e, []).measure).toBe(e.measure);
     }
+  });
+});
+
+describe('tradução dos nomes (pt-BR)', () => {
+  const dir = path.join(process.cwd(), 'content', 'exercises');
+  const ptBR = JSON.parse(fs.readFileSync(path.join(dir, 'i18n', 'pt-BR.json'), 'utf8')) as Record<string, { name: string; instructions: string[] }>;
+  const extra = JSON.parse(fs.readFileSync(path.join(dir, 'extra', 'exercises.json'), 'utf8')) as ExtraExerciseItem[];
+
+  it('todos os exercícios têm nome e não há ids a mais', () => {
+    expect(Object.keys(ptBR).sort()).toEqual(items.map((i) => i.id).sort());
+    expect(Object.entries(ptBR).filter(([, v]) => !v.name.trim() || v.name !== v.name.trim())).toEqual([]);
+  });
+  it('nenhum nome repetido, contando com os exercícios da casa', () => {
+    const names = [...Object.values(ptBR).map((v) => v.name), ...extra.map((e) => e.names['pt-BR'])].map((n) => n.toLowerCase());
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+  it('a regra de um ou dois halteres não muda com o nome traduzido', () => {
+    const changed = items.filter((i) => {
+      const base = { id: i.id, equipment: i.equipment, measure: inferMeasure(i) };
+      return freeWeightLoad({ ...base, name: i.name }) !== freeWeightLoad({ ...base, name: ptBR[i.id]!.name });
+    });
+    expect(changed.map((i) => i.id)).toEqual([]);
   });
 });

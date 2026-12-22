@@ -186,6 +186,7 @@ export async function runProgramRequest(requestId: string): Promise<AiRunResult>
       (e): CandidateExercise => ({
         id: e.id,
         name: (e.names as ExerciseNames).en ?? e.id,
+        localName: exerciseName(e.names as ExerciseNames, locale),
         category: e.category,
         equipment: e.equipment,
         level: e.level,

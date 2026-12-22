@@ -9,6 +9,7 @@ import { defaultTimeTarget, timeUnit } from '@/lib/fitness/duration';
 export interface CandidateExercise {
   id: string;
   name: string; // em inglês (os nomes da biblioteca)
+  localName?: string; // como a pessoa o vê na app, para a IA o citar assim nos textos
   category: string;
   equipment: string | null;
   level: string | null;
@@ -280,7 +281,8 @@ export function programPrompt(
       : 'not given (assume 3)';
   const lines = candidates.map((c) => {
     const kind = c.measure === 'DURATION' ? 'time' : c.measure === 'REPS' ? 'bodyweight reps' : 'weight×reps';
-    return `${c.id} | ${c.name} | ${c.primaryMuscles.join('/') || '-'} | ${c.equipment ?? 'none'} | ${c.category} | ${kind}`;
+    const shown = c.localName && c.localName !== c.name ? `${c.name} [${c.localName}]` : c.name;
+    return `${c.id} | ${shown} | ${c.primaryMuscles.join('/') || '-'} | ${c.equipment ?? 'none'} | ${c.category} | ${kind}`;
   });
   return [
     `Language for all text: ${LANGUAGE[locale] ?? LANGUAGE['pt-PT']}.`,
@@ -296,7 +298,8 @@ export function programPrompt(
     `- avoid / limitations (their words): ${profile.avoid ?? '-'}`,
     ...(extra.length ? ['', ...extra] : []),
     '',
-    'Catalogue (id | name | primary muscles | equipment | category | measure):',
+    'When a text mentions an exercise, use the name in [brackets] if there is one: it is the name the person sees in the app.',
+    'Catalogue (id | name [name in the app] | primary muscles | equipment | category | measure):',
     ...lines,
   ].join('\n');
 }

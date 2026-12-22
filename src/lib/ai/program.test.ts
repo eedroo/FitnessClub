@@ -88,6 +88,10 @@ describe('checkAiProgram', () => {
 });
 
 describe('programPrompt', () => {
+  it('leva o nome que a pessoa vê, quando é diferente do inglês', () => {
+    const p = programPrompt(EMPTY_PROFILE, [{ ...lib[0]!, localName: 'Nome traduzido' }], 'pt-BR');
+    expect(p).toContain(`${lib[0]!.id} | ${lib[0]!.name} [Nome traduzido] | `);
+  });
   it('leva o perfil e o catálogo, nunca dados pessoais', () => {
     const p = programPrompt({ ...EMPTY_PROFILE, goals: ['strength'], trainingDays: [1, 3, 5] }, [lib[0]!], 'pt-BR');
     expect(p).toContain('Brazilian Portuguese');

@@ -36,6 +36,6 @@ Recolher o que a IA vai precisar, já útil sem ela.
 - Pode ser mostrado no perfil se a pessoa quiser ("partilhar os meus níveis de força"), desligado por defeito.
 
 ## Outros pendentes
-- Traduções dos exercícios (pt-PT, pt-BR): os ficheiros vieram vazios do MYGLOW; os nomes estão em inglês. Ficam para depois (pela IA, na Fase B, e revistas).
+- Traduções dos exercícios: nomes em pt-BR feitos (R38). Faltam, por esta ordem, os nomes em pt-PT e as instruções em pt-BR e pt-PT.
 - Imagens dos exercícios: apontam para o Blob do MYGLOW; correr `import-images.ts --reupload` antes de o apagar.
 - VAPID (gerar em `/admin/push`) e Inngest (aviso de descanso) agora; Resend (emails de confirmação e recuperação), Upstash e Sentry mais tarde.

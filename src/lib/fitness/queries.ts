@@ -51,11 +51,12 @@ const visibleTo = (userId: string): Prisma.ExerciseWhereInput => ({
 /**
  * A biblioteca (~900 exercícios) só muda com o seed de um deploy: fica na cache de dados do servidor (1 dia; cada
  * deploy começa com a cache vazia) em vez de ir à base em cada página. Antes, a página do treino em curso puxava-a
- * depois de cada série — a maior parte da transferência de dados do Neon.
+ * depois de cada série — a maior parte da transferência de dados do Neon. Ao mudar os textos da biblioteca (traduções),
+ * subir a versão da chave: aparecem logo no deploy, mesmo que a cache antiga tenha sobrevivido.
  */
 const libraryRows = unstable_cache(
   () => db.exercise.findMany({ where: { source: 'LIBRARY', archivedAt: null }, select: EXERCISE_VIEW }),
-  ['library-exercises-v1'],
+  ['library-exercises-v2'],
   { revalidate: 86_400 },
 );
 
