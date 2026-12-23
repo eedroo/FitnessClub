@@ -16,6 +16,7 @@ export async function BodyHeader({
   actions,
   historyBack = false,
   eyebrow = false,
+  settings = true,
 }: {
   title: string;
   backHref?: string;
@@ -24,6 +25,8 @@ export async function BodyHeader({
   historyBack?: boolean;
   /** O título é uma linha pequena (a data no Hoje), porque a frase grande vem logo abaixo, como `h1`. */
   eyebrow?: boolean;
+  /** Página de topo sem a roda das definições (o Feed: as definições ficam no Eu, R46). */
+  settings?: boolean;
 }) {
   const [t, tc] = await Promise.all([getTranslations('fitness'), getTranslations('common')]);
   const sub = historyBack || !!backHref;
@@ -37,10 +40,10 @@ export async function BodyHeader({
         </Link>
       ) : null}
       {eyebrow ? <p className="mg-body-header__title mg-body-header__title--eyebrow">{title}</p> : <h1 className="mg-body-header__title">{title}</h1>}
-      {(actions || (!historyBack && !backHref)) && (
+      {(actions || (!historyBack && !backHref && settings)) && (
         <div className="mg-body-header__actions">
           {actions}
-          {!historyBack && !backHref && (
+          {!historyBack && !backHref && settings && (
             <Link href="/settings" className="mg-body-header__icon" aria-label={backLabel ?? t('settingsLink')} data-tour="settings">
               <Settings size={24} strokeWidth={1.75} aria-hidden="true" />
             </Link>

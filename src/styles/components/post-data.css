@@ -1,0 +1,53 @@
+/* PostDataCard (R46): publicação sem foto com treino, atividade ou dia, em azul-aço no lugar da foto */
+.mg-post-data {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-md);
+  background: linear-gradient(150deg, var(--glow-1), var(--glow-2));
+  color: var(--text-primary);
+}
+
+.mg-post-data__kicker {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-post-data__title {
+  margin: var(--space-1) 0 var(--space-5);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.mg-post-data__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.mg-post-data__stat dt {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-post-data__stat dd {
+  margin: 2px 0 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.mg-post-data__unit {
+  font-size: var(--text-sm);
+}
+
+.mg-post-data__list {
+  margin: var(--space-4) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}

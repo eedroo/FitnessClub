@@ -10,6 +10,7 @@ import { PostCarousel } from './PostCarousel';
 import { EditorialSlide } from './EditorialSlide';
 import { StoryShare } from './StoryShare';
 import { CommentJump } from './CommentForm';
+import { PostDataCard } from './PostDataCard';
 
 /** "há 5 min", "há 2 h", "ontem"… a partir de agora. */
 export function relTime(iso: string, locale: string): string {
@@ -67,7 +68,12 @@ export function PostCard({ post, locale, link = true }: { post: PostView; locale
           ))}
         </div>
       )}
-      {post.workout && !post.carousel && <WorkoutAttachment workout={post.workout} locale={locale} />}
+      {/* Sem foto, treino/atividade/dia: o cartão azul-aço no lugar da foto (R46); conquistas mantêm a arte. */}
+      {post.workout && !post.carousel && post.images.length === 0 && (post.workout.kind === 'session' || post.workout.kind === 'activity' || post.workout.kind === 'day') ? (
+        <PostDataCard workout={post.workout} locale={locale} />
+      ) : (
+        post.workout && !post.carousel && <WorkoutAttachment workout={post.workout} locale={locale} />
+      )}
       <footer className="mg-post__actions">
         <LikeButton postId={post.id} liked={post.liked} count={post.likes} />
         {link ? (

@@ -31,6 +31,27 @@ O treino do dia é o seguinte ao último feito, pela ordem do programa. A lógic
 
 Quem treina hoje, quem precisa de atenção e os rascunhos da IA por aprovar.
 
+## Feed
+
+Três vistas no mesmo separador: **Todos**, **Amigos** e **Comunidade**.
+
+- O cartão do ranking da semana fica no topo de Todos e Amigos, seguido das publicações.
+- A Comunidade junta ranking, amigos, treinos marcados e grupos. Não é uma página nova na tab bar.
+- O topo tem só avisos e nova publicação.
+- Quem publica escolhe um de cinco estilos: Clássico, Rodapé, Número, Vidro ou Separado. O Story sai com o mesmo; em Separado, usa o Clássico. O admin conta quais são os mais usados, para depois ficar um.
+
+## Perfis
+
+Eu, perfil público e perfil do coach usam o mesmo modelo.
+
+| | Secções |
+|---|---|
+| Eu | Evolução (privada), Conquistas, Publicações |
+| Outra pessoa | Publicações, Conquistas |
+| Coach | Sobre, Publicações, Equipa, Conquistas |
+
+O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e pelos alunos ativos. Os pedidos do coach aparecem no Hoje do atleta (CoachTasks).
+
 ## Por desenhar
 
-Feed, Treinos, Sessões e Eu do atleta. Alunos, Programas, Mensagens e Eu do coach.
+Páginas de ranking, amigos, treinos marcados e grupos; Treinos e Sessões do atleta; Alunos, Programas e Mensagens do coach.

@@ -1,0 +1,89 @@
+/* LeagueCard (R46): o ranking da semana, compacto (Todos e Amigos) ou aberto (Comunidade) */
+.mg-league-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-league-card--compact {
+  flex-direction: row;
+  align-items: center;
+  padding-block: var(--space-3);
+}
+
+.mg-league-card img {
+  flex: none;
+}
+
+.mg-league-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-league-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-league-card__title {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-league-card__title--big {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.mg-league-card__meta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-league-card__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-league-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.mg-league-card__row--me {
+  background: var(--highlight-soft);
+}
+
+.mg-league-card__pos {
+  min-width: 16px;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-league-card__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-league-card__xp {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}

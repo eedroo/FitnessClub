@@ -14,6 +14,8 @@ export function BodyNav({ label, items }: { label: string; items: { href: string
   const pathname = usePathname();
   // Sessão guiada: o ecrã é todo do treino (sair é o ✕ no topo).
   if (pathname === '/session') return null;
+  // Publicação aberta: o campo de comentário fica no lugar da tab bar (R46).
+  if (pathname.startsWith('/p/')) return null;
   const isActive = (match: string[]) =>
     // `/x$` = só a própria página (Hoje do coach não acende nas subpáginas).
     match.some((m) => (m === '/' ? pathname === '/' : m.endsWith('$') ? pathname === m.slice(0, -1) : pathname === m || pathname.startsWith(`${m}/`)));

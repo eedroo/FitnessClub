@@ -4,27 +4,20 @@ import { useEffect, useState, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { addComment, deleteComment } from '@/actions/social';
-import { Button } from '@/components/ui/Button';
+import { ArrowUp } from 'lucide-react';
 import { ReportDialog } from './ReportDialog';
 
 const FORM_ID = 'comment-form';
 
 /**
- * Leva a pessoa à caixa de comentário: desliza até ela, põe o cursor no texto e acende-a por um instante (para se
- * perceber onde escrever). Usado pelo ícone de comentário e ao chegar do Feed por esse ícone.
+ * Leva a pessoa ao campo de comentário (fixo em baixo): põe o cursor no texto. Só por um toque (o balão), para o
+ * teclado abrir quando a pessoa quer, nunca sozinho (R46).
  */
 export function focusCommentForm() {
-  const form = document.getElementById(FORM_ID);
-  if (!form) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  form.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-  form.querySelector('textarea')?.focus({ preventScroll: true });
-  form.classList.remove('mg-comment-form--flash');
-  void form.offsetWidth; // reinicia a animação se já estava acesa
-  form.classList.add('mg-comment-form--flash');
+  document.getElementById(FORM_ID)?.querySelector('textarea')?.focus();
 }
 
-/** Ícone de comentário na página do post: vai à caixa de comentário. */
+/** Ícone de comentário na página do post: vai ao campo de comentário. */
 export function CommentJump({ label, children }: { label: string; children: ReactNode }) {
   return (
     <button type="button" className="mg-post__action" aria-label={label} onClick={focusCommentForm}>
@@ -33,40 +26,59 @@ export function CommentJump({ label, children }: { label: string; children: Reac
   );
 }
 
-/** Escrever um comentário. Com `focus` (vindo do ícone de comentário no Feed), abre já na caixa, em destaque. */
-export function CommentForm({ postId, focus = false }: { postId: string; focus?: boolean }) {
+/**
+ * Campo de comentário preso em baixo, no lugar da tab bar (R46): a minha foto, o texto (cresce até quatro linhas) e
+ * enviar. Um só contorno de foco, no campo inteiro. Vindo do balão do Feed (`flash`), o campo acende um instante, mas
+ * o teclado só abre quando se toca nele.
+ */
+export function CommentForm({ postId, flash = false, avatar }: { postId: string; flash?: boolean; avatar?: ReactNode }) {
   const t = useTranslations('social.comments');
   const te = useTranslations();
   const router = useRouter();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [lit, setLit] = useState(flash);
   useEffect(() => {
-    if (focus) focusCommentForm();
-  }, [focus]);
+    if (!flash) return;
+    const id = window.setTimeout(() => setLit(false), 2000);
+    return () => window.clearTimeout(id);
+  }, [flash]);
+  const send = () =>
+    start(async () => {
+      const res = await addComment(postId, text);
+      if (!res.ok) return setError(te(res.error));
+      setText('');
+      setError(null);
+      router.refresh();
+    });
   return (
-    <div id={FORM_ID} className="mg-comment-form">
-      <textarea className="mg-input mg-composer__text" rows={2} maxLength={500} placeholder={t('placeholder')} value={text} onChange={(e) => setText(e.target.value)} />
+    <div id={FORM_ID} className={lit ? 'mg-comment-bar mg-comment-bar--flash' : 'mg-comment-bar'}>
       {error && (
-        <p className="mg-set-input__error" role="alert">
+        <p className="mg-comment-bar__error" role="alert">
           {error}
         </p>
       )}
-      <Button
-        loading={pending}
-        disabled={!text.trim()}
-        onClick={() =>
-          start(async () => {
-            const res = await addComment(postId, text);
-            if (!res.ok) return setError(te(res.error));
-            setText('');
-            setError(null);
-            router.refresh();
-          })
-        }
-      >
-        {t('send')}
-      </Button>
+      <div className="mg-comment-bar__field">
+        {avatar}
+        <textarea
+          className="mg-comment-bar__input"
+          rows={1}
+          maxLength={500}
+          placeholder={t('placeholder')}
+          aria-label={t('placeholder')}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            // Cresce com o texto, até quatro linhas (o CSS limita a altura).
+            e.currentTarget.style.height = 'auto';
+            e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
+          }}
+        />
+        <button type="button" className="mg-comment-bar__send" aria-label={t('send')} disabled={!text.trim() || pending} onClick={send}>
+          <ArrowUp size={20} strokeWidth={2.25} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

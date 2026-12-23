@@ -1,0 +1,91 @@
+/* CommentForm (R46): campo de comentário preso em baixo, no lugar da tab bar, com um só contorno de foco */
+.mg-comment-bar {
+  position: fixed;
+  right: var(--space-3);
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-2));
+  left: var(--space-3);
+  z-index: var(--z-nav);
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.mg-comment-bar__field {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: 7px 7px 7px var(--space-3);
+  border: var(--border-width) solid var(--glass-stroke);
+  border-radius: var(--radius-xl);
+  background: var(--system-elevated);
+  box-shadow: var(--shadow-float);
+}
+
+.mg-comment-bar__field > .mg-avatar {
+  margin-bottom: 6px;
+}
+
+.mg-comment-bar__field:focus-within {
+  border-color: var(--focus);
+}
+
+.mg-comment-bar--flash .mg-comment-bar__field {
+  border-color: var(--focus);
+  transition: border-color 0.6s var(--ease);
+}
+
+.mg-comment-bar__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: calc(4 * 1.4em + 20px);
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+}
+
+.mg-comment-bar__input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* O contorno de foco é o do campo inteiro (acima), não o do texto */
+.mg-comment-bar__input:focus,
+.mg-comment-bar__input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.mg-comment-bar__send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.mg-comment-bar__send:disabled {
+  opacity: 0.45;
+}
+
+.mg-comment-bar__error {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--system-elevated);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* A página da publicação deixa espaço para o campo, que pode crescer */
+.mg-body-shell__main--comment-bar {
+  padding-bottom: calc(var(--bottom-nav-height) + var(--space-8));
+}

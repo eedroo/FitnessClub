@@ -38,3 +38,14 @@ export function rankLeague<T extends LeagueEntry>(entries: T[]): (T & { rank: nu
 export function podium<T extends LeagueEntry & { rank: number }>(ranked: T[]): T[] {
   return ranked.filter((e) => e.rank <= 3 && e.xp > 0);
 }
+
+/**
+ * As `n` posições à volta de quem vê (o cartão aberto do ranking na Comunidade, R46): a pessoa ao centro, salvo no topo
+ * ou no fim da liga. Sem a pessoa na lista (não treinou ou saiu do ranking), as primeiras `n`.
+ */
+export function aroundMe<T extends { me: boolean }>(rows: T[], n = 3): T[] {
+  const i = rows.findIndex((r) => r.me);
+  if (i < 0 || rows.length <= n) return rows.slice(0, n);
+  const start = Math.min(Math.max(0, i - Math.floor(n / 2)), rows.length - n);
+  return rows.slice(start, start + n);
+}

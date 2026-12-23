@@ -1963,7 +1963,8 @@
     "scope": {
       "label": "Show",
       "all": "Everyone",
-      "friends": "Friends"
+      "friends": "Friends",
+      "community": "Community"
     },
     "join": {
       "title": "Join the community",
@@ -2183,6 +2184,20 @@
         "close": "Thanks!"
       },
       "close": "Close"
+    },
+    "alerts": "Alerts: {n} new",
+    "community": {
+      "weekEnds": "This week’s ranking, ends on Saturday",
+      "you": "You",
+      "seeRanking": "See full ranking",
+      "friends": "Friends",
+      "seeFriends": "{n, plural, =0 {See friends} one {See your friend} other {See all #}}",
+      "requestSent": "Sent you a request",
+      "moreRequests": "{n, plural, one {# more request} other {# more requests}}",
+      "searchPeople": "Find people",
+      "seeAll": "See all",
+      "noInvite": "You don’t have any workouts planned.",
+      "findGroups": "See groups"
     }
   },
   "groups": {

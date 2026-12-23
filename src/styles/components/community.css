@@ -1,0 +1,96 @@
+/* FeedCommunity (R46): blocos da vista Comunidade (amigos, treinos marcados, grupos) */
+.mg-community-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-community-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mg-community-block__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-community-block__more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -10px 0;
+  color: var(--highlight);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.mg-community-block__empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-community-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-community-row__who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-community-row--link {
+  min-height: 56px;
+}
+
+.mg-community-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.mg-community-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-community-row__name {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-community-row__meta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* Pedido de amizade: com pouco espaço, os botões passam para a linha de baixo */
+.mg-community-row:has(.mg-profile-actions) {
+  flex-wrap: wrap;
+}
+
+.mg-community-row .mg-community-row__who {
+  min-width: 170px;
+}

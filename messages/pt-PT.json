@@ -1963,7 +1963,8 @@
     "scope": {
       "label": "Mostrar",
       "all": "Todos",
-      "friends": "Amigos"
+      "friends": "Amigos",
+      "community": "Comunidade"
     },
     "join": {
       "title": "Entra na comunidade",
@@ -2183,6 +2184,20 @@
         "close": "Obrigado!"
       },
       "close": "Fechar"
+    },
+    "alerts": "Avisos: {n, plural, one {# novo} other {# novos}}",
+    "community": {
+      "weekEnds": "Ranking da semana, termina no sábado",
+      "you": "Tu",
+      "seeRanking": "Ver ranking completo",
+      "friends": "Amigos",
+      "seeFriends": "{n, plural, =0 {Ver amigos} one {Ver o teu amigo} other {Ver os #}}",
+      "requestSent": "Enviou-te um pedido",
+      "moreRequests": "{n, plural, one {Mais # pedido} other {Mais # pedidos}}",
+      "searchPeople": "Procurar pessoas",
+      "seeAll": "Ver todos",
+      "noInvite": "Não tens nenhum treino marcado.",
+      "findGroups": "Ver grupos"
     }
   },
   "groups": {

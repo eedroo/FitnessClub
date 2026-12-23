@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leagueOf, podium, rankLeague } from './leagues';
+import { aroundMe, leagueOf, podium, rankLeague } from './leagues';
 
 describe('ligas semanais', () => {
   it('liga pelo nível', () => {
@@ -28,5 +28,19 @@ describe('ligas semanais', () => {
   });
   it('ninguém sobe ao pódio com 0 XP', () => {
     expect(podium(rankLeague([{ userId: 'a', name: 'A', xp: 0 }]))).toEqual([]);
+  });
+});
+
+describe('aroundMe (R46: ranking aberto na Comunidade)', () => {
+  const rows = (n: number, me: number) => Array.from({ length: n }, (_, i) => ({ rank: i + 1, me: i === me }));
+  const ranks = (r: { rank: number }[]) => r.map((x) => x.rank);
+  it('põe a pessoa ao centro', () => expect(ranks(aroundMe(rows(10, 4)))).toEqual([4, 5, 6]));
+  it('no topo e no fim mostra as três da ponta', () => {
+    expect(ranks(aroundMe(rows(10, 0)))).toEqual([1, 2, 3]);
+    expect(ranks(aroundMe(rows(10, 9)))).toEqual([8, 9, 10]);
+  });
+  it('sem a pessoa, as primeiras; com poucas, todas', () => {
+    expect(ranks(aroundMe(rows(10, -1)))).toEqual([1, 2, 3]);
+    expect(ranks(aroundMe(rows(2, 1)))).toEqual([1, 2]);
   });
 });

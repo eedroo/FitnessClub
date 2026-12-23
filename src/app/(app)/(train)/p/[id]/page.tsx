@@ -3,7 +3,7 @@ import Link from '@/components/ui/Link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
-import { getPost } from '@/lib/social/server';
+import { ensureProfile, getPost } from '@/lib/social/server';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { Avatar } from '@/components/social/Avatar';
 import { PostCard, relTime } from '@/components/social/PostCard';
@@ -17,12 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Um post com os comentários. */
 export default async function PostPage({ params, searchParams }: { params: { id: string }; searchParams: { comment?: string } }) {
   const { userId, locale } = await bodyPage();
-  const [t, data] = await Promise.all([getTranslations('social'), getPost(userId, params.id)]);
+  const [t, data, me] = await Promise.all([getTranslations('social'), getPost(userId, params.id), ensureProfile(userId)]);
   if (!data) notFound();
   return (
     <>
       <BodyHeader title={t('postTitle')} backHref="/feed" backLabel={t('feed')} historyBack />
-      <div className="mg-body-shell__main">
+      <div className="mg-body-shell__main mg-body-shell__main--comment-bar">
         <PostCard post={data.post} locale={locale} link={false} />
         <h2 className="mg-body-section-title">{t('comments.title', { n: data.comments.length })}</h2>
         {data.comments.length > 0 && (
@@ -43,8 +43,8 @@ export default async function PostPage({ params, searchParams }: { params: { id:
             ))}
           </ul>
         )}
-        {/* Vindo do ícone de comentário: abre já na caixa, em destaque. */}
-        <CommentForm postId={data.post.id} focus={searchParams.comment === '1'} />
+        {/* Campo fixo em baixo, no lugar da tab bar; vindo do balão do Feed, acende sem abrir o teclado (R46). */}
+        <CommentForm postId={data.post.id} flash={searchParams.comment === '1'} avatar={<Avatar name={me.displayName} url={me.avatarUrl} size={32} />} />
       </div>
     </>
   );
