@@ -10,7 +10,8 @@ import { deletePrivate } from '@/lib/media/private-server';
 import { removeUserAccount } from '@/lib/account/delete';
 import { adminEmails } from '@/lib/admin';
 import { pushToUser } from '@/lib/notifications/send';
-import { hasEmail, legalVersions } from '@/lib/env';
+import { legalVersions } from '@/lib/env';
+import { resetByEmail } from '@/lib/account/reset-mode';
 import { allowPasswordReset, allowVerificationResend, clientIp } from '@/lib/ratelimit';
 import { consumeAuthToken, createAuthToken } from '@/lib/auth/tokens';
 import { accountLinks, sendAccountEmail, sendVerificationEmail } from '@/lib/account/mail';
@@ -62,14 +63,16 @@ export async function requestPasswordReset(input: { email: string }): Promise<Ac
   const { email, contact } = parsed.data;
   if (!(await allowPasswordReset(email, clientIp(headers())))) return { ok: true };
   const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, locale: true, isBot: true } });
-  // Sem Resend (R44): o pedido vai para o admin, que envia à mão um link de uso único. A resposta é a mesma.
-  if (!hasEmail()) {
+  // Modo manual (R44/R45): o pedido vai para o admin, que envia à mão um link de uso único. A resposta é a mesma.
+  if (!(await resetByEmail())) {
     if (user && !user.isBot) await queueManualReset(user, contact || null);
     return { ok: true };
   }
   if (user) {
     const token = await createAuthToken(user.id, 'PASSWORD_RESET');
-    await sendAccountEmail(user.email, { kind: 'reset', locale: user.locale, name: user.name, url: accountLinks.reset(token) });
+    const sent = await sendAccountEmail(user.email, { kind: 'reset', locale: user.locale, name: user.name, url: accountLinks.reset(token) });
+    // O email falhou (Resend recusou): o pedido cai no admin, para ninguém ficar sem resposta.
+    if (!sent && !user.isBot) await queueManualReset(user, contact || null);
   }
   return { ok: true };
 }

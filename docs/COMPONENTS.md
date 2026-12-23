@@ -332,6 +332,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 | `NavTracker` | client | — | — | (`components/providers/`) no layout `(app)`: regista as páginas abertas em `sessionStorage` (`src/lib/nav-history.ts`) para o `BackButton` regressar à anterior |
 | `VapidGenerator` | client | `admin.css` | `mg-admin-form`, `__field` | `/admin/push`: gera o par de chaves VAPID no próprio dispositivo (Web Crypto, P-256), sem passar pelo servidor |
 | `PushTestButton` | client | `admin.css` | `mg-admin-form` | `/admin/push`: envia a notificação de teste aos dispositivos da conta e diz quantos a receberam |
+| `AdminResetMode` | client | `admin.css` | `mg-admin-form`, `mg-form__row` | `/admin/passwords` (R45): estado das variáveis do Resend, modo atual (manual ou email), «Enviar email de teste» ao próprio admin com o erro exacto do Resend, e «Usar email» / «Voltar ao manual» |
 | `AdminPasswordRequest` | client | `admin.css` | `mg-admin-form`, `mg-form__row` | `/admin/passwords` (R44): um pedido de nova palavra-passe sem email; «Gerar link» (uso único, 24 h, mostrado só uma vez) com a mensagem na língua da pessoa, Copiar, WhatsApp, Email e, se tiver notificações, Enviar por notificação; «Ignorar» |
 
 ### IA — Fase B (`src/components/ai/`, lógica em `src/lib/ai/`, rotas `/ai/program/[id]`, `/insights`, `/insights/[id]`, `/admin/ai`; classes em `ai.css`)

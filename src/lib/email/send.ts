@@ -42,7 +42,7 @@ function capturing(): boolean {
   return process.env.NODE_ENV !== 'production' && !hasEmail();
 }
 
-export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean }> {
+export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; error?: string }> {
   try {
     const [html, text] = await Promise.all([render(msg.react), render(msg.react, { plainText: true })]);
 
@@ -55,7 +55,7 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean }> {
 
     if (!hasEmail()) {
       console.error(`[email] Resend não configurado: "${msg.tag}" não enviado.`);
-      return { ok: false };
+      return { ok: false, error: 'Resend não configurado.' };
     }
     const env = getEmailEnv();
     resend ??= new Resend(env.RESEND_API_KEY);
@@ -70,12 +70,12 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean }> {
     });
     if (error) {
       console.error(`[email] Falha a enviar "${msg.tag}":`, error.message);
-      return { ok: false };
+      return { ok: false, error: error.message };
     }
     return { ok: true };
   } catch (err) {
     console.error(`[email] Erro a enviar "${msg.tag}":`, err instanceof Error ? err.message : err);
-    return { ok: false };
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
 

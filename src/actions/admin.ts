@@ -15,6 +15,10 @@ import { pushToUser } from '@/lib/notifications/send';
 import { passwordResetMessage, passwordResetNotification, premiumActiveNotification } from '@/lib/notifications/content';
 import { createAuthToken, MANUAL_RESET_TTL } from '@/lib/auth/tokens';
 import { accountLinks } from '@/lib/account/mail';
+import { createElement } from 'react';
+import { sendEmail } from '@/lib/email/send';
+import { RESET_MODE_KEY } from '@/lib/account/reset-mode';
+import { auth } from '@/auth';
 import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
 import { removeUserAccount } from '@/lib/account/delete';
 import { createSignupInvite } from '@/lib/coach/signup-invite-server';
@@ -230,6 +234,24 @@ export async function pushManualResetLink(id: string, url: string): Promise<{ ok
   if (!r) return { ok: false, error: 'Pedido não encontrado.' };
   const sent = await pushToUser(r.userId, { ...passwordResetNotification(r.user.locale, url), tag: 'password-reset' }).catch(() => 0);
   return sent > 0 ? { ok: true, sent } : { ok: false, error: 'Nenhum dispositivo recebeu: envia o link por outra via.' };
+}
+
+/** Recuperação por email ou por pedido ao admin (R45). */
+export async function setResetMode(mode: 'manual' | 'email'): Promise<AdminResult> {
+  await requireAdmin();
+  if (mode !== 'manual' && mode !== 'email') return { ok: false, error: 'Modo inválido.' };
+  await db.appSetting.upsert({ where: { key: RESET_MODE_KEY }, create: { key: RESET_MODE_KEY, value: { mode } }, update: { value: { mode } } });
+  revalidatePath('/admin/passwords');
+  return { ok: true };
+}
+
+/** Email de teste para o próprio admin, pelo Resend: devolve o erro exacto, se o houver. */
+export async function sendTestEmail(): Promise<{ ok: true; to: string } | { ok: false; error: string }> {
+  await requireAdmin();
+  const to = (await auth())?.user?.email;
+  if (!to) return { ok: false, error: 'Sem email na sessão.' };
+  const r = await sendEmail({ to, subject: 'FitnessClub — teste de email', react: createElement('p', null, 'Se recebeste isto, o Resend está a entregar emails.'), tag: 'feedback' });
+  return r.ok ? { ok: true, to } : { ok: false, error: r.error ?? 'Falhou sem mensagem.' };
 }
 
 /** Ignorar um pedido (ex.: não reconheces a pessoa). */

@@ -2,6 +2,8 @@ import { db } from '@/lib/db';
 import { hasEmail } from '@/lib/env';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { AdminPasswordRequest } from '@/components/admin/AdminPasswordRequest';
+import { AdminResetMode } from '@/components/admin/AdminResetMode';
+import { getResetMode } from '@/lib/account/reset-mode';
 
 const when = (d: Date) => d.toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' });
 
@@ -10,7 +12,8 @@ const when = (d: Date) => d.toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon',
  * à pessoa um link de uso único. Área interna, só PT-PT.
  */
 export default async function AdminPasswordsPage() {
-  const [open, done] = await Promise.all([
+  const [mode, open, done] = await Promise.all([
+    getResetMode(),
     db.passwordResetRequest.findMany({
       where: { resolvedAt: null },
       orderBy: { createdAt: 'asc' },
@@ -27,11 +30,14 @@ export default async function AdminPasswordsPage() {
   return (
     <>
       <h1 className="mg-admin__title">Palavras-passe</h1>
-      <p className="mg-admin__note">
-        {hasEmail()
-          ? 'O Resend está ligado: a recuperação segue por email e não chegam pedidos novos aqui.'
-          : 'Sem Resend, «Esqueceu a senha?» chega aqui. Confirma que conheces a pessoa (o contacto que deixou bate certo com a conta?) antes de enviar o link: quem o abrir escolhe a palavra-passe e entra na conta.'}
-      </p>
+      <GlassCard title="Como chega a recuperação">
+        <AdminResetMode mode={mode} configured={hasEmail()} />
+        <p className="mg-admin__note">
+          {mode === 'email' && hasEmail()
+            ? 'Por email. Se um envio falhar, o pedido aparece aqui na mesma.'
+            : '«Esqueceu a senha?» chega aqui. Confirma que conheces a pessoa (o contacto que deixou bate certo com a conta?) antes de enviar o link: quem o abrir escolhe a palavra-passe e entra na conta.'}
+        </p>
+      </GlassCard>
       <GlassCard title={`Por tratar (${open.length})`}>
         {open.length === 0 && <p className="mg-admin__note">Nenhum pedido.</p>}
         <ul className="mg-admin-feedback">
