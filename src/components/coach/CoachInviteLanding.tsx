@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ShieldCheck } from 'lucide-react';
 import Link from '@/components/ui/Link';
 import { Avatar } from '@/components/social/Avatar';
 import { Button } from '@/components/ui/Button';
 import type { ConsentCoach } from './CoachConsent';
 import { CoachExplainer } from './CoachExplainer';
+import { VerifiedBadge } from '@/components/coach/VerifiedBadge';
 
 /**
  * Convite do coach para quem ainda não tem conta (`/invite/<token>`, público): primeiro o coach (foto, selo, bio,
@@ -60,9 +60,7 @@ export function CoachInviteLanding({ coach, problem }: { coach: ConsentCoach | n
         <p className="mg-invite__kicker">{t('kicker')}</p>
         <h2 className="mg-coach-consent__name">{coach.name}</h2>
         {coach.verified && (
-          <span className="mg-coach-badge">
-            <ShieldCheck size={14} aria-hidden="true" /> {tc('verified')}
-          </span>
+          <VerifiedBadge label />
         )}
         {coach.bio && <p className="mg-coach-consent__bio">{coach.bio}</p>}
       </div>

@@ -381,6 +381,12 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **PostComposer** (R47) — publicar em dois passos: conteúdo (fotos com «Capa», linhas `mg-pick` com separadores Treinos/Dias/Conquistas e «Ver mais», texto, quem vê) e estilo (pré-visualização com `PostMedia`, miniaturas `mg-styles`/`mg-style`). `composer-steps.css`.
 - **CoverSlide** (R47) — o anexo por cima da 1.ª foto nos estilos Rodapé, Número e Vidro (Clássico = `EditorialSlide`). `cover.css`: `mg-cover`, `--footer`, `--number`, `--glass`, `__top`, `__bottom`, `__glass`, `__hero`, `__stats`, `__list`, `__sign`.
 - **PostMedia** (R47) — fotos e anexo de uma publicação com estilo, no Feed e na pré-visualização; no Separado, a foto limpa (`PostCarousel counter`) e `SeparateData` por baixo (`mg-post-separate`).
+- **R48** (`profile-v2.css`):
+  - **FramedAvatar** — no Eu, a foto dentro do anel de cristal da faixa de nível (`--frame-crystal-1..5`) e a placa hexagonal com o número; leva às Conquistas. `mg-framed` (`--1`…`--5`), `__photo`, `__plate`.
+  - **VerifiedBadge** (client) — visto azul de coach verificado (alvo de 44 px); toca e abre a folha «Coach verificado». `label` mostra o texto ao lado. `mg-verified` (`--label`), `__text`, `__sheet`, `__icon`, `__body`; dentro do resumo retrátil de «O meu coach» só o ícone `mg-verified__inline`.
+  - **ProfileMenu** (client) — «…» no topo de outro perfil: remover amigo, bloquear, denunciar. `mg-profile-menu`, `__item` (`--danger`). `ProfileActions` fica com os botões à vista (adicionar, cancelar, aceitar, recusar, desbloquear, «Amigos», «Enviar mensagem»).
+  - **TeamToggle** (client, `coach/`) — «Aparecer na equipa» do aluno ativo. `mg-switch-row`, `__text`, `__label`, `__hint`, `mg-switch`.
+  - `ProfileOverview` ganhou `coachSlot` (Eu: «O meu coach» depois de «Editar perfil») e `coach` (Sobre e Equipa de um coach verificado); cartões `mg-profile-card` (`__head`, `__title`, `__link`, `__meta`, `__note`, `__text`), destaques `mg-profile-highlights` (`__item`, `__name`, `__meta`), galeria `mg-profile-gallery`, equipa `mg-profile-team` (`__item`, `__name`). `ProfileTabs`: chaves `evolution`, `about`, `posts`, `team`, `achievements`, pela ordem recebida (os antigos `#evolucao`, `body`, `badges`, `strength` continuam a abrir o separador certo).
 - **StyleThumb** (R47) — miniatura de um estilo (capa desenhada a 311 px e reduzida; decorativa, `inert`).
 - **AdminStyles** (R47, `src/components/admin/`) — cartão «Estilos de publicação» em Métricas (`mg-admin-styles`).
 

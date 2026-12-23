@@ -1810,7 +1810,8 @@
       "share": "Share",
       "close": "Close",
       "next": "Next ({n})"
-    }
+    },
+    "xpOf": "{into} of {span} XP"
   },
   "activities": {
     "new": "Log activity",
@@ -2086,7 +2087,11 @@
       "block": "Block",
       "blockConfirm": "Block? You'll stop seeing each other and the friendship ends.",
       "unblock": "Unblock",
-      "report": "Report"
+      "report": "Report",
+      "message": "Send a message",
+      "friends": "Friends",
+      "more": "More options",
+      "close": "Close"
     },
     "notices": {
       "title": "Notifications",
@@ -2193,7 +2198,11 @@
       "body": "Body",
       "posts": "Posts",
       "badges": "Achievements",
-      "strength": "Strength"
+      "strength": "Strength",
+      "evolution": "Progress",
+      "about": "About",
+      "team": "Team",
+      "achievements": "Achievements"
     },
     "noBadges": "No badges yet.",
     "cheer": {
@@ -2233,7 +2242,9 @@
       "minutes": "{n} min",
       "effort": "{n}/10",
       "records": "{n, plural, one {# record} other {# records}}"
-    }
+    },
+    "seeAllBadges": "See all",
+    "highlights": "Highlights"
   },
   "groups": {
     "title": "Groups",
@@ -2626,7 +2637,8 @@
         "invalid": "Please check the details.",
         "document": "The document must be a PDF or image and within the size limit.",
         "upload": "Couldn't upload the document. Try again when you're online."
-      }
+      },
+      "bioPublic": "Once you are verified, the whole community can see your bio."
     },
     "consent": {
       "title": "Coach invite",
@@ -2759,7 +2771,8 @@
       "reports": "My reports",
       "reportsUnread": "My reports · {n} new",
       "monthly": "Monthly report from {name}",
-      "openMonthly": "Open the monthly report"
+      "openMonthly": "Open the monthly report",
+      "coachProfileSelf": "View my coach profile"
     },
     "anamnesis": {
       "title": "Intake form",
@@ -3159,11 +3172,21 @@
       "noBio": "This coach hasn't written a bio yet.",
       "gallery": "Coach photos",
       "edit": "Edit bio and photos",
-      "endHint": "Don't want coaching anymore? You keep all your history and the programs you received."
+      "endHint": "Don't want coaching anymore? You keep all your history and the programs you received.",
+      "photos": "Photos",
+      "teamTitle": "{name}'s team",
+      "teamCount": "{n, plural, one {# person} other {# people}}",
+      "teamOnly": "Only {name}'s clients can see this list.",
+      "teamOnlyMine": "Only your clients can see this list.",
+      "you": "You",
+      "teamEmpty": "Nobody has chosen to show up yet.",
+      "teamShow": "Show me on the team",
+      "teamShowHint": "Shows your photo, name and level to other clients.",
+      "previewNote": "This is how the community sees your About section."
     },
     "gallery": {
       "title": "Profile photos",
-      "hint": "Up to 4 photos your clients see on your profile and invite.",
+      "hint": "Up to 4 photos on your profile and invite. Once you are verified, the whole community can see them.",
       "save": "Save photos",
       "paidOnly": "The profile photo gallery is part of the paid coach plan.",
       "view": "View my coach profile",
@@ -3738,6 +3761,13 @@
       "replyLabel": "Your reply",
       "send": "Send reply",
       "viewWorkout": "See the workout"
+    },
+    "verifiedBadge": {
+      "aria": "Verified coach",
+      "label": "Verified coach",
+      "title": "Verified coach",
+      "body": "The FitnessClub team has checked this coach's professional credentials. It isn't an endorsement, so take your time choosing who coaches you.",
+      "close": "Close"
     }
   },
   "requests": {

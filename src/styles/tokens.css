@@ -255,6 +255,14 @@
   --z-nav: 20;
   --z-popover: 30;
   --z-toast: 40;
+  /* R48: anel de cristal do FramedAvatar, um por faixa de nível (provisório até chegarem as imagens finais) */
+  --frame-crystal-1: conic-gradient(from 210deg, #c9a27e, #f3e2cf, #a8714a, #e9cdb2, #8d5a36, #d8b08c, #c9a27e);
+  --frame-crystal-2: conic-gradient(from 210deg, #b9c6dc, #f4f7fc, #8ca4d8, #d9cff2, #e8eaee, #7f95b8, #cfe3f2, #b9c6dc);
+  --frame-crystal-3: conic-gradient(from 210deg, #e6c15a, #fff4cc, #b8862a, #f5dd8c, #9c7020, #f0cf72, #e6c15a);
+  --frame-crystal-4: conic-gradient(from 210deg, #9fd8e6, #f2fcff, #5fb3c9, #d3f1f7, #4c98ad, #b9e6f0, #9fd8e6);
+  --frame-crystal-5: conic-gradient(from 210deg, #c8b6ff, #ffffff, #8fd3ff, #ffd1f4, #a0f0e0, #b7a2ff, #e0f4ff, #c8b6ff);
+  --frame-plate-bg: #131a25; /* fundo da placa do nível (grafite, igual nos dois temas) */
+  --frame-plate-text: #FFFFFF;
 }
 
 /* Escuro: cores de sistema escuras do iOS (preto verdadeiro e cinzentos elevados) */

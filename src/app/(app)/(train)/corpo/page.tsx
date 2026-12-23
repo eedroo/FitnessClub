@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Tab Eu: o meu perfil (@, nível, emblemas, níveis de força, publicações), o corpo (peso e mapa muscular) e a evolução
- * (fotos de acompanhamento lado a lado). `?a=<data>&b=<data>#evolucao` abre a comparação que o coach enviou.
+ * Tab Eu (R48): o meu perfil (moldura com o nível, @, amigos, bio, XP), «O meu coach» e os separadores Evolução (peso,
+ * fotos de acompanhamento lado a lado e mapa muscular) · Conquistas (com a Força) · Publicações. `?a=<data>&b=<data>#evolucao` abre a comparação que o coach enviou.
  */
 export default async function BodyRoute({ searchParams }: { searchParams: { tab?: string; a?: string; b?: string } }) {
   const { userId, locale } = await bodyPage();
@@ -40,7 +40,6 @@ export default async function BodyRoute({ searchParams }: { searchParams: { tab?
     <>
       <BodyHeader title={tn('body')} />
       <div className="mg-body-shell__main">
-        <CoachEntry userId={userId} />
         <ProfileOverview
           viewerId={userId}
           profile={profile}
@@ -49,9 +48,10 @@ export default async function BodyRoute({ searchParams }: { searchParams: { tab?
           friendsCount={friends.size}
           locale={locale}
           initialTab={searchParams.tab}
+          coachSlot={<CoachEntry userId={userId} />}
         >
+        {/* Evolução (R48): peso (ou o cartão do consentimento), fotos de acompanhamento e mapa muscular. Privada. */}
         {weight ? <BodyWeightCard data={weight} /> : <WellbeingConsentCard consentedOn={null} />}
-        {/* Evolução (fotos de acompanhamento lado a lado), dentro de Corpo, por baixo do peso. */}
         {photos && (
           <section id="evolucao" className="mg-progress-section" aria-label={tp('gridLabel')}>
             <h2 className="mg-body-section-title">{t('photos.title')}</h2>

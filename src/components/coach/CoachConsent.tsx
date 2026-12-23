@@ -3,10 +3,11 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { acceptCoachInvite } from '@/actions/coach';
 import { Avatar } from '@/components/social/Avatar';
 import { Button } from '@/components/ui/Button';
+import { VerifiedBadge } from '@/components/coach/VerifiedBadge';
 
 export interface ConsentCoach {
   name: string;
@@ -60,9 +61,7 @@ export function CoachConsent({
         <Avatar name={coach.name} url={coach.avatarUrl} size={88} />
         <h2 className="mg-coach-consent__name">{coach.name}</h2>
         {coach.verified && (
-          <span className="mg-coach-badge">
-            <ShieldCheck size={14} aria-hidden="true" /> {t('verified')}
-          </span>
+          <VerifiedBadge label />
         )}
         {coach.bio && !compact && <p className="mg-coach-consent__bio">{coach.bio}</p>}
       </div>

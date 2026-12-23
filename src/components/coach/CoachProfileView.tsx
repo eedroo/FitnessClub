@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { ShieldCheck } from 'lucide-react';
 import { Avatar } from '@/components/social/Avatar';
+import { VerifiedBadge } from '@/components/coach/VerifiedBadge';
 
 export interface CoachProfileData {
   name: string;
@@ -19,9 +19,7 @@ export async function CoachProfileView({ coach }: { coach: CoachProfileData }) {
         <Avatar name={coach.name} url={coach.avatarUrl} size={88} />
         <h2 className="mg-coach-consent__name">{coach.name}</h2>
         {coach.verified && (
-          <span className="mg-coach-badge">
-            <ShieldCheck size={14} aria-hidden="true" /> {t('verified')}
-          </span>
+          <VerifiedBadge />
         )}
       </div>
       {coach.bio ? <p className="mg-coach-profile__bio">{coach.bio}</p> : <p className="mg-coach-hint">{t('noBio')}</p>}

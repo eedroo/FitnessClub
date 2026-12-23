@@ -1,6 +1,6 @@
 import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
-import { ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
+import { BadgeCheck, ChevronDown, ChevronRight } from 'lucide-react';
 import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
 import { anamnesisState } from '@/lib/coach/anamnesis';
@@ -55,6 +55,13 @@ export async function CoachEntry({ userId }: { userId: string }) {
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
+      {/* R48: o próprio coach vê o seu Sobre como a comunidade o vê (o /u/ dele volta ao Eu), com «Editar bio e fotos». */}
+      {ctx.profile && ctx.visible && (
+        <Link href={`/coaches/${userId}`} className="mg-coach-entry__row">
+          <span className="mg-coach-entry__title">{t('coachProfileSelf')}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      )}
       {ctx.studentLink && coach && (
         // Retrátil: fechado mostra o coach e um sinal de que abre (seta e mensagens novas); aberto, os atalhos.
         <details className="mg-coach-entry__mine">
@@ -65,9 +72,8 @@ export async function CoachEntry({ userId }: { userId: string }) {
               <span className="mg-coach-entry__title">
                 {coachName}{' '}
                 {coach.coachProfile?.status === 'VERIFIED' && (
-                  <span className="mg-coach-badge">
-                    <ShieldCheck size={12} aria-hidden="true" /> {t('verified')}
-                  </span>
+                  // Dentro do resumo retrátil, o visto é só o ícone (tocar abre/fecha o cartão); a folha fica no perfil do coach.
+                  <BadgeCheck size={18} className="mg-verified__inline" role="img" aria-label={t('verified')} />
                 )}
               </span>
             </span>
@@ -95,6 +101,13 @@ export async function CoachEntry({ userId }: { userId: string }) {
               <span>{t('profile')}</span>
               <ChevronRight size={18} aria-hidden="true" />
             </Link>
+            {/* R48: as conversas antigas ficam na mesma lista. */}
+            {archives.map((a) => (
+              <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-entry__link">
+                <span>{t('archive', { name: a.coach.socialProfile?.displayName || a.coach.name || '—' })}</span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+            ))}
           </div>
         </details>
       )}
@@ -124,7 +137,8 @@ export async function CoachEntry({ userId }: { userId: string }) {
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       )}
-      {archives.map((a) => (
+      {/* Sem coach ativo, as conversas antigas continuam aqui, como antes. */}
+      {!(ctx.studentLink && coach) && archives.map((a) => (
         <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-entry__row">
           <span className="mg-coach-entry__title">{t('archive', { name: a.coach.socialProfile?.displayName || a.coach.name || '—' })}</span>
           <ChevronRight size={18} aria-hidden="true" />

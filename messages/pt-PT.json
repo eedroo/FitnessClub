@@ -1810,7 +1810,8 @@
       "share": "Partilhar",
       "close": "Fechar",
       "next": "Seguinte ({n})"
-    }
+    },
+    "xpOf": "{into} de {span} XP"
   },
   "activities": {
     "new": "Registar atividade",
@@ -2086,7 +2087,11 @@
       "block": "Bloquear",
       "blockConfirm": "Bloquear? Deixam de se ver um ao outro e a amizade acaba.",
       "unblock": "Desbloquear",
-      "report": "Denunciar"
+      "report": "Denunciar",
+      "message": "Enviar mensagem",
+      "friends": "Amigos",
+      "more": "Mais opções",
+      "close": "Fechar"
     },
     "notices": {
       "title": "Avisos",
@@ -2193,7 +2198,11 @@
       "body": "Corpo",
       "posts": "Publicações",
       "badges": "Conquistas",
-      "strength": "Força"
+      "strength": "Força",
+      "evolution": "Evolução",
+      "about": "Sobre",
+      "team": "Equipa",
+      "achievements": "Conquistas"
     },
     "noBadges": "Ainda sem emblemas.",
     "cheer": {
@@ -2233,7 +2242,9 @@
       "minutes": "{n} min",
       "effort": "{n}/10",
       "records": "{n, plural, one {# recorde} other {# recordes}}"
-    }
+    },
+    "seeAllBadges": "Ver todos",
+    "highlights": "Destaques"
   },
   "groups": {
     "title": "Grupos",
@@ -2626,7 +2637,8 @@
         "invalid": "Confirma os dados.",
         "document": "O documento tem de ser PDF ou imagem e não pode passar do tamanho máximo.",
         "upload": "Não foi possível enviar o documento. Tenta de novo com rede."
-      }
+      },
+      "bioPublic": "Com o perfil verificado, a bio fica visível para toda a comunidade."
     },
     "consent": {
       "title": "Convite do coach",
@@ -2759,7 +2771,8 @@
       "reports": "Os meus relatórios",
       "reportsUnread": "Os meus relatórios · {n, plural, one {# novo} other {# novos}}",
       "monthly": "Relatório do mês de {name}",
-      "openMonthly": "Ver o relatório do mês"
+      "openMonthly": "Ver o relatório do mês",
+      "coachProfileSelf": "Ver o meu perfil de coach"
     },
     "anamnesis": {
       "title": "Anamnese",
@@ -3159,11 +3172,21 @@
       "noBio": "Este coach ainda não escreveu a bio.",
       "gallery": "Fotos do coach",
       "edit": "Editar bio e fotos",
-      "endHint": "Já não queres ser acompanhado? Ficas com todo o teu histórico e com os programas que recebeste."
+      "endHint": "Já não queres ser acompanhado? Ficas com todo o teu histórico e com os programas que recebeste.",
+      "photos": "Fotos",
+      "teamTitle": "Equipa de {name}",
+      "teamCount": "{n, plural, one {# pessoa} other {# pessoas}}",
+      "teamOnly": "Só os alunos de {name} veem esta lista.",
+      "teamOnlyMine": "Só os teus alunos veem esta lista.",
+      "you": "Tu",
+      "teamEmpty": "Ainda ninguém escolheu aparecer.",
+      "teamShow": "Aparecer na equipa",
+      "teamShowHint": "Mostra a tua foto, nome e nível aos outros alunos.",
+      "previewNote": "É assim que a comunidade vê o teu Sobre."
     },
     "gallery": {
       "title": "Fotos do perfil",
-      "hint": "Até 4 fotos que os teus alunos veem no teu perfil e no convite.",
+      "hint": "Até 4 fotos no teu perfil e no convite. Com o perfil verificado, ficam visíveis para toda a comunidade.",
       "save": "Guardar fotos",
       "paidOnly": "A galeria de fotos do perfil faz parte do plano pago de coach.",
       "view": "Ver o meu perfil de coach",
@@ -3738,6 +3761,13 @@
       "replyLabel": "A tua resposta",
       "send": "Enviar resposta",
       "viewWorkout": "Ver o treino"
+    },
+    "verifiedBadge": {
+      "aria": "Coach verificado",
+      "label": "Coach verificado",
+      "title": "Coach verificado",
+      "body": "A equipa do FitnessClub confirmou o documento profissional deste coach. Não é uma recomendação: escolhe sempre quem te acompanha com calma.",
+      "close": "Fechar"
     }
   },
   "requests": {

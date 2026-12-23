@@ -719,3 +719,22 @@ export async function suggestComparison(studentId: string, a: string, b: string)
   await notifyCoach(studentId, 'compareSuggested', `/corpo?a=${p.data.a}&b=${p.data.b}#evolucao`, { coach: await displayName(uid) }, 'coach-compare');
   return ok();
 }
+
+/**
+ * R48 — O aluno escolhe aparecer na Equipa do coach (foto, nome e nível). Só no próprio vínculo ativo e com
+ * consentimento; quando a ligação termina, sai sozinho (a Equipa só lista vínculos ativos).
+ */
+export async function setShowInTeam(linkId: string, show: boolean): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const p = z.object({ linkId: z.string().min(1).max(40), show: z.boolean() }).safeParse({ linkId, show });
+  if (!p.success) return fail();
+  const res = await db.coachLink.updateMany({
+    where: { id: p.data.linkId, studentId: uid, status: 'ACTIVE', consentAt: { not: null } },
+    data: { showInTeam: p.data.show },
+  });
+  if (!res.count) return fail();
+  const handle = (await db.coachLink.findUnique({ where: { id: p.data.linkId }, select: { coach: { select: { socialProfile: { select: { handle: true } } } } } }))?.coach.socialProfile?.handle;
+  if (handle) revalidatePath(`/u/${handle}`);
+  return ok();
+}

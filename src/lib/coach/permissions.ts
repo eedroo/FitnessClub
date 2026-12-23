@@ -170,3 +170,51 @@ function isCoachOfOwner(viewerId: string, p: ProgramFacts, ownerLink: LinkFacts 
 export function aiVisibleToStudent(item: { approvedAt: Date | null; discardedAt?: Date | null }): boolean {
   return item.approvedAt !== null && !item.discardedAt;
 }
+
+/**
+ * R48 — Coach em público: só quem tem o documento aprovado (VERIFIED) aparece como coach fora do vínculo (Sobre,
+ * Equipa, visto). PENDING e REJECTED têm um perfil normal.
+ */
+export function isPublicCoach(status: CoachStatus | null | undefined): boolean {
+  return status === 'VERIFIED';
+}
+
+export interface CoachProfileFacts {
+  viewerId: string;
+  coachId: string;
+  status: CoachStatus | null | undefined;
+  /** O módulo de coach está visível para quem vê (rollout). */
+  moduleVisible: boolean;
+  /** Há um bloqueio entre os dois (em qualquer sentido). */
+  blocked: boolean;
+  /** Vínculos entre quem vê (como aluno) e este coach. */
+  links: LinkFacts[];
+}
+
+/** Sobre (bio e fotos): toda a app vê, exceto bloqueados; só coaches verificados e com o módulo visível para quem vê. */
+export function canSeeCoachAbout(f: CoachProfileFacts): boolean {
+  if (!isPublicCoach(f.status) || f.blocked) return false;
+  return f.viewerId === f.coachId || f.moduleVisible;
+}
+
+/** Equipa: só o próprio coach e os alunos com vínculo ativo (e consentimento); nunca com bloqueio. */
+export function canSeeCoachTeam(f: CoachProfileFacts): boolean {
+  if (!isPublicCoach(f.status) || f.blocked) return false;
+  if (f.viewerId === f.coachId) return true;
+  return f.links.some((l) => l.coachId === f.coachId && l.studentId === f.viewerId && linkGrantsAccess(l));
+}
+
+/** Quem aparece na Equipa: alunos com vínculo ativo que escolheram aparecer. Sai sozinho quando a ligação termina. */
+export function teamMembers<T extends LinkFacts & { showInTeam: boolean }>(links: T[]): T[] {
+  return links.filter((l) => linkGrantsAccess(l) && l.showInTeam);
+}
+
+/**
+ * `/coaches/[id]` passa para `/u/[handle]` só quando esse perfil abre para quem vê e mostra o Sobre (onde fica
+ * «Terminar ligação»). Sem @, com bloqueio, sem verificação ou para o próprio coach (que vê a pré-visualização), fica a
+ * página atual — assim «Terminar ligação» nunca deixa de estar acessível.
+ */
+export function coachProfileRedirect(f: CoachProfileFacts & { handle: string | null }): string | null {
+  if (!f.handle || f.viewerId === f.coachId) return null;
+  return canSeeCoachAbout(f) ? `/u/${f.handle}` : null;
+}

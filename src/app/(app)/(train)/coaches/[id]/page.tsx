@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/ui/Link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
 import { bodyPage } from '@/lib/fitness/page';
@@ -8,6 +8,7 @@ import { canViewCoachProfile } from '@/lib/coach/permissions';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { CoachProfileView } from '@/components/coach/CoachProfileView';
 import { EndLinkButton } from '@/components/coach/EndLinkButton';
+import { coachRedirectFor } from '@/lib/coach/public-profile';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.profile');
@@ -15,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Perfil do coach: bio e galeria. O aluno com vínculo ativo encontra aqui, de forma discreta, «Terminar ligação»;
+ * Perfil do coach: bio e galeria. R48: passa para `/u/[handle]` só quando esse perfil abre para quem vê e mostra o
+ * Sobre (onde fica «Terminar ligação»); sem @, com bloqueio ou sem verificação, fica esta página. Para o próprio coach
+ * é a pré-visualização do Sobre, com «Editar bio e fotos» (o `/u/` dele volta ao Eu). O aluno com vínculo ativo encontra aqui, de forma discreta, «Terminar ligação»;
  * o próprio coach vê como os alunos o veem, com o atalho para editar.
  */
 export default async function CoachProfilePage({ params }: { params: { id: string } }) {
@@ -30,6 +33,8 @@ export default async function CoachProfilePage({ params }: { params: { id: strin
     db.coachLink.findMany({ where: { coachId, studentId: userId }, select: { id: true, coachId: true, studentId: true, status: true, consentAt: true } }),
   ]);
   if (!coach?.coachProfile || !canViewCoachProfile(userId, coachId, links)) notFound();
+  const to = await coachRedirectFor(userId, coachId);
+  if (to) redirect(to);
   const name = coach.socialProfile?.displayName || coach.name || '—';
   const active = links.find((l) => l.status === 'ACTIVE' && l.consentAt);
   const self = userId === coachId;
@@ -40,6 +45,7 @@ export default async function CoachProfilePage({ params }: { params: { id: strin
         <CoachProfileView
           coach={{ name, avatarUrl: coach.socialProfile?.avatarUrl ?? null, verified: coach.coachProfile.status === 'VERIFIED', bio: coach.coachProfile.bio, gallery: coach.coachProfile.gallery }}
         />
+        {self && coach.coachProfile.status === 'VERIFIED' && <p className="mg-coach-hint">{t('previewNote')}</p>}
         {self && (
           <Link href="/settings#coach" className="mg-btn mg-btn--ghost">
             {t('edit')}

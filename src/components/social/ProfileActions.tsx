@@ -4,16 +4,21 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { answerFriend, blockUser, removeFriend, requestFriend } from '@/actions/social';
+import Link from '@/components/ui/Link';
+import { Check, MessageCircle, UserPlus } from 'lucide-react';
 import type { Relationship } from '@/lib/social/rules';
 import { Button } from '@/components/ui/Button';
-import { ReportDialog } from './ReportDialog';
+export { ProfileMenu } from './ProfileMenu';
 
-/** No perfil de outra pessoa: amizade (pedir, cancelar, aceitar, desfazer), bloquear e denunciar. */
-export function ProfileActions({ userId, rel, friendshipId }: { userId: string; rel: Relationship; friendshipId: string | null }) {
+/**
+ * No perfil de outra pessoa, o botão conforme a relação (R48): «Adicionar amigo», «Cancelar pedido», «Aceitar» e
+ * «Recusar», «Amigos» ou «Desbloquear». Remover, bloquear e denunciar passaram para «Mais opções» (`ProfileMenu`, no
+ * topo). Ao aluno com vínculo ativo, o perfil do coach mostra «Enviar mensagem» (`messageHref`).
+ */
+export function ProfileActions({ userId, rel, friendshipId, messageHref }: { userId: string; rel: Relationship; friendshipId: string | null; messageHref?: string | null }) {
   const t = useTranslations('social.profile');
   const te = useTranslations();
   const router = useRouter();
-  const [reporting, setReporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, confirm?: string) =>
@@ -26,9 +31,14 @@ export function ProfileActions({ userId, rel, friendshipId }: { userId: string; 
   if (rel === 'self') return null;
   return (
     <div className="mg-profile-actions">
-      {rel === 'none' && (
-        <Button loading={pending} onClick={() => run(() => requestFriend(userId))}>
-          {t('add')}
+      {messageHref && rel !== 'blocked' ? (
+        <Link href={messageHref} className="mg-btn mg-btn--primary mg-btn--block">
+          <MessageCircle size={18} aria-hidden="true" /> {t('message')}
+        </Link>
+      ) : null}
+      {!messageHref && rel === 'none' && (
+        <Button block loading={pending} onClick={() => run(() => requestFriend(userId))}>
+          <UserPlus size={18} aria-hidden="true" /> {t('add')}
         </Button>
       )}
       {rel === 'outgoing' && (
@@ -46,24 +56,16 @@ export function ProfileActions({ userId, rel, friendshipId }: { userId: string; 
           </Button>
         </>
       )}
-      {rel === 'friends' && (
-        <Button variant="ghost" loading={pending} onClick={() => run(() => removeFriend(userId), t('removeConfirm'))}>
-          {t('remove')}
-        </Button>
+      {!messageHref && rel === 'friends' && (
+        <span className="mg-btn mg-btn--subtle mg-btn--block mg-profile-actions__state">
+          <Check size={18} aria-hidden="true" /> {t('friends')}
+        </span>
       )}
-      {rel === 'blocked' ? (
-        <Button variant="ghost" loading={pending} onClick={() => run(() => blockUser(userId, false))}>
+      {rel === 'blocked' && (
+        <Button block variant="ghost" loading={pending} onClick={() => run(() => blockUser(userId, false))}>
           {t('unblock')}
         </Button>
-      ) : (
-        <Button variant="subtle" disabled={pending} onClick={() => run(() => blockUser(userId, true), t('blockConfirm'))}>
-          {t('block')}
-        </Button>
       )}
-      <Button variant="subtle" disabled={pending} onClick={() => setReporting(true)}>
-        {t('report')}
-      </Button>
-      {reporting && <ReportDialog target="USER" targetId={userId} onClose={() => setReporting(false)} />}
       {error && (
         <p className="mg-set-input__error" role="alert">
           {error}

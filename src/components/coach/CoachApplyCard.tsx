@@ -103,6 +103,8 @@ export function CoachApplyCard({ userId, initial, defaultCountry, intro }: { use
         {t('bio')}
         <textarea className="mg-input mg-notes__input" rows={3} maxLength={400} placeholder={t('bioPlaceholder')} value={bio} onChange={(e) => setBio(e.target.value)} />
       </label>
+      {/* R48: com o perfil verificado, a bio aparece no Sobre para toda a comunidade. */}
+      <p className="mg-coach-hint">{t('bioPublic')}</p>
       {error && (
         <p className="mg-form__status mg-form__status--error" role="alert">
           {error}
