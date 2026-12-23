@@ -53,7 +53,7 @@ export default async function ProgramRoute({ params }: { params: { id: string } 
     <>
       <BodyHeader
         title={program.name}
-        backHref={coachView ? `/coach/students/${access.ownerId}` : library ? '/coach/programs' : '/'}
+        backHref={coachView ? `/coach/students/${access.ownerId}` : library ? '/coach/programs' : '/programs'}
         backLabel={coachView ? tc('backToStudent') : library ? tc('backToLibrary') : t('nav.workouts')}
       />
       <div className="mg-body-shell__main">

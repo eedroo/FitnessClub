@@ -36,7 +36,7 @@ export default async function AiProgramPage({ params }: { params: { id: string }
     redirect(programId ? `/programs/${programId}` : '/');
   }
 
-  const header = <BodyHeader title={t('reviewTitle')} backHref="/" backLabel={tf('nav.workouts')} />;
+  const header = <BodyHeader title={t('reviewTitle')} backHref="/programs" backLabel={tf('nav.workouts')} />;
 
   if (req.status === 'PENDING')
     return (

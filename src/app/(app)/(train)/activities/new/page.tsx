@@ -29,7 +29,7 @@ export default async function NewActivityPage({ searchParams }: { searchParams: 
   const time = `${String(ago.hour).padStart(2, '0')}:${String(Math.floor(ago.minute / 5) * 5).padStart(2, '0')}`;
   return (
     <>
-      <BodyHeader title={t('new')} backHref="/" backLabel={tf('nav.workouts')} />
+      <BodyHeader title={t('new')} backHref="/" backLabel={tf('nav.today')} />
       <div className="mg-body-shell__main">
         <ActivityForm
           today={today}

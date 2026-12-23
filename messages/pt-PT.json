@@ -898,7 +898,8 @@
       "exercises": "Exercícios",
       "day": "Dia",
       "body": "Eu",
-      "feed": "Feed"
+      "feed": "Feed",
+      "today": "Hoje"
     },
     "home": {
       "myExercises": "Os meus exercícios ({n})",
@@ -1185,7 +1186,8 @@
         "prs": "Recordes",
         "kg": "{kg} kg",
         "top": "Carga máxima",
-        "showAll": "Ver todos os dados"
+        "showAll": "Ver todos os dados",
+        "minutes": "{n} min"
       },
       "share": "Partilhar este dia de treino"
     },
@@ -1427,6 +1429,65 @@
       "doneNow": "Feito: {n, plural, one {# série dobrada} other {# séries dobradas}}. Os recordes e a medalha foram recalculados.",
       "done": "Os registos antigos deste exercício já foram dobrados.",
       "already": "Os registos antigos deste exercício já tinham sido dobrados."
+    },
+    "today": {
+      "title": {
+        "planned": "Hoje é dia de <w>{workout}</w>",
+        "inProgress": "<w>{workout}</w> a meio",
+        "inProgressFree": "Treino a meio",
+        "done": "<w>{workout}</w>, está feito",
+        "doneFree": "Treino feito",
+        "rest": "Hoje é dia de descanso",
+        "noDays": "A seguir: <w>{workout}</w>",
+        "noProgram": "Vamos criar o teu primeiro treino"
+      },
+      "exercises": "{n, plural, one {# exercício} other {# exercícios}}",
+      "about": "cerca de {n} min",
+      "suggestion": "{exercise}, {sets} × {reps}",
+      "gainKg": "+{kg} kg",
+      "gainRep": "+1 rep",
+      "firstExercises": "Começa com",
+      "start": "Começar treino",
+      "continue": "Continuar treino",
+      "setsDone": "{n, plural, =0 {Ainda sem séries} one {# série feita} other {# séries feitas}}",
+      "swap": "Trocar treino",
+      "swapHint": "Escolhe outro treino do programa.",
+      "free": "Treino livre",
+      "nextTag": "o próximo",
+      "trainAnyway": "Treinar na mesma",
+      "noPlanTitle": "Hoje não tens treino programado.",
+      "noPlanAsk": "Qual queres fazer?",
+      "next": "Próximo treino, {day}",
+      "nextNoDate": "Próximo treino",
+      "chooseDays": "Escolher os meus dias",
+      "chooseDaysHint": "Diz em que dias treinas e o Hoje passa a saber quando é dia de treino.",
+      "coachDays": "Os dias de treino combinam-se com o teu coach.",
+      "recovery": "Recuperação",
+      "hoursAgo": "há {n} h",
+      "longAgo": "há 4+ dias",
+      "groups": {
+        "chest": "Peito",
+        "back": "Costas",
+        "shoulders": "Ombros",
+        "arms": "Braços",
+        "legs": "Pernas",
+        "glutes": "Glúteos",
+        "core": "Abdómen"
+      },
+      "emptyText": "Cria um programa ou pede um à IA. Depois, o Hoje diz-te o que treinar em cada dia.",
+      "emptyCta": "Criar o primeiro treino",
+      "achievements": "Conquistas de hoje",
+      "prLine": "Recorde em {exercise}: {kg} kg",
+      "badgeLine": "Emblema «{name}»",
+      "compareTitle": "Em relação à última vez",
+      "deltaKg": "{sign}{kg} kg",
+      "deltaReps": "{sign}{n} rep",
+      "deltaTime": "{sign}{n} s",
+      "same": "igual",
+      "new": "primeira vez",
+      "seeAll": "Ver os {n} exercícios",
+      "share": "Partilhar o dia",
+      "recoveryFor": "Para {day}, {workout}"
     }
   },
   "shell": {
@@ -2166,6 +2227,10 @@
         "title": "Bem-vindo ao FitnessClub",
         "text": "Uma volta rápida pelo app: em menos de um minuto ficas a saber onde está tudo."
       },
+      "today": {
+        "title": "Hoje",
+        "text": "Abre sempre aqui: o treino que tens de fazer hoje, a tua semana e a recuperação dos músculos. Depois de treinar, vês tudo comparado com a última vez."
+      },
       "workouts": {
         "title": "Treinos",
         "text": "Os teus programas e treinos. É daqui que começas uma sessão, com cronómetro, descanso e recordes."
@@ -2181,10 +2246,6 @@
       "sessions": {
         "title": "Sessões",
         "text": "O histórico de tudo o que fizeste. Regista também corridas, caminhadas e outras atividades."
-      },
-      "day": {
-        "title": "Dia",
-        "text": "O teu dia de relance: treinos, atividades e métricas, comparados com a última vez."
       },
       "me": {
         "title": "Eu",

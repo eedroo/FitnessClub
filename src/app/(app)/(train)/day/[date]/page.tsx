@@ -18,7 +18,7 @@ export default async function DayDateRoute({ params }: { params: { date: string 
   if (!isDateISO(params.date)) notFound();
   const user = await db.user.findUnique({ where: { id: userId }, select: { timezone: true } });
   const today = todayInTz(user?.timezone ?? 'UTC');
-  if (params.date === today) redirect('/day');
+  if (params.date === today) redirect('/');
   if (compareDates(params.date, today) > 0 || params.date < '2000-01-01') notFound();
   const [data, trained] = await Promise.all([getDayData(userId, params.date, locale), trainedDates(userId)]);
   return <BodyDayView data={data} trained={trained} />;

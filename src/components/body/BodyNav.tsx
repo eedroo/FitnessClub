@@ -4,12 +4,12 @@ import Link from '@/components/ui/Link';
 import { usePathname } from 'next/navigation';
 import { CalendarDays, CircleUserRound, ClipboardList, History, LayoutDashboard, ListChecks, MessageCircle, Users } from 'lucide-react';
 
-const ICONS = [Users, ListChecks, History, CalendarDays, CircleUserRound];
+const ICONS = [Users, ListChecks, CalendarDays, History, CircleUserRound];
 /** Ícones por nome (o modo coach usa outros separadores). */
 const NAMED = { today: LayoutDashboard, students: Users, programs: ClipboardList, inbox: MessageCircle, me: CircleUserRound } as const;
 export type NavIcon = keyof typeof NAMED;
 
-/** Navegação: Feed · Treinos · Sessões · Dia · Eu (a biblioteca de exercícios abre-se a partir dos treinos). */
+/** Navegação: Feed · Treinos · Hoje · Sessões · Eu (Hoje ao centro e página inicial; a biblioteca abre-se nos treinos). */
 export function BodyNav({ label, items }: { label: string; items: { href: string; label: string; match: string[]; icon?: NavIcon; badge?: number }[] }) {
   const pathname = usePathname();
   const isActive = (match: string[]) =>

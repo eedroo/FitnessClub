@@ -37,7 +37,7 @@ export default async function InsightsPage() {
 
   return (
     <>
-      <BodyHeader title={t('title')} backHref="/" backLabel={tf('nav.workouts')} />
+      <BodyHeader title={t('title')} backHref="/programs" backLabel={tf('nav.workouts')} />
       <div className="mg-body-shell__main">
         {access.offered && <p className="mg-ai-program__desc">{access.feature ? t('intro') : t('premium')}</p>}
         {access.feature && access.configured && !hasLast && <InsightButton consent={access.consent} />}

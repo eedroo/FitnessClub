@@ -63,7 +63,7 @@ export function TrainingCalendar({ open, onClose, today, trained }: { open: bool
                       <Link
                         key={d}
                         ref={d === today ? todayRef : undefined}
-                        href={d === today ? '/day' : `/day/${d}`}
+                        href={d === today ? '/' : `/day/${d}`}
                         onClick={onClose}
                         className={['mg-train-cal__day', set.has(d) && 'mg-train-cal__day--trained', d === today && 'mg-train-cal__day--today'].filter(Boolean).join(' ')}
                         aria-label={set.has(d) ? t('trainedOn', { day: d }) : d}

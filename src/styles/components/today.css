@@ -1,0 +1,370 @@
+/*
+ * Hoje (`/`, design system fase 2): data pequena, frase grande, o cartão principal em vidro (o único vidro fora das
+ * barras) e o resto em cartões sólidos. Azul (`--highlight`) só em progresso; descer ou igual fica em cinza.
+ */
+
+.mg-body-header__title--eyebrow {
+  font-family: inherit;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+  text-transform: none;
+}
+
+.mg-body-header__title--eyebrow::first-letter {
+  text-transform: uppercase;
+}
+
+.mg-today__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.05;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.mg-today__title--long {
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+}
+
+.mg-today__workout {
+  color: var(--text-primary);
+}
+
+/* ── TodayHero: vidro ─────────────────────────────────────────────────────────────────────────────── */
+.mg-today-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: 1px solid var(--glass-stroke);
+  border-radius: var(--radius-xl);
+  background-color: var(--glass-float);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mg-today-hero {
+    background-color: var(--system-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.mg-today-hero__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-today-hero__label {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-today-hero__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+}
+
+.mg-today-hero__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.mg-today-hero__sugg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-today-hero__load {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.mg-today-hero__number {
+  font-family: var(--font-display);
+  font-size: var(--text-hero-number);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1;
+}
+
+.mg-today-hero__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-gain {
+  font-weight: var(--weight-semibold);
+  color: var(--highlight);
+  white-space: nowrap;
+}
+
+.mg-today-hero__first {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-md);
+  color: var(--text-primary);
+  list-style: none;
+}
+
+/* "Trocar treino" / "Treinar na mesma": abre a lista dos treinos */
+.mg-today-hero__swap > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.mg-today-hero__swap > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-today-hero__swap[open] > summary {
+  color: var(--text-secondary);
+}
+
+.mg-today-hero__ask {
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.mg-today-hero__ask strong {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-today-hero__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-today-hero__choices .mg-btn {
+  justify-content: flex-start;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+}
+
+.mg-today-hero--empty {
+  text-align: left;
+}
+
+/* ── Recuperação: três colunas com barra ──────────────────────────────────────────────────────────── */
+.mg-recovery,
+.mg-day-compare,
+.mg-next-workout,
+.mg-today-wins {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.mg-recovery__title,
+.mg-day-compare__title,
+.mg-today-wins__title {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-recovery__for {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-recovery__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-recovery__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-recovery__bar {
+  height: 4px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--recovery-rested);
+}
+
+.mg-recovery__item--just .mg-recovery__bar {
+  background-color: var(--recovery-just);
+}
+
+.mg-recovery__item--mid .mg-recovery__bar {
+  background-color: var(--recovery-mid);
+}
+
+.mg-recovery__name {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.mg-recovery__hours {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+/* ── Conquistas de hoje ───────────────────────────────────────────────────────────────────────────── */
+.mg-today-wins__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-today-wins__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+/* ── Em relação à última vez ──────────────────────────────────────────────────────────────────────── */
+.mg-day-compare__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-day-compare__list > li + li,
+.mg-day-compare__more .mg-day-compare__list > li:first-child {
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.mg-day-compare__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-day-compare__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-day-compare__name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-day-compare__sets {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-day-compare__delta {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.mg-day-compare__delta--up {
+  font-weight: var(--weight-semibold);
+  color: var(--highlight);
+}
+
+.mg-day-compare__toggle {
+  display: flex;
+  justify-content: center;
+  min-height: var(--control-height);
+  align-items: center;
+  font-size: var(--text-md);
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mg-day-compare__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.mg-day-compare__more[open] > .mg-day-compare__toggle {
+  display: none;
+}
+
+.mg-day-compare > .mg-btn {
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+/* ── Próximo treino ───────────────────────────────────────────────────────────────────────────────── */
+.mg-next-workout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.mg-next-workout__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-next-workout__label {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-next-workout__name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}

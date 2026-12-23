@@ -70,7 +70,13 @@ export interface DayPageData {
    * O dia contra a última vez de cada treino feito nele (Push contra o último Push…), somado: só quando todas as sessões
    * do dia têm uma anterior. `dates` = as datas dessas últimas vezes.
    */
-  comparison: { current: SessionTotals; previous: SessionTotals; dates: DateISO[] } | null;
+  comparison: {
+    current: SessionTotals;
+    previous: SessionTotals;
+    dates: DateISO[];
+    /** Duração somada (segundos), contra a das últimas vezes: só quando todas as sessões, de hoje e anteriores, terminaram. */
+    duration: { current: number; previous: number } | null;
+  } | null;
   details: DaySetDetail[];
   sessions: { id: string; name: string | null; startedAt: string; durationSec: number | null; sets: number }[];
   /** Outras atividades do dia (corrida, yoga…), registadas à mão. */
@@ -121,6 +127,13 @@ export async function getDayData(userId: string, date: DateISO, locale: AppLocal
             current: sumTotals(sessions.map((s) => sessionTotals(s.sets.map(vals)))),
             previous: sumTotals(previous.map((p) => p!.totals)),
             dates: [...new Set(previous.map((p) => p!.date))].sort(),
+            duration:
+              sessions.every((s) => s.endedAt) && previous.every((p) => p!.durationSec != null)
+                ? {
+                    current: sessions.reduce((n, s) => n + Math.round((s.endedAt!.getTime() - s.startedAt.getTime()) / 1000), 0),
+                    previous: previous.reduce((n, p) => n + p!.durationSec!, 0),
+                  }
+                : null,
           }
         : null,
     details: [...details.values()],

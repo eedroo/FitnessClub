@@ -5,32 +5,29 @@ import { cookies } from 'next/headers';
 import { COACH_JOIN_COOKIE, INVITE_COOKIE } from '@/auth.config';
 import { signupInviteFor } from '@/lib/coach/signup-invite-server';
 import { getCoachContext } from '@/lib/coach/server';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
-import { countCustomExercises, getTrainingProfile, listPrograms } from '@/lib/fitness/queries';
-import { templatesFor } from '@/lib/fitness/templates';
-import { PlanNotice } from '@/components/body/PlanNotice';
-import { isAdminEmail } from '@/lib/admin';
-import { auth } from '@/auth';
-import { BodyHeader } from '@/components/body/BodyHeader';
-import { ProgramList } from '@/components/body/ProgramList';
-import { ProgramForm } from '@/components/body/ProgramForm';
-import { StartSessionButton } from '@/components/body/StartSessionButton';
+import { previousByExercise } from '@/lib/fitness/queries';
+import { getTodayData } from '@/lib/fitness/today-server';
+import { exerciseDelta } from '@/lib/fitness/today';
+import { getDayData, trainedDates } from '@/lib/body/queries';
 import { db } from '@/lib/db';
-import { getAiAccess } from '@/lib/ai/server';
 import { getGamification } from '@/lib/gamification/server';
-import { LevelCard } from '@/components/gamification/LevelCard';
-import { addDays, fromDbDate, todayInTz } from '@/lib/dates';
+import { addDays, fromDbDate } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
-import { pendingAliveWhere } from '@/lib/ai/queue';
+import { isAppLocale, type AppLocale } from '@/i18n/locales';
+import { TodayView } from '@/components/body/TodayView';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('fitness');
-  return { title: t('title') };
+  const t = await getTranslations('fitness.nav');
+  return { title: t('today') };
 }
 
-/** Treinos: programas, os meus exercícios e um treino livre (as boas-vindas são o onboarding, em `/welcome`). */
-export default async function BodyHome() {
+/**
+ * Hoje: a página inicial do atleta (as PWAs instaladas abrem sempre `/`). Responde a «o que treino hoje?»; a lista de
+ * programas vive em `/programs`. Os redirecionamentos de convites, modo coach e retrospectiva de domingo ficam aqui.
+ */
+export default async function TodayPage() {
   const { userId } = await bodyPage();
   // Convite de coach aberto antes de ter conta: volta ao ecrã de consentimento (que apaga o cookie).
   const pendingInvite = cookies().get(INVITE_COOKIE)?.value;
@@ -43,87 +40,64 @@ export default async function BodyHome() {
   }
   // Modo coach: a página inicial é o Hoje do coach (para treinar, volta-se ao modo pessoal nas Definições).
   if ((await getCoachContext(userId)).coachMode) redirect('/coach');
-  const [t, ti, ta, ta2, programs, custom, profile, ai, insight, game] = await Promise.all([
-    getTranslations('fitness'),
-    getTranslations('ai.insights'),
-    getTranslations('activities'),
-    getTranslations('ai.program'),
-    listPrograms(userId),
-    countCustomExercises(userId),
-    getTrainingProfile(userId),
-    getAiAccess(userId),
+  const locale = await getLocale();
+  const loc: AppLocale = isAppLocale(locale) ? locale : 'pt-PT';
+  const [data, insight] = await Promise.all([
+    getTodayData(userId, loc),
     db.aiRequest.findFirst({
-      where: { userId, kind: 'INSIGHT', status: 'DONE' },
+      where: { userId, kind: 'INSIGHT', status: 'DONE', readAt: null },
       orderBy: { weekStart: 'desc' },
-      select: { id: true, result: true, readAt: true, weekStart: true },
+      select: { id: true, weekStart: true },
     }),
-    getGamification(userId),
   ]);
   // Domingo é o dia da retrospectiva: se a da semana que acabou ainda não foi lida, é a primeira coisa que se vê ao
   // abrir o app (uma vez: abri-la marca-a como lida).
-  if (insight && !insight.readAt && insight.weekStart) {
-    const tz = (await db.user.findUnique({ where: { id: userId }, select: { timezone: true } }))?.timezone ?? 'Europe/Lisbon';
-    const today = todayInTz(tz);
-    if (weekStartOf(today) === today && fromDbDate(insight.weekStart) === addDays(today, -7)) redirect(`/insights/${insight.id}`);
-  }
-  // Programa com IA pronto para rever, a ser gerado, na fila (IA sobrecarregada) ou que falhou de vez (até a pessoa
-  // pedir outro ou descartar): leva à página do pedido. Nunca some sem dizer o que aconteceu.
-  const now = new Date();
-  const aiLatest = await db.aiRequest.findFirst({
-    where: {
-      userId,
-      kind: 'PROGRAM',
-      OR: [{ status: 'DONE' }, pendingAliveWhere(now, 10 * 60_000), { status: 'FAILED', finishedAt: { gte: new Date(now.getTime() - 7 * 24 * 3600_000) } }],
-    },
-    orderBy: { createdAt: 'desc' },
-    select: { id: true, status: true, retryAt: true },
-  });
-  const aiReady = aiLatest && { ...aiLatest, key: aiLatest.status === 'DONE' ? 'ready' : aiLatest.status === 'FAILED' ? 'failed' : aiLatest.retryAt ? 'queued' : 'pending' };
-  const premiumRequested = !ai.feature && !!(await db.user.findUnique({ where: { id: userId }, select: { premiumRequestedAt: true } }))?.premiumRequestedAt;
-  const insightHeadline = (insight?.result as { headline?: string } | null)?.headline;
-  const templates = templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`) }));
+  if (insight?.weekStart && weekStartOf(data.today) === data.today && fromDbDate(insight.weekStart) === addDays(data.today, -7)) redirect(`/insights/${insight.id}`);
+  // Programa com IA pronto para rever: o aviso aparece também aqui (o resto dos estados fica em Treinos).
+  const done = data.state === 'done';
+  const [day, trained, aiReady, game] = await Promise.all([
+    getDayData(userId, data.today, loc),
+    trainedDates(userId),
+    db.aiRequest.findFirst({ where: { userId, kind: 'PROGRAM', status: 'DONE' }, orderBy: { createdAt: 'desc' }, select: { id: true } }),
+    done ? getGamification(userId) : null,
+  ]);
+  // Depois do treino: recordes (do detalhe do dia), emblemas ganhos hoje (UserGame) e cada exercício contra a última vez.
+  const prs = done
+    ? day.details.flatMap((d) => {
+        const g = d.groups.filter((x) => x.prs > 0 && x.weightGrams).sort((a, b) => b.weightGrams! - a.weightGrams!)[0];
+        return g ? [{ exercise: d.exercise.name, weightGrams: g.weightGrams! }] : [];
+      })
+    : [];
+  const badges = game ? game.badges.filter((b) => b.earnedOn === data.today).map((b) => b.id) : [];
+  const firstStart = day.sessions[0]?.startedAt;
+  const previous = done && firstStart ? await previousByExercise(userId, day.details.map((d) => d.exercise.id), new Date(firstStart)) : new Map();
+  const compare = done
+    ? day.details.map((d) => {
+        const sets = d.groups.flatMap((g) => g.reps.map((r, i) => ({ reps: r, weightGrams: g.weightGrams, durationSec: g.durations[i] ?? null })));
+        const top = [...d.groups].sort((a, b) => (b.weightGrams ?? 0) - (a.weightGrams ?? 0))[0]!;
+        return { id: d.exercise.id, name: d.exercise.name, reps: top.reps, durations: top.durations, weightGrams: top.weightGrams, delta: exerciseDelta(sets, previous.get(d.exercise.id)?.sets ?? null) };
+      })
+    : [];
+  const ta2 = await getTranslations('ai.program');
 
   return (
-    <>
-      <BodyHeader title={t('title')} />
-      <div className="mg-body-shell__main">
-        {/* Cabeçalho: nível e barra de XP. Depois: programas, novo programa, os meus exercícios e a retrospectiva. */}
-        <PlanNotice userId={userId} />
-        <LevelCard summary={game.summary} href="/achievements" />
-        {aiReady && (
+    <TodayView
+      data={data}
+      day={day}
+      trained={trained}
+      prs={prs}
+      badges={badges}
+      compare={compare}
+      notice={
+        aiReady && (
           <Link href={`/ai/program/${aiReady.id}`} className="mg-program-form__ai-link">
             <span className="mg-ai-card__text">
-              <span className="mg-ai-card__title">{ta2(`card.${aiReady.key}.title`)}</span>
-              <span className="mg-ai-card__meta">{ta2(`card.${aiReady.key}.text`)}</span>
+              <span className="mg-ai-card__title">{ta2('card.ready.title')}</span>
+              <span className="mg-ai-card__meta">{ta2('card.ready.text')}</span>
             </span>
           </Link>
-        )}
-        <h2 className="mg-body-section-title">{t('home.programs')}</h2>
-        <ProgramList programs={programs} />
-        <ProgramForm templates={templates} ai={{ feature: ai.feature, available: ai.feature && ai.configured, premiumRequested, offered: ai.offered }} />
-        <Link href="/exercises?tab=mine" className="mg-program-row">
-          <span className="mg-program-row__text">
-            <span className="mg-program-row__name">{t('home.myExercises', { n: custom })}</span>
-            <span className="mg-program-row__meta">{t('home.myExercisesHint')}</span>
-          </span>
-        </Link>
-        {/* Retrospectiva da semana (IA): a mais recente, com ponto azul enquanto não foi lida. */}
-        {ai.feature && (
-          <Link href={insight && !insight.readAt ? `/insights/${insight.id}` : '/insights'} className="mg-program-row">
-            <span className="mg-program-row__text">
-              <span className="mg-program-row__name">
-                {insight && !insight.readAt && <span className="mg-ai-dot" aria-label={ti('unread')} />}
-                {ti('title')}
-              </span>
-              <span className="mg-program-row__meta">{insightHeadline ?? ti('homeText')}</span>
-            </span>
-          </Link>
-        )}
-        <StartSessionButton workoutId={null} label={t('home.freeWorkout')} variant="subtle" />
-        <Link href="/activities/new" className="mg-btn mg-btn--subtle mg-btn--block">
-          {ta('add')}
-        </Link>
-      </div>
-    </>
+        )
+      }
+    />
   );
 }

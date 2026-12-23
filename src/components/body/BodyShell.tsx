@@ -36,9 +36,9 @@ export async function BodyShell({
           label={t('nav.label')}
           items={[
             { href: '/feed', label: t('nav.feed'), match: ['/feed', '/friends', '/u', '/p', '/groups', '/invites', '/ranking'] },
-            { href: '/', label: t('nav.workouts'), match: ['/', '/programs', '/workouts'] },
+            { href: '/programs', label: t('nav.workouts'), match: ['/programs', '/workouts', '/exercises', '/ai', '/insights'] },
+            { href: '/', label: t('nav.today'), match: ['/', '/day'] },
             { href: '/sessions', label: t('nav.sessions'), match: ['/sessions', '/session', '/activities'] },
-            { href: '/day', label: t('nav.day'), match: ['/day'] },
             { href: '/corpo', label: t('nav.body'), match: ['/corpo', '/weight', '/achievements'] },
           ]}
         />

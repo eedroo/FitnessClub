@@ -15,12 +15,15 @@ export async function BodyHeader({
   backLabel,
   actions,
   historyBack = false,
+  eyebrow = false,
 }: {
   title: string;
   backHref?: string;
   backLabel?: string;
   actions?: ReactNode;
   historyBack?: boolean;
+  /** O título é uma linha pequena (a data no Hoje), porque a frase grande vem logo abaixo, como `h1`. */
+  eyebrow?: boolean;
 }) {
   const [t, tc] = await Promise.all([getTranslations('fitness'), getTranslations('common')]);
   const sub = historyBack || !!backHref;
@@ -33,7 +36,7 @@ export async function BodyHeader({
           <ChevronLeft size={26} strokeWidth={2.25} aria-hidden="true" />
         </Link>
       ) : null}
-      <h1 className="mg-body-header__title">{title}</h1>
+      {eyebrow ? <p className="mg-body-header__title mg-body-header__title--eyebrow">{title}</p> : <h1 className="mg-body-header__title">{title}</h1>}
       {(actions || (!historyBack && !backHref)) && (
         <div className="mg-body-header__actions">
           {actions}

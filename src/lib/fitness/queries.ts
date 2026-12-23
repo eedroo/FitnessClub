@@ -349,13 +349,20 @@ export async function previousSessionOf(userId: string, s: { id: string; workout
   const prev = await db.fitnessSession.findFirst({
     where: { userId, id: { not: s.id }, endedAt: { not: null }, startedAt: { lt: s.startedAt }, workoutId: s.workoutId, sets: { some: {} } },
     orderBy: { startedAt: 'desc' },
-    select: { id: true, date: true, sets: { select: { reps: true, weightGrams: true, durationSec: true } } },
+    select: { id: true, date: true, startedAt: true, endedAt: true, sets: { select: { reps: true, weightGrams: true, durationSec: true } } },
   });
-  return prev ? { id: prev.id, date: fromDbDate(prev.date), totals: sessionTotals(prev.sets.map(nn)) } : null;
+  return prev
+    ? {
+        id: prev.id,
+        date: fromDbDate(prev.date),
+        totals: sessionTotals(prev.sets.map(nn)),
+        durationSec: prev.endedAt ? Math.round((prev.endedAt.getTime() - prev.startedAt.getTime()) / 1000) : null,
+      }
+    : null;
 }
 
 /** Última vez de cada exercício antes de `before` (as séries dessa sessão). */
-async function previousByExercise(userId: string, exerciseIds: string[], before: Date) {
+export async function previousByExercise(userId: string, exerciseIds: string[], before: Date) {
   const out = new Map<string, { date: DateISO; sessionId: string; sets: SetValuesView[] }>();
   if (!exerciseIds.length) return out;
   const rows = await db.sessionSet.findMany({

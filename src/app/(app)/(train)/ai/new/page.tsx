@@ -28,7 +28,7 @@ export default async function AiNewProgramPage() {
   if (!access.offered) notFound();
   return (
     <>
-      <BodyHeader title={t('wizard.title')} backHref="/" backLabel={tf('nav.workouts')} />
+      <BodyHeader title={t('wizard.title')} backHref="/programs" backLabel={tf('nav.workouts')} />
       <div className="mg-body-shell__main">
         {access.feature && access.configured ? (
           <AiProgramWizard initial={toProfileData(profile)} consent={access.consent} />

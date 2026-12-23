@@ -18,6 +18,7 @@ export async function DayMetrics({
   stats,
   compare,
   compareDates,
+  compareTime,
   hide = [],
 }: {
   stats: DayStats;
@@ -25,6 +26,8 @@ export async function DayMetrics({
   hide?: string[];
   compare?: Record<keyof SessionTotals, Comparison | null> | null;
   compareDates?: DateISO[];
+  /** Duração contra a das últimas vezes do mesmo treino (segundos). */
+  compareTime?: { current: number; previous: number } | null;
 }) {
   const [t, tc, raw] = await Promise.all([getTranslations('fitness.day.metrics'), getTranslations('fitness.compare'), getLocale()]);
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
@@ -40,7 +43,14 @@ export async function DayMetrics({
     { kind: 'sets', value: String(stats.sets), delta: delta(compare?.sets, String) },
     { kind: 'volume', value: kg(stats.volumeGrams), delta: delta(compare?.volumeGrams, kg) },
     { kind: 'reps', value: String(stats.reps), delta: delta(compare?.reps, String) },
-    { kind: 'duration', value: stats.durationSec != null ? clock(stats.durationSec) : '–' },
+    {
+      kind: 'duration',
+      value: stats.durationSec != null ? clock(stats.durationSec) : '–',
+      delta: compareTime
+        ? // Menos de um minuto de diferença conta como «igual» (o relógio não é precisão de treino).
+          delta({ value: compareTime.current, delta: Math.abs(compareTime.current - compareTime.previous) < 60 ? 0 : compareTime.current - compareTime.previous, pct: compareTime.previous ? Math.round(((compareTime.current - compareTime.previous) / compareTime.previous) * 1000) / 10 : null }, (s) => t('minutes', { n: Math.round(s / 60) }))
+        : null,
+    },
     { kind: 'exercises', value: String(stats.exercises) },
     ...(compare?.topWeightGrams ? [{ kind: 'top', value: kg(compare.topWeightGrams.value), delta: delta(compare.topWeightGrams, kg) }] : []),
     { kind: 'rest', value: stats.avgRestSec != null ? clock(stats.avgRestSec) : '–' },

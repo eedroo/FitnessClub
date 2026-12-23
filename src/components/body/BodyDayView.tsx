@@ -46,6 +46,7 @@ export async function BodyDayView({ data, trained }: { data: DayPageData; traine
               stats={data.stats}
               compare={data.comparison ? compareTotals(data.comparison.current, data.comparison.previous) : null}
               compareDates={data.comparison?.dates}
+              compareTime={data.comparison?.duration}
             />
             {/* Partilhar o dia de treino na comunidade (com foto, fica em carrossel). */}
             <Link href={`/feed/new?share=day:${data.date}`} className="mg-btn mg-btn--subtle mg-btn--block">

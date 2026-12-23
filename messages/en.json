@@ -898,7 +898,8 @@
       "exercises": "Exercises",
       "day": "Day",
       "body": "Me",
-      "feed": "Feed"
+      "feed": "Feed",
+      "today": "Today"
     },
     "home": {
       "myExercises": "My exercises ({n})",
@@ -1185,7 +1186,8 @@
         "prs": "Records",
         "kg": "{kg} kg",
         "top": "Top weight",
-        "showAll": "See all stats"
+        "showAll": "See all stats",
+        "minutes": "{n} min"
       },
       "share": "Share this training day"
     },
@@ -1427,6 +1429,65 @@
       "doneNow": "Done: {n, plural, one {# set doubled} other {# sets doubled}}. Your records and medal were recalculated.",
       "done": "Past entries for this exercise have already been doubled.",
       "already": "Past entries for this exercise had already been doubled."
+    },
+    "today": {
+      "title": {
+        "planned": "Today is <w>{workout}</w> day",
+        "inProgress": "<w>{workout}</w>, in progress",
+        "inProgressFree": "Workout in progress",
+        "done": "<w>{workout}</w>, done",
+        "doneFree": "Workout done",
+        "rest": "Today is a rest day",
+        "noDays": "Up next: <w>{workout}</w>",
+        "noProgram": "Let's set up your first workout"
+      },
+      "exercises": "{n, plural, one {# exercise} other {# exercises}}",
+      "about": "about {n} min",
+      "suggestion": "{exercise}, {sets} × {reps}",
+      "gainKg": "+{kg} kg",
+      "gainRep": "+1 rep",
+      "firstExercises": "Starts with",
+      "start": "Start workout",
+      "continue": "Continue workout",
+      "setsDone": "{n, plural, =0 {No sets yet} one {# set done} other {# sets done}}",
+      "swap": "Change workout",
+      "swapHint": "Pick another workout from the programme.",
+      "free": "Free workout",
+      "nextTag": "up next",
+      "trainAnyway": "Train anyway",
+      "noPlanTitle": "You have no workout planned today.",
+      "noPlanAsk": "Which one would you like to do?",
+      "next": "Next workout, {day}",
+      "nextNoDate": "Next workout",
+      "chooseDays": "Choose my days",
+      "chooseDaysHint": "Tell us which days you train and Today will know when it's a training day.",
+      "coachDays": "Your training days are agreed with your coach.",
+      "recovery": "Recovery",
+      "hoursAgo": "{n} h ago",
+      "longAgo": "4+ days ago",
+      "groups": {
+        "chest": "Chest",
+        "back": "Back",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "legs": "Legs",
+        "glutes": "Glutes",
+        "core": "Core"
+      },
+      "emptyText": "Create a programme or ask the AI for one. Then Today tells you what to train each day.",
+      "emptyCta": "Create your first workout",
+      "achievements": "Today's achievements",
+      "prLine": "Record on {exercise}: {kg} kg",
+      "badgeLine": "“{name}” badge",
+      "compareTitle": "Compared with last time",
+      "deltaKg": "{sign}{kg} kg",
+      "deltaReps": "{sign}{n} rep",
+      "deltaTime": "{sign}{n} s",
+      "same": "same",
+      "new": "first time",
+      "seeAll": "See all {n} exercises",
+      "share": "Share the day",
+      "recoveryFor": "For {day}: {workout}"
     }
   },
   "shell": {
@@ -2166,6 +2227,10 @@
         "title": "Welcome to FitnessClub",
         "text": "A quick tour of the app: in under a minute you'll know where everything is."
       },
+      "today": {
+        "title": "Today",
+        "text": "The app always opens here: the workout you have today, your week and how your muscles are recovering. After training, you see it all compared with last time."
+      },
       "workouts": {
         "title": "Workouts",
         "text": "Your programmes and workouts. This is where you start a session, with a timer, rest periods and records."
@@ -2181,10 +2246,6 @@
       "sessions": {
         "title": "Sessions",
         "text": "A history of everything you've done. Log runs, walks and other activities too."
-      },
-      "day": {
-        "title": "Day",
-        "text": "Your day at a glance: workouts, activities and stats, compared with last time."
       },
       "me": {
         "title": "Me",

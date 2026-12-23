@@ -138,7 +138,7 @@ export function ProgramForm({ program, templates = [], ai, canArchive = true }: 
               start(async () => {
                 if (!window.confirm(t('archiveConfirm', { name: program.name }))) return;
                 await archiveProgram(program.id);
-                router.push('/');
+                router.push('/programs');
               })
             }
           >

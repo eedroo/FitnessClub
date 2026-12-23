@@ -15,7 +15,7 @@ export default async function ExercisesRoute({ searchParams }: { searchParams: {
   const [t, exercises] = await Promise.all([getTranslations('fitness'), listExercises(userId, locale)]);
   return (
     <>
-      <BodyHeader title={t('exercises.title')} backHref="/" backLabel={t('nav.workouts')} />
+      <BodyHeader title={t('exercises.title')} backHref="/programs" backLabel={t('nav.workouts')} />
       <div className="mg-body-shell__main">
         <ExerciseList exercises={exercises} initialTab={searchParams.tab === 'mine' ? 'mine' : 'all'} />
       </div>

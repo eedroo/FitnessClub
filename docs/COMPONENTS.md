@@ -245,13 +245,26 @@ Recurso premium `pro` com navegação própria, inspirado no Setgraph: bibliotec
 | `SessionSummary` | server | `session-summary.css` | `mg-session-summary`, `__stats`, `__ex` | duração, exercícios, séries, reps, volume, carga máxima, descanso médio, cada um com a variação contra a última vez do mesmo treino (`mg-day-metrics__delta`) e a nota com a data; por exercício, as séries e o `CompareCard` com a última vez; entrada animada ao terminar |
 | `SessionList` / `SessionRow` | server | `session-summary.css` | `mg-session-list`, `mg-session-row` | sessões por mês em lista agrupada de vidro (linhas transparentes com separador): treino, nº de séries, data e duração |
 
+### Hoje — fase 2 do design system (`src/components/body/`, lógica em `src/lib/fitness/today.ts` e `today-server.ts`, rota `/`)
+
+A página inicial do atleta responde a «o que treino hoje?». O treino do dia vem de `todayPlan` (programa do coach ou o próprio, rotação `nextWorkouts`, dias do coach ou do perfil), a mesma lógica da área do coach. Situações por prioridade: sessão em curso, já treinou, há treino, descanso, sem dias definidos, sem programa. CSS em `today.css`.
+
+| Componente | Tipo | CSS | Classes | Conteúdo |
+|---|---|---|---|---|
+| `TodayView` | server | `today.css` | `mg-today`, `__date`, `__title` | data e frase grande (`display`) com o nome do treino; antes do treino: `TodayHero`, `DayStrip`, `TodayRecovery`; depois: `DayMetrics` (com o tempo comparado), `TodayAchievements`, `DayComparison`, partilha, `NextWorkout` e as sessões; por baixo, sempre, as atividades e «Adicionar atividade» |
+| `TodayHero` | server | `today.css` | `mg-today-hero` (vidro), `__meta`, `__sugg`, `__choices` | cartão de vidro: exercícios, «cerca de N min» (duração da última vez igual), sugestão do 1.º exercício (`suggestProgression`) ou os primeiros exercícios; «Começar treino», «Trocar treino» (`<details>` com os outros treinos e o treino livre); descanso: próximo treino e «Treinar na mesma» (pergunta qual); em curso: «Continuar treino» e as séries feitas; sem dias: «Escolher os meus dias»; sem programa: estado vazio com «Criar o primeiro treino» |
+| `TodayRecovery` | server | `today.css` | `mg-recovery`, `__item`, `__bar`, `--just`, `--mid` | até 3 grupos do treino com as horas escritas (< 48 h azul, 48–72 h azul médio, depois cinza; sem verde nem vermelho) |
+| `TodayAchievements` | server | `today.css` | `mg-today-wins` | recordes e emblemas ganhos hoje |
+| `DayComparison` | server | `today.css` | `mg-day-compare`, `__row`, `__delta`, `--up` | cada exercício de hoje: séries e a diferença contra a última vez (subida em azul; igual ou menos em cinza); tocar abre o exercício |
+| `NextWorkout` | server | `today.css` | `mg-next-workout` | «Próximo treino, quinta» e o nome |
+
 ### Peso e evolução — F17 (`src/components/body/`, lógica em `src/lib/body/` e `src/lib/fitness/progress.ts`, rotas `/day`, `/corpo`, `/weight`)
 
 Peso diário com média semanal, objectivo em linguagem neutra, recordes e evolução por exercício, tab Dia (estilo Today do Setgraph) e mapa muscular com recuperação. Tudo `pro`; o peso só com o consentimento de dados de saúde. Sem cores de bom/mau no peso: setas e diferenças usam `--text-muted`. Gráficos em SVG próprio.
 
 | Componente | Tipo | CSS | Classes | Conteúdo |
 |---|---|---|---|---|
-| `BodyDayView` | server | `day-metrics.css` | — | tab Dia: título (Hoje ou a data), `DayStrip`, `DayMetrics`, `SetDetails` e as sessões; sem treino "Dia de descanso" e "Começar treino" (só hoje) |
+| `BodyDayView` | server | `day-metrics.css` | — | dias passados (`/day/<data>`; hoje é o Hoje, R40): título (Hoje ou a data), `DayStrip`, `DayMetrics`, `SetDetails` e as sessões; sem treino "Dia de descanso" e "Começar treino" (só hoje) |
 | `DayStrip` | client | `day-strip.css` | `mg-day-strip`, `__day`, `--trained`, `--selected`, `--today` | 7 dias (domingo a sábado) com marcador de treino; tocar abre o dia; setas para a semana anterior e seguinte; botão do calendário |
 | `TrainingCalendar` | client | `train-cal.css` | `mg-train-cal`, `__month`, `__day--trained`, `--today` | folha (`dialog`) com os meses (do mais antigo, em cima, ao actual, em baixo; abre no actual), dias treinados preenchidos com `--body-accent`; tocar abre o dia |
 | `DayMetrics` | server | `day-metrics.css` | `mg-day-metrics`, `__metric`, `--{kind}`, `__delta`, `--up`, `__note`, `__wrap`, `__more`, `--more` | grelha 2 colunas sempre com Séries, Volume, Repetições e Duração (sem duração, Tempo de sessão), por esta ordem; Exercícios, Carga máxima, Descanso médio, Tempo de sessão e Recordes abrem em «Ver todos os dados» (`__more`, `<details>`); números em `--text-primary`; com `compare`, a variação contra a última vez de cada treino do dia fica dentro do próprio mosaico (▲ azul, ▼ e "igual" em cinza) e uma nota diz as datas — sem cartão de comparação à parte |

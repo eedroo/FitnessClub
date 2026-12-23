@@ -9,7 +9,7 @@
  * As páginas têm dados da pessoa: o cache de páginas é apagado ao terminar sessão (ClearPrivateCache).
  * As escritas sem rede (séries do treino) ficam na fila do dispositivo (sessionQueue) e seguem quando a rede volta.
  */
-const VERSION = 'v1';
+const VERSION = 'v2'; // v2: `/` passou a ser o Hoje e os programas foram para `/programs`
 const STATIC_CACHE = `fc-static-${VERSION}`;
 const PAGES_CACHE = 'fc-pages';
 const OFFLINE_URL = '/offline';
@@ -31,6 +31,11 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const keys = await caches.keys();
       await Promise.all(keys.filter((k) => k.startsWith('fc-static-') && k !== STATIC_CACHE).map((k) => caches.delete(k)));
+      // Cópias de `/` e `/day` guardadas antes do Hoje (v2) mostravam outra página: saem, a próxima visita guarda a nova.
+      if (VERSION === 'v2') {
+        const pages = await caches.open(PAGES_CACHE);
+        for (const k of await pages.keys()) if (['/', '/day'].includes(new URL(k.url).pathname)) await pages.delete(k);
+      }
       await self.clients.claim();
     })(),
   );

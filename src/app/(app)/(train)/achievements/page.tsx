@@ -51,7 +51,7 @@ export default async function AchievementsPage() {
 
   return (
     <>
-      <BodyHeader title={t('title')} backHref="/" backLabel={tf('nav.workouts')} />
+      <BodyHeader title={t('title')} backHref="/programs" backLabel={tf('nav.workouts')} />
       <div className="mg-body-shell__main">
         <LevelCard summary={summary} />
         <Link href="/feed/new?share=level" className="mg-share-link">

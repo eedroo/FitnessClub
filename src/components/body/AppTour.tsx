@@ -9,11 +9,11 @@ import { Button } from '@/components/ui/Button';
 /** Passos do tour: o que acender (`data-tour`) e o texto (`tour.steps.<key>`). Sem alvo: cartão ao centro. */
 const ALL_STEPS: { key: string; target: string | null }[] = [
   { key: 'hello', target: null },
-  { key: 'workouts', target: 'nav:/' },
+  { key: 'today', target: 'nav:/' },
+  { key: 'workouts', target: 'nav:/programs' },
   { key: 'ai', target: 'new-program' },
   { key: 'feed', target: 'nav:/feed' },
   { key: 'sessions', target: 'nav:/sessions' },
-  { key: 'day', target: 'nav:/day' },
   { key: 'me', target: 'nav:/corpo' },
   { key: 'settings', target: 'settings' },
 ];
@@ -23,7 +23,7 @@ const PAD = 6;
 type Box = { top: number; left: number; width: number; height: number };
 
 /**
- * Tour de boas-vindas do app, uma vez por conta (em Treinos, depois das boas-vindas): acende cada separador e o
+ * Tour de boas-vindas do app, uma vez por conta (no Hoje, depois das boas-vindas): acende cada separador e o
  * programa feito pela IA, com uma explicação curta. "Saltar" ou o fim marcam-no como visto.
  */
 export function AppTour({ ai = true }: { ai?: boolean }) {

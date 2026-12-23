@@ -898,7 +898,8 @@
       "exercises": "Exercícios",
       "day": "Dia",
       "body": "Eu",
-      "feed": "Feed"
+      "feed": "Feed",
+      "today": "Hoje"
     },
     "home": {
       "myExercises": "Meus exercícios ({n})",
@@ -1185,7 +1186,8 @@
         "prs": "Recordes",
         "kg": "{kg} kg",
         "top": "Carga máxima",
-        "showAll": "Ver todos os dados"
+        "showAll": "Ver todos os dados",
+        "minutes": "{n} min"
       },
       "share": "Compartilhar este dia de treino"
     },
@@ -1427,6 +1429,65 @@
       "doneNow": "Pronto: {n, plural, one {# série dobrada} other {# séries dobradas}}. Os recordes e a medalha foram recalculados.",
       "done": "Os registros antigos deste exercício já foram dobrados.",
       "already": "Os registros antigos deste exercício já tinham sido dobrados."
+    },
+    "today": {
+      "title": {
+        "planned": "Hoje é dia de <w>{workout}</w>",
+        "inProgress": "<w>{workout}</w> em andamento",
+        "inProgressFree": "Treino em andamento",
+        "done": "<w>{workout}</w>: feito!",
+        "doneFree": "Treino feito!",
+        "rest": "Hoje é dia de descanso",
+        "noDays": "Seu próximo treino: <w>{workout}</w>",
+        "noProgram": "Vamos criar seu primeiro treino"
+      },
+      "exercises": "{n, plural, one {# exercício} other {# exercícios}}",
+      "about": "cerca de {n} min",
+      "suggestion": "{exercise}, {sets} × {reps}",
+      "gainKg": "+{kg} kg",
+      "gainRep": "+1 rep",
+      "firstExercises": "Começa com",
+      "start": "Começar treino",
+      "continue": "Continuar treino",
+      "setsDone": "{n, plural, =0 {Nenhuma série ainda} one {# série feita} other {# séries feitas}}",
+      "swap": "Trocar treino",
+      "swapHint": "Escolha outro treino do programa.",
+      "free": "Treino livre",
+      "nextTag": "o próximo",
+      "trainAnyway": "Treinar mesmo assim",
+      "noPlanTitle": "Hoje você não tem treino programado.",
+      "noPlanAsk": "Qual você quer fazer?",
+      "next": "Próximo treino, {day}",
+      "nextNoDate": "Próximo treino",
+      "chooseDays": "Escolher meus dias",
+      "chooseDaysHint": "Diga em que dias você treina e o Hoje passa a saber quando é dia de treino.",
+      "coachDays": "Os dias de treino são combinados com seu coach.",
+      "recovery": "Recuperação",
+      "hoursAgo": "há {n} h",
+      "longAgo": "há 4+ dias",
+      "groups": {
+        "chest": "Peito",
+        "back": "Costas",
+        "shoulders": "Ombros",
+        "arms": "Braços",
+        "legs": "Pernas",
+        "glutes": "Glúteos",
+        "core": "Abdômen"
+      },
+      "emptyText": "Crie um programa ou peça um à IA. Depois, o Hoje mostra o que treinar a cada dia.",
+      "emptyCta": "Criar o primeiro treino",
+      "achievements": "Conquistas de hoje",
+      "prLine": "Recorde em {exercise}: {kg} kg",
+      "badgeLine": "Emblema “{name}”",
+      "compareTitle": "Comparado com a última vez",
+      "deltaKg": "{sign}{kg} kg",
+      "deltaReps": "{sign}{n} rep",
+      "deltaTime": "{sign}{n} s",
+      "same": "igual",
+      "new": "primeira vez",
+      "seeAll": "Ver os {n} exercícios",
+      "share": "Compartilhar o dia",
+      "recoveryFor": "Para {day}, {workout}"
     }
   },
   "shell": {
@@ -2166,6 +2227,10 @@
         "title": "Boas-vindas ao FitnessClub",
         "text": "Um tour rápido pelo app: em menos de um minuto você sabe onde está tudo."
       },
+      "today": {
+        "title": "Hoje",
+        "text": "O app sempre abre aqui: o treino que você tem para hoje, sua semana e a recuperação dos músculos. Depois de treinar, você vê tudo comparado com a última vez."
+      },
       "workouts": {
         "title": "Treinos",
         "text": "Seus programas e treinos. É daqui que você começa uma sessão, com cronômetro, descanso e recordes."
@@ -2181,10 +2246,6 @@
       "sessions": {
         "title": "Sessões",
         "text": "O histórico de tudo o que você fez. Registre também corridas, caminhadas e outras atividades."
-      },
-      "day": {
-        "title": "Dia",
-        "text": "Seu dia de relance: treinos, atividades e métricas, comparados com a última vez."
       },
       "me": {
         "title": "Eu",

@@ -42,6 +42,7 @@
 @import './components/day-strip.css';
 @import './components/train-cal.css';
 @import './components/day-metrics.css';
+@import './components/today.css';
 @import './components/set-details.css';
 @import './components/weight-card.css';
 @import './components/muscle-map.css';

@@ -29,7 +29,7 @@ export function AiProgramActions({ requestId, canSave }: { requestId: string; ca
         router.push(`/ai/program/${res.data.id}`);
       } else {
         await discardAiProgram(requestId);
-        router.push('/');
+        router.push('/programs');
       }
     });
 
