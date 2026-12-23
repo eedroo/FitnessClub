@@ -81,16 +81,18 @@ export async function TodayView({
       <BodyHeader title={dateLine} eyebrow />
       <div className="mg-body-shell__main mg-today">
         {/* Nomes compridos ("Treino A — Peito e ombro") descem um tamanho para a frase caber em três linhas. */}
-        <h1 className={`mg-today__title${(data.doneName ?? data.active?.workout ?? name ?? '').length > 16 ? ' mg-today__title--long' : ''}`}>{title}</h1>
+        <h1 data-tour="today-title" className={`mg-today__title${(data.doneName ?? data.active?.workout ?? name ?? '').length > 16 ? ' mg-today__title--long' : ''}`}>{title}</h1>
         {notice}
         {done ? (
           <>
+            <div data-tour="today-metrics">
             <DayMetrics
               stats={day.stats!}
               compare={day.comparison ? compareTotals(day.comparison.current, day.comparison.previous) : null}
               compareDates={day.comparison?.dates}
               compareTime={day.comparison?.duration}
             />
+            </div>
             <TodayAchievements prs={prs} badges={badges} />
             {compare.length ? <DayComparison rows={compare} footer={share} /> : share}
             {data.card && data.programId && <NextWorkout name={data.card.name} date={data.nextDate} href={`/programs/${data.programId}`} />}

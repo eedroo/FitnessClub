@@ -60,11 +60,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   let leagueWin: Awaited<ReturnType<typeof newLeagueWin>> = null;
   let cheers: Awaited<ReturnType<typeof newCheers>> = null;
   let release = false;
+  let todayTour = false;
   let tourAi = false;
   let coachComment: Awaited<ReturnType<typeof newCoachComment>> = null;
   if (user && entitlements.features.pro && !policyPending) {
     const [prefs, last] = await Promise.all([
-      db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true, releaseSeen: true } }),
+      db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true, releaseSeen: true, todayTourAt: true, coachMode: true } }),
       user.wellbeingConsentAt
         ? db.bodyWeightEntry.findFirst({ where: { userId: session.user.id }, orderBy: { date: 'desc' }, select: { date: true, grams: true } })
         : null,
@@ -75,17 +76,20 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     // Novidades da versão (uma vez por conta): nessa abertura, nada mais por cima.
     // 1.2: «cara nova», para todas as contas que já existiam (as novas nascem com a versão vista).
     release = !showTour && releasePending(prefs?.releaseSeen);
+    // Guia do Hoje (R43): quem já tinha conta e ainda não o viu; com o pop-up «cara nova», abre logo a seguir a ele.
+    // No modo coach a página inicial é outra: fica para quando voltar ao modo atleta.
+    todayTour = !showTour && !prefs?.todayTourAt && !prefs?.coachMode;
     // R34: comentário novo do coach num treino: o pop-up com o treino comentado e a resposta (antes das celebrações).
-    coachComment = showTour || release ? null : await newCoachComment(session.user.id);
+    coachComment = showTour || release || todayTour ? null : await newCoachComment(session.user.id);
     // Emblema novo: o pop-up de celebração (e, nessa abertura, sem o pedido de pesagem).
-    celebrate = showTour || release || coachComment ? [] : await newBadges(session.user.id);
+    celebrate = showTour || release || todayTour || coachComment ? [] : await newBadges(session.user.id);
     // Pódio no ranking da semana (uma vez): o pop-up com a medalha da liga, se não houver emblema novo a celebrar.
-    leagueWin = showTour || release || celebrate.length ? null : await newLeagueWin(session.user.id);
+    leagueWin = showTour || release || todayTour || celebrate.length ? null : await newLeagueWin(session.user.id);
     // Parabéns de amigos por um treino: confetes e o XP ganho (um pop-up de cada vez).
-    cheers = showTour || release || celebrate.length || leagueWin ? null : await newCheers(session.user.id);
+    cheers = showTour || release || todayTour || celebrate.length || leagueWin ? null : await newCheers(session.user.id);
     const freq = prefs?.weighInFrequency ?? 'OFF';
     const today = todayInTz(user.timezone);
-    const period = user.wellbeingConsentAt && !showTour && !release && !coachComment && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
+    const period = user.wellbeingConsentAt && !showTour && !release && !todayTour && !coachComment && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
     if (period) weighIn = { period, today, weekly: freq === 'WEEKLY', lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '' };
   }
   // Um registo por dia em que a pessoa abre o app (métricas do admin). Sem esperar.
@@ -110,6 +114,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {weighIn && <WeighInPrompt {...weighIn} />}
         {showTour && <AppTour ai={tourAi} />}
         {release && <NewLookDialog />}
+        {todayTour && <AppTour kind="today" afterNewLook={release} />}
         {coachComment && (
           <CoachCommentSheet
             key={coachComment.id}
@@ -121,7 +126,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         {cheers && <CheerCelebration key={cheers.key} cheers={cheers} />}
         {/* Notificações ainda não ativas neste dispositivo: só quando nada mais abre por cima nesta visita. */}
-        {!!user && entitlements.features.pro && !policyPending && !showTour && !release && !coachComment && !celebrate.length && !leagueWin && !cheers && !weighIn && <NotificationsNudge />}
+        {!!user && entitlements.features.pro && !policyPending && !showTour && !release && !todayTour && !coachComment && !celebrate.length && !leagueWin && !cheers && !weighIn && <NotificationsNudge />}
         {/* Só com a verificação de email ligada na configuração (precisa do envio de emails). */}
         {(await getConfig()).account.emailVerification && <VerifyEmailBanner verified={!user || user.emailVerifiedAt !== null} />}
         {children}

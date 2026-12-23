@@ -263,6 +263,7 @@ model FitnessPrefs {
   weighInTime          String           @default("08:00")
   aiWeeklyInsights     Boolean          @default(true) // retrospectiva semanal da IA (com o recurso `ai` e o consentimento)
   tourDoneAt           DateTime? // tour de boas-vindas do app visto (ou saltado)
+  todayTourAt          DateTime? // guia do Hoje (1.2) visto ou saltado; o tour de boas-vindas também o marca
   notifyFriendWorkouts Boolean          @default(true) // aviso quando um amigo treina
   muteCoachReminders   Boolean          @default(false) // silenciar o «Lembrar de treinar» do coach
   coachMode            Boolean          @default(false) // modo coach: a navegação do app passa a ser a do coach (só muda a interface)

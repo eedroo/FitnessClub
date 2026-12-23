@@ -2335,6 +2335,41 @@
         "title": "Settings",
         "text": "Rest between sets, alerts, weigh-in reminder and AI. Change anything whenever you like."
       }
+    },
+    "todayDone": "Get started",
+    "todaySteps": {
+      "hello": {
+        "title": "Meet Today",
+        "text": "The app now opens here and answers one question straight away: what am I training today? A quick tour, under a minute."
+      },
+      "title": {
+        "title": "Today’s workout",
+        "text": "The big line tells you which workout is up today, following your program’s order and your training days. On a rest day, it says so."
+      },
+      "hero": {
+        "title": "Start here",
+        "text": "How many exercises, roughly how long it takes and the suggested load for the first one. Want a different workout? Pick it just below."
+      },
+      "metrics": {
+        "title": "Your day in numbers",
+        "text": "After training: sets, volume, reps and duration, compared with the last time you did this workout."
+      },
+      "week": {
+        "title": "Your week",
+        "text": "Days you trained are marked. Tap a day to see how it went."
+      },
+      "recovery": {
+        "title": "Recovery",
+        "text": "How rested each muscle in today’s workout is since you last trained it."
+      },
+      "guided": {
+        "title": "Guided workout",
+        "text": "Once you start, you see one exercise at a time, with the current set front and centre and the right suggestion for each set. During rest, the timer takes the whole screen."
+      },
+      "programs": {
+        "title": "Your programs",
+        "text": "Programs and workouts now live in this tab. That’s where you create and edit them."
+      }
     }
   },
   "ranking": {

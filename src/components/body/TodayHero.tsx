@@ -21,7 +21,7 @@ export async function TodayHero({ data }: { data: TodayData }) {
 
   if (data.state === 'no-program') {
     return (
-      <section className="mg-today-hero mg-today-hero--empty">
+      <section data-tour="today-hero" className="mg-today-hero mg-today-hero--empty">
         <p className="mg-today-hero__text">{t('emptyText')}</p>
         <Link href="/programs" className="mg-btn mg-btn--primary mg-btn--block" data-tour="new-program">
           {t('emptyCta')}
@@ -32,7 +32,7 @@ export async function TodayHero({ data }: { data: TodayData }) {
 
   if (data.state === 'in-progress' && data.active) {
     return (
-      <section className="mg-today-hero">
+      <section data-tour="today-hero" className="mg-today-hero">
         <p className="mg-today-hero__meta">
           <span className="mg-num">{t('setsDone', { n: data.active.sets })}</span>
         </p>
@@ -94,7 +94,7 @@ export async function TodayHero({ data }: { data: TodayData }) {
 
   if (data.state === 'rest') {
     return (
-      <section className="mg-today-hero">
+      <section data-tour="today-hero" className="mg-today-hero">
         <p className="mg-today-hero__label">{data.nextDate ? t('next', { day: weekdayName(data.nextDate, loc) }) : t('nextNoDate')}</p>
         <h2 className="mg-today-hero__name">{card.name}</h2>
         {meta}
@@ -111,7 +111,7 @@ export async function TodayHero({ data }: { data: TodayData }) {
 
   // Há treino hoje, ou sem dias definidos (o próximo da rotação).
   return (
-    <section className="mg-today-hero">
+    <section data-tour="today-hero" className="mg-today-hero">
       {meta}
       {sugg}
       <StartSessionButton workoutId={card.id} label={t('start')} />

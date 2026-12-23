@@ -7,6 +7,7 @@ import { Dumbbell, Palette, Sun, Timer } from 'lucide-react';
 import { markReleaseSeen } from '@/actions/release';
 import { Button } from '@/components/ui/Button';
 import { MagicIcon } from '@/components/ui/MagicIcon';
+import { markNewLookClosed } from './AppTour';
 
 /**
  * Novidades da 1.2, uma vez por conta, ao abrir o app: «ganhámos uma cara nova» (design system, Hoje, treino guiado,
@@ -28,6 +29,8 @@ export function NewLookDialog() {
   const done = () => {
     ref.current?.close();
     void markReleaseSeen();
+    // O guia do Hoje, se ainda não foi visto, abre a seguir.
+    markNewLookClosed();
   };
 
   const items = [

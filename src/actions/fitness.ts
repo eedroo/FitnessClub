@@ -610,7 +610,17 @@ export async function completeTour(): Promise<FitnessResult> {
   const uid = await userId();
   if (!uid) return fail('common.errors.unauthorized');
   const now = new Date();
-  await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, tourDoneAt: now }, update: { tourDoneAt: now } });
+  // O tour de boas-vindas já apresenta o Hoje: o guia do Hoje (R43) fica visto também.
+  await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, tourDoneAt: now, todayTourAt: now }, update: { tourDoneAt: now, todayTourAt: now } });
+  return ok();
+}
+
+/** Guia do Hoje (R43) visto ou saltado: não volta a aparecer. */
+export async function completeTodayTour(): Promise<FitnessResult> {
+  const uid = await userId();
+  if (!uid) return fail('common.errors.unauthorized');
+  const now = new Date();
+  await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, todayTourAt: now }, update: { todayTourAt: now } });
   return ok();
 }
 

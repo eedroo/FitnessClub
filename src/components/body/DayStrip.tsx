@@ -19,7 +19,7 @@ export function DayStrip({ date, today, week, trained }: { date: DateISO; today:
   const next = addDays(date, 7);
   const href = (d: DateISO) => (d === today ? '/' : `/day/${d}`);
   return (
-    <div className="mg-day-strip">
+    <div className="mg-day-strip" data-tour="today-week">
       <Link className="mg-day-strip__nav" href={href(prev)} aria-label={t('prevWeek')}>
         <ChevronLeft size={20} aria-hidden="true" />
       </Link>

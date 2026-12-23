@@ -2335,6 +2335,41 @@
         "title": "Definições",
         "text": "Descanso entre séries, avisos, lembrete de pesagem e a IA. Muda o que quiseres a qualquer momento."
       }
+    },
+    "todayDone": "Começar",
+    "todaySteps": {
+      "hello": {
+        "title": "Conhece o Hoje",
+        "text": "A app passa a abrir aqui e responde logo à pergunta «o que treino hoje?». Uma volta rápida, em menos de um minuto."
+      },
+      "title": {
+        "title": "O treino do dia",
+        "text": "A frase grande diz qual é o treino de hoje, pela ordem do teu programa e pelos teus dias de treino. Num dia de descanso, também te diz."
+      },
+      "hero": {
+        "title": "Começa por aqui",
+        "text": "Quantos exercícios, quanto tempo demora e a carga sugerida para o primeiro. Queres outro treino? Escolhe-o logo abaixo."
+      },
+      "metrics": {
+        "title": "O teu dia em números",
+        "text": "Depois de treinar: séries, volume, repetições e duração, comparados com a última vez que fizeste este treino."
+      },
+      "week": {
+        "title": "A tua semana",
+        "text": "Os dias em que treinaste ficam marcados. Toca num dia para o ver."
+      },
+      "recovery": {
+        "title": "Recuperação",
+        "text": "Quanto descansou cada músculo do treino de hoje desde a última vez que o trabalhaste."
+      },
+      "guided": {
+        "title": "Treino guiado",
+        "text": "Ao começar, vês um exercício de cada vez, com a série atual em grande e a sugestão certa para cada série. No descanso, o tempo ocupa o ecrã todo."
+      },
+      "programs": {
+        "title": "Os teus programas",
+        "text": "Os programas e os treinos mudaram-se para este separador. É aí que os crias e editas."
+      }
     }
   },
   "ranking": {

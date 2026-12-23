@@ -9,7 +9,7 @@ export async function TodayRecovery({ items, title }: { items: TodayData['recove
   if (!items.length) return null;
   const t = await getTranslations('fitness.today');
   return (
-    <section className="mg-recovery" aria-label={t('recovery')}>
+    <section className="mg-recovery" data-tour="today-recovery" aria-label={t('recovery')}>
       <h2 className="mg-recovery__title">{t('recovery')}</h2>
       {title && <p className="mg-recovery__for">{title}</p>}
       <ul className="mg-recovery__list">
