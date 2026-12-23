@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { MoreHorizontal } from 'lucide-react';
+import { ListChecks, X } from 'lucide-react';
+import Link from '@/components/ui/Link';
 import {
   addRest,
   addSessionExercise,
@@ -12,15 +13,26 @@ import {
   skipRest,
   updateSet,
 } from '@/actions/fitness';
-import { elapsed, focusExercise, validateSet } from '@/lib/fitness/session';
+import { elapsed, focusExercise, prefillSet, validateSet } from '@/lib/fitness/session';
+import { guidedFocus, itemState, nextStep, sameSetsComparison, suggestionText } from '@/lib/fitness/guided';
+import { suggestProgression, weightIncrementGrams } from '@/lib/fitness/progression';
+import { freeWeightLoad } from '@/lib/fitness/load';
+import { timeUnit, formatDuration } from '@/lib/fitness/duration';
+import { mergeBest, strengthLevel } from '@/lib/gamification/strength';
 import type { ActiveSessionView, ExerciseView } from '@/lib/fitness/types';
 import { Button } from '@/components/ui/Button';
 import { ExercisePicker } from './ExercisePicker';
-import { RestTimer } from './RestTimer';
-import { SessionExerciseCard, type ShownSet } from './SessionExerciseCard';
+import type { ShownSet } from './SessionExerciseCard';
+import { ExerciseHeader } from './ExerciseHeader';
+import { GuidedSuggestion } from './GuidedSuggestion';
+import { GuidedSet } from './GuidedSet';
+import { SetBlocks } from './SetBlocks';
+import { RestScreen, type RestNext } from './RestScreen';
+import { SessionSheet } from './SessionSheet';
+import { PrTrophy } from './PrTrophy';
 import type { StrengthBest } from '@/lib/gamification/strength';
 import { canSync, newSetId, postSession, readEnd, readQueue, syncSession, writeEnd, writeQueue, type QueuedSet } from './sessionQueue';
-import type { SetValues } from './SetRow';
+import { useKg, useLoc, type SetValues } from './SetRow';
 import { formatClock, useNow } from './useNow';
 
 /** Cronómetro total, sempre a partir de `startedAt`. */
@@ -29,7 +41,8 @@ export function SessionTimer({ startedAt }: { startedAt: string }) {
   const now = useNow();
   const time = formatClock(elapsed(new Date(startedAt), now));
   return (
-    <span className="mg-session-timer" role="timer" aria-label={t('elapsed', { time })}>
+    // O segundo pode mudar entre o HTML do servidor e o browser.
+    <span className="mg-session-timer" role="timer" aria-label={t('elapsed', { time })} suppressHydrationWarning>
       {time}
     </span>
   );
@@ -81,11 +94,39 @@ export function SessionScreen({
   const router = useRouter();
   const [queue, setQueue] = useState<QueuedSet[]>([]);
   const [rest, setRest] = useState<{ endsAt: string; total: number; exerciseId: string | null } | null>(() => {
-    if (!session.restEndsAt) return null;
+    // Descanso que já acabou (reabrir a app muito depois) não volta a aparecer.
+    if (!session.restEndsAt || new Date(session.restEndsAt).getTime() <= Date.now()) return null;
     const item = session.items.find((i) => i.exercise.id === session.restExerciseId);
     return { endsAt: session.restEndsAt, total: item?.target.restSec ?? 90, exerciseId: session.restExerciseId };
   });
-  const [menu, setMenu] = useState(false);
+  const tg = useTranslations('fitness.guided');
+  const toff = useTranslations('common.offline');
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const update = () => setOffline(navigator.onLine === false);
+    update();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  const trec = useTranslations('fitness.records');
+  const kg = useKg();
+  const loc = useLoc();
+  // Descanso aberto em ecrã inteiro (fechado, a pílula no topo; o tempo continua).
+  const [restOpen, setRestOpen] = useState(true);
+  // Exercício escolhido em «Ver tudo» (máquina ocupada), até se guardar uma série.
+  const [picked, setPicked] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
+  // Última série guardada nesta visita (recorde no descanso e no fim).
+  const [lastSaved, setLastSaved] = useState<string | null>(null);
+  // Fim do descanso: passa sozinho para a série seguinte.
+  const endRest = useCallback(() => {
+    setRest(null);
+    setRestOpen(true);
+  }, []);
   const [picker, setPicker] = useState(false);
   const [notes, setNotes] = useState(session.notes ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -170,8 +211,18 @@ export function SessionScreen({
     const check = validateSet(item.exercise.measure, { exerciseId, ...v });
     if (!check.ok) return te(`fitness.errors.${check.reason}`);
     const now = new Date();
-    saveQueue((q) => [...q, { id: newSetId(), exerciseId, completedAt: now.toISOString(), ...v }]);
-    setRest({ endsAt: new Date(now.getTime() + restSec * 1000).toISOString(), total: restSec, exerciseId });
+    // Depois da última série do treino não há descanso: aparece «Terminar treino» (e o servidor não avisa por push).
+    const after = session.items.map((i) => ({ id: i.exercise.id, targetSets: i.target.sets, done: shown(i.exercise.id).length + (i.exercise.id === exerciseId ? 1 : 0) }));
+    const last = nextStep(after, exerciseId).kind === 'finish';
+    const id = newSetId();
+    saveQueue((q) => [...q, { id, exerciseId, completedAt: now.toISOString(), ...v, ...(last && { noRest: true }) }]);
+    setPicked(null);
+    setLastSaved(id);
+    if (last) setRest(null);
+    else {
+      setRest({ endsAt: new Date(now.getTime() + restSec * 1000).toISOString(), total: restSec, exerciseId });
+      setRestOpen(true);
+    }
     setError(null);
     void flush();
     return null;
@@ -202,12 +253,9 @@ export function SessionScreen({
     const done = session.items.flatMap((i) => i.doneSets.map((s) => ({ id: i.exercise.id, at: s.completedAt })));
     return rest?.exerciseId ?? done.sort((a, b) => b.at.localeCompare(a.at))[0]?.id ?? null;
   })();
-  const focusId = focusExercise(
-    session.items.map((i) => ({ id: i.exercise.id, targetSets: i.target.sets, done: shown(i.exercise.id).length })),
-    lastLogged,
-  );
-
-  const restName = rest?.exerciseId ? (session.items.find((i) => i.exercise.id === rest.exerciseId)?.exercise.name ?? null) : null;
+  const counts = session.items.map((i) => ({ id: i.exercise.id, targetSets: i.target.sets, done: shown(i.exercise.id).length }));
+  const natural = focusExercise(counts, lastLogged);
+  const focusId = guidedFocus(counts, lastLogged, picked);
   const totalSets = session.items.reduce((n, i) => n + i.doneSets.length, 0) + queue.filter((q) => !serverIds.has(q.id)).length;
 
   /** Envia as séries e o fim; sem rede fica tudo no dispositivo e o ecrã diz que o treino está terminado. */
@@ -233,8 +281,8 @@ export function SessionScreen({
     return () => window.removeEventListener('online', onOnline);
   }, [ended, sendEnd]);
 
-  const finish = async () => {
-    if (!window.confirm(t('finishConfirm'))) return;
+  const finish = async (confirm = true) => {
+    if (confirm && !window.confirm(t('finishConfirm'))) return;
     writeEnd(session.id, new Date().toISOString());
     setEnded(true);
   };
@@ -254,51 +302,55 @@ export function SessionScreen({
     );
   }
 
-  return (
-    <div className="mg-session">
-      <header className="mg-session__top">
-        <h1 className="mg-session__name">{session.workoutName ?? t('free')}</h1>
-        <SessionTimer startedAt={session.startedAt} />
-        <div className="mg-session__actions">
-          <Button variant="subtle" aria-label={t('more')} aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            <MoreHorizontal size={20} aria-hidden="true" />
-          </Button>
-        </div>
-      </header>
+  // ── O exercício em foco e o que o ecrã da série precisa dele ───────────────────────────────────────────
+  const item = session.items.find((i) => i.exercise.id === focusId) ?? null;
+  const sets = item ? shown(item.exercise.id) : [];
+  const unit = item ? timeUnit(item.exercise) : 'sec';
+  const load = item ? freeWeightLoad(item.exercise) : null;
+  const suggestion = item ? suggestProgression({ measure: item.exercise.measure, equipment: item.exercise.equipment, load, last: item.last, target: item.target }) : null;
+  const plannedValue = (k: number): SetValues | undefined => {
+    if (!item) return undefined;
+    const s = suggestion?.sets[k];
+    if (s) return { reps: s.reps, ...(s.weightGrams != null && { weightGrams: s.weightGrams }) };
+    const l = item.last?.sets[k];
+    if (l) return { ...(l.reps != null && { reps: l.reps }), ...(l.weightGrams != null && { weightGrams: l.weightGrams }), ...(l.durationSec != null && { durationSec: l.durationSec }) };
+    return undefined;
+  };
+  const prefill: SetValues = item
+    ? (plannedValue(sets.length) ?? prefillSet({ doneInSession: sets.map((x) => ({ exerciseId: item.exercise.id, ...x })), last: item.last, target: item.target }))
+    : {};
+  const total = item ? Math.max(item.target.sets ?? 0, sets.length + 1) : 0;
+  const upcoming = Array.from({ length: total }, (_, k) => (k === sets.length ? prefill : k > sets.length ? (plannedValue(k) ?? prefill) : undefined));
+  const tier =
+    item && strength
+      ? (strengthLevel(item.exercise.id, sets.reduce<StrengthBest>((b, x) => mergeBest(b, { reps: x.reps ?? null, weightGrams: x.weightGrams ?? null, durationSec: x.durationSec ?? null }), strength.best[item.exercise.id] ?? { e1rmGrams: null, maxReps: null }), strength.bodyGrams)?.tier ?? null)
+      : null;
+  // Treino livre (sem nº de séries): passa-se ao exercício seguinte à mão.
+  const idx = item ? session.items.indexOf(item) : -1;
+  const following = item && item.target.sets == null && sets.length > 0 ? [...session.items.slice(idx + 1), ...session.items.slice(0, idx)].find((i) => itemState(counts.find((c) => c.id === i.exercise.id)!, focusId) !== 'done') : undefined;
 
-      {menu && (
-        <div className="mg-session__menu">
-          <label>
-            {t('notes')}
-            <textarea
-              className="mg-input"
-              rows={3}
-              maxLength={1000}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              onBlur={() => void postSession(session.id, { op: 'notes', notes }, document.visibilityState === 'hidden')}
-            />
-          </label>
-          {totalSets === 0 && (
-            <Button
-              variant="danger"
-              onClick={async () => {
-                if (!window.confirm(t('discardConfirm'))) return;
-                const res = await discardSession(session.id);
-                if (!res.ok) return setError(te(res.error));
-                writeQueue(session.id, []);
-                router.push('/');
-              }}
-            >
-              {t('discard')}
-            </Button>
-          )}
-        </div>
-      )}
+  const valueText = (v: SetValues | undefined, u: 'sec' | 'min') =>
+    !v ? null : v.durationSec != null ? (u === 'min' ? `${formatDuration(v.durationSec, u, loc)} ${tg('minutes')}` : `${v.durationSec} ${tg('seconds')}`) : v.weightGrams != null ? `${kg(v.weightGrams)} kg × ${v.reps ?? 0}` : `${v.reps ?? 0} ${tg('reps')}`;
 
-      {queue.length > 0 && (
-        <p className="mg-session__queue" role="status">
-          {t('queued', { n: queue.length })}
+  // ── Descanso: comparação do exercício que acabou só com as mesmas séries, recorde e o que vem a seguir ──
+  const restItem = rest?.exerciseId ? session.items.find((i) => i.exercise.id === rest.exerciseId) : undefined;
+  const restCompare = restItem ? sameSetsComparison(shown(restItem.exercise.id), restItem.last?.sets ?? null) : null;
+  const lastPrs = lastSaved ? (freshPrs[lastSaved] ?? []) : [];
+  const restNext: RestNext | null = item ? { name: item.exercise.name, thumb: item.exercise.thumb, setNo: sets.length + 1, value: valueText(prefill, unit) } : null;
+
+  const discard = async () => {
+    if (!window.confirm(t('discardConfirm'))) return;
+    const res = await discardSession(session.id);
+    if (!res.ok) return setError(te(res.error));
+    writeQueue(session.id, []);
+    router.push('/');
+  };
+
+  const status = (
+    <>
+      {(offline || queue.length > 0) && (
+        <p className="mg-guided__queue" role="status">
+          {offline ? toff('banner') : t('queued', { n: queue.length })}
         </p>
       )}
       {error && (
@@ -306,37 +358,143 @@ export function SessionScreen({
           {error}
         </p>
       )}
+    </>
+  );
 
-      {session.items.map((item) => (
-        <SessionExerciseCard
-          key={item.exercise.id}
-          item={item}
-          sets={shown(item.exercise.id)}
-          current={focusId === item.exercise.id}
-          askHref={askCoach ? `/tickets/new?exercise=${encodeURIComponent(item.exercise.id)}&session=${session.id}` : undefined}
-          strength={strength ? { bodyGrams: strength.bodyGrams, best: strength.best[item.exercise.id] } : undefined}
-          onLog={(v) => log(item.exercise.id, item.target.restSec, v)}
-          onUpdate={async (setId, v) => {
-            const res = await updateSet(setId, { reps: v.reps ?? null, weightGrams: v.weightGrams ?? null, durationSec: v.durationSec ?? null });
-            if (!res.ok) return te(res.error);
-            router.refresh();
-            return null;
+  return (
+    <div className="mg-guided">
+      <header className="mg-guided__top">
+        {/* Sair: a sessão continua ativa (o Hoje mostra «Continuar treino»). */}
+        <Link href="/" className="mg-guided__icon-btn" aria-label={tg('exit')}>
+          <X size={22} strokeWidth={2} aria-hidden="true" />
+        </Link>
+        <SessionTimer startedAt={session.startedAt} />
+        <button type="button" className="mg-guided__all" onClick={() => setSheet(true)}>
+          <ListChecks size={20} strokeWidth={2} aria-hidden="true" /> {tg('seeAll')}
+        </button>
+      </header>
+
+      {session.items.length > 0 && (
+        <ol className="mg-guided__progress" aria-label={tg('progress', { n: Math.max(1, idx + 1), total: session.items.length })}>
+          {counts.map((c) => (
+            <li key={c.id} className={`mg-guided__seg mg-guided__seg--${itemState(c, focusId)}`} />
+          ))}
+        </ol>
+      )}
+      {status}
+
+      {item ? (
+        <div className="mg-guided__body">
+          <ExerciseHeader id={item.exercise.id} name={item.exercise.name} thumb={item.exercise.thumb} setNo={sets.length + 1} totalSets={item.target.sets} tier={tier} />
+          {(item.note || load || askCoach) && (
+            <div className="mg-guided__extras">
+              {item.note && (
+                <details className="mg-guided__note">
+                  <summary>{tg('note')}</summary>
+                  <p>{item.note}</p>
+                </details>
+              )}
+              {load && (
+                <details className="mg-guided__note">
+                  <summary>{t(`load.${load}`).split(':')[0]}</summary>
+                  <p>{t(`load.${load}`)}</p>
+                </details>
+              )}
+              {askCoach && (
+                <Link href={`/tickets/new?exercise=${encodeURIComponent(item.exercise.id)}&session=${session.id}`} className="mg-guided__ask">
+                  {t('askCoach')}
+                </Link>
+              )}
+            </div>
+          )}
+          <GuidedSuggestion text={suggestionText(suggestion, sets.length, sets, item.last?.sets ?? null)} />
+          <div className="mg-guided__spacer" />
+          <GuidedSet
+            key={item.exercise.id}
+            measure={item.exercise.measure}
+            unit={unit}
+            prefill={prefill}
+            stepGrams={weightIncrementGrams(item.exercise.equipment, load)}
+            onSave={(v) => log(item.exercise.id, item.target.restSec, v)}
+            blocks={
+              <SetBlocks
+                measure={item.exercise.measure}
+                unit={unit}
+                sets={sets}
+                last={item.last}
+                planned={item.target.sets}
+                upcoming={upcoming}
+                onUpdate={async (setId, v) => {
+                  const res = await updateSet(setId, { reps: v.reps ?? null, weightGrams: v.weightGrams ?? null, durationSec: v.durationSec ?? null });
+                  if (!res.ok) return te(res.error);
+                  router.refresh();
+                  return null;
+                }}
+                onDelete={async (setId) => {
+                  await deleteSet(setId);
+                  router.refresh();
+                }}
+              />
+            }
+          />
+          {following && (
+            <button type="button" className="mg-guided__link" onClick={() => setPicked(following.exercise.id)}>
+              {tg('nextExercise')}
+            </button>
+          )}
+        </div>
+      ) : session.items.length ? (
+        // Todas as séries planeadas feitas: «Terminar treino» (sem descanso), ou acrescentar mais uma série.
+        <section className="mg-guided__finish">
+          <h1 className="mg-guided__finish-title">{tg('finish.title')}</h1>
+          {lastPrs.length > 0 && (
+            <p className="mg-rest-screen__pr">
+              <PrTrophy kinds={lastPrs} fresh size={28} /> {tg('rest.pr', { kinds: lastPrs.map((k) => (trec.has(`kinds.${k}`) ? trec(`kinds.${k}`) : k)).join(', ') })}
+            </p>
+          )}
+          <p className="mg-guided__finish-text">{tg('finish.text')}</p>
+          <div className="mg-guided__spacer" />
+          <Button block onClick={() => void finish(false)}>
+            {tg('finish.cta')}
+          </Button>
+          <Button variant="subtle" block onClick={() => setPicked(lastLogged ?? session.items[session.items.length - 1]!.exercise.id)}>
+            {tg('finish.addSet')}
+          </Button>
+        </section>
+      ) : (
+        // Treino livre ainda sem exercícios.
+        <section className="mg-guided__finish">
+          <h1 className="mg-guided__finish-title">{tg('empty.title')}</h1>
+          <p className="mg-guided__finish-text">{tg('empty.text')}</p>
+          <div className="mg-guided__spacer" />
+          <Button block onClick={() => setPicker(true)}>
+            {tg('empty.cta')}
+          </Button>
+        </section>
+      )}
+
+      {sheet && (
+        <SessionSheet
+          items={session.items.map((i) => ({ id: i.exercise.id, name: i.exercise.name, thumb: i.exercise.thumb, targetSets: i.target.sets, done: shown(i.exercise.id).length }))}
+          current={focusId}
+          notes={notes}
+          canDiscard={totalSets === 0}
+          onPick={(id) => {
+            setPicked(id === natural ? null : id);
+            setSheet(false);
           }}
-          onDelete={async (setId) => {
-            await deleteSet(setId);
-            router.refresh();
+          onAdd={() => {
+            setSheet(false);
+            setPicker(true);
           }}
+          onNotes={setNotes}
+          onNotesBlur={() => void postSession(session.id, { op: 'notes', notes }, document.visibilityState === 'hidden')}
+          onDiscard={discard}
+          onFinish={() => void finish()}
+          onClose={() => setSheet(false)}
         />
-      ))}
-      {!session.items.length && <p className="mg-body-empty">{t('emptyFree')}</p>}
+      )}
 
-      <Button variant="subtle" block onClick={() => setPicker(true)}>
-        {t('addExercise')}
-      </Button>
-      {/* Terminar no fim da página: segue o caminho de quem faz o treino de cima para baixo. */}
-      <Button className="mg-btn--body" block onClick={finish}>
-        {t('finish')}
-      </Button>
       <ExercisePicker
         exercises={exercises}
         open={picker}
@@ -344,17 +502,26 @@ export function SessionScreen({
         confirmLabel={t('addExerciseConfirm')}
         onClose={() => setPicker(false)}
         onConfirm={async (ids) => {
-          if (ids[0]) await addSessionExercise(session.id, ids[0]);
+          if (ids[0]) {
+            await addSessionExercise(session.id, ids[0]);
+            setPicked(ids[0]);
+          }
           setPicker(false);
           router.refresh();
         }}
       />
 
       {rest && (
-        <RestTimer
+        <RestScreen
           endsAt={rest.endsAt}
           totalSec={rest.total}
-          exerciseName={restName}
+          open={restOpen}
+          compare={restCompare}
+          prKinds={lastPrs}
+          next={restNext}
+          onOpen={() => setRestOpen(true)}
+          onClose={() => setRestOpen(false)}
+          onEnd={endRest}
           onAdd={async (sec) => {
             const optimistic = new Date(Math.max(Date.now(), new Date(rest.endsAt).getTime() + sec * 1000)).toISOString();
             setRest({ ...rest, endsAt: optimistic, total: Math.max(rest.total, rest.total + sec) });

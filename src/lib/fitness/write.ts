@@ -67,6 +67,8 @@ export const setSchema = z.object({
   durationSec: z.number().int().optional(),
   /** Hora real da série (registada sem rede e enviada mais tarde). */
   completedAt: z.string().datetime().optional(),
+  /** Última série do treino (sessão guiada): sem descanso nem aviso de fim de descanso; segue-se «Terminar treino». */
+  noRest: z.boolean().optional(),
 });
 
 export type SetPayload = z.input<typeof setSchema>;
@@ -114,7 +116,7 @@ export async function logSetFor(uid: string, sessionId: string, input: SetPayloa
     select: { id: true },
   });
   // O descanso só começa se ainda não acabou (uma série enviada tarde pela fila não reabre o descanso).
-  const restOn = ends > now && !s.endedAt;
+  const restOn = ends > now && !s.endedAt && !p.data.noRest;
   await db.fitnessSession.update({
     where: { id: s.id },
     // Sessão já fechada: o fim passa a incluir esta série.

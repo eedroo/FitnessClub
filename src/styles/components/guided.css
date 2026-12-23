@@ -1,0 +1,768 @@
+/*
+ * Sessão guiada (design system fase 3): um exercício por ecrã, sem deslizar a página (cabe em 375 × 667). Fundo liso
+ * durante a série; o brilho (`.mg-glow`) só no descanso. O único bloco com cor é a sugestão (`--highlight-soft`).
+ */
+
+.mg-guided {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: calc(env(safe-area-inset-top) + var(--space-2)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-3));
+  overflow-y: auto;
+  background: var(--system-bg);
+  color: var(--text-primary);
+}
+
+/* ── Topo: sair, tempo, Ver tudo ─────────────────────────────────────────────────────────────────── */
+.mg-guided__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-guided__top .mg-session-timer {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-guided__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mg-guided__all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* ── Progresso: um traço por exercício ───────────────────────────────────────────────────────────── */
+.mg-guided__progress {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-guided__seg {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+.mg-guided__seg--done {
+  background-color: var(--highlight);
+}
+
+.mg-guided__seg--partial {
+  background-color: var(--recovery-mid);
+}
+
+.mg-guided__seg--current {
+  background-color: var(--text-primary);
+}
+
+.mg-guided__queue {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-guided__body,
+.mg-guided__finish {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.mg-guided__spacer {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── ExerciseHeader ──────────────────────────────────────────────────────────────────────────────── */
+.mg-ex-header {
+  display: grid;
+  grid-template-columns: 64px 1fr 52px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-ex-header__thumb-link {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--surface);
+}
+
+.mg-ex-header__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  color: var(--text-muted);
+}
+
+.mg-ex-header__text {
+  min-width: 0;
+}
+
+.mg-ex-header__name {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.mg-ex-header__set {
+  margin: 2px 0 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-ex-header__medal {
+  display: flex;
+  justify-content: flex-end;
+  width: 52px;
+}
+
+.mg-ex-header__medal .mg-tier__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.mg-ex-header__medal .mg-tier__medal {
+  width: 52px;
+  height: 52px;
+}
+
+/* Nota, regra dos halteres e dúvida para o coach: discretos, numa linha */
+.mg-guided__extras {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-footnote);
+}
+
+.mg-guided__note > summary,
+.mg-guided__ask {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text-secondary);
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+
+.mg-guided__note > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-guided__note[open] > p {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  z-index: var(--z-popover);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--system-elevated);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+}
+
+/* ── Sugestão: o único bloco com cor ─────────────────────────────────────────────────────────────── */
+.mg-suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--highlight-soft);
+}
+
+.mg-suggestion__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--highlight);
+}
+
+.mg-suggestion__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.mg-suggestion__title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-suggestion__body {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+/* ── GuidedSet: carga e reps em grande ───────────────────────────────────────────────────────────── */
+.mg-guided-set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-guided-set__values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-guided-set__row {
+  display: grid;
+  grid-template-columns: var(--set-control) 1fr var(--set-control);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-guided-set__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--set-control);
+  height: var(--set-control);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mg-guided-set__btn:active {
+  background-color: var(--surface-2);
+}
+
+.mg-guided-set__field {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mg-guided-set__value {
+  min-width: 1.4ch;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.mg-guided-set__row--big .mg-guided-set__value {
+  font-size: var(--text-hero-number);
+  line-height: 1;
+}
+
+.mg-guided-set__value:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+.mg-guided-set__unit {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-guided-set__save {
+  gap: var(--space-2);
+  min-height: var(--set-control);
+}
+
+.mg-guided__link {
+  align-self: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* ── SetBlocks ───────────────────────────────────────────────────────────────────────────────────── */
+.mg-set-blocks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mais de 4 séries: a fila desliza na horizontal */
+.mg-set-blocks--scroll {
+  grid-auto-columns: calc((100% - 3 * var(--space-2)) / 4.4);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.mg-set-blocks--scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.mg-set-blocks > li {
+  scroll-snap-align: center;
+}
+
+.mg-set-blocks__block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--set-control);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+button.mg-set-blocks__block {
+  cursor: pointer;
+}
+
+.mg-set-blocks__block--pending {
+  opacity: 0.7;
+}
+
+.mg-set-blocks__block--now {
+  box-shadow: inset 0 0 0 2px var(--highlight);
+}
+
+.mg-set-blocks__block--next {
+  color: var(--text-secondary);
+}
+
+.mg-set-blocks__value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-set-blocks__state,
+.mg-set-blocks__delta {
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.mg-set-blocks__delta--up {
+  font-weight: var(--weight-semibold);
+  color: var(--highlight);
+}
+
+.mg-set-blocks__edit {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-4) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  background-color: var(--scrim);
+}
+
+.mg-set-blocks__edit-card {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--system-elevated);
+  list-style: none;
+}
+
+/* ── Fim do treino e treino livre vazio ──────────────────────────────────────────────────────────── */
+.mg-guided__finish-title {
+  margin: var(--space-6) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.05;
+}
+
+.mg-guided__finish-text {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--text-secondary);
+}
+
+/* ── Descanso em ecrã inteiro (com brilho) ───────────────────────────────────────────────────────── */
+.mg-rest-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: calc(env(safe-area-inset-top) + var(--space-2)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  overflow-y: auto;
+}
+
+.mg-rest-screen__top {
+  display: flex;
+}
+
+.mg-rest-screen__top .mg-guided__icon-btn {
+  background-color: var(--glass-float);
+}
+
+.mg-rest-screen__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--glass-stroke);
+  border-radius: var(--radius-xl);
+  background-color: var(--glass-float);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mg-rest-screen__card {
+    background-color: var(--system-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.mg-rest-screen__head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-rest-screen__head > span + span {
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.mg-rest-screen__count {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-timer);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1;
+}
+
+.mg-rest-screen__bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+.mg-rest-screen__bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--highlight);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+
+.mg-rest-screen__actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.mg-rest-screen__actions .mg-btn {
+  background-color: var(--surface-2);
+}
+
+.mg-rest-screen__pr {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-rest-screen__next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.mg-rest-screen__thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  color: var(--text-muted);
+}
+
+.mg-rest-screen__next-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-rest-screen__next-label,
+.mg-rest-screen__next-value {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-rest-screen__next-name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+/* Descanso fechado: pílula no topo, o tempo continua */
+.mg-rest-pill {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--space-2));
+  left: 50%;
+  z-index: var(--z-popover);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--highlight);
+  color: var(--on-highlight);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+/* ── Ver tudo ────────────────────────────────────────────────────────────────────────────────────── */
+.mg-session-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--scrim);
+}
+
+.mg-session-sheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-height: 92dvh;
+  padding: var(--space-4) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  overflow-y: auto;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background-color: var(--system-elevated);
+}
+
+.mg-session-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mg-session-sheet__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-session-sheet__list {
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  list-style: none;
+}
+
+.mg-session-sheet__list > li + li {
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.mg-session-sheet__row {
+  display: grid;
+  grid-template-columns: 20px 44px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mg-session-sheet__n {
+  font-size: var(--text-footnote);
+  color: var(--text-muted);
+}
+
+.mg-session-sheet__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  color: var(--text-muted);
+}
+
+.mg-session-sheet__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-session-sheet__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.mg-guided-set__value::placeholder {
+  color: var(--text-muted);
+}
+
+.mg-session-sheet__meta {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-session-sheet__state {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-session-sheet__state--current {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-session-sheet__state--done {
+  color: var(--highlight);
+}
+
+.mg-session-sheet__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+/* Ecrãs baixos (iPhone SE): tudo um pouco mais junto para caber sem deslizar */
+@media (max-height: 700px) {
+  .mg-guided {
+    gap: var(--space-2);
+  }
+
+  .mg-guided__body {
+    gap: var(--space-2);
+  }
+
+  .mg-ex-header__name {
+    font-size: var(--text-xl);
+  }
+
+  .mg-guided-set__row--big .mg-guided-set__value {
+    font-size: var(--text-display);
+  }
+
+  .mg-rest-screen__count {
+    font-size: var(--text-hero-number);
+  }
+}

@@ -1488,6 +1488,82 @@
       "seeAll": "Ver os {n} exercícios",
       "share": "Compartilhar o dia",
       "recoveryFor": "Para {day}, {workout}"
+    },
+    "guided": {
+      "exit": "Sair (o treino continua)",
+      "seeAll": "Ver tudo",
+      "progress": "Exercício {n} de {total}",
+      "setOf": "Série {n} de {total}",
+      "set": "Série {n}",
+      "openExercise": "Abrir {name}",
+      "suggest": {
+        "title": {
+          "addRep": "Hoje: mais uma rep",
+          "addWeight": "Hora de aumentar a carga",
+          "complete": "Hoje: complete as {sets} séries",
+          "top": "No topo da faixa"
+        },
+        "body": {
+          "here": "{reps} nesta série.",
+          "hereOthers": "{reps} nesta série, {others} nas outras.",
+          "later": "Vai ser na {set}ª série. Agora mantenha {reps}.",
+          "done": "Já foi, na {set}ª série. Agora mantenha {reps}.",
+          "missed": "A rep extra fica para a próxima. Agora mantenha {reps}.",
+          "weight": "{kg} kg nesta série, {reps} reps.",
+          "reps": "{reps} nesta série.",
+          "addLoad": "Acrescente carga: colete, cinto ou halter."
+        }
+      },
+      "kg": "kg",
+      "reps": "reps",
+      "seconds": "s",
+      "minutes": "min",
+      "save": "Salvar série",
+      "addSet": "Adicionar série",
+      "nextExercise": "Próximo exercício",
+      "blocks": "Séries",
+      "now": "agora",
+      "upNext": "a seguir",
+      "editHint": "Série {n}: {value}. Toque para corrigir ou apagar.",
+      "up": "mais {n}",
+      "down": "menos {n}",
+      "note": "Nota",
+      "coachNote": "Nota do treino",
+      "rest": {
+        "title": "Descanso",
+        "of": "de {time}",
+        "close": "Fechar descanso (o tempo continua)",
+        "reopen": "Descanso · {time}",
+        "ended": "Descanso terminado. Próxima série.",
+        "pr": "Recorde! {kinds}",
+        "next": "A seguir",
+        "nextSet": "{name}, série {n}",
+        "finish": "Último exercício feito"
+      },
+      "finish": {
+        "title": "Treino feito",
+        "text": "Todas as séries planejadas estão feitas.",
+        "cta": "Terminar treino",
+        "addSet": "Adicionar série"
+      },
+      "sheet": {
+        "title": "Todos os exercícios",
+        "close": "Fechar",
+        "state": {
+          "done": "feito",
+          "current": "agora",
+          "partial": "pela metade",
+          "todo": "por fazer"
+        },
+        "sets": "{done} de {total} séries",
+        "setsFree": "{n, plural, =0 {sem séries} one {# série} other {# séries}}",
+        "jump": "Ir para {name}"
+      },
+      "empty": {
+        "title": "Treino livre",
+        "text": "Escolha o primeiro exercício.",
+        "cta": "Adicionar exercício"
+      }
     }
   },
   "shell": {

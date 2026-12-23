@@ -27,7 +27,8 @@ export function OfflineBanner() {
       window.removeEventListener('offline', update);
     };
   }, []);
-  if (!offline) return null;
+  // A sessão guiada mostra o mesmo aviso dentro do seu ecrã (aqui taparia o topo dela).
+  if (!offline || pathname === '/session') return null;
   return (
     <div className="mg-banner mg-banner--offline" role="status">
       <p className="mg-banner__text">{t('banner')}</p>

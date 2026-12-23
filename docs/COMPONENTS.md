@@ -245,6 +245,20 @@ Recurso premium `pro` com navegação própria, inspirado no Setgraph: bibliotec
 | `SessionSummary` | server | `session-summary.css` | `mg-session-summary`, `__stats`, `__ex` | duração, exercícios, séries, reps, volume, carga máxima, descanso médio, cada um com a variação contra a última vez do mesmo treino (`mg-day-metrics__delta`) e a nota com a data; por exercício, as séries e o `CompareCard` com a última vez; entrada animada ao terminar |
 | `SessionList` / `SessionRow` | server | `session-summary.css` | `mg-session-list`, `mg-session-row` | sessões por mês em lista agrupada de vidro (linhas transparentes com separador): treino, nº de séries, data e duração |
 
+### Sessão guiada — fase 3 do design system (`src/components/body/`, lógica em `src/lib/fitness/guided.ts`, rota `/session`)
+
+Um exercício de cada vez, a série atual em grande, sem deslizar a página (cabe em 375 × 667). A lógica de sempre (fila sem rede, fim sem rede, descanso no servidor com push, ecrã aceso, recordes, XP) continua no `SessionScreen`; muda só o que se vê. Sem tab bar nesta página. CSS em `guided.css`.
+
+| Componente | Tipo | CSS | Classes | Conteúdo |
+|---|---|---|---|---|
+| `SessionScreen` | client | `guided.css` | `mg-guided`, `__top`, `__progress`, `__seg--done/current/partial` | topo (sair, tempo de treino, «Ver tudo»), um traço por exercício e o exercício em foco (`guidedFocus`); sem exercícios, «Adicionar exercício»; tudo feito, «Terminar treino» |
+| `ExerciseHeader` | client | `guided.css` | `mg-ex-header`, `__thumb`, `__name`, `__set`, `__medal` | foto (abre o exercício), nome, «Série 2 de 3» e a medalha de força (`StrengthTier`) à direita; sem medalha, espaço vazio |
+| `GuidedSuggestion` | client | `guided.css` | `mg-suggestion` | o único bloco com cor (`--highlight-soft`): título e o que fazer nesta série (`suggestionText`); sem histórico não aparece |
+| `GuidedSet` | client | `guided.css` | `mg-guided-set`, `__row`, `__btn`, `__value`, `__unit` | carga e reps (ou tempo) em grande, botões de 56 px (`--set-control`), carga no passo do equipamento (`weightIncrementGrams`), tocar no número abre o teclado; «Guardar série» |
+| `SetBlocks` | client | `guided.css` | `mg-set-blocks`, `__block--done/now/next`, `__delta--up` | um bloco por série: feita com o valor e ▲/▼ só se mudou contra a mesma série da última vez; «agora»; «a seguir»; desliza na horizontal com mais de 4; tocar numa feita corrige ou apaga (`SetRow`) |
+| `RestScreen` | client | `guided.css`, `rest.css` | `mg-rest-screen`, `__card`, `__count`, `__bar`, `__next`, `__pr` | descanso em ecrã inteiro (brilho só aqui): tempo em grande, barra, −15 s, +30 s, Saltar, `CompareCard` só com as mesmas séries, recorde com troféu, «A seguir» com foto; fecha-se sem parar o tempo; no fim som, vibração e passa sozinho; o leitor de ecrã só ouve o fim |
+| `SessionSheet` | client | `guided.css` | `mg-session-sheet`, `__row`, `__state` | «Ver tudo»: os exercícios com o estado de cada um (`ExerciseRow`: miniatura, nome, séries), tocar muda para ele; adicionar exercício, notas da sessão, descartar (só sem séries) e «Terminar treino» |
+
 ### Hoje — fase 2 do design system (`src/components/body/`, lógica em `src/lib/fitness/today.ts` e `today-server.ts`, rota `/`)
 
 A página inicial do atleta responde a «o que treino hoje?». O treino do dia vem de `todayPlan` (programa do coach ou o próprio, rotação `nextWorkouts`, dias do coach ou do perfil), a mesma lógica da área do coach. Situações por prioridade: sessão em curso, já treinou, há treino, descanso, sem dias definidos, sem programa. CSS em `today.css`.

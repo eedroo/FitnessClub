@@ -10,7 +10,7 @@ const R = 36;
 const C = 2 * Math.PI * R;
 
 /** Som curto (Web Audio, sem ficheiros) e vibração no fim do descanso. */
-function beep() {
+export function beep() {
   try {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (Ctx) {

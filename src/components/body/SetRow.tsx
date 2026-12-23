@@ -29,11 +29,11 @@ export function useLoc() {
  * Campos editáveis (texto) a partir de valores; e o caminho inverso, com validação de formato.
  * O tempo vai no campo `sec` já na unidade do exercício (minutos no cardio); a base guarda sempre segundos.
  */
-function toForm(v: SetValues, kg: (g: number) => string, unit: TimeUnit, loc: string) {
+export function toForm(v: SetValues, kg: (g: number) => string, unit: TimeUnit, loc: string) {
   return { reps: v.reps != null ? String(v.reps) : '', kg: v.weightGrams != null ? kg(v.weightGrams) : '', sec: v.durationSec != null ? formatDuration(v.durationSec, unit, loc) : '' };
 }
 
-function fromForm(measure: ExerciseMeasure, f: { reps: string; kg: string; sec: string }, unit: TimeUnit): SetValues | null {
+export function fromForm(measure: ExerciseMeasure, f: { reps: string; kg: string; sec: string }, unit: TimeUnit): SetValues | null {
   const int = (s: string) => (s.trim() === '' ? undefined : Number(s));
   if (measure === 'DURATION') {
     const sec = toSeconds(f.sec, unit);
@@ -80,8 +80,13 @@ export function SetRow({
   at = null,
   onSave,
   onDelete,
+  initialEditing = false,
+  onClose,
 }: {
   n: number;
+  /** Abre já em edição (bloco da sessão guiada); `onClose` ao guardar, apagar ou cancelar. */
+  initialEditing?: boolean;
+  onClose?: () => void;
   /** Quando foi feita (ISO), para a hora na linha. */
   at?: string | null;
   measure: ExerciseMeasure;
@@ -98,7 +103,11 @@ export function SetRow({
   const t = useTranslations('fitness.session');
   const kg = useKg();
   const loc = useLoc();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditingState] = useState(initialEditing);
+  const setEditing = (on: boolean) => {
+    setEditingState(on);
+    if (!on) onClose?.();
+  };
   const [form, setForm] = useState(() => toForm(values, kg, unit, loc));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -134,6 +143,7 @@ export function SetRow({
             setBusy(true);
             await onDelete();
             setBusy(false);
+            onClose?.();
           }}
         >
           {t('deleteSet')}

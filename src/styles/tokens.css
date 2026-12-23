@@ -232,6 +232,7 @@
   --text-3xl: 2.125rem; /* largeTitle 34 */
   --text-display: 2.75rem; /* frase grande do Hoje (44) */
   --text-hero-number: 3.25rem; /* carga sugerida no TodayHero (52) */
+  --text-timer: 4.5rem; /* tempo do descanso (72) */
   --leading-tight: 1.2;
   --leading-normal: 1.35;
   --weight-light: 400;

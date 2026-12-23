@@ -1488,6 +1488,82 @@
       "seeAll": "See all {n} exercises",
       "share": "Share the day",
       "recoveryFor": "For {day}: {workout}"
+    },
+    "guided": {
+      "exit": "Leave (workout keeps running)",
+      "seeAll": "See all",
+      "progress": "Exercise {n} of {total}",
+      "setOf": "Set {n} of {total}",
+      "set": "Set {n}",
+      "openExercise": "Open {name}",
+      "suggest": {
+        "title": {
+          "addRep": "Today: one more rep",
+          "addWeight": "Time to add weight",
+          "complete": "Today: finish all {sets} sets",
+          "top": "Top of the range"
+        },
+        "body": {
+          "here": "{reps} on this set.",
+          "hereOthers": "{reps} on this set, {others} on the others.",
+          "later": "It comes on set {set}. For now, stay at {reps}.",
+          "done": "Done, on set {set}. Now stay at {reps}.",
+          "missed": "The extra rep can wait until next time. Now stay at {reps}.",
+          "weight": "{kg} kg on this set, {reps} reps.",
+          "reps": "{reps} on this set.",
+          "addLoad": "Add load: a vest, belt or dumbbell."
+        }
+      },
+      "kg": "kg",
+      "reps": "reps",
+      "seconds": "s",
+      "minutes": "min",
+      "save": "Save set",
+      "addSet": "Add a set",
+      "nextExercise": "Next exercise",
+      "blocks": "Sets",
+      "now": "now",
+      "upNext": "next",
+      "editHint": "Set {n}: {value}. Tap to fix or delete.",
+      "up": "up {n}",
+      "down": "down {n}",
+      "note": "Note",
+      "coachNote": "Workout note",
+      "rest": {
+        "title": "Rest",
+        "of": "of {time}",
+        "close": "Close rest (timer keeps going)",
+        "reopen": "Rest · {time}",
+        "ended": "Rest over. Next set.",
+        "pr": "Record! {kinds}",
+        "next": "Up next",
+        "nextSet": "{name}, set {n}",
+        "finish": "Last exercise done"
+      },
+      "finish": {
+        "title": "Workout done",
+        "text": "Every planned set is done.",
+        "cta": "Finish workout",
+        "addSet": "Add a set"
+      },
+      "sheet": {
+        "title": "All exercises",
+        "close": "Close",
+        "state": {
+          "done": "done",
+          "current": "now",
+          "partial": "halfway",
+          "todo": "to do"
+        },
+        "sets": "{done} of {total} sets",
+        "setsFree": "{n, plural, =0 {no sets} one {# set} other {# sets}}",
+        "jump": "Go to {name}"
+      },
+      "empty": {
+        "title": "Free workout",
+        "text": "Pick your first exercise.",
+        "cta": "Add exercise"
+      }
     }
   },
   "shell": {

@@ -12,6 +12,8 @@ export type NavIcon = keyof typeof NAMED;
 /** Navegação: Feed · Treinos · Hoje · Sessões · Eu (Hoje ao centro e página inicial; a biblioteca abre-se nos treinos). */
 export function BodyNav({ label, items }: { label: string; items: { href: string; label: string; match: string[]; icon?: NavIcon; badge?: number }[] }) {
   const pathname = usePathname();
+  // Sessão guiada: o ecrã é todo do treino (sair é o ✕ no topo).
+  if (pathname === '/session') return null;
   const isActive = (match: string[]) =>
     // `/x$` = só a própria página (Hoje do coach não acende nas subpáginas).
     match.some((m) => (m === '/' ? pathname === '/' : m.endsWith('$') ? pathname === m.slice(0, -1) : pathname === m || pathname.startsWith(`${m}/`)));

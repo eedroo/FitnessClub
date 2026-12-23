@@ -6,6 +6,8 @@ import type { SetInput } from '@/lib/fitness/types';
 export interface QueuedSet extends SetInput {
   id: string;
   completedAt: string;
+  /** Última série do treino: o servidor não abre descanso. */
+  noRest?: boolean;
 }
 
 const key = (sessionId: string) => `mg-fitness-queue:${sessionId}`;
