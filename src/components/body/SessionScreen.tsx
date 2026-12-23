@@ -15,7 +15,7 @@ import {
 } from '@/actions/fitness';
 import { elapsed, focusExercise, prefillSet, validateSet } from '@/lib/fitness/session';
 import { guidedFocus, itemState, nextStep, sameSetsComparison, suggestionText } from '@/lib/fitness/guided';
-import { suggestProgression, weightIncrementGrams } from '@/lib/fitness/progression';
+import { suggestProgression, weightIncrementGrams, workingSets } from '@/lib/fitness/progression';
 import { freeWeightLoad } from '@/lib/fitness/load';
 import { timeUnit, formatDuration } from '@/lib/fitness/duration';
 import { mergeBest, strengthLevel } from '@/lib/gamification/strength';
@@ -407,7 +407,7 @@ export function SessionScreen({
               )}
             </div>
           )}
-          <GuidedSuggestion text={suggestionText(suggestion, sets.length, sets, item.last?.sets ?? null)} />
+          <GuidedSuggestion text={suggestionText(suggestion, sets.length, sets, item.last ? (item.exercise.measure === 'REPS_WEIGHT' ? workingSets(item.last.sets) : item.last.sets) : null)} />
           <div className="mg-guided__spacer" />
           <GuidedSet
             key={item.exercise.id}

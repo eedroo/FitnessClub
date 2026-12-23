@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextReps, suggestProgression, weightIncrementGrams } from './progression';
+import { nextReps, suggestProgression, weightIncrementGrams, workingSets } from './progression';
 
 const last = (reps: number[], kg = 50) => ({ date: '2026-11-18', sets: reps.map((r) => ({ reps: r, weightGrams: kg * 1000, durationSec: null })) });
 const target = { sets: 3, repsMin: 5, repsMax: 8 };
@@ -59,5 +59,38 @@ describe('suggestProgression', () => {
     expect(suggestProgression({ measure: 'REPS_WEIGHT', equipment: null, last: last([8]), target: { sets: 3, repsMin: null, repsMax: null } })).toBeNull();
     expect(suggestProgression({ measure: 'REPS_WEIGHT', equipment: null, last: null, target })).toBeNull();
     expect(suggestProgression({ measure: 'DURATION', equipment: null, last: last([8]), target })).toBeNull();
+  });
+});
+
+describe('workingSets (séries a procurar a carga)', () => {
+  const at = (pairs: [number, number][]) => ({ date: '2026-12-20', sets: pairs.map(([kg, reps]) => ({ reps, weightGrams: kg * 1000, durationSec: null })) });
+  const t = { sets: 3, repsMin: 12, repsMax: 15 };
+
+  it('caso real: 18 × 16, 25 × 10, 25 × 10 → próxima vez tudo com 25 kg (25 × 11, 10, 10)', () => {
+    expect(workingSets(at([[18, 16], [25, 10], [25, 10]]).sets).map((s) => [s.weightGrams, s.reps])).toEqual([[25000, 10], [25000, 10], [25000, 10]]);
+    expect(suggestProgression({ measure: 'REPS_WEIGHT', equipment: 'cable', last: at([[18, 16], [25, 10], [25, 10]]), target: t })).toEqual({
+      kind: 'add-rep',
+      sets: [11, 10, 10].map((reps) => ({ reps, weightGrams: 25000 })),
+    });
+  });
+
+  it('subida em degraus (20, 22,5, 25) conta como procura: tudo a 25 kg com as reps da série de 25', () => {
+    expect(workingSets(at([[20, 14], [22.5, 12], [25, 9]]).sets).map((s) => [s.weightGrams, s.reps])).toEqual([[25000, 9], [25000, 9], [25000, 9]]);
+  });
+
+  it('carga a descer (cansaço) ou a subir e descer fica como foi', () => {
+    const down = at([[25, 10], [25, 9], [18, 12]]).sets;
+    expect(workingSets(down)).toBe(down);
+    const mixed = at([[20, 12], [25, 10], [20, 12]]).sets;
+    expect(workingSets(mixed)).toBe(mixed);
+  });
+
+  it('carga igual, sem carga ou uma série só: nada muda', () => {
+    const same = at([[25, 10], [25, 10]]).sets;
+    expect(workingSets(same)).toBe(same);
+    const body = [{ reps: 10, weightGrams: null, durationSec: null }, { reps: 9, weightGrams: null, durationSec: null }];
+    expect(workingSets(body)).toBe(body);
+    const one = at([[25, 10]]).sets;
+    expect(workingSets(one)).toBe(one);
   });
 });

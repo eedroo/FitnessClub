@@ -162,6 +162,15 @@
   width: 52px;
 }
 
+/* Só a medalha (o nível fica para o leitor de ecrã): um círculo com a medalha ao centro, sem o espaço do texto. */
+.mg-ex-header__medal .mg-tier {
+  position: relative;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+
 .mg-ex-header__medal .mg-tier__name {
   position: absolute;
   width: 1px;
@@ -171,8 +180,9 @@
 }
 
 .mg-ex-header__medal .mg-tier__medal {
-  width: 52px;
-  height: 52px;
+  width: 38px;
+  height: 38px;
+  margin: 0;
 }
 
 /* Nota, regra dos halteres e dúvida para o coach: discretos, numa linha */

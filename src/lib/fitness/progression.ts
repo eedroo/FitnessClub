@@ -26,6 +26,25 @@ export function weightIncrementGrams(equipment: string | null, load?: FreeWeight
   return load === 'pair' ? 4000 : 2000;
 }
 
+type DoneSet = LastPerformance['sets'][number];
+
+/**
+ * Séries de trabalho da última vez. Se a carga só subiu ao longo do exercício e acabou mais alta do que começou
+ * (ex.: 18 kg × 16, 25 kg × 10, 25 kg × 10), as séries mais leves do início foram a procurar a carga: contam como
+ * feitas com a carga final e as reps da primeira série com essa carga (25 × 10, 25 × 10, 25 × 10). Qualquer outro
+ * padrão (carga a descer, a subir e descer, sem carga) fica como foi. Séries de aquecimento, pirâmides e drop sets
+ * com marca própria ficam para mais tarde.
+ */
+export function workingSets<T extends DoneSet>(sets: T[]): T[] {
+  const w = sets.map((s) => s.weightGrams);
+  if (sets.length < 2 || w.some((x) => x == null || x <= 0)) return sets;
+  const ws = w as number[];
+  const final = ws[ws.length - 1]!;
+  if (final <= ws[0]! || ws.some((x, k) => k > 0 && x < ws[k - 1]!)) return sets;
+  const first = sets[ws.indexOf(final)]!;
+  return sets.map((s) => (s.weightGrams === final ? s : { ...s, weightGrams: final, reps: first.reps }));
+}
+
 /** Próxima distribuição de reps: +1 na primeira série possível (máx. `max`, nunca mais de 1 acima da seguinte). */
 export function nextReps(reps: number[], max: number): number[] | null {
   for (let i = 0; i < reps.length; i++) {
@@ -52,7 +71,7 @@ export function suggestProgression(i: {
 }): ProgressionSuggestion | null {
   const { last, target } = i;
   if (i.measure === 'DURATION' || !last || target.repsMax == null) return null;
-  const done = last.sets.filter((s) => s.reps != null);
+  const done = (i.measure === 'REPS_WEIGHT' ? workingSets(last.sets.filter((s) => s.reps != null)) : last.sets.filter((s) => s.reps != null));
   if (!done.length) return null;
   const min = target.repsMin ?? target.repsMax;
   const max = target.repsMax;
