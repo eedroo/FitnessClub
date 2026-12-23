@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { goBack } from '@/lib/go-back';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { answerCoachForm } from '@/actions/coach-forms';
@@ -30,7 +31,7 @@ export function CoachFormFill({ responseId, questions }: { responseId: string; q
         return setError(t('fixErrors'));
       }
       setError(null);
-      router.refresh();
+      goBack(router);
     });
   return (
     <div className="mg-form-fill">

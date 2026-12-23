@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { goBack } from '@/lib/go-back';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { answerWeekPlan } from '@/actions/coach';
@@ -40,7 +41,7 @@ export function WeekPlanForm({
       const res = await answerWeekPlan(planId, days.filter((d) => d >= minDay), note);
       if (!res.ok) return setError(te(res.error));
       setError(null);
-      router.refresh();
+      goBack(router);
     });
   return (
     <section className="mg-body-card mg-week-plan" aria-labelledby="week-plan-title">

@@ -3768,6 +3768,25 @@
       "title": "Verified coach",
       "body": "The FitnessClub team has checked this coach's professional credentials. It isn't an endorsement, so take your time choosing who coaches you.",
       "close": "Close"
+    },
+    "tasks": {
+      "title": "From your coach",
+      "count": "{n, plural, one {# thing} other {# things}} to do",
+      "weekPlan": "Next week's days",
+      "weekPlanNow": "This week's days",
+      "weekPlanSub": "Tell {name} when you'll train",
+      "photo": "Progress photo",
+      "photoSub": "{name} asked for a new photo",
+      "formSub": "{n, plural, one {# question} other {# questions}}",
+      "anamnesis": "Intake form",
+      "anamnesisSub": "{name} needs your answers",
+      "anamnesisUpdate": "Update your intake form",
+      "anamnesisUpdateSub": "{name} asked you to review it",
+      "weekly": "Weekly report",
+      "monthly": "Monthly report",
+      "reportSub": "{name} sent you a message",
+      "seeAll": "See all ({n})",
+      "seeLess": "See less"
     }
   },
   "requests": {

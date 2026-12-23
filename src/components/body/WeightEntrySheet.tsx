@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { goBack } from '@/lib/go-back';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { logWeight } from '@/actions/body';
@@ -49,7 +50,8 @@ export function WeightEntrySheet({ today, autoOpen, lastKg, userId, photoHint }:
       setPhoto(null);
       setPreview(null);
       setOpen(false);
-      if (autoOpen) router.replace('/weight');
+      // R49: aberto por um pedido (?new=1, p. ex. a foto pedida pelo coach no Hoje), volta para onde se estava.
+      if (autoOpen) return goBack(router, '/weight');
       router.refresh();
     });
 

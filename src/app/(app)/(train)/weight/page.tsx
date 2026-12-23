@@ -33,7 +33,7 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
   if (!user?.wellbeingConsentAt) {
     return (
       <>
-        <BodyHeader title={t('title')} backHref="/corpo" backLabel={t('back')} />
+        <BodyHeader title={t('title')} backHref="/corpo" backLabel={t('back')} historyBack />
         <div className="mg-body-shell__main">
           <WellbeingConsentCard consentedOn={null} />
         </div>
@@ -53,7 +53,7 @@ export default async function WeightRoute({ searchParams }: { searchParams: { ne
   const photoHint = photoAsk ? t('photoRequested', { name: await displayName(photoAsk.coachId) }) : null;
   return (
     <>
-      <BodyHeader title={t('title')} backHref="/corpo" backLabel={t('back')} />
+      <BodyHeader title={t('title')} backHref="/corpo" backLabel={t('back')} historyBack />
       <div className="mg-body-shell__main">
         <section className="mg-body-card mg-weight-card" aria-label={t('weekAverage')}>
           <span className="mg-weight-card__label">{t('weekAverage')}</span>

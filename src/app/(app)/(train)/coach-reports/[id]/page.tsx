@@ -7,6 +7,7 @@ import { displayName } from '@/lib/coach/notify';
 import { doneVolume } from '@/lib/fitness/volume-done';
 import { addDays, formatDateRange, formatMonthYear, fromDbDate, toDbDate, todayInTz } from '@/lib/dates';
 import { BodyHeader } from '@/components/body/BodyHeader';
+import { RefreshCoachTasks } from '@/components/coach/RefreshCoachTasks';
 import { MuscleVolume } from '@/components/body/MuscleVolume';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +43,8 @@ export default async function CoachReportPage({ params }: { params: { id: string
   const sessions = weekly ? 0 : await db.fitnessSession.count({ where: { userId, endedAt: { not: null }, date: { gte: toDbDate(start), lte: toDbDate(end) } } });
   return (
     <>
-      <BodyHeader title={t(weekly ? 'weeklyTitle' : 'monthlyTitle')} backHref="/coach-reports" backLabel={t('title')} />
+      <BodyHeader title={t(weekly ? 'weeklyTitle' : 'monthlyTitle')} backHref="/" backLabel={t('title')} historyBack />
+      {!r.seenAt && <RefreshCoachTasks />}
       <div className="mg-body-shell__main">
         <p className="mg-coach-hint">{period}</p>
         <section className="mg-body-card mg-coach-report__message">

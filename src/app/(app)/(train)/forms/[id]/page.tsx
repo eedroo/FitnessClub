@@ -26,7 +26,7 @@ export default async function StudentFormPage({ params }: { params: { id: string
   const questions = r.questions as FormQuestion[];
   return (
     <>
-      <BodyHeader title={r.name} backHref="/corpo" backLabel={t('backMe')} />
+      <BodyHeader title={r.name} backHref="/" backLabel={t('backMe')} historyBack />
       <div className="mg-body-shell__main">
         <p className="mg-coach-hint">{t('from', { name: coach })}</p>
         {r.answeredAt ? (

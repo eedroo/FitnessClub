@@ -104,3 +104,14 @@ export async function dismissComment(commentId: string): Promise<Result> {
   revalidatePath('/', 'layout');
   return { ok: true };
 }
+
+/**
+ * R49: depois de abrir um relatório por ler (marcado como lido ao abrir a página), o Hoje e o Eu deixam de mostrar o
+ * pedido; isto limpa a cache do router para o «voltar» não mostrar o cartão antigo.
+ */
+export async function refreshCoachTasks(): Promise<Result> {
+  if (!(await me())) return fail('common.errors.unauthorized');
+  revalidatePath('/');
+  revalidatePath('/corpo');
+  return { ok: true };
+}

@@ -263,11 +263,15 @@
   --frame-crystal-5: conic-gradient(from 210deg, #c8b6ff, #ffffff, #8fd3ff, #ffd1f4, #a0f0e0, #b7a2ff, #e0f4ff, #c8b6ff);
   --frame-plate-bg: #131a25; /* fundo da placa do nível (grafite, igual nos dois temas) */
   --frame-plate-text: #FFFFFF;
+  /* R49: texto por cima de --highlight (contagem dos pedidos do coach), 4.5:1 nos dois temas */
+  --on-highlight: #FFFFFF;
 }
 
 /* Escuro: cores de sistema escuras do iOS (preto verdadeiro e cinzentos elevados) */
 [data-theme="dark"] {
   color-scheme: dark;
+
+  --on-highlight: #0b1220;
 
   --accent: #e8eaee;
   --accent-pressed: #ffffff;

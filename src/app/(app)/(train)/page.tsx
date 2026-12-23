@@ -17,6 +17,7 @@ import { addDays, fromDbDate } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
 import { isAppLocale, type AppLocale } from '@/i18n/locales';
 import { TodayView } from '@/components/body/TodayView';
+import { CoachTasks } from '@/components/coach/CoachTasks';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.nav');
@@ -88,6 +89,7 @@ export default async function TodayPage() {
       prs={prs}
       badges={badges}
       compare={compare}
+      tasks={<CoachTasks userId={userId} />}
       notice={
         aiReady && (
           <Link href={`/ai/program/${aiReady.id}`} className="mg-program-form__ai-link">

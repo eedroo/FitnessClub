@@ -3,9 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { BadgeCheck, ChevronDown, ChevronRight } from 'lucide-react';
 import { db } from '@/lib/db';
 import { getCoachContext } from '@/lib/coach/server';
-import { anamnesisState } from '@/lib/coach/anamnesis';
 import { unreadByLink } from '@/lib/coach/chat';
-import { pendingWeekPlan } from '@/lib/coach/week-plan-server';
 import { Avatar } from '@/components/social/Avatar';
 
 /**
@@ -23,20 +21,9 @@ export async function CoachEntry({ userId }: { userId: string }) {
   });
   if (!ctx.visible && !ctx.studentLink && !archives.length) return null;
   const t = await getTranslations('coach.entry');
-  // R34: o último relatório do coach por ler (depois de aberto fica em «Os meus relatórios»).
-  const [report, unseenReports] = ctx.studentLink
-    ? await Promise.all([
-        db.coachReport.findFirst({ where: { studentId: userId, seenAt: null }, orderBy: { sentAt: 'desc' }, select: { id: true, kind: true, text: true } }),
-        db.coachReport.count({ where: { studentId: userId, seenAt: null } }),
-      ])
-    : [null, 0];
+  // R34: relatórios por ler (o contador fica em «Os meus relatórios»; o cartão do último passou para o Hoje, R49).
+  const unseenReports = ctx.studentLink ? await db.coachReport.count({ where: { studentId: userId, seenAt: null } }) : 0;
   const unread = ctx.studentLink ? (await unreadByLink(userId, [ctx.studentLink.id])).get(ctx.studentLink.id) ?? 0 : 0;
-  // Fecho semanal: o coach perguntou os dias da próxima semana e ainda não respondeu.
-  const weekPlan = ctx.studentLink ? await pendingWeekPlan(userId) : null;
-  // Formulários do coach por responder.
-  const forms = ctx.studentLink ? await db.coachFormResponse.findMany({ where: { linkId: ctx.studentLink.id, answeredAt: null }, orderBy: { sentAt: 'desc' }, take: 5, select: { id: true, name: true } }) : [];
-  // O coach pediu uma foto de acompanhamento.
-  const photoAsked = ctx.studentLink ? !!(await db.coachLink.findUnique({ where: { id: ctx.studentLink.id }, select: { photoRequestedAt: true } }))?.photoRequestedAt : false;
   const coach = ctx.studentLink
     ? await db.user.findUnique({
         where: { id: ctx.studentLink.coachId },
@@ -44,9 +31,6 @@ export async function CoachEntry({ userId }: { userId: string }) {
       })
     : null;
   const coachName = coach?.socialProfile?.displayName || coach?.name || '—';
-  const anamnesis = ctx.studentLink
-    ? anamnesisState(await db.coachAnamnesis.findUnique({ where: { userId }, select: { completedAt: true, updateRequestedAt: true } }))
-    : 'done';
   return (
     <div className="mg-coach-entry">
       {ctx.profile && ctx.visible && (
@@ -111,32 +95,7 @@ export async function CoachEntry({ userId }: { userId: string }) {
           </div>
         </details>
       )}
-      {report && (
-        // Abre o relatório (mensagem e, no semanal, as séries por músculo dessa semana).
-        <Link href={`/coach-reports/${report.id}`} className="mg-coach-comments__item mg-coach-entry__report">
-          <span className="mg-coach-comments__who">{t(report.kind === 'WEEKLY' ? 'retro' : 'monthly', { name: coachName })}</span>
-          <p className="mg-coach-comments__text">{report.text}</p>
-          <span className="mg-coach-entry__more">{t(report.kind === 'WEEKLY' ? 'openReport' : 'openMonthly')}</span>
-        </Link>
-      )}
-      {forms.map((f) => (
-        <Link key={f.id} href={`/forms/${f.id}`} className="mg-coach-entry__row mg-coach-entry__row--todo">
-          <span className="mg-coach-entry__title">{t('form', { name: coachName, form: f.name })}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      ))}
-      {photoAsked && (
-        <Link href="/weight?new=1" className="mg-coach-entry__row mg-coach-entry__row--todo">
-          <span className="mg-coach-entry__title">{t('photoAsked', { name: coachName })}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      )}
-      {weekPlan && (
-        <Link href="/coach-plan" className="mg-coach-entry__row mg-coach-entry__row--todo">
-          <span className="mg-coach-entry__title">{t('weekPlan', { name: coachName })}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      )}
+      {/* R49: relatório por ler, formulários, foto pedida, dias da semana e anamnese passaram para o Hoje (CoachTasks). */}
       {/* Sem coach ativo, as conversas antigas continuam aqui, como antes. */}
       {!(ctx.studentLink && coach) && archives.map((a) => (
         <Link key={a.id} href={`/chat/${a.id}`} className="mg-coach-entry__row">
@@ -144,12 +103,6 @@ export async function CoachEntry({ userId }: { userId: string }) {
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
       ))}
-      {ctx.studentLink && anamnesis !== 'done' && (
-        <Link href="/anamnesis" className="mg-coach-entry__row mg-coach-entry__row--todo">
-          <span className="mg-coach-entry__title">{anamnesis === 'requested' ? t('anamnesisUpdate', { name: coachName }) : t('anamnesis', { name: coachName })}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      )}
       {!ctx.studentLink && !ctx.profile && ctx.visible && (
         <Link href="/c" className="mg-coach-entry__row">
           <span className="mg-coach-entry__title">{t('haveCode')}</span>

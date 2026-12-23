@@ -32,7 +32,7 @@ export default async function AnamnesisPage() {
   ]);
   return (
     <>
-      <BodyHeader title={t('title')} backHref="/corpo" backLabel={tn('body')} />
+      <BodyHeader title={t('title')} backHref="/" backLabel={tn('body')} historyBack />
       <div className="mg-body-shell__main">
         <AnamnesisForm
           coachName={coachName}

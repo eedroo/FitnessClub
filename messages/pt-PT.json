@@ -3768,6 +3768,25 @@
       "title": "Coach verificado",
       "body": "A equipa do FitnessClub confirmou o documento profissional deste coach. Não é uma recomendação: escolhe sempre quem te acompanha com calma.",
       "close": "Fechar"
+    },
+    "tasks": {
+      "title": "Do teu coach",
+      "count": "{n, plural, one {# pedido} other {# pedidos}} por fazer",
+      "weekPlan": "Dias da próxima semana",
+      "weekPlanNow": "Dias desta semana",
+      "weekPlanSub": "Diz a {name} quando treinas",
+      "photo": "Foto de evolução",
+      "photoSub": "{name} pediu uma foto nova",
+      "formSub": "{n, plural, one {# pergunta} other {# perguntas}}",
+      "anamnesis": "Anamnese",
+      "anamnesisSub": "{name} precisa das tuas respostas",
+      "anamnesisUpdate": "Atualizar a anamnese",
+      "anamnesisUpdateSub": "{name} pediu para a reveres",
+      "weekly": "Relatório da semana",
+      "monthly": "Relatório do mês",
+      "reportSub": "{name} enviou-te uma mensagem",
+      "seeAll": "Ver todos ({n})",
+      "seeLess": "Ver menos"
     }
   },
   "requests": {

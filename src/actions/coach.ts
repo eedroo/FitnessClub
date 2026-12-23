@@ -146,6 +146,7 @@ export async function acceptCoachInvite(token: string): Promise<Result> {
   const res = await acceptInvite(token, uid);
   if (!res.ok) return fail(`coach.consent.problems.${res.problem}`);
   revalidatePath('/corpo');
+  revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje
   return ok();
 }
 
@@ -156,6 +157,7 @@ export async function endCoachLink(linkId: string): Promise<Result> {
   if (!z.string().min(1).max(40).safeParse(linkId).success) return fail();
   if (!(await endLink(linkId, uid))) return fail();
   revalidatePath('/corpo');
+  revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje
   revalidatePath('/coach');
   return ok();
 }
@@ -175,6 +177,7 @@ export async function saveAnamnesis(input: z.input<typeof anamnesisHealthSchema>
   await db.coachAnamnesis.upsert({ where: { userId: uid }, create: { userId: uid, ...data }, update: data });
   await onAnamnesisCompleted(link.id);
   revalidatePath('/corpo');
+  revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje
   return ok();
 }
 
@@ -210,6 +213,7 @@ export async function saveAnamnesisBody(input: AnamnesisBodyInput): Promise<Resu
     if (err) return fail(err);
   }
   revalidatePath('/corpo');
+  revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje
   return ok();
 }
 
@@ -665,6 +669,7 @@ export async function answerWeekPlan(planId: string, days: number[], note: strin
   await notifyCoach(plan.link.coachId, current ? 'weekPlanAnsweredNow' : 'weekPlanAnswered', `/coach/students/${uid}`, { name: await displayName(uid), n: clean.length }, `coach-week-plan-${uid}`);
   revalidatePath('/coach-plan');
   revalidatePath('/corpo');
+  revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje
   return ok();
 }
 

@@ -387,6 +387,10 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - **ProfileMenu** (client) — «…» no topo de outro perfil: remover amigo, bloquear, denunciar. `mg-profile-menu`, `__item` (`--danger`). `ProfileActions` fica com os botões à vista (adicionar, cancelar, aceitar, recusar, desbloquear, «Amigos», «Enviar mensagem»).
   - **TeamToggle** (client, `coach/`) — «Aparecer na equipa» do aluno ativo. `mg-switch-row`, `__text`, `__label`, `__hint`, `mg-switch`.
   - `ProfileOverview` ganhou `coachSlot` (Eu: «O meu coach» depois de «Editar perfil») e `coach` (Sobre e Equipa de um coach verificado); cartões `mg-profile-card` (`__head`, `__title`, `__link`, `__meta`, `__note`, `__text`), destaques `mg-profile-highlights` (`__item`, `__name`, `__meta`), galeria `mg-profile-gallery`, equipa `mg-profile-team` (`__item`, `__name`). `ProfileTabs`: chaves `evolution`, `about`, `posts`, `team`, `achievements`, pela ordem recebida (os antigos `#evolucao`, `body`, `badges`, `strength` continuam a abrir o separador certo).
+- **R49** (`coach-tasks.css`):
+  - **CoachTasks** (server, `coach/`) — «Do teu coach» no Hoje, por baixo do cartão do treino, só com pedidos (`getCoachTasks`, lógica pura em `src/lib/coach/tasks.ts`): dias da semana, foto, formulários, anamnese, relatório por ler. Três à vista e «Ver todos» (`<details>` dentro do cartão). Nada a vermelho. `mg-coach-tasks`, `__head`, `__heading`, `__count`, `__list`, `__row`, `__icon`, `__text`, `__title`, `__sub`, `__chevron`, `__more`, `__toggle`, `__toggle-open`, `__toggle-close`.
+  - **RefreshCoachTasks** (client) — ao abrir um relatório por ler, limpa a cache do Hoje e do Eu (`refreshCoachTasks`).
+  - `TodayView` ganhou `tasks`; `CoachEntry` deixou as linhas de tarefas e o cartão do relatório (ficam no Hoje); `goBack` (`src/lib/go-back.ts`) volta à página anterior ou ao Hoje depois de enviar uma tarefa. Token `--on-highlight`.
 - **StyleThumb** (R47) — miniatura de um estilo (capa desenhada a 311 px e reduzida; decorativa, `inert`).
 - **AdminStyles** (R47, `src/components/admin/`) — cartão «Estilos de publicação» em Métricas (`mg-admin-styles`).
 

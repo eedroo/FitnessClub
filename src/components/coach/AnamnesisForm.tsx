@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useState, useTransition } from 'react';
+import { goBack } from '@/lib/go-back';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
@@ -92,8 +93,7 @@ export function AnamnesisForm({
       if (onSaved) return onSaved();
       setSaved(true);
       setTimeout(() => {
-        router.push('/corpo');
-        router.refresh();
+        goBack(router);
       }, 1400);
     });
 

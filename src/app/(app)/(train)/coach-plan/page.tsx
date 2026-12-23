@@ -42,7 +42,7 @@ export default async function CoachPlanPage() {
   });
   return (
     <>
-      <BodyHeader title={t('pageTitle')} backHref="/corpo" backLabel={t('back')} />
+      <BodyHeader title={t('pageTitle')} backHref="/" backLabel={t('back')} historyBack />
       <div className="mg-body-shell__main">
         {pending.map((p) => (
           <WeekPlanForm

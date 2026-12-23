@@ -125,5 +125,6 @@ export async function answerCoachForm(responseId: string, raw: Record<string, un
   await notifyCoach(r.link.coachId, 'formAnswered', `/coach/students/${uid}/forms/${r.id}`, { name: await displayName(uid) }, `coach-form-${r.id}`);
   revalidatePath(`/forms/${r.id}`);
   revalidatePath('/corpo');
+  revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje
   return { ok: true, data: {} };
 }

@@ -671,3 +671,10 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Textos:** a galeria e a bio avisam que, com o perfil verificado, ficam visíveis para toda a comunidade.
 - Consultas novas: uma por perfil de coach verificado (perfil, bloqueio, vínculos e equipa em `getCoachPublic`); o resto reusa `getCoachContext` e o jogo já em cache.
 
+### R49 — Pedidos do coach no Hoje
+- **CoachTasks («Do teu coach»)** no Hoje, por baixo do cartão do treino (ou das métricas, depois do treino), só quando há pedidos e um vínculo ativo: dias da próxima semana (ou desta), foto de evolução, cada formulário por responder (com o número de perguntas), anamnese (ou o pedido de atualização) e o último relatório por ler. Cada linha abre a tarefa e desaparece quando fica feita. Com mais de três, «Ver todos» abre o resto dentro do próprio cartão. Um contador único no cartão; nada fica a vermelho, mesmo em atraso.
+- **«O meu coach» no Eu** fica com mensagens, «Os meus relatórios» (com o contador dos por ler), dúvidas, perfil do coach e conversas antigas. As linhas de tarefas e o cartão do relatório por ler passaram para o Hoje.
+- **Cache:** as actions destas tarefas (formulário, dias, anamnese, aceitar e terminar o vínculo) revalidam também `/`; o registo do peso com foto já revalidava o layout todo; abrir um relatório por ler chama `refreshCoachTasks`.
+- **Voltar:** em `/coach-plan`, `/forms/[id]`, `/anamnesis`, `/weight?new=1` e no relatório, o «voltar» e o fim do envio regressam à página de onde se veio; sem histórico, ao Hoje (`/weight` sem pedido continua a cair no Eu).
+- Consultas: as do cartão são as mesmas que o Eu já fazia (agora no Hoje, com `getCoachContext` em cache); o Eu passou a fazer menos.
+

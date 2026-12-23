@@ -30,6 +30,7 @@ export async function TodayView({
   badges,
   compare,
   notice,
+  tasks,
 }: {
   data: TodayData;
   day: DayPageData;
@@ -38,6 +39,8 @@ export async function TodayView({
   badges: BadgeId[];
   compare: DayComparisonRow[];
   notice?: ReactNode;
+  /** R49: «Do teu coach» (CoachTasks), por baixo do cartão do treino. */
+  tasks?: ReactNode;
 }) {
   const [t, tf, ta, raw] = await Promise.all([getTranslations('fitness.today'), getTranslations('fitness'), getTranslations('activities'), getLocale()]);
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
@@ -93,6 +96,7 @@ export async function TodayView({
               compareTime={day.comparison?.duration}
             />
             </div>
+            {tasks}
             <TodayAchievements prs={prs} badges={badges} />
             {compare.length ? <DayComparison rows={compare} footer={share} /> : share}
             {data.card && data.programId && <NextWorkout name={data.card.name} date={data.nextDate} href={`/programs/${data.programId}`} />}
@@ -101,6 +105,7 @@ export async function TodayView({
         ) : (
           <>
             <TodayHero data={data} />
+            {tasks}
             {before && strip}
             {before && (
               <TodayRecovery
