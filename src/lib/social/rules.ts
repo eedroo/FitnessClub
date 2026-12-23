@@ -80,6 +80,8 @@ export const workoutSnapshotSchema = z.discriminatedUnion('kind', [
     volumeKg: z.number().nonnegative(),
     prs: z.number().int().nonnegative(),
     exercises: z.array(z.string()).max(8),
+    // R47: o recorde de carga mais pesado da sessão (publicações novas), para o estilo Número.
+    pr: z.object({ exercise: z.string().max(120), kg: z.number().nonnegative() }).optional(),
   }),
   z.object({
     kind: z.literal('activity'),

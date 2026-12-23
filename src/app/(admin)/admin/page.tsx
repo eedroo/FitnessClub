@@ -4,6 +4,7 @@ import { getAdminMetrics } from '@/lib/metrics/server';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { MetricCard } from '@/components/admin/MetricCard';
 import { ActivityBars } from '@/components/admin/ActivityBars';
+import { AdminStyles } from '@/components/admin/AdminStyles';
 
 /** Métricas de produto, calculadas a pedido a partir da base de dados (só totais). */
 export default async function AdminMetricsPage() {
@@ -51,6 +52,8 @@ export default async function AdminMetricsPage() {
         </div>
         <ActivityBars days={m.activity.byDay} />
       </GlassCard>
+
+      <AdminStyles />
     </>
   );
 }

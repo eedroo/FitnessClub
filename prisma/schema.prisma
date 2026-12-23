@@ -612,6 +612,10 @@ model Post {
   workout    Json?
   images     String[]       @default([]) // até 4 fotos no Vercel Blob (posts/<userId>/…)
   carousel   Boolean        @default(false) // fotos + anexo em carrossel (a foto na capa, o anexo editorial a seguir)
+  // R47: como o anexo aparece com a foto (só com foto e anexo). Vazio = deduz-se pela regra antiga do `carousel`.
+  style      PostStyle?
+  // R47: o estilo que apareceu escolhido ao publicar (medição: quem trocou). Vazio nas publicações antigas.
+  styleShown PostStyle?
   createdAt  DateTime       @default(now())
   hiddenAt   DateTime? // escondido pela moderação
   author     User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -620,6 +624,15 @@ model Post {
 
   @@index([authorId, createdAt])
   @@index([visibility, createdAt])
+}
+
+/// R47: estilo da publicação com foto e anexo (quatro na capa e o Separado).
+enum PostStyle {
+  CLASSIC
+  FOOTER
+  NUMBER
+  GLASS
+  SEPARATE
 }
 
 model PostLike {

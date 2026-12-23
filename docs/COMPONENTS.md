@@ -378,6 +378,11 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **LeagueCard** (R46) — o ranking da semana: compacto (uma linha, antes das publicações em Todos e Amigos) ou aberto (Comunidade: as três posições à volta de quem vê, `aroundMe`, e «Ver ranking completo»). `league-card.css`: `mg-league-card`, `--compact`, `__head`, `__list`, `__row`, `__row--me`.
 - **FeedCommunity** (R46) — a vista Comunidade: ranking aberto, amigos (pedidos por responder com Aceitar/Recusar, «Procurar pessoas», «Ver os N»), o próximo treino marcado (ou «Marcar um treino») e os meus grupos; cada bloco leva à página que já existe. `community.css`: `mg-community-block`, `__head`, `__title`, `__more`, `__empty`; `mg-community-row`, `__who`, `__icon`, `__text`.
 - **PostDataCard** (R46) — publicação sem foto com treino, atividade ou dia: o conteúdo do slide editorial num cartão azul-aço no lugar da foto. Conquistas sem foto continuam no `WorkoutAttachment`. `post-data.css`: `mg-post-data`, `__kicker`, `__title`, `__stats`, `__stat`, `__list`.
+- **PostComposer** (R47) — publicar em dois passos: conteúdo (fotos com «Capa», linhas `mg-pick` com separadores Treinos/Dias/Conquistas e «Ver mais», texto, quem vê) e estilo (pré-visualização com `PostMedia`, miniaturas `mg-styles`/`mg-style`). `composer-steps.css`.
+- **CoverSlide** (R47) — o anexo por cima da 1.ª foto nos estilos Rodapé, Número e Vidro (Clássico = `EditorialSlide`). `cover.css`: `mg-cover`, `--footer`, `--number`, `--glass`, `__top`, `__bottom`, `__glass`, `__hero`, `__stats`, `__list`, `__sign`.
+- **PostMedia** (R47) — fotos e anexo de uma publicação com estilo, no Feed e na pré-visualização; no Separado, a foto limpa (`PostCarousel counter`) e `SeparateData` por baixo (`mg-post-separate`).
+- **StyleThumb** (R47) — miniatura de um estilo (capa desenhada a 311 px e reduzida; decorativa, `inert`).
+- **AdminStyles** (R47, `src/components/admin/`) — cartão «Estilos de publicação» em Métricas (`mg-admin-styles`).
 
 ### Grupos — Fase C3 (`src/components/groups/`, lógica em `src/lib/social/groups.ts`, rotas `/groups`, `/groups/new`, `/groups/[id]`, `/groups/[id]/edit`, `/groups/join/[code]`)
 - **GroupForm** (client) — nome, descrição, público ou só por link, meta semanal (tipo e número); editar e apagar.

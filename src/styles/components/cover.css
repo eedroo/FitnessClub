@@ -1,0 +1,300 @@
+/* R47: estilos da publicação com foto e anexo (CoverSlide, PostMedia, StyleThumb) */
+
+/* Clássico: título e números voltam ao peso 700 do desenho */
+.mg-editorial__title,
+.mg-editorial__stat dd {
+  font-weight: var(--weight-bold);
+}
+
+/* Capa (Rodapé, Número, Vidro): a foto inteira, etiqueta e app em cima, os dados juntos em baixo */
+.mg-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-4) var(--space-5) var(--space-8);
+  overflow: hidden;
+  background: var(--photo-shade);
+  color: var(--photo-text);
+}
+
+.mg-cover__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Escurece só onde há texto: pouco em cima, mais em baixo (o Vidro trata do contraste com o cartão) */
+.mg-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--photo-shade), transparent 22%, transparent 42%, var(--photo-shade) 72%, var(--photo-shade));
+}
+
+.mg-cover--glass::before {
+  background: linear-gradient(to bottom, var(--photo-shade), transparent 22%);
+}
+
+.mg-cover__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-cover__bottom,
+.mg-cover__glass {
+  margin-top: auto;
+}
+
+.mg-cover__glass {
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--photo-text) 35%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--steel-900) 62%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+.mg-cover__art {
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-2);
+  filter: drop-shadow(0 8px 24px var(--photo-shade));
+}
+
+.mg-cover__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.mg-cover--glass .mg-cover__title {
+  font-size: var(--text-2xl);
+}
+
+.mg-cover__hero {
+  margin-bottom: var(--space-3);
+}
+
+.mg-cover__hero-label {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-cover__hero-value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--text-3xl) * 2);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mg-cover__hero-unit {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+}
+
+.mg-cover__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid color-mix(in srgb, var(--photo-text) 40%, transparent);
+}
+
+.mg-cover__stat dt {
+  font-size: var(--text-xs);
+}
+
+.mg-cover__stat dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mg-cover__unit {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-cover__list {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.mg-cover__sign {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  opacity: 0.9;
+}
+
+/* Separado: a foto limpa e os dados por baixo */
+.mg-post__separate-photo {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-sm);
+}
+
+.mg-post__separate-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mg-carousel__counter {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--scrim);
+  color: var(--photo-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-post-separate {
+  padding: var(--space-3) 0 0;
+}
+
+.mg-post-separate__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-post-separate__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.mg-post-separate__record {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--highlight-soft);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-post-separate__record svg {
+  color: var(--highlight);
+}
+
+.mg-post-separate__stats {
+  display: flex;
+  gap: var(--space-6);
+  margin: var(--space-2) 0 0;
+}
+
+.mg-post-separate__stat dt {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.mg-post-separate__stat dd {
+  margin: 2px 0 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Miniatura de um estilo: desenhada a 311 px de largura e reduzida para caber na caixa */
+.mg-style-thumb {
+  display: block;
+  width: 311px;
+  height: 389px;
+  transform: scale(0.2508);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.mg-style-thumb .mg-editorial,
+.mg-style-thumb .mg-cover {
+  height: 389px;
+}
+
+.mg-style-thumb__separate {
+  display: block;
+  height: 100%;
+  padding: 0 var(--space-3);
+  background: var(--system-bg-2);
+}
+
+.mg-style-thumb__photo {
+  display: block;
+  width: calc(100% + 2 * var(--space-3));
+  height: 250px;
+  margin: 0 calc(-1 * var(--space-3));
+  object-fit: cover;
+}
+
+/* Admin: «Estilos de publicação» */
+.mg-admin-styles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-admin-styles__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-admin-styles__nums {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-admin-styles__nums b {
+  color: var(--text-primary);
+}
+
+.mg-admin-styles__bar {
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.mg-admin-styles__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--highlight);
+}

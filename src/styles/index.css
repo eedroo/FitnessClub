@@ -69,8 +69,10 @@
 @import './components/league-card.css';
 @import './components/community.css';
 @import './components/post-data.css';
+@import './components/composer-steps.css';
 @import './components/comment-bar.css';
 @import './components/carousel.css';
+@import './components/cover.css';
 @import './components/story.css';
 @import './components/celebrate.css';
 @import './components/mode-transition.css';

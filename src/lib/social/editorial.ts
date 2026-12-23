@@ -18,6 +18,11 @@ export interface EditorialContent {
   list: string[];
   /** Arte da conquista (emblema, nível, medalha), ou null num treino/dia/atividade. */
   art: string | null;
+  /**
+   * O número em gigante do estilo Número (R47): o recorde de carga, se houve; senão o volume (treino e dia), a distância
+   * ou o tempo (atividade). Nulo nas conquistas (não há estilo Número).
+   */
+  hero: { label: string; value: string; unit?: string } | null;
 }
 
 /**
@@ -41,6 +46,7 @@ export function editorialContent(
   let stats: { label: string; value: string; unit?: string }[] = [];
   let list: string[] = [];
   let art: string | null = null;
+  let hero: EditorialContent['hero'] = null;
   switch (workout.kind) {
     case 'session':
       kicker = t('session', { date: day(workout.date) });
@@ -52,6 +58,9 @@ export function editorialContent(
         { label: t('prs'), value: String(workout.prs) },
       ];
       list = workout.exercises;
+      hero = workout.pr
+        ? { label: t('heroPr', { exercise: workout.pr.exercise }), value: kg(workout.pr.kg), unit: 'kg' }
+        : { label: t('heroVolume', { name: title }), value: kg(workout.volumeKg), unit: 'kg' };
       break;
     case 'activity': {
       const type = isActivityType(workout.type) ? workout.type : 'other';
@@ -60,6 +69,10 @@ export function editorialContent(
       stats = [{ label: t('time'), value: formatClock(workout.durationSec) }];
       if (workout.distanceMeters != null) stats.push({ label: t('distance'), value: ta('km', { km: num.format(workout.distanceMeters / 1000) }) });
       if (workout.effort != null) stats.push({ label: t('effort'), value: `${workout.effort}/10` });
+      hero =
+        workout.distanceMeters != null
+          ? { label: t('heroDistance', { name: title }), value: num.format(workout.distanceMeters / 1000), unit: 'km' }
+          : { label: t('heroTime', { name: title }), value: formatClock(workout.durationSec) };
       break;
     }
     case 'day':
@@ -73,6 +86,7 @@ export function editorialContent(
         { label: t('prs'), value: String(workout.prs) },
       ];
       list = workout.exercises?.length ? workout.exercises : workout.names;
+      hero = { label: t('heroDay'), value: kg(workout.volumeKg), unit: 'kg' };
       break;
     case 'badge':
       kicker = t('badge', { date: day(workout.earnedOn) });
@@ -99,5 +113,5 @@ export function editorialContent(
       art = achievementArt({ kind: 'league', tier: workout.league });
       break;
   }
-  return { kicker, title, stats, list, art };
+  return { kicker, title, stats, list, art, hero };
 }

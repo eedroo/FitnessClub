@@ -3,8 +3,11 @@
 import { Children, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-/** Carrossel de um post (deslizar para o lado): a foto na capa, o slide editorial e as outras fotos; pontos em baixo. */
-export function PostCarousel({ children }: { children: ReactNode }) {
+/**
+ * Carrossel de um post (deslizar para o lado): a foto na capa, o slide editorial e as outras fotos; pontos em baixo.
+ * Com `counter` (estilo Separado, R47), mostra também «1/2» no canto.
+ */
+export function PostCarousel({ children, counter = false }: { children: ReactNode; counter?: boolean }) {
   const t = useTranslations('social.editorial');
   const slides = Children.toArray(children);
   const track = useRef<HTMLDivElement>(null);
@@ -25,6 +28,11 @@ export function PostCarousel({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
+      {counter && (
+        <span className="mg-carousel__counter" aria-hidden="true">
+          {at + 1}/{slides.length}
+        </span>
+      )}
       <div className="mg-carousel__dots" aria-hidden="true">
         {slides.map((_, i) => (
           <button

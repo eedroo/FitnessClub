@@ -1,0 +1,202 @@
+/* R47: Publicar em dois passos (PostComposer) */
+.mg-composer__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-composer__label {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-composer__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-photos__cover {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--scrim);
+  color: var(--photo-text);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-composer__picks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mg-pick--on {
+  background: var(--highlight-soft);
+}
+
+.mg-pick__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.mg-pick__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-pick__name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-pick__detail {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-pick__check {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-pill);
+}
+
+.mg-pick--on .mg-pick__check {
+  border-color: var(--highlight);
+  background: var(--highlight)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 15px no-repeat;
+}
+
+.mg-composer__more {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+/* Passo 2 */
+.mg-composer__step-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.mg-composer__back {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mg-composer__step-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-composer__preview {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.mg-composer__preview-text {
+  margin: var(--space-2) 0 0;
+  white-space: pre-wrap;
+}
+
+.mg-styles {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: 6px var(--space-3);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mg-style {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.mg-style__box {
+  display: block;
+  width: 78px;
+  height: 98px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.mg-style--on {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-style--on .mg-style__box {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.mg-style:focus-visible .mg-style__box {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mg-composer__hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+}

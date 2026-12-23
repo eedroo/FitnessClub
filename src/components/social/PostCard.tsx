@@ -6,11 +6,11 @@ import { Avatar } from './Avatar';
 import { LikeButton } from './LikeButton';
 import { PostMenu } from './PostMenu';
 import { WorkoutAttachment } from './WorkoutAttachment';
-import { PostCarousel } from './PostCarousel';
-import { EditorialSlide } from './EditorialSlide';
+import { storyStyle } from '@/lib/social/styles';
 import { StoryShare } from './StoryShare';
 import { CommentJump } from './CommentForm';
 import { PostDataCard } from './PostDataCard';
+import { PostMedia } from './PostMedia';
 
 /** "há 5 min", "há 2 h", "ontem"… a partir de agora. */
 export function relTime(iso: string, locale: string): string {
@@ -45,34 +45,26 @@ export function PostCard({ post, locale, link = true }: { post: PostView; locale
       </header>
       {post.hidden && <p className="mg-post__hidden">{t('hidden')}</p>}
       {post.text && <p className="mg-post__text">{post.text}</p>}
-      {/* Treino, dia ou conquista com foto: o slide editorial com a primeira foto de fundo; com mais fotos, carrossel. */}
-      {post.carousel && post.workout && post.images.length === 1 ? (
-        <div className="mg-post__editorial">
-          <EditorialSlide workout={post.workout} locale={locale} author={post.author.displayName} background={post.images[0]} />
-        </div>
-      ) : post.carousel && post.workout ? (
-        <PostCarousel>
-          <EditorialSlide workout={post.workout} locale={locale} author={post.author.displayName} background={post.images[0]} />
-          {post.images.slice(1).map((src) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} className="mg-carousel__photo" src={src} alt="" loading="lazy" />
-          ))}
-        </PostCarousel>
-      ) : post.images.length > 0 && (
-        <div className={`mg-post__photos mg-post__photos--${post.images.length}`}>
-          {post.images.map((src) => (
-            <a key={src} href={src} target="_blank" rel="noreferrer" className="mg-post__photo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" loading="lazy" />
-            </a>
-          ))}
-        </div>
+      {/* Foto e anexo: o estilo escolhido (R47; as antigas pela regra do carrossel). */}
+      {post.style && post.workout ? (
+        <PostMedia style={post.style} images={post.images} workout={post.workout} locale={locale} author={post.author.displayName} />
+      ) : (
+        post.images.length > 0 && (
+          <div className={`mg-post__photos mg-post__photos--${post.images.length}`}>
+            {post.images.map((src) => (
+              <a key={src} href={src} target="_blank" rel="noreferrer" className="mg-post__photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" loading="lazy" />
+              </a>
+            ))}
+          </div>
+        )
       )}
       {/* Sem foto, treino/atividade/dia: o cartão azul-aço no lugar da foto (R46); conquistas mantêm a arte. */}
-      {post.workout && !post.carousel && post.images.length === 0 && (post.workout.kind === 'session' || post.workout.kind === 'activity' || post.workout.kind === 'day') ? (
+      {!post.style && post.workout && post.images.length === 0 && (post.workout.kind === 'session' || post.workout.kind === 'activity' || post.workout.kind === 'day') ? (
         <PostDataCard workout={post.workout} locale={locale} />
       ) : (
-        post.workout && !post.carousel && <WorkoutAttachment workout={post.workout} locale={locale} />
+        !post.style && post.workout && <WorkoutAttachment workout={post.workout} locale={locale} />
       )}
       <footer className="mg-post__actions">
         <LikeButton postId={post.id} liked={post.liked} count={post.likes} />
@@ -89,7 +81,7 @@ export function PostCard({ post, locale, link = true }: { post: PostView; locale
         )}
         {/* As minhas publicações: imagem vertical para o Story do Instagram. */}
         {post.mine && !post.hidden && (
-          <StoryShare workout={post.workout} photo={post.images[0] ?? null} text={post.text} author={post.author.displayName} locale={locale} />
+          <StoryShare workout={post.workout} photo={post.images[0] ?? null} text={post.text} author={post.author.displayName} locale={locale} style={storyStyle(post.style)} />
         )}
       </footer>
     </article>

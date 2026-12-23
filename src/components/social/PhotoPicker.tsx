@@ -34,10 +34,12 @@ export function PhotoPicker({ userId, value, onChange, onBusy }: { userId: strin
   return (
     <div className="mg-photos">
       <div className="mg-photos__grid">
-        {value.map((url) => (
+        {value.map((url, i) => (
           <span key={url} className="mg-photos__thumb">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt="" />
+            {/* R47: a primeira foto é a capa (onde vai o treino nos estilos de capa). */}
+            {i === 0 && value.length > 1 && <span className="mg-photos__cover">{t('cover')}</span>}
             <button type="button" className="mg-photos__remove" aria-label={t('remove')} onClick={() => onChange(value.filter((u) => u !== url))}>
               <X size={14} strokeWidth={2.5} aria-hidden="true" />
             </button>

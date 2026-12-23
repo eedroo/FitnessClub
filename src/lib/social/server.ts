@@ -1,4 +1,5 @@
 import 'server-only';
+import { postStyle, type PostStyle } from './styles';
 import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { hiddenBotIds } from '@/lib/bots/server';
@@ -63,6 +64,8 @@ export interface PostView {
   images: string[];
   /** Fotos e anexo em carrossel (capa = foto, a seguir o anexo editorial). */
   carousel: boolean;
+  /** R47: como o anexo aparece com a foto (só com foto e anexo); deduzido pela regra antiga quando vazio. */
+  style: PostStyle | null;
   visibility: Visibility;
   workout: WorkoutSnapshot | null;
   createdAt: string;
@@ -90,6 +93,7 @@ function toView(p: PostRow, viewerId: string, liked: Set<string>): PostView | nu
     text: p.text,
     images: p.images,
     carousel: p.carousel && p.images.length > 0 && !!(w?.success && w.data),
+    style: postStyle({ style: p.style, carousel: p.carousel, images: p.images, workout: w?.success ? w.data : null }),
     visibility: p.visibility,
     workout: w?.success ? w.data : null,
     createdAt: p.createdAt.toISOString(),

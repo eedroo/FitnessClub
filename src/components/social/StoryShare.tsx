@@ -7,6 +7,7 @@ import type { WorkoutSnapshot } from '@/lib/social/rules';
 import { editorialContent } from '@/lib/social/editorial';
 import { renderStory } from '@/lib/social/story';
 import { Button } from '@/components/ui/Button';
+import type { CoverStyle } from '@/lib/social/styles';
 
 /**
  * "Story": gera a imagem vertical da publicação (o slide editorial com a 1.ª foto de fundo, ou a foto, ou o texto) e
@@ -19,12 +20,15 @@ export function StoryShare({
   text,
   author,
   locale,
+  style = 'CLASSIC',
 }: {
   workout: WorkoutSnapshot | null;
   photo: string | null;
   text: string | null;
   author: string;
   locale: string;
+  /** R47: o estilo da publicação (no Separado e sem foto, o Clássico). */
+  style?: CoverStyle;
 }) {
   const t = useTranslations('social.story');
   const te = useTranslations('social.editorial');
@@ -48,7 +52,7 @@ export function StoryShare({
     setState('making');
     try {
       const content = workout ? editorialContent(workout, locale, { t: te, tw, ta, tg, tr }) : null;
-      const blob = await renderStory({ content, text, photo, author, appName: tc('appName') });
+      const blob = await renderStory({ content, text, photo, author, appName: tc('appName'), style });
       setFile(new File([blob], 'fitnessclub-story.png', { type: 'image/png' }));
       setPreview(URL.createObjectURL(blob));
       setState('ready');

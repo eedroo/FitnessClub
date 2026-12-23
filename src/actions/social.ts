@@ -1,5 +1,6 @@
 'use server';
 
+import { allowedStyles, POST_STYLES, type PostStyle } from '@/lib/social/styles';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { auth } from '@/auth';
@@ -194,6 +195,8 @@ async function sessionSnapshot(uid: string, sessionId: string): Promise<WorkoutS
   const user = await db.user.findUnique({ where: { id: uid }, select: { locale: true } });
   const locale = dbToAppLocale(user?.locale ?? 'PT_PT');
   const names = [...new Map(s.sets.map((x) => [x.exerciseId, exerciseName(x.exercise.names as ExerciseNames, locale)])).values()];
+  // R47: o recorde de carga mais pesado (para o estilo Número).
+  const top = s.sets.filter((x) => x.prKinds.includes('weight') && x.weightGrams).sort((a, b) => (b.weightGrams ?? 0) - (a.weightGrams ?? 0))[0];
   return {
     kind: 'session',
     name: s.workout?.name ?? null,
@@ -203,6 +206,7 @@ async function sessionSnapshot(uid: string, sessionId: string): Promise<WorkoutS
     volumeKg: Math.round(s.sets.reduce((n, x) => n + (x.reps ?? 0) * (x.weightGrams ?? 0), 0) / 100) / 10,
     prs: s.sets.filter((x) => x.prKinds.length > 0).length,
     exercises: names.slice(0, 8),
+    ...(top ? { pr: { exercise: exerciseName(top.exercise.names as ExerciseNames, locale), kg: (top.weightGrams ?? 0) / 1000 } } : {}),
   };
 }
 
@@ -290,6 +294,9 @@ export async function createPost(input: {
   images?: string[];
   /** Com fotos e um anexo: carrossel (a foto na capa e o anexo no slide seguinte). */
   carousel?: boolean;
+  /** R47: o estilo escolhido e o que apareceu escolhido (só com fotos e anexo). */
+  style?: PostStyle | null;
+  styleShown?: PostStyle | null;
 }): Promise<Result<{ id: string }>> {
   const m = await member();
   if (!m) return fail('social.errors.join');
@@ -302,6 +309,8 @@ export async function createPost(input: {
       attach: z.string().max(200).nullable().optional(),
       images: z.array(z.string().max(500)).max(MAX_POST_IMAGES).optional(),
       carousel: z.boolean().optional(),
+      style: z.enum(POST_STYLES).nullable().optional(),
+      styleShown: z.enum(POST_STYLES).nullable().optional(),
     })
     .safeParse(input);
   if (!p.success) return fail('social.errors.post');
@@ -321,6 +330,10 @@ export async function createPost(input: {
   if (images.some((u) => !ownBlobUrl(u, m.id, 'posts'))) return fail('social.errors.post');
   if (!p.data.text && !workout && !images.length) return fail('social.errors.empty');
   if ((await db.post.count({ where: { authorId: m.id, createdAt: { gte: since24h() } } })) >= 20) return fail('social.errors.limit');
+  // R47: o estilo só existe com fotos e anexo; sem estilo escolhido (outros pontos de partilha), vale a regra antiga.
+  const styled = images.length > 0 && !!workout && !!p.data.style && allowedStyles(workout).includes(p.data.style);
+  const style = styled ? p.data.style! : null;
+  const styleShown = styled && p.data.styleShown && allowedStyles(workout).includes(p.data.styleShown) ? p.data.styleShown : null;
   const post = await db.post.create({
     data: {
       authorId: m.id,
@@ -330,12 +343,30 @@ export async function createPost(input: {
       activityId: workout?.kind === 'activity' ? p.data.activityId : null,
       workout: workout ?? undefined,
       images,
-      carousel: !!p.data.carousel && images.length > 0 && !!workout,
+      // Com estilo, `carousel` acompanha-o (capa = carrossel), para a regra antiga dar o mesmo aspeto.
+      carousel: style ? style !== 'SEPARATE' : !!p.data.carousel && images.length > 0 && !!workout,
+      style,
+      styleShown: style ? styleShown ?? style : null,
     },
     select: { id: true },
   });
   refresh();
   return { ok: true, data: post };
+}
+
+/**
+ * Pré-visualização do anexo no passo «Escolhe o estilo» (R47): o mesmo retrato que a publicação vai guardar, sem gravar
+ * nada. `share` é o valor da lista do editor (`session:<id>`, `activity:<id>`, `day:<data>`, conquistas).
+ */
+export async function previewAttachment(share: string): Promise<WorkoutSnapshot | null> {
+  const m = await member();
+  if (!m || typeof share !== 'string' || share.length > 200) return null;
+  const [kind, ref] = share.split(':');
+  if (kind === 'session' && ref && id.safeParse(ref).success) return sessionSnapshot(m.id, ref);
+  if (kind === 'activity' && ref && id.safeParse(ref).success) return activitySnapshot(m.id, ref);
+  const a = parseAttachRef(share);
+  if (!a) return null;
+  return a.kind === 'day' ? daySnapshot(m.id, a.id) : achievementSnapshot(m.id, a.kind, a.id);
 }
 
 export async function deletePost(postId: string): Promise<Result> {

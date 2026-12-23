@@ -2030,7 +2030,7 @@
     "composer": {
       "title": "Nova publicação",
       "placeholder": "Como correu o treino?",
-      "attach": "Partilhar um treino",
+      "attach": "O que partilhar",
       "noAttach": "Nenhum",
       "visibility": "Quem vê",
       "friends": "Só amigos",
@@ -2043,7 +2043,31 @@
       },
       "dayOption": "Dia de treino · {date}",
       "winOption": "{rank}.º lugar · Liga {league} · {date}",
-      "carousel": "Carrossel: a foto na capa e o resto a seguir"
+      "carousel": "Carrossel: a foto na capa e o resto a seguir",
+      "photos": "Fotos",
+      "text": "Texto",
+      "tabs": {
+        "workouts": "Treinos",
+        "days": "Dias",
+        "achievements": "Conquistas"
+      },
+      "seeMore": "Ver mais",
+      "chooseStyle": "Escolher o estilo",
+      "styleTitle": "Escolhe o estilo",
+      "back": "Voltar ao conteúdo",
+      "storySame": "O Story sai com o mesmo estilo.",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "rowSets": "{when}, {n, plural, one {# série} other {# séries}}",
+      "rowKm": "{when}, {km} km",
+      "rowMin": "{when}, {n} min",
+      "styles": {
+        "CLASSIC": "Clássico",
+        "FOOTER": "Rodapé",
+        "NUMBER": "Número",
+        "GLASS": "Vidro",
+        "SEPARATE": "Separado"
+      }
     },
     "comments": {
       "title": "{n, plural, =0 {Comentários} one {# comentário} other {# comentários}}",
@@ -2104,7 +2128,8 @@
       "cropHint": "Arrasta para enquadrar e aproxima com dois dedos ou com a barra.",
       "zoom": "Zoom",
       "cropSave": "Usar foto",
-      "cropCancel": "Cancelar"
+      "cropCancel": "Cancelar",
+      "cover": "Capa"
     },
     "allAchievements": "Ver todas as conquistas",
     "quickShare": {
@@ -2149,7 +2174,12 @@
       "distance": "Distância",
       "effort": "Esforço",
       "minutes": "Minutos",
-      "xp": "XP da semana"
+      "xp": "XP da semana",
+      "heroPr": "Recorde no {exercise}",
+      "heroVolume": "{name}, volume total",
+      "heroDistance": "{name}, distância",
+      "heroTime": "{name}, tempo",
+      "heroDay": "Volume do dia"
     },
     "profileStats": {
       "label": "Resumo",
@@ -2198,6 +2228,11 @@
       "seeAll": "Ver todos",
       "noInvite": "Não tens nenhum treino marcado.",
       "findGroups": "Ver grupos"
+    },
+    "separate": {
+      "minutes": "{n} min",
+      "effort": "{n}/10",
+      "records": "{n, plural, one {# recorde} other {# recordes}}"
     }
   },
   "groups": {

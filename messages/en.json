@@ -2030,7 +2030,7 @@
     "composer": {
       "title": "New post",
       "placeholder": "How was your workout?",
-      "attach": "Share a workout",
+      "attach": "What to share",
       "noAttach": "None",
       "visibility": "Who can see",
       "friends": "Friends",
@@ -2043,7 +2043,31 @@
       },
       "dayOption": "Training day · {date}",
       "winOption": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} · {league} league · {date}",
-      "carousel": "Carousel: photo on the cover, the rest after it"
+      "carousel": "Carousel: photo on the cover, the rest after it",
+      "photos": "Photos",
+      "text": "Caption",
+      "tabs": {
+        "workouts": "Workouts",
+        "days": "Days",
+        "achievements": "Achievements"
+      },
+      "seeMore": "See more",
+      "chooseStyle": "Choose a style",
+      "styleTitle": "Choose a style",
+      "back": "Back to your post",
+      "storySame": "Your Story uses the same style.",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "rowSets": "{when}, {n, plural, one {# set} other {# sets}}",
+      "rowKm": "{when}, {km} km",
+      "rowMin": "{when}, {n} min",
+      "styles": {
+        "CLASSIC": "Classic",
+        "FOOTER": "Footer",
+        "NUMBER": "Number",
+        "GLASS": "Glass",
+        "SEPARATE": "Separate"
+      }
     },
     "comments": {
       "title": "{n, plural, =0 {Comments} one {# comment} other {# comments}}",
@@ -2104,7 +2128,8 @@
       "cropHint": "Drag to frame it and zoom with two fingers or the slider.",
       "zoom": "Zoom",
       "cropSave": "Use photo",
-      "cropCancel": "Cancel"
+      "cropCancel": "Cancel",
+      "cover": "Cover"
     },
     "allAchievements": "See all achievements",
     "quickShare": {
@@ -2149,7 +2174,12 @@
       "distance": "Distance",
       "effort": "Effort",
       "minutes": "Minutes",
-      "xp": "Weekly XP"
+      "xp": "Weekly XP",
+      "heroPr": "{exercise} record",
+      "heroVolume": "{name}, total volume",
+      "heroDistance": "{name}, distance",
+      "heroTime": "{name}, time",
+      "heroDay": "Volume for the day"
     },
     "profileStats": {
       "label": "Summary",
@@ -2198,6 +2228,11 @@
       "seeAll": "See all",
       "noInvite": "You don’t have any workouts planned.",
       "findGroups": "See groups"
+    },
+    "separate": {
+      "minutes": "{n} min",
+      "effort": "{n}/10",
+      "records": "{n, plural, one {# record} other {# records}}"
     }
   },
   "groups": {
