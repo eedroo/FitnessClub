@@ -360,6 +360,10 @@
       "newLook": {
         "title": "O app ganhou cara nova ✨",
         "body": "Treino guiado, tela Hoje e um visual todo novo. Abre o app e confere."
+      },
+      "passwordReset": {
+        "title": "Nova senha",
+        "body": "Toque para escolher uma senha nova. O link vale por 24 horas."
       }
     },
     "prompt": {
@@ -503,7 +507,13 @@
       "submit": "Enviar link",
       "sent": "Se existir uma conta com este e-mail, enviamos um link.",
       "backToLogin": "Voltar para o login",
-      "link": "Esqueceu a senha?"
+      "link": "Esqueceu a senha?",
+      "manualSubtitle": "Digite o e-mail da sua conta. Nossa equipe recebe o pedido e te manda um link para você escolher uma senha nova.",
+      "manualSubmit": "Pedir nova senha",
+      "manualSent": "Pedido recebido. Se existir uma conta com este e-mail, a equipe te manda um link em breve. O link vale por 24 horas.",
+      "contact": "Como podemos falar com você? (opcional)",
+      "contactHint": "WhatsApp, celular ou Instagram. Só usamos para te mandar o link.",
+      "adminMessage": "Oi {name}! Aqui está o link para criar uma nova senha no FitnessClub: {url}\nEle vale por 24 horas e só pode ser usado uma vez. Se não foi você que pediu, ignore esta mensagem."
     },
     "reset": {
       "title": "Nova senha",

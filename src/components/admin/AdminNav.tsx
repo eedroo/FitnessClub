@@ -13,6 +13,7 @@ const LINKS = [
   { href: '/admin/ai', label: 'IA' },
   { href: '/admin/reports', label: 'Denúncias' },
   { href: '/admin/requests', label: 'Pedidos' },
+  { href: '/admin/passwords', label: 'Palavras-passe' },
   { href: '/admin/bots', label: 'Bots' },
 ];
 

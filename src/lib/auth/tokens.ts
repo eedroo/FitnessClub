@@ -8,6 +8,8 @@ import { db } from '@/lib/db';
  * na DB fica apenas o hash SHA-256. Uso único e com expiração.
  */
 export const TOKEN_TTL: Record<AuthTokenType, number> = { EMAIL_VERIFY: 24 * 3600, PASSWORD_RESET: 3600, EMAIL_CHANGE: 3600 }; // segundos
+/** Link de recuperação enviado à mão pelo admin (sem email, R44): dura mais, porque passa por outra pessoa. */
+export const MANUAL_RESET_TTL = 24 * 3600;
 
 /** 32 bytes aleatórios em base64url + o respectivo hash. */
 export function generateToken(): { raw: string; hash: string } {
@@ -20,9 +22,9 @@ export function hashToken(raw: string): string {
 }
 
 /** Cria um token novo (apaga os anteriores do mesmo tipo) e devolve o valor em claro para o email. */
-export async function createAuthToken(userId: string, type: AuthTokenType, newEmail?: string): Promise<string> {
+export async function createAuthToken(userId: string, type: AuthTokenType, newEmail?: string, ttlSec = TOKEN_TTL[type]): Promise<string> {
   const { raw, hash } = generateToken();
-  const expiresAt = new Date(Date.now() + TOKEN_TTL[type] * 1000);
+  const expiresAt = new Date(Date.now() + ttlSec * 1000);
   await db.$transaction([
     db.authToken.deleteMany({ where: { userId, type } }),
     db.authToken.create({ data: { userId, type, tokenHash: hash, newEmail: newEmail ?? null, expiresAt } }),

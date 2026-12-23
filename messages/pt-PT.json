@@ -360,6 +360,10 @@
       "newLook": {
         "title": "Ganhámos uma cara nova ✨",
         "body": "Treino guiado, ecrã Hoje e um visual todo novo. Abre a app e espreita."
+      },
+      "passwordReset": {
+        "title": "Nova palavra-passe",
+        "body": "Toca para escolheres uma palavra-passe nova. O link vale 24 horas."
       }
     },
     "prompt": {
@@ -503,7 +507,13 @@
       "submit": "Enviar link",
       "sent": "Se existir uma conta com este email, enviámos um link.",
       "backToLogin": "Voltar a entrar",
-      "link": "Esqueceste-te da palavra-passe?"
+      "link": "Esqueceste-te da palavra-passe?",
+      "manualSubtitle": "Escreve o email da tua conta. A nossa equipa recebe o pedido e envia-te um link para escolheres uma palavra-passe nova.",
+      "manualSubmit": "Pedir nova palavra-passe",
+      "manualSent": "Pedido recebido. Se existir uma conta com este email, a equipa envia-te um link em breve. O link vale 24 horas.",
+      "contact": "Como te podemos contactar? (opcional)",
+      "contactHint": "WhatsApp, telemóvel ou Instagram. Só o usamos para te enviar o link.",
+      "adminMessage": "Olá {name}! Aqui tens o link para criares uma nova palavra-passe no FitnessClub: {url}\nVale 24 horas e só pode ser usado uma vez. Se não foste tu a pedir, ignora esta mensagem."
     },
     "reset": {
       "title": "Nova palavra-passe",

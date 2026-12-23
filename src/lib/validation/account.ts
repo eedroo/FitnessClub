@@ -8,7 +8,7 @@ const token = z.string().min(20).max(200);
 
 export const changePasswordSchema = z.object({ current: z.string().min(1).max(72), next: passwordSchema });
 export const changeEmailSchema = z.object({ password: z.string().min(1).max(72), newEmail: email });
-export const requestResetSchema = z.object({ email });
+export const requestResetSchema = z.object({ email, contact: z.string().trim().max(120).optional() });
 export const resetPasswordSchema = z.object({ token, password: passwordSchema });
 export const tokenSchema = token;
 export const policiesSchema = z.object({ wellbeingConsent: z.boolean() });

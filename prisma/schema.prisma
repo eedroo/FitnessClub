@@ -74,6 +74,7 @@ model User {
   isBot              Boolean     @default(false) // conta de demonstração (bot), sempre com a etiqueta «Bot»; sem login
 
   authTokens        AuthToken[]
+  passwordRequests  PasswordResetRequest[]
   pushSubscriptions PushSubscription[]
   notificationLogs  NotificationLog[]
   activeDays        UserActiveDay[]
@@ -128,6 +129,20 @@ enum AuthTokenType {
 }
 
 // Tokens de email (confirmação, recuperação, alteração): só o hash SHA-256; uso único; com expiração.
+// Pedido de nova palavra-passe sem email (R44): o admin vê-o e envia um link de uso único. `contact` (opcional) só
+// enquanto está aberto; ao tratar fica a null.
+model PasswordResetRequest {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact    String?
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([resolvedAt, createdAt])
+  @@index([userId])
+}
+
 model AuthToken {
   id        String        @id @default(cuid())
   userId    String

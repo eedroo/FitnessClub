@@ -7,7 +7,11 @@ import { ActivityBars } from '@/components/admin/ActivityBars';
 
 /** Métricas de produto, calculadas a pedido a partir da base de dados (só totais). */
 export default async function AdminMetricsPage() {
-  const [m, requests] = await Promise.all([getAdminMetrics(), db.user.count({ where: { premiumRequestedAt: { not: null }, plan: 'FREE' } })]);
+  const [m, requests, passwords] = await Promise.all([
+    getAdminMetrics(),
+    db.user.count({ where: { premiumRequestedAt: { not: null }, plan: 'FREE' } }),
+    db.passwordResetRequest.count({ where: { resolvedAt: null } }),
+  ]);
   const n = (v: number) => v.toLocaleString('pt-PT');
   return (
     <>
@@ -17,6 +21,14 @@ export default async function AdminMetricsPage() {
         <p className="mg-admin__note">
           <Link href="/admin/users">
             {requests} {requests === 1 ? 'pedido' : 'pedidos'} de Premium por tratar
+          </Link>
+        </p>
+      )}
+
+      {passwords > 0 && (
+        <p className="mg-admin__note">
+          <Link href="/admin/passwords">
+            {passwords} {passwords === 1 ? 'pedido' : 'pedidos'} de nova palavra-passe por tratar
           </Link>
         </p>
       )}

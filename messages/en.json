@@ -360,6 +360,10 @@
       "newLook": {
         "title": "We got a new look ✨",
         "body": "Guided workouts, a Today screen and a whole new design. Open the app and take a look."
+      },
+      "passwordReset": {
+        "title": "New password",
+        "body": "Tap to choose a new password. The link is valid for 24 hours."
       }
     },
     "prompt": {
@@ -503,7 +507,13 @@
       "submit": "Send link",
       "sent": "If an account exists for this email, we've sent a link.",
       "backToLogin": "Back to sign in",
-      "link": "Forgot your password?"
+      "link": "Forgot your password?",
+      "manualSubtitle": "Enter your account email. Our team gets the request and sends you a link to choose a new password.",
+      "manualSubmit": "Request a new password",
+      "manualSent": "Request received. If there’s an account with this email, the team will send you a link soon. The link is valid for 24 hours.",
+      "contact": "How can we reach you? (optional)",
+      "contactHint": "WhatsApp, phone or Instagram. We only use it to send you the link.",
+      "adminMessage": "Hi {name}! Here’s the link to create a new FitnessClub password: {url}\nIt’s valid for 24 hours and can only be used once. If you didn’t ask for this, just ignore this message."
     },
     "reset": {
       "title": "New password",

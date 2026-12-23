@@ -86,6 +86,18 @@ export function appBackNotification(locale: Locale): NotificationContent {
   return { title: t('notifications.push.appBack.title'), body: t('notifications.push.appBack.body'), url: '/' };
 }
 
+/** Link de nova palavra-passe enviado pelo admin (sem email, R44). */
+export function passwordResetNotification(locale: Locale, url: string): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t('notifications.push.passwordReset.title'), body: t('notifications.push.passwordReset.body'), url };
+}
+
+/** Texto que o admin envia à pessoa (WhatsApp, email…) com o link, na língua dela. */
+export function passwordResetMessage(locale: Locale, name: string | null, url: string): string {
+  const t = translatorFor(locale);
+  return t('account.forgot.adminMessage', { name: name ?? '', url }).replace(/\s+!/, '!');
+}
+
 /** «Ganhámos uma cara nova» (1.2): aviso geral único. */
 export function newLookNotification(locale: Locale): NotificationContent {
   const t = translatorFor(locale);

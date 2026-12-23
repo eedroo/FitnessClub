@@ -10,7 +10,7 @@ import { deletePrivate } from '@/lib/media/private-server';
 import { removeUserAccount } from '@/lib/account/delete';
 import { adminEmails } from '@/lib/admin';
 import { pushToUser } from '@/lib/notifications/send';
-import { legalVersions } from '@/lib/env';
+import { hasEmail, legalVersions } from '@/lib/env';
 import { allowPasswordReset, allowVerificationResend, clientIp } from '@/lib/ratelimit';
 import { consumeAuthToken, createAuthToken } from '@/lib/auth/tokens';
 import { accountLinks, sendAccountEmail, sendVerificationEmail } from '@/lib/account/mail';
@@ -59,14 +59,33 @@ export async function verifyEmail(token: string): Promise<AccountResult> {
 export async function requestPasswordReset(input: { email: string }): Promise<AccountResult> {
   const parsed = requestResetSchema.safeParse(input);
   if (!parsed.success) return fail('validation.email', 'email');
-  const { email } = parsed.data;
+  const { email, contact } = parsed.data;
   if (!(await allowPasswordReset(email, clientIp(headers())))) return { ok: true };
-  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, locale: true } });
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, name: true, locale: true, isBot: true } });
+  // Sem Resend (R44): o pedido vai para o admin, que envia à mão um link de uso único. A resposta é a mesma.
+  if (!hasEmail()) {
+    if (user && !user.isBot) await queueManualReset(user, contact || null);
+    return { ok: true };
+  }
   if (user) {
     const token = await createAuthToken(user.id, 'PASSWORD_RESET');
     await sendAccountEmail(user.email, { kind: 'reset', locale: user.locale, name: user.name, url: accountLinks.reset(token) });
   }
   return { ok: true };
+}
+
+/** Um pedido aberto por pessoa (repetir atualiza a hora e o contacto); avisa os admins por push. */
+async function queueManualReset(user: { id: string; email: string; name: string | null }, contact: string | null) {
+  const open = await db.passwordResetRequest.findFirst({ where: { userId: user.id, resolvedAt: null }, select: { id: true } });
+  if (open) await db.passwordResetRequest.update({ where: { id: open.id }, data: { createdAt: new Date(), ...(contact && { contact }) } });
+  else await db.passwordResetRequest.create({ data: { userId: user.id, contact } });
+  const admins = await db.user.findMany({ where: { email: { in: adminEmails() } }, select: { id: true } });
+  // Área interna (admin): texto em PT-PT no código.
+  await Promise.all(
+    admins.map((a) =>
+      pushToUser(a.id, { title: 'Pedido de nova palavra-passe', body: `${user.name ?? user.email} não consegue entrar.`, url: '/admin/passwords', tag: 'password-request' }).catch(() => 0),
+    ),
+  );
 }
 
 export async function resetPassword(input: { token: string; password: string }): Promise<AccountResult> {
@@ -87,6 +106,8 @@ export async function resetPassword(input: { token: string; password: string }):
     data: { passwordHash, sessionVersion: { increment: 1 }, ...(!user.emailVerifiedAt && { emailVerifiedAt: new Date() }) },
     select: { email: true, name: true, locale: true },
   });
+  // Pedido ao admin (R44) ainda aberto: fica tratado.
+  await db.passwordResetRequest.updateMany({ where: { userId: row.userId, resolvedAt: null }, data: { resolvedAt: new Date(), contact: null } });
   await sendAccountEmail(updated.email, { kind: 'password-changed', locale: updated.locale, name: updated.name });
   return { ok: true };
 }

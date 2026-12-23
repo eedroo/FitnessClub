@@ -12,7 +12,9 @@ import type { Prisma } from '@prisma/client';
 import { notifyCoach } from '@/lib/coach/notify';
 import { generateJson } from '@/lib/ai/gemini';
 import { pushToUser } from '@/lib/notifications/send';
-import { premiumActiveNotification } from '@/lib/notifications/content';
+import { passwordResetMessage, passwordResetNotification, premiumActiveNotification } from '@/lib/notifications/content';
+import { createAuthToken, MANUAL_RESET_TTL } from '@/lib/auth/tokens';
+import { accountLinks } from '@/lib/account/mail';
 import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
 import { removeUserAccount } from '@/lib/account/delete';
 import { createSignupInvite } from '@/lib/coach/signup-invite-server';
@@ -195,6 +197,48 @@ export async function sendAppBackAnnouncement(): Promise<{ ok: true; people: num
 export async function sendNewLookAnnouncement(): Promise<{ ok: true; people: number; sent: number } | { ok: false; error: string }> {
   await requireAdmin();
   return announceNewLook();
+}
+
+// ─── Nova palavra-passe sem email (R44) ───────────────────────────────────────────────────────────
+
+const requestId = z.string().min(1).max(40);
+
+/**
+ * Gera um link de recuperação de uso único (24 h) para o pedido e dá-o como tratado. Devolve o link e a mensagem
+ * pronta na língua da pessoa, para o admin enviar por onde a conhecer; o link nunca fica guardado em claro.
+ */
+export async function createManualResetLink(
+  id: string,
+): Promise<{ ok: true; url: string; message: string; email: string; contact: string | null; push: boolean } | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!requestId.safeParse(id).success) return { ok: false, error: 'Pedido inválido.' };
+  const r = await db.passwordResetRequest.findUnique({ where: { id }, select: { userId: true, contact: true, user: { select: { email: true, name: true, locale: true, isBot: true } } } });
+  if (!r || r.user.isBot) return { ok: false, error: 'Pedido não encontrado.' };
+  const url = accountLinks.reset(await createAuthToken(r.userId, 'PASSWORD_RESET', undefined, MANUAL_RESET_TTL));
+  // O contacto só servia para este envio: sai já da base de dados (o admin ainda o vê neste ecrã).
+  await db.passwordResetRequest.updateMany({ where: { userId: r.userId, resolvedAt: null }, data: { resolvedAt: new Date(), contact: null } });
+  const push = (await db.pushSubscription.count({ where: { userId: r.userId } })) > 0;
+  // Sem revalidar a página: o link só existe neste ecrã e desapareceria com a lista atualizada.
+  return { ok: true, url, message: passwordResetMessage(r.user.locale, r.user.name, url), email: r.user.email, contact: r.contact, push };
+}
+
+/** Envia o link acabado de gerar por push aos dispositivos da pessoa (se tiver notificações). */
+export async function pushManualResetLink(id: string, url: string): Promise<{ ok: true; sent: number } | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!requestId.safeParse(id).success || !url.startsWith(`${appUrl()}/reset-password?token=`) || url.length > 300) return { ok: false, error: 'Dados inválidos.' };
+  const r = await db.passwordResetRequest.findUnique({ where: { id }, select: { userId: true, user: { select: { locale: true } } } });
+  if (!r) return { ok: false, error: 'Pedido não encontrado.' };
+  const sent = await pushToUser(r.userId, { ...passwordResetNotification(r.user.locale, url), tag: 'password-reset' }).catch(() => 0);
+  return sent > 0 ? { ok: true, sent } : { ok: false, error: 'Nenhum dispositivo recebeu: envia o link por outra via.' };
+}
+
+/** Ignorar um pedido (ex.: não reconheces a pessoa). */
+export async function dismissManualReset(id: string): Promise<AdminResult> {
+  await requireAdmin();
+  if (!requestId.safeParse(id).success) return { ok: false, error: 'Pedido inválido.' };
+  await db.passwordResetRequest.updateMany({ where: { id, resolvedAt: null }, data: { resolvedAt: new Date(), contact: null } });
+  revalidatePath('/admin/passwords');
+  return { ok: true };
 }
 
 /** Fecha as últimas 4 semanas do ranking que ficaram por fechar (idempotente) e avisa os vencedores da mais recente. */
