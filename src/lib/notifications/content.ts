@@ -86,6 +86,12 @@ export function appBackNotification(locale: Locale): NotificationContent {
   return { title: t('notifications.push.appBack.title'), body: t('notifications.push.appBack.body'), url: '/' };
 }
 
+/** «Ganhámos uma cara nova» (1.2): aviso geral único. */
+export function newLookNotification(locale: Locale): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t('notifications.push.newLook.title'), body: t('notifications.push.newLook.body'), url: '/' };
+}
+
 /** Um amigo terminou um treino. */
 export function friendWorkoutNotification(
   locale: Locale,

@@ -623,3 +623,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Última série do treino:** sem descanso. O cliente manda `noRest` (opcional em `setSchema`, guardado na fila), o servidor não abre descanso nem manda push; aparece «Terminar treino» (com o recorde, se houve) e «Acrescentar série».
 - **«Ver tudo»:** folha com os exercícios e o estado (feito, agora, a meio, por fazer); tocar muda para ele. Também: adicionar exercício, notas da sessão, descartar (só sem séries) e «Terminar treino» (com confirmação). Treino livre sem exercícios abre com «Adicionar exercício».
 - **Não muda:** fila offline (`sessionQueue`) e terminar sem rede, hora real de cada série, retomar sessão a meio, descanso guardado no servidor com push em segundo plano, ecrã aceso, recordes, XP e regras de progressão. `SessionExerciseCard` deixa de ser usado na sessão (fica no repositório).
+
+### R42 — Anúncio da cara nova (versão 1.2)
+- **Pop-up:** `CURRENT_RELEASE` passa a "1.2". Todas as contas que já existiam veem uma vez, no próximo acesso, o `NewLookDialog` («Ganhámos uma cara nova»: Hoje, treino guiado, descanso em ecrã inteiro, visual novo), com ou sem notificações; fechar, de qualquer forma, marca como visto. Contas novas já nascem com a versão vista. Nunca durante um treino nem nos fluxos do coach, e nessa abertura não aparece mais nenhum pop-up (como antes).
+- O pedido de perfil da 1.1 (`ReleaseDialog`) sai do layout: quem ainda não o tinha visto passa direto para a 1.2.
+- **Push:** anúncio único a todas as pessoas com notificações (sem bots), na língua de cada uma, a partir do admin (Notificações › Visual novo). A hora do envio fica em `AppSetting` (`broadcast:new-look`) e um segundo envio é recusado.

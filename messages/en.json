@@ -356,6 +356,10 @@
       "aiProgramFailed": {
         "title": "Couldn't create your programme",
         "body": "The AI couldn't respond. Tap to ask again."
+      },
+      "newLook": {
+        "title": "We got a new look ✨",
+        "body": "Guided workouts, a Today screen and a whole new design. Open the app and take a look."
       }
     },
     "prompt": {
@@ -3713,6 +3717,30 @@
     "bodyTextCoach": "With this, {name} can tailor your training and follow your goal. Only you and your coach can see it.",
     "weight": "Today's weight",
     "rateByCoach": "{name} sets the weekly pace for your goal.",
-    "save": "Save"
+    "save": "Save",
+    "v12": {
+      "badge": "Beta 1.2",
+      "title": "We got a new look",
+      "text": "FitnessClub is lighter, cleaner and easier to use mid-workout. Here’s what changed:",
+      "items": {
+        "today": {
+          "title": "Today",
+          "text": "Open the app and see today’s workout, how recovered each muscle is and how it went last time."
+        },
+        "guided": {
+          "title": "Guided workout",
+          "text": "One exercise at a time, with the current set front and centre and the right suggestion for each set."
+        },
+        "rest": {
+          "title": "Full-screen rest",
+          "text": "A big timer, records as they happen and a fair comparison with last time."
+        },
+        "look": {
+          "title": "Fresh design",
+          "text": "New colours, type and cards, in light and dark mode."
+        }
+      },
+      "cta": "Let’s go"
+    }
   }
 }

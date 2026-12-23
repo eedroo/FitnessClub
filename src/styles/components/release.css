@@ -69,3 +69,17 @@
   align-self: flex-start;
   margin-top: var(--space-1);
 }
+
+/* NewLookDialog (1.2): título grande na fonte de destaque */
+.mg-release__hero {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.05;
+}
+
+.mg-release__news > .mg-body-sheet__actions {
+  align-self: stretch;
+}

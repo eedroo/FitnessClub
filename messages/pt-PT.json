@@ -356,6 +356,10 @@
       "aiProgramFailed": {
         "title": "Não foi possível criar o teu programa",
         "body": "A IA não conseguiu responder. Toca para pedires outra vez."
+      },
+      "newLook": {
+        "title": "Ganhámos uma cara nova ✨",
+        "body": "Treino guiado, ecrã Hoje e um visual todo novo. Abre a app e espreita."
       }
     },
     "prompt": {
@@ -3713,6 +3717,30 @@
     "bodyTextCoach": "Com estes dados {name} ajusta o teu treino e acompanha a tua meta. Só tu e o teu coach os veem.",
     "weight": "Peso de hoje",
     "rateByCoach": "O ritmo semanal da meta é definido por {name}.",
-    "save": "Guardar"
+    "save": "Guardar",
+    "v12": {
+      "badge": "Beta 1.2",
+      "title": "Ganhámos uma cara nova",
+      "text": "O FitnessClub está mais leve, mais claro e mais fácil de usar a meio do treino. Eis o que mudou:",
+      "items": {
+        "today": {
+          "title": "Hoje",
+          "text": "Ao abrir a app vês logo o treino do dia, a recuperação de cada músculo e como correu da última vez."
+        },
+        "guided": {
+          "title": "Treino guiado",
+          "text": "Um exercício de cada vez, com a série atual em grande e a sugestão certa para cada série."
+        },
+        "rest": {
+          "title": "Descanso no ecrã inteiro",
+          "text": "Tempo em grande, recordes na hora e a comparação justa com a última vez."
+        },
+        "look": {
+          "title": "Visual novo",
+          "text": "Cores, letras e cartões novos, no tema claro e no escuro."
+        }
+      },
+      "cta": "Vamos a isso"
+    }
   }
 }

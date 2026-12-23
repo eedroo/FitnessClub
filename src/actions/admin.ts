@@ -19,7 +19,7 @@ import { createSignupInvite } from '@/lib/coach/signup-invite-server';
 import { appUrl } from '@/lib/env';
 import { createBots, deleteBots, runAutoTrainDay, runBotsDay, setAutoTrain, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
-import { announceAppBack } from '@/lib/notifications/broadcast';
+import { announceAppBack, announceNewLook } from '@/lib/notifications/broadcast';
 import { toDbDate, todayInTz } from '@/lib/dates';
 
 export type AdminResult = { ok: true } | { ok: false; error: string };
@@ -189,6 +189,12 @@ export async function sendRankingAnnouncement(): Promise<{ ok: true; people: num
 export async function sendAppBackAnnouncement(): Promise<{ ok: true; people: number; sent: number } | { ok: false; error: string }> {
   await requireAdmin();
   return announceAppBack();
+}
+
+/** Anúncio único «ganhámos uma cara nova» (1.2) por push a todas as pessoas com notificações. */
+export async function sendNewLookAnnouncement(): Promise<{ ok: true; people: number; sent: number } | { ok: false; error: string }> {
+  await requireAdmin();
+  return announceNewLook();
 }
 
 /** Fecha as últimas 4 semanas do ranking que ficaram por fechar (idempotente) e avisa os vencedores da mais recente. */

@@ -32,10 +32,7 @@ import { CoachCommentSheet } from '@/components/coach/CoachCommentSheet';
 import { isAppLocale } from '@/i18n/locales';
 import { formatGramsAsKg } from '@/lib/weight';
 import { releasePending } from '@/lib/release';
-import { getCoachContext } from '@/lib/coach/server';
-import { displayName } from '@/lib/coach/notify';
-import { anamnesisBodyInitial } from '@/lib/coach/anamnesis-body-server';
-import { ReleaseDialog } from '@/components/body/ReleaseDialog';
+import { NewLookDialog } from '@/components/body/NewLookDialog';
 
 /** Tudo o que precisa de sessão e de boas-vindas concluídas: treinos, definições. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -62,7 +59,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   let celebrate: Awaited<ReturnType<typeof newBadges>> = [];
   let leagueWin: Awaited<ReturnType<typeof newLeagueWin>> = null;
   let cheers: Awaited<ReturnType<typeof newCheers>> = null;
-  let release: Parameters<typeof ReleaseDialog>[0] | null = null;
+  let release = false;
   let tourAi = false;
   let coachComment: Awaited<ReturnType<typeof newCoachComment>> = null;
   if (user && entitlements.features.pro && !policyPending) {
@@ -76,15 +73,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     // Quem tem coach recebe os programas dele: o tour não apresenta o programa feito pela IA.
     if (showTour && entitlements.offered.ai) tourAi = !(await db.coachLink.findFirst({ where: { studentId: session.user.id, status: 'ACTIVE' }, select: { id: true } }));
     // Novidades da versão (uma vez por conta): nessa abertura, nada mais por cima.
-    if (!showTour && releasePending(prefs?.releaseSeen)) {
-      const [ctx, body] = await Promise.all([getCoachContext(session.user.id), anamnesisBodyInitial(session.user.id, 'pt-PT')]);
-      release = {
-        coach: { visible: ctx.visible, coachName: ctx.studentLink ? await displayName(ctx.studentLink.coachId) : null, isCoach: !!ctx.profile },
-        consent: !!user.wellbeingConsentAt,
-        initialBody: body.value,
-        lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '',
-      };
-    }
+    // 1.2: «cara nova», para todas as contas que já existiam (as novas nascem com a versão vista).
+    release = !showTour && releasePending(prefs?.releaseSeen);
     // R34: comentário novo do coach num treino: o pop-up com o treino comentado e a resposta (antes das celebrações).
     coachComment = showTour || release ? null : await newCoachComment(session.user.id);
     // Emblema novo: o pop-up de celebração (e, nessa abertura, sem o pedido de pesagem).
@@ -119,7 +109,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <PendingSync />
         {weighIn && <WeighInPrompt {...weighIn} />}
         {showTour && <AppTour ai={tourAi} />}
-        {release && <ReleaseDialog {...release} />}
+        {release && <NewLookDialog />}
         {coachComment && (
           <CoachCommentSheet
             key={coachComment.id}

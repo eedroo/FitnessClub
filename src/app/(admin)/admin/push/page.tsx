@@ -3,7 +3,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { VapidGenerator } from '@/components/admin/VapidGenerator';
 import { PushTestButton } from '@/components/admin/PushTestButton';
 import { RankingAnnounceButton, RankingCatchUpButton } from '@/components/admin/RankingAnnounceButton';
-import { AppBackButton } from '@/components/admin/AppBackButton';
+import { AppBackButton, NewLookButton } from '@/components/admin/AppBackButton';
 
 /** Notificações push: estado, gerar as chaves VAPID neste dispositivo e enviar um teste. */
 export default function AdminPushPage() {
@@ -37,6 +37,15 @@ export default function AdminPushPage() {
       <GlassCard title={configured ? 'Testar' : '2. Testar (depois do Redeploy)'}>
         <PushTestButton />
       </GlassCard>
+      {configured && (
+        <GlassCard title="Visual novo (1.2)">
+          <p className="mg-admin__note">
+            Push único a todas as pessoas com notificações ligadas, na língua de cada uma: «ganhámos uma cara nova». O pop-up com as
+            novidades aparece sozinho a todas as contas no próximo acesso, com ou sem notificações.
+          </p>
+          <NewLookButton />
+        </GlassCard>
+      )}
       {configured && (
         <GlassCard title="Aviso geral">
           <p className="mg-admin__note">
