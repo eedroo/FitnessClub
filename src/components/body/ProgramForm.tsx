@@ -1,7 +1,7 @@
 'use client';
 
 import Link from '@/components/ui/Link';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { archiveProgram, copyTemplate, createProgram, updateProgram } from '@/actions/fitness';
@@ -24,7 +24,7 @@ interface ProgramFormProps {
 }
 
 /** Novo programa (do zero ou a partir de um modelo) ou edição de um programa. */
-export function ProgramForm({ program, templates = [], ai, canArchive = true }: ProgramFormProps) {
+export function ProgramForm({ program, templates = [], ai, canArchive = true, subtle = false }: ProgramFormProps & { subtle?: boolean }) {
   const t = useTranslations('fitness.programs');
   const te = useTranslations();
   const router = useRouter();
@@ -34,12 +34,21 @@ export function ProgramForm({ program, templates = [], ai, canArchive = true }: 
   const [kind, setKind] = useState<Kind>(program?.kind ?? 'STRENGTH');
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // R50: «Novo programa» da folha do «+» em Treinos abre este formulário (`#novo-programa`).
+  useEffect(() => {
+    if (program) return;
+    const check = () => window.location.hash === '#novo-programa' && setOpen(true);
+    check();
+    window.addEventListener('hashchange', check);
+    return () => window.removeEventListener('hashchange', check);
+  }, [program]);
 
   if (!open) {
     return (
       <Button
-        className={program ? undefined : 'mg-btn--body'}
-        variant={program ? 'ghost' : 'primary'}
+        id={program ? undefined : 'novo-programa'}
+        className={program ? undefined : subtle ? 'mg-program-new' : 'mg-btn--body'}
+        variant={program ? 'ghost' : subtle ? 'subtle' : 'primary'}
         onClick={() => setOpen(true)}
         data-tour={program ? undefined : 'new-program'}
       >
@@ -70,7 +79,7 @@ export function ProgramForm({ program, templates = [], ai, canArchive = true }: 
     });
 
   return (
-    <section className="mg-program-form" aria-label={program ? t('edit') : t('new')}>
+    <section id={program ? undefined : 'novo-programa'} className="mg-program-form" aria-label={program ? t('edit') : t('new')}>
       {!program && ai && ai.offered !== false && (
         <div className="mg-program-form__ai">
           {ai.available ? (

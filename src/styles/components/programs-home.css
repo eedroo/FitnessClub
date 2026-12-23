@@ -1,0 +1,315 @@
+/* R50 — Treinos: linha de XP, programa atual, listas de linhas com ícone (mg-tools), folha do «+» */
+
+.mg-xp-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  color: inherit;
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.mg-xp-line__level {
+  flex: none;
+  font-weight: var(--weight-semibold);
+}
+
+.mg-xp-line__bar {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.mg-xp-line__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--highlight);
+}
+
+.mg-xp-line__xp {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.mg-xp-line:focus-visible,
+.mg-current-program__row:focus-visible,
+.mg-current-program__open:focus-visible,
+.mg-tools__row:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Programa atual */
+.mg-current-program {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-current-program__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+}
+
+.mg-current-program__titles {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.mg-current-program__eyebrow {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-current-program__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.mg-current-program__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: calc(-1 * var(--space-2));
+  padding: 0 var(--space-1);
+  color: var(--highlight);
+  font-size: var(--text-md);
+  text-decoration: none;
+}
+
+.mg-current-program__coach {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-current-program__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-current-program__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-current-program__row--next {
+  background: var(--highlight-soft);
+}
+
+.mg-current-program__n {
+  flex: none;
+  width: 1.25em;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+  text-align: center;
+}
+
+.mg-current-program__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-current-program__workout {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-current-program__meta {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-current-program__next {
+  flex: none;
+  color: var(--highlight);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-current-program__chevron {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+/* Listas de linhas com ícone (outros programas, treino livre, atividade, exercícios, retrospectiva, folha do +) */
+.mg-tools {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-tools__heading {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-tools__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mg-tools__row + .mg-tools__row,
+.mg-tools__row + .mg-set-input__error + .mg-tools__row {
+  box-shadow: 0 calc(-1 * var(--hairline)) 0 var(--separator);
+}
+
+.mg-tools__row:active {
+  opacity: 0.6;
+}
+
+.mg-tools__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+.mg-tools__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-tools__title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-tools__hint {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-tools__hint--clip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-tools__chevron {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.mg-body-sheet .mg-tools {
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--surface-2);
+}
+
+.mg-body-sheet .mg-tools__icon {
+  background: var(--surface);
+}
+
+/* «Novo programa» quando já há programas: botão secundário largo */
+.mg-program-new {
+  width: 100%;
+}
+
+/* «+» no topo (círculo claro, como no desenho) */
+button.mg-header-plus {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+button.mg-header-plus:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Sem programas */
+.mg-programs-empty {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.mg-programs-empty__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-programs-empty__text {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.mg-btn.mg-program-new {
+  min-height: 50px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-btn.mg-program-new::before {
+  content: '+';
+  margin-right: var(--space-2);
+  font-size: 1.3em;
+  font-weight: var(--weight-regular);
+  line-height: 1;
+}

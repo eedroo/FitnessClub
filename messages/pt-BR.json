@@ -1578,6 +1578,28 @@
         "text": "Escolha o primeiro exercício.",
         "cta": "Adicionar exercício"
       }
+    },
+    "programsHome": {
+      "current": "Programa atual",
+      "open": "Abrir",
+      "upNext": "A seguir",
+      "last": "Último: {when}",
+      "today": "hoje",
+      "yesterday": "ontem",
+      "byCoach": "Do seu coach, {name}",
+      "others": "Outros programas",
+      "programs": "Programas",
+      "create": "Criar",
+      "close": "Fechar",
+      "newHint": "Do zero, com IA ou a partir de um modelo",
+      "freeHint": "Comece agora e escolha no caminho",
+      "activity": "Registrar atividade",
+      "activityHint": "Corrida, natação, aula…",
+      "myExercises": "Meus exercícios",
+      "myExercisesCount": "{n, plural, one {# criado por você} other {# criados por você}}",
+      "more": "Mais opções de treino",
+      "emptyTitle": "Você ainda não tem programas",
+      "emptyText": "Crie um do seu jeito, com IA ou a partir de um modelo."
     }
   },
   "shell": {

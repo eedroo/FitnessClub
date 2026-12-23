@@ -678,3 +678,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Voltar:** em `/coach-plan`, `/forms/[id]`, `/anamnesis`, `/weight?new=1` e no relatório, o «voltar» e o fim do envio regressam à página de onde se veio; sem histórico, ao Hoje (`/weight` sem pedido continua a cair no Eu).
 - Consultas: as do cartão são as mesmas que o Eu já fazia (agora no Hoje, com `getCoachContext` em cache); o Eu passou a fazer menos.
 
+### R50 — Treinos (`/programs`)
+- **Ordem:** avisos (plano e programa com IA: pronto, falhou, em fila, a gerar), só quando existem; nível e XP numa linha fina (abre as conquistas; o `LevelCard` deixa de aparecer aqui); programa atual; outros programas; «Novo programa» (o mesmo formulário: IA, pedido de Premium, nome, descrição, tipo, modelos, `data-tour="new-program"`); treino livre, registar atividade, os meus exercícios e a retrospectiva (com o ponto de não lida, só com acesso à IA, como antes). O «+» do topo abre novo programa, treino livre e registar atividade.
+- **Programa atual e «A seguir»:** `getCurrentPlan` (`pickProgram` + `todayPlan`) é a mesma função do Hoje, em cache por pedido, por isso os dois nunca mostram treinos diferentes; com um treino a meio, nenhum fica «A seguir» (`upNext`). Cada treino mostra a última vez (uma consulta agrupada; nunca feito, sem data) e a nota, cortada. «Do teu coach, {nome}» só nos programas prescritos.
+- **Outros programas:** número de treinos e descrição; sem outros, o bloco não aparece. **Sem programas:** mensagem curta e «Novo programa» como botão principal.
+

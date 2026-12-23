@@ -52,6 +52,12 @@ Eu, perfil público e perfil do coach usam o mesmo modelo.
 
 O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e pelos alunos ativos. Os pedidos do coach aparecem no Hoje do atleta (CoachTasks).
 
+## Treinos e Sessões
+
+- **Treinos** gere programas: o atual em primeiro, com o próximo treino marcado. Para treinar, há o Hoje.
+- **Sessões** é o histórico, por mês, com o total de cada mês.
+- A sessão aberta usa os mesmos blocos do Hoje depois do treino.
+
 ## Por desenhar
 
-Páginas de ranking, amigos, treinos marcados e grupos; Treinos e Sessões do atleta; Alunos, Programas e Mensagens do coach.
+Do atleta: páginas de ranking, amigos, treinos marcados, grupos, exercícios e criação de programas. Do coach: Alunos, Programas e Mensagens.

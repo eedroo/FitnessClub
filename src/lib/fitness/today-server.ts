@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { db } from '@/lib/db';
 import { addDays, fromDbDate, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
@@ -44,7 +45,11 @@ export interface TodayData {
 
 const RECOVERY_WINDOW_MS = 4 * 86_400_000; // depois de 72 h é «descansado»: não é preciso ler mais para trás
 
-export async function getTodayData(userId: string, locale: AppLocale): Promise<TodayData> {
+/**
+ * R50: programa atual e rotação (`pickProgram` + `todayPlan`), partilhados pelo Hoje e por Treinos, para os dois nunca
+ * mostrarem treinos diferentes. Em cache por pedido.
+ */
+export const getCurrentPlan = cache(async (userId: string) => {
   const [user, coach, profile, active] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
     getCoachContext(userId),
@@ -115,6 +120,11 @@ export async function getTodayData(userId: string, locale: AppLocale): Promise<T
     trainedToday: ended.length > 0,
   });
 
+  return { today, link, active, program, plan, todaySessions, ended, lastWorkoutId };
+});
+
+export async function getTodayData(userId: string, locale: AppLocale): Promise<TodayData> {
+  const { today, link, active, program, plan, todaySessions, ended } = await getCurrentPlan(userId);
   const workout = program?.workouts.find((w) => w.id === plan.workoutId) ?? null;
   const choices = program ? [...(workout ? [workout] : []), ...program.workouts.filter((w) => w.id !== workout?.id)].map((w) => ({ id: w.id, name: w.name })) : [];
   const before = plan.state === 'planned' || plan.state === 'rest' || plan.state === 'no-days';

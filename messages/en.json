@@ -1578,6 +1578,28 @@
         "text": "Pick your first exercise.",
         "cta": "Add exercise"
       }
+    },
+    "programsHome": {
+      "current": "Current program",
+      "open": "Open",
+      "upNext": "Up next",
+      "last": "Last: {when}",
+      "today": "today",
+      "yesterday": "yesterday",
+      "byCoach": "From your coach, {name}",
+      "others": "Other programs",
+      "programs": "Programs",
+      "create": "Create",
+      "close": "Close",
+      "newHint": "From scratch, with AI or from a template",
+      "freeHint": "Start now and pick as you go",
+      "activity": "Log an activity",
+      "activityHint": "Run, swim, class…",
+      "myExercises": "My exercises",
+      "myExercisesCount": "{n, plural, one {# made by you} other {# made by you}}",
+      "more": "More training options",
+      "emptyTitle": "You don't have any programs yet",
+      "emptyText": "Build one your way, with AI or from a template."
     }
   },
   "shell": {

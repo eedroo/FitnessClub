@@ -391,6 +391,11 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - **CoachTasks** (server, `coach/`) — «Do teu coach» no Hoje, por baixo do cartão do treino, só com pedidos (`getCoachTasks`, lógica pura em `src/lib/coach/tasks.ts`): dias da semana, foto, formulários, anamnese, relatório por ler. Três à vista e «Ver todos» (`<details>` dentro do cartão). Nada a vermelho. `mg-coach-tasks`, `__head`, `__heading`, `__count`, `__list`, `__row`, `__icon`, `__text`, `__title`, `__sub`, `__chevron`, `__more`, `__toggle`, `__toggle-open`, `__toggle-close`.
   - **RefreshCoachTasks** (client) — ao abrir um relatório por ler, limpa a cache do Hoje e do Eu (`refreshCoachTasks`).
   - `TodayView` ganhou `tasks`; `CoachEntry` deixou as linhas de tarefas e o cartão do relatório (ficam no Hoje); `goBack` (`src/lib/go-back.ts`) volta à página anterior ou ao Hoje depois de enviar uma tarefa. Token `--on-highlight`.
+- **R50** (`programs-home.css`):
+  - **XpLine** (server, `gamification/`) — nível e XP numa linha fina (Treinos), abre as conquistas. `mg-xp-line`, `__level`, `__bar`, `__fill`, `__xp`.
+  - **CurrentProgramCard** (server, `programs/`) — programa atual com os treinos, «A seguir» (`upNext`, a mesma regra do Hoje), última vez e nota de cada treino, «Do teu coach, {nome}». `mg-current-program`, `__head`, `__titles`, `__eyebrow`, `__name`, `__open`, `__coach`, `__list`, `__row` (`--next`), `__n`, `__text`, `__workout`, `__meta`, `__next`, `__chevron`.
+  - **ProgramsCreateSheet** (client, `programs/`) — «+» de Treinos: novo programa (abre o formulário por `#novo-programa`), treino livre, registar atividade. `mg-header-plus`.
+  - Linhas com ícone `mg-tools` (`__heading`, `__row`, `__icon`, `__text`, `__title`, `__hint` (`--clip`), `__chevron`); vazio `mg-programs-empty`. `StartSessionButton` ganhou `row` (linha em vez de botão); `ProgramForm` ganhou `subtle` (`mg-program-new`) e abre com `#novo-programa`. `getCurrentPlan` (em `today-server.ts`) é partilhado pelo Hoje e por Treinos.
 - **StyleThumb** (R47) — miniatura de um estilo (capa desenhada a 311 px e reduzida; decorativa, `inert`).
 - **AdminStyles** (R47, `src/components/admin/`) — cartão «Estilos de publicação» em Métricas (`mg-admin-styles`).
 

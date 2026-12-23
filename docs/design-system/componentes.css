@@ -260,6 +260,36 @@
 .mg-style.is-on .mg-style__box { outline: 3px solid var(--highlight); outline-offset: 2px; }
 .mg-ds .mg-style.is-on { color: var(--text-primary); font-weight: 600; }
 
+/* Treinos e sessões */
+.mg-lv { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height); color: inherit; text-decoration: none; }
+.mg-by { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.mg-by .mg-avatar { font-size: 0.625rem; }
+.mg-ds .mg-wks { display: grid; gap: 4px; margin: var(--space-3) -8px -6px; }
+.mg-wk { display: flex; align-items: center; gap: var(--space-3); min-height: 60px; padding: 6px 8px; border-radius: var(--radius-md); color: inherit; text-decoration: none; }
+.mg-wk.is-next { background: var(--highlight-soft); }
+.mg-wk .mg-row__text { min-width: 0; }
+.mg-wk .mg-row__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-wk__n { width: 18px; text-align: center; font-weight: 600; color: var(--text-secondary); }
+.mg-ds .mg-status--next { background: transparent; color: var(--highlight); padding: 0; }
+.mg-exs > li + li { border-top: 1px solid var(--separator); }
+.mg-exr { display: flex; align-items: center; gap: var(--space-3); min-height: 84px; padding-block: 10px; }
+.mg-exr .mg-post__menu { margin-right: -12px; }
+.mg-exr > img { border-radius: var(--radius-sm); object-fit: cover; flex: none; }
+.mg-exr__n { display: flex; align-items: center; gap: 6px; }
+.mg-exr__n span { min-width: 0; overflow-wrap: anywhere; }
+.mg-exr__m { flex: none; border-radius: 50%; background: var(--steel-900); }
+.mg-stats3 { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.mg-ses { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; color: inherit; text-decoration: none; }
+.mg-ses__d { width: 34px; text-align: center; font-size: 0.8125rem; line-height: 1.2; color: var(--text-muted); }
+.mg-ses__d b { display: block; font: 500 1.25rem/1.1 var(--font-display); color: var(--text-primary); }
+li + li > .mg-ses { border-top: 1px solid var(--separator); }
+.mg-ses__i { color: var(--text-muted); }
+.mg-exd { border-bottom: 1px solid var(--separator); }
+.mg-exd summary { display: flex; align-items: center; gap: var(--space-2); min-height: 60px; cursor: pointer; list-style: none; }
+.mg-exd summary::-webkit-details-marker { display: none; }
+.mg-ds .mg-exd summary svg { width: 18px; height: 18px; color: var(--text-muted); }
+.mg-exd[open] summary svg { transform: rotate(180deg); }
+
 /* Rascunho da IA (só coach) */
 .mg-draft { padding: var(--space-4); border: 1.5px dashed var(--border-control); border-radius: var(--radius-lg); background: transparent; }
 
