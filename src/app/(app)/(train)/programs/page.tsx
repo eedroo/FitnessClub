@@ -100,7 +100,7 @@ export default async function ProgramsPage() {
   const KIND_ICON = { STRENGTH: Dumbbell, STRETCH: StretchHorizontal, MIXED: Rows3 } as const;
   return (
     <>
-      <BodyHeader title={t('title')} actions={<ProgramsCreateSheet />} />
+      <BodyHeader title={t('title')} actions={<ProgramsCreateSheet />} settings={false} />
       <div className="mg-body-shell__main">
         {/* Avisos só quando existem: plano e programa com IA (pronto, falhou, em fila, a gerar). */}
         <PlanNotice userId={userId} />
