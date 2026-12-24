@@ -1577,6 +1577,35 @@
         "title": "Treino livre",
         "text": "Escolha o primeiro exercício.",
         "cta": "Adicionar exercício"
+      },
+      "panel": {
+        "label": "Descanso e comparação",
+        "slide": "painel",
+        "rest": "Descanso",
+        "compare": "Comparado com a última vez",
+        "compareTitle": "Comparado com a última vez",
+        "compareOf": "{name} comparado com a última vez",
+        "last": "Última vez",
+        "lastOf": "{name}: última vez",
+        "first": "Primeira vez neste exercício",
+        "startsOnSave": "Começa ao salvar a série",
+        "go": "Bora!",
+        "pr": "Recorde de {kinds}",
+        "same": "igual",
+        "up": "subiu",
+        "down": "caiu",
+        "sec": "{n} s",
+        "minus15Aria": "Menos 15 segundos de descanso",
+        "plus30Aria": "Mais 30 segundos de descanso",
+        "skipAria": "Pular o descanso",
+        "rows": {
+          "sets": "Séries",
+          "volume": "Volume",
+          "reps": "Repetições",
+          "kgPerRep": "Kg por rep",
+          "totalSec": "Tempo total",
+          "secPerSet": "Por série"
+        }
       }
     },
     "programsHome": {
@@ -2457,7 +2486,7 @@
       },
       "guided": {
         "title": "Treino guiado",
-        "text": "Ao começar, você vê um exercício por vez, com a série atual em destaque e a sugestão certa para cada série. No descanso, o tempo ocupa a tela inteira."
+        "text": "Ao começar, você vê um exercício por vez, com a série atual em destaque e a sugestão certa para cada série. O descanso e a comparação com a última vez ficam na mesma tela: deslize para trocar entre eles."
       },
       "programs": {
         "title": "Seus programas",
@@ -3898,8 +3927,8 @@
           "text": "Um exercício por vez, com a série atual em destaque e a sugestão certa para cada série."
         },
         "rest": {
-          "title": "Descanso em tela cheia",
-          "text": "Tempo grandão, recordes na hora e a comparação justa com a última vez."
+          "title": "Descanso na tela da série",
+          "text": "Tempo, recordes na hora e a comparação justa com a última vez, sem sair do exercício."
         },
         "look": {
           "title": "Visual novo",

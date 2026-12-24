@@ -36,7 +36,7 @@ O tema escuro é o principal. O claro existe e cumpre o contraste, mas ainda nã
 
 ## Materiais e forma
 
-- **Vidro** (`mg-glass`): só no que flutua. Tab bar, cartão principal do Hoje, descanso e cartões sobre foto. É fumado, para o texto se ler por cima do brilho.
+- **Vidro** (`mg-glass`): só no que flutua. Tab bar, cartão principal do Hoje e cartões sobre foto. É fumado, para o texto se ler por cima do brilho.
 - **Sólido** (`mg-card`): listas, métricas e texto. Sem sombra nem contorno.
 - Nunca vidro sobre vidro. Com "Reduzir transparência", o vidro passa a `system-elevated`.
 - **Raios:** `radius-pill` nos botões e chips, `radius-md` nos campos, `radius-lg` nos cartões, `radius-xl` no cartão principal e nas folhas.

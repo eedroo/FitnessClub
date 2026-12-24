@@ -1,0 +1,283 @@
+/* ── SessionPanel (R51): descanso e comparação no mesmo espaço do ecrã da série ───────────────────── */
+.mg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-panel__track {
+  /* Os textos só para leitores de ecrã (absolutos) ficam presos ao trilho e não alargam a página. */
+  position: relative;
+  display: grid;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--radius-xl);
+}
+
+.mg-panel__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* As duas faces na mesma linha da grelha: a mesma altura, nada salta. */
+.mg-panel__face {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 156px;
+  padding: var(--space-4);
+  border: 1px solid var(--glass-stroke);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.mg-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.mg-panel__title {
+  flex: 0 1 auto;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-panel__meta {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: end;
+}
+
+.mg-panel__pr {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-panel__left {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-panel__rest {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-panel__clock {
+  font-family: var(--font-display);
+  font-size: var(--text-hero-number);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1;
+}
+
+.mg-panel__clock--idle {
+  color: var(--text-secondary);
+}
+
+.mg-panel__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.mg-panel__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.mg-panel__btn:focus-visible,
+.mg-panel__dot:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-panel__bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+.mg-panel__bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--highlight);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+
+.mg-panel__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.mg-panel__cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-panel__label {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+.mg-panel__value {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-panel__same,
+.mg-panel__delta {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-regular);
+}
+
+.mg-panel__delta--up {
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-panel__last {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.mg-panel__last-sets {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-panel__empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}
+
+/* Pontos: 44 px de alvo, o ponto visível pequeno. */
+.mg-panel__dots {
+  display: flex;
+  justify-content: center;
+}
+
+.mg-panel__dot {
+  position: relative;
+  width: 28px;
+  height: var(--control-height);
+  margin: calc(var(--space-2) * -1) 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  cursor: pointer;
+}
+
+.mg-panel__dot::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--text-muted);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.mg-panel__dot--on::after {
+  background-color: var(--text-primary);
+}
+
+/* «Guardar série» sempre à vista quando a página desliza (nota ou dúvida aberta em ecrãs baixos). */
+.mg-guided-set__save {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+/* Ecrãs baixos (375 × 667): painel mais baixo. */
+@media (max-height: 700px) {
+  .mg-panel__face {
+    gap: var(--space-2);
+    min-height: 112px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .mg-panel__bar {
+    height: 4px;
+  }
+
+  .mg-panel__grid {
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .mg-panel__value {
+    font-size: var(--text-sm);
+  }
+
+  .mg-panel__clock {
+    font-size: var(--text-display);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-panel__bar > span {
+    transition: none;
+  }
+}
+
+.mg-panel__title--fixed {
+  flex: none;
+}
+
+/* Nada desliza para o lado no ecrã da série. */
+.mg-guided {
+  overflow-x: hidden;
+}

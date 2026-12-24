@@ -14,10 +14,11 @@ import {
   updateSet,
 } from '@/actions/fitness';
 import { elapsed, focusExercise, prefillSet, validateSet } from '@/lib/fitness/session';
-import { guidedFocus, itemState, nextStep, sameSetsComparison, suggestionText } from '@/lib/fitness/guided';
+import { guidedFocus, itemState, nextStep, suggestionText } from '@/lib/fitness/guided';
+import { canSave, panelCompare, type PanelExercise } from '@/lib/fitness/session-panel';
 import { suggestProgression, weightIncrementGrams, workingSets } from '@/lib/fitness/progression';
 import { freeWeightLoad } from '@/lib/fitness/load';
-import { timeUnit, formatDuration } from '@/lib/fitness/duration';
+import { timeUnit } from '@/lib/fitness/duration';
 import { mergeBest, strengthLevel } from '@/lib/gamification/strength';
 import type { ActiveSessionView, ExerciseView } from '@/lib/fitness/types';
 import { Button } from '@/components/ui/Button';
@@ -27,7 +28,7 @@ import { ExerciseHeader } from './ExerciseHeader';
 import { GuidedSuggestion } from './GuidedSuggestion';
 import { GuidedSet } from './GuidedSet';
 import { SetBlocks } from './SetBlocks';
-import { RestScreen, type RestNext } from './RestScreen';
+import { SessionPanel } from './SessionPanel';
 import { SessionSheet } from './SessionSheet';
 import { PrTrophy } from './PrTrophy';
 import type { StrengthBest } from '@/lib/gamification/strength';
@@ -115,18 +116,13 @@ export function SessionScreen({
   const trec = useTranslations('fitness.records');
   const kg = useKg();
   const loc = useLoc();
-  // Descanso aberto em ecrã inteiro (fechado, a pílula no topo; o tempo continua).
-  const [restOpen, setRestOpen] = useState(true);
   // Exercício escolhido em «Ver tudo» (máquina ocupada), até se guardar uma série.
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   // Última série guardada nesta visita (recorde no descanso e no fim).
   const [lastSaved, setLastSaved] = useState<string | null>(null);
-  // Fim do descanso: passa sozinho para a série seguinte.
-  const endRest = useCallback(() => {
-    setRest(null);
-    setRestOpen(true);
-  }, []);
+  // Fim do descanso (R51): o painel fica na face em que está; a face 1 volta ao tempo previsto.
+  const endRest = useCallback(() => setRest(null), []);
   const [picker, setPicker] = useState(false);
   const [notes, setNotes] = useState(session.notes ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -205,9 +201,13 @@ export function SessionScreen({
     return () => document.removeEventListener('visibilitychange', onVis);
   }, [session.id, flush]);
 
+  // Toque duplo (R51): ignora «Guardar série» durante 1 s depois de guardar. Fica aqui (e não no botão) porque, na
+  // última série de um exercício, o segundo toque já cairia no botão do exercício seguinte.
+  const savedAt = useRef<number | null>(null);
   const log = (exerciseId: string, restSec: number, v: SetValues): string | null => {
     const item = session.items.find((i) => i.exercise.id === exerciseId);
     if (!item) return null;
+    if (!canSave(savedAt.current, Date.now())) return null;
     const check = validateSet(item.exercise.measure, { exerciseId, ...v });
     if (!check.ok) return te(`fitness.errors.${check.reason}`);
     const now = new Date();
@@ -215,14 +215,12 @@ export function SessionScreen({
     const after = session.items.map((i) => ({ id: i.exercise.id, targetSets: i.target.sets, done: shown(i.exercise.id).length + (i.exercise.id === exerciseId ? 1 : 0) }));
     const last = nextStep(after, exerciseId).kind === 'finish';
     const id = newSetId();
+    savedAt.current = now.getTime();
     saveQueue((q) => [...q, { id, exerciseId, completedAt: now.toISOString(), ...v, ...(last && { noRest: true }) }]);
     setPicked(null);
     setLastSaved(id);
     if (last) setRest(null);
-    else {
-      setRest({ endsAt: new Date(now.getTime() + restSec * 1000).toISOString(), total: restSec, exerciseId });
-      setRestOpen(true);
-    }
+    else setRest({ endsAt: new Date(now.getTime() + restSec * 1000).toISOString(), total: restSec, exerciseId });
     setError(null);
     void flush();
     return null;
@@ -329,14 +327,21 @@ export function SessionScreen({
   const idx = item ? session.items.indexOf(item) : -1;
   const following = item && item.target.sets == null && sets.length > 0 ? [...session.items.slice(idx + 1), ...session.items.slice(0, idx)].find((i) => itemState(counts.find((c) => c.id === i.exercise.id)!, focusId) !== 'done') : undefined;
 
-  const valueText = (v: SetValues | undefined, u: 'sec' | 'min') =>
-    !v ? null : v.durationSec != null ? (u === 'min' ? `${formatDuration(v.durationSec, u, loc)} ${tg('minutes')}` : `${v.durationSec} ${tg('seconds')}`) : v.weightGrams != null ? `${kg(v.weightGrams)} kg × ${v.reps ?? 0}` : `${v.reps ?? 0} ${tg('reps')}`;
-
-  // ── Descanso: comparação do exercício que acabou só com as mesmas séries, recorde e o que vem a seguir ──
+  // ── Painel (R51): descanso e comparação; depois da última série de um exercício compara o que acabou ──
   const restItem = rest?.exerciseId ? session.items.find((i) => i.exercise.id === rest.exerciseId) : undefined;
-  const restCompare = restItem ? sameSetsComparison(shown(restItem.exercise.id), restItem.last?.sets ?? null) : null;
+  const panelEx = (i: (typeof session.items)[number] | undefined): PanelExercise | null =>
+    i ? { id: i.exercise.id, name: i.exercise.name, measure: i.exercise.measure, done: shown(i.exercise.id), last: i.last } : null;
+  const restCounting = !!rest && new Date(rest.endsAt).getTime() > Date.now();
+  const compare = panelCompare({ current: panelEx(item ?? undefined), resting: panelEx(restItem), counting: restCounting });
   const lastPrs = lastSaved ? (freshPrs[lastSaved] ?? []) : [];
-  const restNext: RestNext | null = item ? { name: item.exercise.name, thumb: item.exercise.thumb, setNo: sets.length + 1, value: valueText(prefill, unit) } : null;
+
+  const addRestSec = async (sec: number) => {
+    if (!rest) return;
+    const optimistic = new Date(Math.max(Date.now(), new Date(rest.endsAt).getTime() + sec * 1000)).toISOString();
+    setRest({ ...rest, endsAt: optimistic, total: Math.max(rest.total, rest.total + sec) });
+    const res = await addRest(session.id, sec).catch(() => null);
+    if (res?.ok && res.data.restEndsAt) setRest((r) => (r ? { ...r, endsAt: res.data.restEndsAt as string } : r));
+  };
 
   const discard = async () => {
     if (!window.confirm(t('discardConfirm'))) return;
@@ -409,6 +414,19 @@ export function SessionScreen({
           )}
           <GuidedSuggestion text={suggestionText(suggestion, sets.length, sets, item.last ? (item.exercise.measure === 'REPS_WEIGHT' ? workingSets(item.last.sets) : item.last.sets) : null)} />
           <div className="mg-guided__spacer" />
+          <SessionPanel
+            rest={rest}
+            restKey={lastSaved}
+            plannedSec={item.target.restSec}
+            compare={compare}
+            prKinds={lastPrs}
+            onAdd={(sec) => void addRestSec(sec)}
+            onSkip={() => {
+              setRest(null);
+              void skipRest(session.id).catch(() => {});
+            }}
+            onEnd={endRest}
+          />
           <GuidedSet
             key={item.exercise.id}
             measure={item.exercise.measure}
@@ -511,29 +529,6 @@ export function SessionScreen({
         }}
       />
 
-      {rest && (
-        <RestScreen
-          endsAt={rest.endsAt}
-          totalSec={rest.total}
-          open={restOpen}
-          compare={restCompare}
-          prKinds={lastPrs}
-          next={restNext}
-          onOpen={() => setRestOpen(true)}
-          onClose={() => setRestOpen(false)}
-          onEnd={endRest}
-          onAdd={async (sec) => {
-            const optimistic = new Date(Math.max(Date.now(), new Date(rest.endsAt).getTime() + sec * 1000)).toISOString();
-            setRest({ ...rest, endsAt: optimistic, total: Math.max(rest.total, rest.total + sec) });
-            const res = await addRest(session.id, sec).catch(() => null);
-            if (res?.ok && res.data.restEndsAt) setRest((r) => (r ? { ...r, endsAt: res.data.restEndsAt as string } : r));
-          }}
-          onSkip={() => {
-            setRest(null);
-            void skipRest(session.id).catch(() => {});
-          }}
-        />
-      )}
     </div>
   );
 }

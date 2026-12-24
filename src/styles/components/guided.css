@@ -469,95 +469,7 @@ button.mg-set-blocks__block {
   color: var(--text-secondary);
 }
 
-/* ── Descanso em ecrã inteiro (com brilho) ───────────────────────────────────────────────────────── */
-.mg-rest-screen {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-popover);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: calc(env(safe-area-inset-top) + var(--space-2)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
-  overflow-y: auto;
-}
-
-.mg-rest-screen__top {
-  display: flex;
-}
-
-.mg-rest-screen__top .mg-guided__icon-btn {
-  background-color: var(--glass-float);
-}
-
-.mg-rest-screen__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--glass-stroke);
-  border-radius: var(--radius-xl);
-  background-color: var(--glass-float);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-shadow);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .mg-rest-screen__card {
-    background-color: var(--system-elevated);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-.mg-rest-screen__head {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.mg-rest-screen__head > span + span {
-  font-weight: var(--weight-regular);
-  color: var(--text-secondary);
-}
-
-.mg-rest-screen__count {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-timer);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-title);
-  line-height: 1;
-}
-
-.mg-rest-screen__bar {
-  display: block;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-2);
-}
-
-.mg-rest-screen__bar > span {
-  display: block;
-  height: 100%;
-  background-color: var(--highlight);
-  transform-origin: left;
-  transition: transform 250ms linear;
-}
-
-.mg-rest-screen__actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
-}
-
-.mg-rest-screen__actions .mg-btn {
-  background-color: var(--surface-2);
-}
-
+/* Recorde no fim do treino (o descanso em ecrã inteiro da R41 saiu na R51: ver session-panel.css) */
 .mg-rest-screen__pr {
   display: flex;
   align-items: center;
@@ -568,64 +480,6 @@ button.mg-set-blocks__block {
   background-color: var(--surface);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
-}
-
-.mg-rest-screen__next {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-}
-
-.mg-rest-screen__thumb {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-  color: var(--text-muted);
-}
-
-.mg-rest-screen__next-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.mg-rest-screen__next-label,
-.mg-rest-screen__next-value {
-  font-size: var(--text-footnote);
-  color: var(--text-secondary);
-}
-
-.mg-rest-screen__next-name {
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-}
-
-/* Descanso fechado: pílula no topo, o tempo continua */
-.mg-rest-pill {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + var(--space-2));
-  left: 50%;
-  z-index: var(--z-popover);
-  min-height: var(--control-height);
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background-color: var(--highlight);
-  color: var(--on-highlight);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  transform: translateX(-50%);
-  cursor: pointer;
 }
 
 /* ── Ver tudo ────────────────────────────────────────────────────────────────────────────────────── */
@@ -770,9 +624,5 @@ button.mg-set-blocks__block {
 
   .mg-guided-set__row--big .mg-guided-set__value {
     font-size: var(--text-display);
-  }
-
-  .mg-rest-screen__count {
-    font-size: var(--text-hero-number);
   }
 }

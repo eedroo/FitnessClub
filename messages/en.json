@@ -1577,6 +1577,35 @@
         "title": "Free workout",
         "text": "Pick your first exercise.",
         "cta": "Add exercise"
+      },
+      "panel": {
+        "label": "Rest and comparison",
+        "slide": "panel",
+        "rest": "Rest",
+        "compare": "Versus last time",
+        "compareTitle": "Versus last time",
+        "compareOf": "{name} versus last time",
+        "last": "Last time",
+        "lastOf": "{name}: last time",
+        "first": "First time doing this exercise",
+        "startsOnSave": "Starts when you save the set",
+        "go": "Go!",
+        "pr": "{kinds} record",
+        "same": "same",
+        "up": "up",
+        "down": "down",
+        "sec": "{n} s",
+        "minus15Aria": "15 seconds less rest",
+        "plus30Aria": "30 seconds more rest",
+        "skipAria": "Skip rest",
+        "rows": {
+          "sets": "Sets",
+          "volume": "Volume",
+          "reps": "Reps",
+          "kgPerRep": "Kg per rep",
+          "totalSec": "Total time",
+          "secPerSet": "Per set"
+        }
       }
     },
     "programsHome": {
@@ -2457,7 +2486,7 @@
       },
       "guided": {
         "title": "Guided workout",
-        "text": "Once you start, you see one exercise at a time, with the current set front and centre and the right suggestion for each set. During rest, the timer takes the whole screen."
+        "text": "Once you start, you see one exercise at a time, with the current set front and centre and the right suggestion for each set. Rest and the comparison with last time share the same screen: swipe to switch between them."
       },
       "programs": {
         "title": "Your programs",
@@ -3898,8 +3927,8 @@
           "text": "One exercise at a time, with the current set front and centre and the right suggestion for each set."
         },
         "rest": {
-          "title": "Full-screen rest",
-          "text": "A big timer, records as they happen and a fair comparison with last time."
+          "title": "Rest on the set screen",
+          "text": "The timer, instant records and a fair comparison with last time, without leaving the exercise."
         },
         "look": {
           "title": "Fresh design",

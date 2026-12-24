@@ -23,8 +23,8 @@ O treino do dia é o seguinte ao último feito, pela ordem do programa. A lógic
 
 1. Um exercício por ecrã: foto, nome e medalha, e a sugestão em destaque.
 2. A série atual em grande, já preenchida. Só a série que subiu leva a seta.
-3. "Guardar série" arranca o descanso.
-4. O descanso mostra a comparação completa e o que vem a seguir, e avança sozinho.
+3. A meio, um painel com duas faces: descanso e comparação. Desliza-se com o dedo, no mesmo espaço.
+4. "Guardar série" arranca o descanso no painel. Não há página separada de descanso.
 5. "Ver tudo" abre a lista completa, para mudar a ordem quando a máquina está ocupada.
 
 ## Hoje do coach
