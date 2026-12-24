@@ -3858,7 +3858,8 @@
       "placeholder": "Reply to {name}…",
       "replyLabel": "Your reply",
       "send": "Send reply",
-      "viewWorkout": "See the workout"
+      "viewWorkout": "See the workout",
+      "viewThread": "See the workout and the conversation"
     },
     "verifiedBadge": {
       "aria": "Verified coach",
@@ -3902,6 +3903,28 @@
       "keepConfirm": "Confirm",
       "newProgram": "New program",
       "section": "Reviews"
+    },
+    "thread": {
+      "title": "Workout conversation",
+      "back": "Back",
+      "withCoach": "With {name}, your coach",
+      "workoutOf": "Workout on {date}",
+      "freeWorkout": "Free workout",
+      "time": "Time",
+      "openSession": "Open the full session",
+      "messages": "Conversation messages",
+      "empty": "No comments yet. Write the first one about this workout.",
+      "readOnly": "Coaching has ended. This conversation is read-only.",
+      "exercise": "Exercise",
+      "noExercise": "No exercise",
+      "ai": "Suggest with AI",
+      "aiDrafting": "Writing…",
+      "coachPlaceholder": "Comment on the workout",
+      "studentPlaceholder": "Reply to {name}",
+      "send": "Send",
+      "linkTitle": "{n, plural, one {Workout conversation, # message} other {Workout conversation, # messages}}",
+      "comment": "Comment",
+      "commentHint": "Opens this workout’s conversation"
     }
   },
   "requests": {

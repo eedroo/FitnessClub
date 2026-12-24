@@ -1,0 +1,306 @@
+/* R55: conversa do treino (SessionThreadView, ThreadComposer, ThreadLink) */
+.mg-thread-page {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: calc(var(--space-8) * 3);
+}
+
+/* Com as ferramentas do coach por cima do campo, a última mensagem não fica tapada. */
+.mg-thread-page:has(.mg-thread-composer__tools) {
+  padding-bottom: calc(var(--space-8) * 5);
+}
+
+.mg-thread-page__sub {
+  margin: calc(var(--space-2) * -1) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-thread-page__ended {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* Topo: o treino, toca para abrir a sessão completa */
+.mg-thread-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+a.mg-thread-head:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-thread-head__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mg-thread-head__date {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-thread-head__name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-thread-head__stats {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+
+.mg-thread-head__stats dt {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-thread-head__stats dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-thread-head__chevron {
+  color: var(--text-tertiary);
+}
+
+/* Mensagens */
+.mg-thread {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-thread__empty {
+  margin: var(--space-4) 0;
+  text-align: center;
+}
+
+.mg-thread__msg {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: 86%;
+}
+
+.mg-thread__msg--mine {
+  justify-self: end;
+}
+
+.mg-thread__bubble {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-thread__msg--mine .mg-thread__bubble {
+  background: var(--body-accent-soft);
+  box-shadow: none;
+}
+
+.mg-thread__exercise {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-thread__exercise svg {
+  flex: none;
+  color: var(--body-accent);
+}
+
+.mg-thread__text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mg-thread__meta {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+/* Campo fixo em baixo, por cima da barra */
+.mg-thread-page > .mg-thread-composer {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-2));
+  z-index: var(--z-nav);
+  width: min(calc(100% - var(--space-4) * 2), var(--content-max));
+  transform: translateX(-50%);
+}
+
+.mg-thread-composer {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mg-thread-composer__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mg-thread-composer__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-filter);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.mg-thread-composer__select {
+  width: auto;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.mg-thread-composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--input-bg);
+  box-shadow: var(--shadow-float);
+}
+
+.mg-thread-composer__row:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.mg-thread-composer__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  resize: none;
+}
+
+.mg-thread-composer__input:focus {
+  outline: none;
+}
+
+.mg-thread-composer__input::placeholder {
+  color: var(--text-secondary);
+}
+
+.mg-thread-composer__send {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--system-bg);
+  cursor: pointer;
+}
+
+.mg-thread-composer__send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mg-thread-composer__chip:focus-visible,
+.mg-thread-composer__send:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Bloco no resumo da sessão */
+.mg-thread-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-thread-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-thread-link__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+}
+
+.mg-thread-link__body {
+  display: grid;
+  min-width: 0;
+}
+
+.mg-thread-link__title {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-thread-link__hint {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-thread-link__chevron {
+  color: var(--text-tertiary);
+}

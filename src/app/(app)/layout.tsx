@@ -80,7 +80,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     // No modo coach a página inicial é outra: fica para quando voltar ao modo atleta.
     todayTour = !showTour && !prefs?.todayTourAt && !prefs?.coachMode;
     // R34: comentário novo do coach num treino: o pop-up com o treino comentado e a resposta (antes das celebrações).
-    coachComment = showTour || release || todayTour ? null : await newCoachComment(session.user.id);
+    coachComment = showTour || release || todayTour ? null : await newCoachComment(session.user.id, isAppLocale(await getLocale()) ? ((await getLocale()) as Parameters<typeof newCoachComment>[1]) : 'pt-PT');
     // Emblema novo: o pop-up de celebração (e, nessa abertura, sem o pedido de pesagem).
     celebrate = showTour || release || todayTour || coachComment ? [] : await newBadges(session.user.id);
     // Pódio no ranking da semana (uma vez): o pop-up com a medalha da liga, se não houver emblema novo a celebrar.

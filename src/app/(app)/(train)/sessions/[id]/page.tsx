@@ -11,7 +11,7 @@ import { db } from '@/lib/db';
 import { formatGramsAsKg } from '@/lib/weight';
 import { intlLocale } from '@/i18n/locales';
 import { QuickShare } from '@/components/social/QuickShare';
-import { CoachComments } from '@/components/coach/CoachComments';
+import { ThreadLink } from '@/components/coach/ThreadLink';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness.summary');
@@ -40,7 +40,7 @@ export default async function SessionSummaryRoute({ params, searchParams }: { pa
       <div className="mg-body-shell__main">
         {rewards && <SessionRewards {...rewards} record={record} />}
         <SessionSummary athlete summary={summary} fresh={searchParams.done === '1'} share={<QuickShare sessionId={summary.id} shared={shared > 0} />} />
-        <CoachComments sessionId={summary.id} viewer="student" tz={me?.timezone ?? 'UTC'} markSeen />
+        <ThreadLink sessionId={summary.id} viewer="student" markSeen />
       </div>
     </>
   );

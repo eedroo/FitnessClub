@@ -319,6 +319,53 @@ li + li > .mg-ses { border-top: 1px solid var(--separator); }
 .mg-ds .mg-ses1--low .mg-panel__time { font-size: 2.75rem; }
 .mg-ds .mg-ses1--low .mg-panel__cmp { row-gap: 0; }
 
+/* Coach: por tratar, avisos, alunos e ficha */
+.mg-pend__box { margin: 0 0 var(--space-3) 52px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); }
+.mg-pend__acts { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.mg-status--done { background: transparent; padding: 0; color: var(--text-secondary); }
+.mg-ds .mg-status--done svg { color: var(--highlight); }
+.mg-new { width: 9px; height: 9px; border-radius: 50%; background: var(--highlight); flex: none; }
+.mg-w7 { display: flex; gap: 5px; margin-top: 6px; }
+.mg-w7 i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); }
+.mg-w7 .is-done { background: var(--highlight); }
+.mg-w7 .is-plan { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+.mg-alu { min-height: 80px; }
+.mg-srch { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); }
+.mg-ds .mg-srch input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text-primary); font: inherit; }
+.mg-ds .mg-srch input::placeholder { color: var(--text-muted); }
+.mg-fich { display: flex; align-items: center; gap: var(--space-4); }
+.mg-fich .mg-avatar { font-size: 1.25rem; }
+.mg-fich__acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: var(--space-4) 0; }
+.mg-metrics--in { margin-top: var(--space-4); }
+.mg-ds .mg-metrics--in .mg-metric { padding: 0; background: none; }
+.mg-tir { border-radius: 50%; background: var(--steel-900); }
+.mg-ds .mg-code { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-2); font: 500 2rem/1.1 var(--font-display); text-align: center; letter-spacing: 0.06em; }
+/* Conversa do treino */
+.mg-wkc { display: block; color: inherit; text-decoration: none; }
+.mg-wkc__m { display: flex; justify-content: space-between; margin: var(--space-3) 0 0; }
+.mg-wkc__m dt { font-size: 0.8125rem; color: var(--text-muted); }
+.mg-wkc__m dd { margin: 0; font-weight: 600; }
+.mg-conv.mg-phone { display: flex; flex-direction: column; gap: var(--space-4); padding-bottom: 88px; background: var(--system-bg); border: 1px solid var(--separator); }
+.mg-conv__h { display: flex; align-items: center; gap: var(--space-3); }
+.mg-conv__t { display: flex; gap: var(--space-2); }
+.mg-conv__t .mg-btn { white-space: nowrap; }
+.mg-msgs { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); }
+.mg-msg { display: flex; align-items: flex-end; gap: var(--space-2); max-width: 88%; }
+.mg-msg.is-mine { align-self: flex-end; }
+.mg-msg .mg-avatar { font-size: 0.6875rem; }
+.mg-msg__b { padding: var(--space-3) var(--space-4); border-radius: 20px 20px 20px 6px; background: var(--surface); }
+.mg-msg.is-mine .mg-msg__b { border-radius: 20px 20px 6px 20px; background: var(--highlight-soft); }
+.mg-ds .mg-msg__ex { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+.mg-msg__ex svg { width: 15px; height: 15px; color: var(--highlight); }
+.mg-ds .mg-msg__w { margin-top: 4px; font-size: 0.75rem; color: var(--text-secondary); }
+.mg-ovl { position: absolute; inset: 0; display: flex; align-items: flex-end; border-radius: inherit; background: var(--scrim); }
+.mg-ds .mg-csheet { display: grid; gap: var(--space-4); width: 100%; margin: 0; text-align: left; }
+.mg-ds .mg-csheet .mg-msg__ex { margin: 0; }
+.mg-ds .mg-csheet__q { font-size: 1.1875rem; line-height: 1.4; }
+.mg-csheet__f { display: flex; align-items: flex-end; gap: var(--space-2); padding: 6px 6px 6px var(--space-4); border: 1px solid var(--border-control); border-radius: 24px; }
+.mg-ds .mg-csheet__f textarea { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: none; color: var(--text-primary); font: inherit; resize: none; }
+.mg-ds .mg-csheet__f textarea::placeholder { color: var(--text-muted); }
+
 /* Rascunho da IA (só coach) */
 .mg-draft { padding: var(--space-4); border: 1.5px dashed var(--border-control); border-radius: var(--radius-lg); background: transparent; }
 

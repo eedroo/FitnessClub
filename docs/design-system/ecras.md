@@ -27,9 +27,13 @@ O treino do dia é o seguinte ao último feito, pela ordem do programa. A lógic
 4. "Guardar série" arranca o descanso no painel. Não há página separada de descanso.
 5. "Ver tudo" abre a lista completa, para mudar a ordem quando a máquina está ocupada.
 
-## Hoje do coach
+## Lado do coach
 
-Quem treina hoje, quem precisa de atenção e os rascunhos da IA por aprovar.
+Separadores: Alunos, Programas, **Hoje**, Mensagens, Eu.
+
+- **Por tratar** pede uma ação e só sai quando fica feito. **Avisos** contam o que aconteceu. Nunca se misturam.
+- A **ficha** tem quatro partes: Resumo, Treinos, Corpo e Registos.
+- O comentário a um treino e as respostas vivem na **conversa do treino**, igual para o coach e para o aluno.
 
 ## Feed
 
@@ -60,4 +64,4 @@ O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e p
 
 ## Por desenhar
 
-Do atleta: páginas de ranking, amigos, treinos marcados, grupos, exercícios e criação de programas. Do coach: Alunos, Programas e Mensagens.
+Do atleta: páginas de ranking, amigos, treinos marcados, grupos, exercícios e criação de programas. Do coach: Programas e Mensagens.

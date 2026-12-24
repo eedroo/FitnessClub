@@ -139,7 +139,7 @@ Lembretes push (`web-push`) + caixa de avisos na app (funciona sem push). A perm
 | `NotificationsPromptCard` | client | `notify-prompt.css` | `mg-notify-prompt`, `__icon`, `__body`, `__title`, `__text`, `__actions`, `__status` | nas boas-vindas e nas definições: "Queres um aviso quando o descanso acaba?" → "Activar" (`subscribePush`) / "Agora não" (cookie 14 dias); some se o dispositivo já estiver subscrito; iPhone fora da app instalada → `InstallGuide` |
 | `InstallGuide` | client | `install.css` | `mg-install`, `__intro`, `__steps`, `__step`, `__num` | iPhone/iPad: Partilhar → "Adicionar ao ecrã principal" → abrir pelo ícone (ícones de linha lucide) + "No iPhone, os lembretes só funcionam com a app instalada." |
 | `NotificationsNudge` | client | `notify-prompt.css` | `mg-notify-nudge`, `__status` (+ `mg-body-sheet`) | pedido para ativar as notificações: folha ao abrir o app para quem não as tem ativas neste dispositivo («Agora não» → cookie `mg-notify-nudge`, 7 dias; bloqueadas no navegador → não insiste; iPhone fora do app → `InstallGuide`); `step` = passo do arranque com coach depois de instalar (salta se já ativas ou sem suporte) |
-| `CoachCommentSheet` | client | `coach-comment-sheet.css` | `mg-comment-sheet`, `__eyebrow`, `__date`, `__quote`, `__status` (+ `mg-body-sheet`) | R34: pop-up no app quando o coach comenta um treino (um de cada vez, o mais antigo primeiro): treino e dia comentados, o comentário, «Enviar resposta» (vai para o chat com o comentário citado), «Ver o treino», «Fechar» (fica visto) |
+| `CoachCommentSheet` | client | `coach-comment-sheet.css` | `mg-comment-sheet`, `--half`, `--left`, `__head`, `__who`, `__title`, `__date`, `__close`, `__text`, `__status` (+ `mg-body-sheet`, `mg-thread-composer__row`) | R34, folha a meia altura desde R55: quando o coach comenta um treino (um de cada vez, o mais antigo primeiro). Avatar, «{coach} comentou o teu treino», treino e dia, exercício ligado com as séries, o comentário, resposta ali mesmo (vai para o chat e para a conversa), «Ver o treino e a conversa». Fechar (✕ ou Escape) deixa-o visto; abrir a conversa também, e a folha já não aparece |
 | `CoachReportWriter` | client | `coach-week.css` | `mg-report-writer` | R34: o coach escreve e envia ele mesmo o relatório da semana ou do mês (no semanal, opcionalmente pergunta os dias da próxima semana); com `fromAi`, revê e envia o rascunho do mês da IA |
 | `InstallButton` | client | `install-btn.css` | `mg-install-btn` | Android/desktop: guarda `beforeinstallprompt` e mostra "Instalar FitnessClub"; escondido em standalone ou sem o evento |
 
@@ -486,7 +486,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **RemindButton** (client) — «Lembrar de treinar» com o estado do dia (enviado, já treinou, silenciado).
 - **CoachAlertsForm** (client) — alertas do coach (dias sem treinar, queda %).
 - **CoachNotesForm** (client) — notas privadas na ficha. `mg-coach-notes`.
-- **SessionCommentForm** (client) + **CoachComments** (server) — comentar um treino (coach) e ver os comentários (coach e aluno, no resumo). `mg-coach-comments__*`.
+- ~~**SessionCommentForm** + **CoachComments**~~ — substituídos em R55 pela conversa do treino (`ThreadComposer`, `SessionThreadView`, `ThreadLink`).
 - **CoachReminderMute** (client) — Definições › Coach: silenciar os lembretes do coach.
 - `SessionRow` ganhou `href` (histórico na ficha do coach). Peso na ficha: `mg-coach-weights`.
 - **CoachChat** (client) — chat 1:1 (`/chat/[linkId]`): lista com lida/enviada, foto privada, denunciar, compositor fixo em baixo, poll só com o ecrã aberto; arquivo só de leitura depois do fim. `mg-chat__*`.
@@ -538,3 +538,9 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - **StudentCard** (server) — bloco da ficha › Resumo: ícone, título, estado à direita (`tone`: ok, wait, alert) e conteúdo; com `fold`, abre e fecha. `mg-student-overview`, `mg-student-card` (`--fold`), `__head`, `__icon`, `__title`, `__meta` (`--ok`, `--wait`, `--alert`), `__chevron`, `__body`, `__sub`, `__divider`.
   - `SessionCommentForm`: botão da IA `mg-ai-draft`, `__icon`, `__text`, `__label`, `__hint`, `__spin` (em `coach-review.css`). `AskWeekDaysButton`, `CoachAiButton`, `RemindButton` e `SendFormPicker` passam a usar o botão `ghost`.
 - **R21:** Eu › Corpo ganhou a secção Evolução (`mg-progress-section`, em `progress-photos.css`); `ProfileTabs` perdeu o separador `photos` e `ProfileOverview` a prop `photos`.
+
+## R55 — Conversa do treino
+- **SessionThreadView** (server, `session-thread.css`) — topo do treino (`mg-thread-head`, `__body`, `__date`, `__name`, `__stats`, `__chevron`; toca para abrir a sessão completa) e mensagens por ordem (`mg-thread`, `__msg`, `--mine`, `__bubble`, `__exercise`, `__text`, `__meta`, `__empty`). Comentário com exercício mostra «Agachamento, 8 · 8 · 8 × 100 kg».
+- **ThreadComposer** (client, `session-thread.css`) — campo fixo em baixo (`mg-thread-composer`, `__row`, `__input`, `__send`). Aluno: responde ao último comentário. Coach: `__tools` com os chips `__chip` «Exercício» (abre `__select` com os exercícios da sessão) e «Sugerir com IA» (rascunho na caixa; só vai se enviar).
+- **ThreadLink** (server, `session-thread.css`) — bloco no resumo da sessão (aluno e coach) que abre a conversa: `mg-thread-link`, `__icon`, `__body`, `__title` («Conversa do treino, N mensagens» ou «Comentar»), `__hint` (último comentário), `__chevron`.
+- Página `mg-thread-page`, `__sub`, `__ended` (vínculo terminado: só de leitura).

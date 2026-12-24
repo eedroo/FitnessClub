@@ -256,6 +256,7 @@ model Exercise {
   owner            User?           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   workoutItems     WorkoutItem[]
   sets             SessionSet[]
+  coachComments    CoachComment[]
   notes            ExerciseNote[]
   coachTickets     CoachTicket[]
 
@@ -1028,13 +1029,15 @@ model CoachReminder {
 model CoachComment {
   id        String         @id @default(cuid())
   linkId    String
-  sessionId String
-  text      String
-  createdAt DateTime       @default(now())
-  seenAt    DateTime?
-  link      CoachLink      @relation(fields: [linkId], references: [id], onDelete: Cascade)
-  session   FitnessSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  replies   CoachMessage[]
+  sessionId  String
+  text       String
+  exerciseId String? // R55: exercício da sessão a que se refere (fica vazio se o exercício desaparecer)
+  createdAt  DateTime       @default(now())
+  seenAt     DateTime?
+  link       CoachLink      @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  session    FitnessSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise   Exercise?      @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  replies    CoachMessage[]
 
   @@index([sessionId])
   @@index([linkId, createdAt])

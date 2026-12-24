@@ -49,7 +49,7 @@ O tema escuro é o principal. O claro existe e cumpre o contraste, mas ainda nã
 - Ícones de linha **Lucide**, traço 1,75, 22 px, já usados na app (`lucide-react`). Sem emoji a fazer de ícone.
 - Emblemas em hexágono de cristal iridescente. O número é texto da app, nunca parte da imagem.
 - As imagens atuais são provisórias: têm resíduos do recorte de fundo.
-- O logótipo atual, o haltere em `public/icons/icon-source.svg`, também é provisório. Não cries variações dele.
+- O logótipo atual, o haltere em `assets/Logos/app-icon.svg`, também é provisório. Não cries variações dele.
 
 ## Fotografia
 
@@ -67,5 +67,5 @@ O tema escuro é o principal. O claro existe e cumpre o contraste, mas ainda nã
 ## Para quem implementa
 
 - As classes `mg-*` e os nomes `system-bg`, `accent`, `highlight`, `text-primary`, `space-*` e `radius-*` vêm do repositório `eedroo/FitnessClub`. Muda os valores em `src/styles/tokens.css` e acrescenta os que faltam.
-- `componentes.css` tem o CSS dos componentes. As pré-visualizações são HTML simples, não os componentes React.
+- `components/bundle.css` tem o CSS dos componentes. As pré-visualizações são HTML simples, não os componentes React.
 - Não foram trazidos do código: os tokens herdados `gold-*`, as cores `metric-*` e `act-*`, e as orbes `orb-*`.

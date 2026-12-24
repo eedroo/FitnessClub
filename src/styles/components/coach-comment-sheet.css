@@ -38,3 +38,57 @@
   margin: 0;
   font-weight: 600;
 }
+
+/* R55: folha a meia altura — cabeça com avatar e fechar, texto à esquerda, campo com o botão de enviar. */
+.mg-comment-sheet--half {
+  max-height: min(60dvh, 560px);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.mg-comment-sheet--left {
+  justify-items: stretch;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.mg-comment-sheet__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-comment-sheet__who {
+  min-width: 0;
+}
+
+.mg-comment-sheet__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.mg-comment-sheet__close {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mg-comment-sheet__close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-comment-sheet__text {
+  margin: 0;
+  font-size: var(--text-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

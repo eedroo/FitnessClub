@@ -31,6 +31,7 @@ import { reminderBlock } from '@/lib/coach/reminder';
 import { fromDbDate, isDateISO, toDbDate, todayInTz } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
 import { decideSwap, requestSwap } from '@/lib/coach/swaps';
+import { validThreadExercise } from '@/lib/coach/session-thread';
 import { REVIEW_DEFAULT, isReviewWeeks, reviewDate, type ReviewWeeks } from '@/lib/coach/review';
 import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
 import { cleanDays } from '@/lib/coach/week-plan';
@@ -588,21 +589,26 @@ export async function remindStudent(studentId: string): Promise<Result> {
 }
 
 /** Comentário do coach a um treino do aluno (o aluno recebe um aviso e vê-o no resumo do treino). */
-export async function commentSession(sessionId: string, text: string): Promise<Result> {
+export async function commentSession(sessionId: string, text: string, exerciseId?: string | null): Promise<Result> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
-  const p = z.object({ sessionId: z.string().min(1).max(40), text: z.string().trim().min(1).max(1000) }).safeParse({ sessionId, text });
+  const p = z
+    .object({ sessionId: z.string().min(1).max(40), text: z.string().trim().min(1).max(1000), exerciseId: z.string().max(120).nullish() })
+    .safeParse({ sessionId, text, exerciseId });
   if (!p.success) return fail();
-  const s = await db.fitnessSession.findUnique({ where: { id: p.data.sessionId }, select: { id: true, userId: true, workout: { select: { name: true } } } });
+  const s = await db.fitnessSession.findUnique({ where: { id: p.data.sessionId }, select: { id: true, userId: true, workout: { select: { name: true } }, sets: { select: { exerciseId: true } } } });
   if (!s) return fail();
   const link = await activeLinkWith(uid, s.userId);
   if (!link) return fail();
-  await db.coachComment.create({ data: { linkId: link.id, sessionId: s.id, text: p.data.text } });
-  // R34: o aviso abre o app, onde o pop-up mostra o treino comentado e deixa responder (a resposta vai para o chat).
+  // R55: o exercício ligado tem de ser desta sessão.
+  if (!validThreadExercise(p.data.exerciseId, s.sets.map((x) => x.exerciseId))) return fail();
+  await db.coachComment.create({ data: { linkId: link.id, sessionId: s.id, text: p.data.text, exerciseId: p.data.exerciseId || null } });
+  // R55: o aviso abre a conversa do treino (antes abria o Hoje, com o pop-up).
   const student = await db.user.findUnique({ where: { id: s.userId }, select: { locale: true } });
   const workout = s.workout?.name ?? translatorFor(student?.locale ?? 'PT_PT')('coach.commentSheet.freeWorkout');
-  await notifyCoach(s.userId, 'comment', '/', { name: await displayName(uid), workout }, `coach-comment-${s.id}`);
+  await notifyCoach(s.userId, 'comment', `/sessions/${s.id}/conversation`, { name: await displayName(uid), workout }, `coach-comment-${s.id}`);
   revalidatePath(`/coach/students/${s.userId}/sessions/${s.id}`);
+  revalidatePath(`/sessions/${s.id}/conversation`);
   return ok();
 }
 

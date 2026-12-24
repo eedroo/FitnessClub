@@ -3858,7 +3858,8 @@
       "placeholder": "Responder a {name}…",
       "replyLabel": "A tua resposta",
       "send": "Enviar resposta",
-      "viewWorkout": "Ver o treino"
+      "viewWorkout": "Ver o treino",
+      "viewThread": "Ver o treino e a conversa"
     },
     "verifiedBadge": {
       "aria": "Coach verificado",
@@ -3902,6 +3903,28 @@
       "keepConfirm": "Confirmar",
       "newProgram": "Programa novo",
       "section": "Revisões"
+    },
+    "thread": {
+      "title": "Conversa do treino",
+      "back": "Voltar",
+      "withCoach": "Com {name}, o teu coach",
+      "workoutOf": "Treino de {date}",
+      "freeWorkout": "Treino livre",
+      "time": "Tempo",
+      "openSession": "Abrir a sessão completa",
+      "messages": "Mensagens da conversa",
+      "empty": "Ainda não há comentários. Escreve o primeiro sobre este treino.",
+      "readOnly": "O acompanhamento terminou. A conversa fica só de leitura.",
+      "exercise": "Exercício",
+      "noExercise": "Sem exercício",
+      "ai": "Sugerir com IA",
+      "aiDrafting": "A escrever…",
+      "coachPlaceholder": "Comentar o treino",
+      "studentPlaceholder": "Responder a {name}",
+      "send": "Enviar",
+      "linkTitle": "{n, plural, one {Conversa do treino, # mensagem} other {Conversa do treino, # mensagens}}",
+      "comment": "Comentar",
+      "commentHint": "Abre a conversa deste treino"
     }
   },
   "requests": {

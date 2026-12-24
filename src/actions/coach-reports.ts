@@ -63,7 +63,7 @@ export async function sendMonthlyReport(studentId: string, text: string): Promis
 
 /** O comentário do coach num treino do aluno, se for desse aluno. */
 async function ownComment(uid: string, commentId: string) {
-  const c = await db.coachComment.findUnique({ where: { id: commentId }, select: { id: true, linkId: true, session: { select: { userId: true } } } });
+  const c = await db.coachComment.findUnique({ where: { id: commentId }, select: { id: true, linkId: true, sessionId: true, session: { select: { userId: true } } } });
   return c && c.session.userId === uid ? c : null;
 }
 
@@ -88,9 +88,22 @@ export async function replyToComment(commentId: string, text: string): Promise<{
   const unread = await db.coachMessage.count({ where: { linkId: c.linkId, senderId: uid, readAt: null } });
   const key = chatPushKey(unread);
   const name = await displayName(uid);
-  await notifyCoach(access!.otherId, key, `/chat/${c.linkId}`, key === 'chat' ? { name, text: p.data.text.slice(0, 120) } : { name, n: unread }, `coach-chat-${c.linkId}`);
+  // R55: o aviso ao coach abre a conversa do treino (a resposta continua também no chat).
+  await notifyCoach(access!.otherId, key, `/sessions/${c.sessionId}/conversation`, key === 'chat' ? { name, text: p.data.text.slice(0, 120) } : { name, n: unread }, `coach-chat-${c.linkId}`);
   // Sem revalidar o layout aqui: o pop-up mostra «resposta enviada» e só ao fechar se atualiza (e abre o seguinte, se houver).
   return { ok: true, linkId: c.linkId };
+}
+
+/** R55 — Resposta na conversa do treino: responde ao último comentário do coach nesse treino (mesmas regras do chat). */
+export async function replyInThread(sessionId: string, text: string): Promise<{ ok: true; linkId: string } | { ok: false; error: string }> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!id.safeParse(sessionId).success) return fail();
+  const last = await db.coachComment.findFirst({ where: { sessionId, session: { userId: uid } }, orderBy: { createdAt: 'desc' }, select: { id: true } });
+  if (!last) return fail();
+  const res = await replyToComment(last.id, text);
+  if (res.ok) revalidatePath(`/sessions/${sessionId}/conversation`);
+  return res;
 }
 
 /** «Fechar» o aviso do comentário: fica visto (continua no resumo do treino). */
