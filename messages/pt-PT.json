@@ -347,6 +347,10 @@
         "studentTrained": {
           "title": "{name} treinou 💪",
           "body": "{workout} · {sets, plural, one {# série} other {# séries}}. Toca para ver e comentar."
+        },
+        "programReview": {
+          "title": "Hora de rever o programa",
+          "body": "Chegou o prazo para rever «{program}» de {name}: ajustar, manter ou fazer um novo."
         }
       },
       "appBack": {
@@ -1644,7 +1648,8 @@
       "workoutsTitle": "Treinos",
       "rotationHint": "Rodam por esta ordem",
       "summary": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}",
-      "summaryTime": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}, cerca de {min} min"
+      "summaryTime": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}, cerca de {min} min",
+      "reviewOn": "Revisão a {date}"
     },
     "timeline": {
       "filter": "Tipo de sessão",
@@ -3880,6 +3885,23 @@
       "reportSub": "{name} enviou-te uma mensagem",
       "seeAll": "Ver todos ({n})",
       "seeLess": "Ver menos"
+    },
+    "programReview": {
+      "weeksLabel": "Rever o programa em",
+      "weeks": "{n} semanas",
+      "none": "Sem prazo",
+      "at": "Revisão a {date}",
+      "noDeadline": "Sem prazo de revisão",
+      "change": "Mudar o prazo",
+      "saved": "Prazo guardado.",
+      "title": "Rever o programa de {name}",
+      "meta": "«{program}» · prazo a {date}",
+      "adjust": "Ajustar",
+      "keep": "Manter",
+      "keepHint": "Novo prazo, a contar de hoje",
+      "keepConfirm": "Confirmar",
+      "newProgram": "Programa novo",
+      "section": "Revisões"
     }
   },
   "requests": {

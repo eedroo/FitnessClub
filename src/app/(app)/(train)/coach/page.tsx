@@ -15,6 +15,8 @@ import { PlanNotice } from '@/components/body/PlanNotice';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { CoachWeeklyCard } from '@/components/coach/CoachWeeklyCard';
+import { ProgramReviewCard } from '@/components/coach/ProgramReviewCard';
+import { dueReviews } from '@/lib/coach/review-server';
 import { AskWeekDaysButton } from '@/components/coach/AskWeekDaysButton';
 import { Avatar } from '@/components/social/Avatar';
 
@@ -31,12 +33,14 @@ export default async function CoachAreaPage() {
   const { userId, locale } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, tn, rows, cfg, openTickets] = await Promise.all([
+  const [t, tn, rows, cfg, openTickets, reviews, tr] = await Promise.all([
     getTranslations('coach.area'),
     getTranslations('fitness.nav'),
     coachStudents(userId),
     getConfig(),
     db.coachTicket.count({ where: { status: 'OPEN', link: { coachId: userId, status: 'ACTIVE', consentAt: { not: null } } } }),
+    dueReviews(userId),
+    getTranslations('coach.programReview'),
   ]);
   const focus = rows.filter((r) => r.stats.plannedToday || r.stats.alerts.length > 0);
   const names = new Map(rows.map((r) => [r.studentId, r.name]));
@@ -75,6 +79,15 @@ export default async function CoachAreaPage() {
             </div>
           ))}
         </dl>
+        {/* R54: prazos de revisão que chegaram (Ajustar / Manter / Programa novo). */}
+        {reviews.length > 0 && (
+          <section aria-labelledby="coach-reviews-title">
+            <h2 id="coach-reviews-title" className="mg-body-section-title">
+              {tr('section')}
+            </h2>
+            <ProgramReviewCard items={reviews.map((r) => ({ ...r, date: formatDayMonth(r.reviewAt, locale) }))} />
+          </section>
+        )}
         {rows.length > 0 && <CoachWeeklyCard coachId={userId} names={names} />}
         <h2 className="mg-body-section-title">{t('todayTitle')}</h2>
         {focus.length ? <CoachStudentList rows={focus} remind /> : <p className="mg-coach-hint">{rows.length ? t('todayEmpty') : t('noStudents')}</p>}

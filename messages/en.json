@@ -347,6 +347,10 @@
         "studentTrained": {
           "title": "{name} just trained 💪",
           "body": "{workout} · {sets, plural, one {# set} other {# sets}}. Tap to see it and comment."
+        },
+        "programReview": {
+          "title": "Time to review the program",
+          "body": "It's time to review {name}'s “{program}”: adjust it, keep it or make a new one."
         }
       },
       "appBack": {
@@ -1644,7 +1648,8 @@
       "workoutsTitle": "Workouts",
       "rotationHint": "They rotate in this order",
       "summary": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}",
-      "summaryTime": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}, about {min} min"
+      "summaryTime": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}, about {min} min",
+      "reviewOn": "Review on {date}"
     },
     "timeline": {
       "filter": "Session type",
@@ -3880,6 +3885,23 @@
       "reportSub": "{name} sent you a message",
       "seeAll": "See all ({n})",
       "seeLess": "See less"
+    },
+    "programReview": {
+      "weeksLabel": "Review the program in",
+      "weeks": "{n} weeks",
+      "none": "No deadline",
+      "at": "Review on {date}",
+      "noDeadline": "No review date",
+      "change": "Change the date",
+      "saved": "Date saved.",
+      "title": "Review {name}'s program",
+      "meta": "“{program}” · due {date}",
+      "adjust": "Adjust",
+      "keep": "Keep",
+      "keepHint": "New date, counting from today",
+      "keepConfirm": "Confirm",
+      "newProgram": "New program",
+      "section": "Reviews"
     }
   },
   "requests": {

@@ -3,7 +3,8 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { discardDraft, finishStudentProgramEdit, regenerateDraft, sendProgram, startStudentProgramEdit } from '@/actions/coach';
+import { discardDraft, finishStudentProgramEdit, regenerateDraft, sendProgram, setProgramReview, startStudentProgramEdit } from '@/actions/coach';
+import { REVIEW_DEFAULT, REVIEW_WEEKS } from '@/lib/coach/review';
 import { Button } from '@/components/ui/Button';
 
 /**
@@ -17,7 +18,10 @@ export function CoachDraftBar({
   draft,
   byStudent = false,
   editing = false,
+  review,
 }: {
+  /** R54: prazo de revisão já formatado («Revisão a 21 de jan»), ou null sem prazo. Só nos programas feitos pelo coach. */
+  review?: { label: string | null };
   programId: string;
   studentId: string;
   draft: boolean;
@@ -29,6 +33,19 @@ export function CoachDraftBar({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const tr = useTranslations('coach.programReview');
+  // R54: prazo escolhido no envio (4 semanas por defeito; '' = sem prazo).
+  const [weeks, setWeeks] = useState<string>(String(REVIEW_DEFAULT));
+  const weekOptions = (
+    <>
+      {REVIEW_WEEKS.map((w) => (
+        <option key={w} value={w}>
+          {tr('weeks', { n: w })}
+        </option>
+      ))}
+      <option value="">{tr('none')}</option>
+    </>
+  );
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: 'refresh' | 'back', okText?: string) =>
     start(async () => {
@@ -84,8 +101,36 @@ export function CoachDraftBar({
         <span className={draft ? 'mg-coach-status mg-coach-status--pending' : 'mg-coach-status mg-coach-status--verified'}>{draft ? t('draft') : t('sent')}</span>
         <span className="mg-coach-hint">{draft ? t('draftHint') : t('sentHint')}</span>
       </p>
+      {/* R54: no envio, o prazo de revisão; depois, o prazo atual e a forma de o mudar (guarda logo). */}
+      {draft ? (
+        <label className="mg-coach-review-pick">
+          <span>{tr('weeksLabel')}</span>
+          <select className="mg-input" value={weeks} disabled={pending} onChange={(e) => setWeeks(e.target.value)}>
+            {weekOptions}
+          </select>
+        </label>
+      ) : review ? (
+        <div className="mg-coach-review-pick">
+          <span>{review.label ?? tr('noDeadline')}</span>
+          <select
+            className="mg-input"
+            value="keep"
+            aria-label={tr('change')}
+            disabled={pending}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v !== 'keep') run(() => setProgramReview(programId, v ? Number(v) : null), 'refresh', tr('saved'));
+            }}
+          >
+            <option value="keep" disabled>
+              {tr('change')}
+            </option>
+            {weekOptions}
+          </select>
+        </div>
+      ) : null}
       <div className="mg-coach-draft__actions">
-        <Button className="mg-btn--body" loading={pending} onClick={() => run(() => sendProgram(programId), 'refresh', draft ? t('sentOk') : t('updatedOk'))}>
+        <Button className="mg-btn--body" loading={pending} onClick={() => run(() => (draft ? sendProgram(programId, weeks ? Number(weeks) : null) : sendProgram(programId)), 'refresh', draft ? t('sentOk') : t('updatedOk'))}>
           {draft ? t('send') : t('sendUpdate')}
         </Button>
         {draft && (

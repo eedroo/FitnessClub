@@ -19,7 +19,8 @@ import { programGuideSchema } from '@/lib/ai/program';
 import { programVolume } from '@/lib/fitness/volume-program';
 import Link from '@/components/ui/Link';
 import { db } from '@/lib/db';
-import { fromDbDate } from '@/lib/dates';
+import { formatDayMonth, fromDbDate } from '@/lib/dates';
+import { studentReviewDate } from '@/lib/coach/review';
 import { Avatar } from '@/components/social/Avatar';
 import { CurrentProgramCard } from '@/components/programs/CurrentProgramCard';
 import { ProgramMenu } from '@/components/programs/OpenMenus';
@@ -68,7 +69,14 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
         backLabel={coachView ? tc('backToStudent') : library ? tc('backToLibrary') : t('nav.workouts')}
       />
       <div className="mg-body-shell__main">
-        {coachOwn && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={program.coachDraft} />}
+        {coachOwn && (
+          <CoachDraftBar
+            programId={program.id}
+            studentId={access.ownerId}
+            draft={program.coachDraft}
+            review={{ label: program.reviewAt ? (await getTranslations('coach.programReview'))('at', { date: formatDayMonth(program.reviewAt, locale) }) : null }}
+          />
+        )}
         {studentProgram && access.canEdit && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={false} byStudent editing={editing} />}
         {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
         {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
@@ -117,6 +125,10 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
             <Avatar name={coachName} url={coach?.socialProfile?.avatarUrl ?? null} size={24} />
             {th('byCoach', { name: coachName })}
           </p>
+        )}
+        {/* R54: só enquanto a data não passou (um prazo passado nunca aparece ao aluno como atrasado). */}
+        {access.prescribed && studentReviewDate(program.reviewAt, current.today) && (
+          <p className="mg-open__review">{t('open.reviewOn', { date: formatDayMonth(program.reviewAt!, locale) })}</p>
         )}
         {program.description && <p className="mg-open__desc">{program.description}</p>}
         {reorder ? (

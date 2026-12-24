@@ -94,7 +94,7 @@ export async function getProgram(userId: string, id: string, opts: { includeDraf
   const p = await db.fitnessProgram.findFirst({
     where: { id, userId, archivedAt: null, ...(opts.includeDraft ? {} : { coachDraft: false }) },
     select: {
-      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true, coachDraft: true, sentAt: true, guide: true, library: true, level: true,
+      id: true, name: true, description: true, kind: true, notes: true, notesByAi: true, ownerCanEdit: true, authorId: true, coachDraft: true, sentAt: true, guide: true, library: true, level: true, reviewAt: true,
       workouts: {
         where: { archivedAt: null },
         orderBy: { order: 'asc' },
@@ -103,7 +103,7 @@ export async function getProgram(userId: string, id: string, opts: { includeDraf
     },
   });
   if (!p) return null;
-  return { ...p, workouts: p.workouts.map((w) => ({ id: w.id, name: w.name, notes: w.notes, items: w._count.items })) };
+  return { ...p, reviewAt: p.reviewAt ? fromDbDate(p.reviewAt) : null, workouts: p.workouts.map((w) => ({ id: w.id, name: w.name, notes: w.notes, items: w._count.items })) };
 }
 
 /** Último dia em que cada exercício foi feito (para "última vez há 3 sem."). */

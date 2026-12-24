@@ -305,6 +305,10 @@ model FitnessProgram {
   coachLinkId  String?
   coachDraft   Boolean          @default(false)
   sentAt       DateTime? // enviado ao aluno pelo coach
+  // R54 — prazo de revisão (dia local do aluno, contado do envio); null = sem prazo. Um aviso ao coach por prazo:
+  // `reviewNotifiedAt` volta a null quando o prazo muda.
+  reviewAt         DateTime? @db.Date
+  reviewNotifiedAt DateTime?
   // Guia do programa em cartões (visão geral, estrutura, sobrecarga, volume, descanso e aquecimento, substituições).
   guide        Json?
   // Biblioteca do coach: programa-modelo do coach (dono = coach), para atribuir aos alunos por nível. Fora das listas.
@@ -317,6 +321,7 @@ model FitnessProgram {
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([reviewAt])
 }
 
 model FitnessWorkout {

@@ -31,6 +31,7 @@ import { reminderBlock } from '@/lib/coach/reminder';
 import { fromDbDate, isDateISO, toDbDate, todayInTz } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
 import { decideSwap, requestSwap } from '@/lib/coach/swaps';
+import { REVIEW_DEFAULT, isReviewWeeks, reviewDate, type ReviewWeeks } from '@/lib/coach/review';
 import { askWeekPlan, type AskResult } from '@/lib/coach/week-plan-server';
 import { cleanDays } from '@/lib/coach/week-plan';
 import { anamnesisBodySchema, resolveBirthYear, type AnamnesisBodyInput } from '@/lib/body/bmi';
@@ -448,18 +449,52 @@ export async function discardDraft(programId: string): Promise<Result> {
   return ok();
 }
 
-/** «Enviar ao aluno»: o rascunho passa a programa do aluno, só de leitura (autor = coach). Avisa o aluno. */
-export async function sendProgram(programId: string): Promise<Result> {
+/** R54: semanas do prazo (2/4/6/8/12) ou null (sem prazo). */
+const reviewWeeksSchema = z.union([z.null(), z.number().refine(isReviewWeeks)]);
+
+/** R54: dia do prazo contado a partir de hoje no fuso do aluno. */
+async function reviewFromToday(studentId: string, weeks: ReviewWeeks | null) {
+  if (weeks == null) return null;
+  const u = await db.user.findUnique({ where: { id: studentId }, select: { timezone: true } });
+  return toDbDate(reviewDate(todayInTz(u?.timezone ?? 'UTC'), weeks)!);
+}
+
+/**
+ * «Enviar ao aluno»: o rascunho passa a programa do aluno, só de leitura (autor = coach). Avisa o aluno. R54: no
+ * primeiro envio leva o prazo de revisão (4 semanas por defeito, ou nenhum); enviar uma atualização não muda o prazo.
+ */
+export async function sendProgram(programId: string, reviewWeeks?: number | null): Promise<Result> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
+  const weeks = reviewWeeksSchema.safeParse(reviewWeeks === undefined ? REVIEW_DEFAULT : reviewWeeks);
+  if (!weeks.success) return fail();
   const p = await coachProgram(uid, programId);
   if (!p) return fail();
   const workouts = await db.fitnessWorkout.count({ where: { programId: p.id, archivedAt: null, items: { some: {} } } });
   if (!workouts) return fail('coach.programs.errors.empty');
-  await db.fitnessProgram.update({ where: { id: p.id }, data: { coachDraft: false, sentAt: new Date(), archivedAt: null } });
+  const review = p.coachDraft ? { reviewAt: await reviewFromToday(p.userId, weeks.data as ReviewWeeks | null), reviewNotifiedAt: null } : {};
+  await db.fitnessProgram.update({ where: { id: p.id }, data: { coachDraft: false, sentAt: new Date(), archivedAt: null, ...review } });
   await notifyCoach(p.userId, p.coachDraft ? 'programSent' : 'programUpdated', `/programs/${p.id}`, { name: await displayName(uid), program: p.name });
   revalidatePath(`/coach/students/${p.userId}`);
   revalidatePath('/');
+  return ok();
+}
+
+/**
+ * R54 — Mudar o prazo de revisão de um programa já enviado («Manter» no aviso, ou o prazo na barra do coach): conta de
+ * hoje no fuso do aluno; null tira o prazo. O aviso do prazo anterior deixa de contar (um aviso por prazo).
+ */
+export async function setProgramReview(programId: string, weeks: number | null): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  const w = reviewWeeksSchema.safeParse(weeks);
+  if (!w.success) return fail();
+  const p = await coachProgram(uid, programId);
+  if (!p || p.coachDraft) return fail();
+  await db.fitnessProgram.update({ where: { id: p.id }, data: { reviewAt: await reviewFromToday(p.userId, w.data as ReviewWeeks | null), reviewNotifiedAt: null } });
+  revalidatePath('/coach');
+  revalidatePath(`/coach/students/${p.userId}`);
+  revalidatePath(`/programs/${p.id}`);
   return ok();
 }
 
