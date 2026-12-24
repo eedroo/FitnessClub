@@ -1138,7 +1138,7 @@
       "title": "Sessões",
       "empty": "Você ainda não terminou nenhuma sessão.",
       "free": "Treino livre",
-      "sets": "{n, plural, one {# série} other {# séries}}"
+      "sets": "{n, plural, =0 {0 séries} one {# série} other {# séries}}"
     },
     "summary": {
       "title": "Resumo da sessão",
@@ -1645,6 +1645,32 @@
       "rotationHint": "Seguem nesta ordem",
       "summary": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}",
       "summaryTime": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}, cerca de {min} min"
+    },
+    "timeline": {
+      "filter": "Tipo de sessão",
+      "filters": {
+        "all": "Tudo",
+        "workouts": "Treinos",
+        "activities": "Atividades"
+      },
+      "workoutsLabel": "{n, plural, =0 {treinos} one {treino} other {treinos}}",
+      "activitiesLabel": "{n, plural, =0 {atividades} one {atividade} other {atividades}}",
+      "total": "no total",
+      "workoutsN": "{n, plural, =0 {0 treinos} one {# treino} other {# treinos}}",
+      "activitiesN": "{n, plural, =0 {0 atividades} one {# atividade} other {# atividades}}",
+      "hours": "{n} h",
+      "minutes": "{n} min",
+      "meta": "{sets}, {time}",
+      "prs": "{n, plural, =0 {0 recordes} one {# recorde} other {# recordes}}",
+      "more": "Mostrar mais antigas",
+      "emptyWorkouts": "Você ainda não terminou nenhum treino.",
+      "emptyActivities": "Você ainda não registrou nenhuma atividade.",
+      "same": "igual",
+      "reps": "{n, plural, one {# rep} other {# reps}}",
+      "exerciseHistory": "Ver histórico do exercício",
+      "allExercises": "Ver os {n} exercícios",
+      "record": "Recorde: {name}, {kg} kg",
+      "calendar": "Calendário"
     }
   },
   "shell": {

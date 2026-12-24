@@ -8,6 +8,8 @@ import { SessionSummary } from '@/components/body/SessionSummary';
 import { sessionRewards } from '@/lib/gamification/server';
 import { SessionRewards } from '@/components/gamification/SessionRewards';
 import { db } from '@/lib/db';
+import { formatGramsAsKg } from '@/lib/weight';
+import { intlLocale } from '@/i18n/locales';
 import { QuickShare } from '@/components/social/QuickShare';
 import { CoachComments } from '@/components/coach/CoachComments';
 
@@ -27,12 +29,17 @@ export default async function SessionSummaryRoute({ params, searchParams }: { pa
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
   ]);
   if (!summary) notFound();
+  // R53: a maior carga com recorde de peso, numa linha do cartão do XP.
+  const top = summary.byExercise
+    .flatMap((g) => g.sets.filter((s) => s.prKinds.includes('weight') && s.weightGrams != null).map((s) => ({ name: g.exercise.name, g: s.weightGrams! })))
+    .sort((a, b) => b.g - a.g)[0];
+  const record = top ? t('timeline.record', { name: top.name, kg: formatGramsAsKg(top.g, intlLocale(locale)) }) : null;
   return (
     <>
       <BodyHeader title={summary.name ?? t('sessions.free')} backHref="/sessions" backLabel={t('nav.sessions')} />
       <div className="mg-body-shell__main">
-        {rewards && <SessionRewards {...rewards} />}
-        <SessionSummary summary={summary} fresh={searchParams.done === '1'} share={<QuickShare sessionId={summary.id} shared={shared > 0} />} />
+        {rewards && <SessionRewards {...rewards} record={record} />}
+        <SessionSummary athlete summary={summary} fresh={searchParams.done === '1'} share={<QuickShare sessionId={summary.id} shared={shared > 0} />} />
         <CoachComments sessionId={summary.id} viewer="student" tz={me?.timezone ?? 'UTC'} markSeen />
       </div>
     </>

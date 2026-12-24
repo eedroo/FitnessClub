@@ -357,6 +357,28 @@ export async function listSessions(userId: string, take = 200): Promise<SessionL
   }));
 }
 
+/** R53 — Totais de cada mês, agregados na base de dados (não dependem das linhas que a lista carrega). */
+export async function monthAggregates(userId: string): Promise<{ sessions: { month: string; count: number; sec: number }[]; activities: { month: string; count: number; sec: number }[] }> {
+  const [s, a] = await Promise.all([
+    db.$queryRaw<{ month: string; count: bigint; sec: number | null }[]>`
+      select to_char("date", 'YYYY-MM') as month, count(*) as count,
+             coalesce(sum(extract(epoch from ("endedAt" - "startedAt"))), 0)::float as sec
+      from "FitnessSession" where "userId" = ${userId} and "endedAt" is not null group by 1`,
+    db.$queryRaw<{ month: string; count: bigint; sec: number | null }[]>`
+      select to_char("date", 'YYYY-MM') as month, count(*) as count, coalesce(sum("durationSec"), 0)::float as sec
+      from "Activity" where "userId" = ${userId} group by 1`,
+  ]);
+  const map = (rows: { month: string; count: bigint; sec: number | null }[]) => rows.map((r) => ({ month: r.month, count: Number(r.count), sec: Math.round(Number(r.sec ?? 0)) }));
+  return { sessions: map(s), activities: map(a) };
+}
+
+/** R53 — Recordes por sessão (o troféu da lista): uma consulta agrupada para as sessões à vista. */
+export async function sessionPrCounts(sessionIds: string[]): Promise<Record<string, number>> {
+  if (!sessionIds.length) return {};
+  const rows = await db.sessionSet.groupBy({ by: ['sessionId'], where: { sessionId: { in: sessionIds }, NOT: { prKinds: { isEmpty: true } } }, _count: { _all: true } });
+  return Object.fromEntries(rows.map((r) => [r.sessionId, r._count._all]));
+}
+
 export interface SessionSummary {
   id: string;
   name: string | null;

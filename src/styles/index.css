@@ -76,6 +76,7 @@
 @import './components/session-panel.css';
 @import './components/action-menu.css';
 @import './components/open-views.css';
+@import './components/history.css';
 @import './components/comment-bar.css';
 @import './components/carousel.css';
 @import './components/cover.css';

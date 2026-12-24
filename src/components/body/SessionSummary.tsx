@@ -10,6 +10,9 @@ import { formatClock } from '@/lib/fitness/session';
 import { formatDuration, timeUnit } from '@/lib/fitness/duration';
 import { compareTotals, compareWithPrevious, summarize } from '@/lib/fitness/progress';
 import { DayMetrics } from './DayMetrics';
+import { ChevronDown } from 'lucide-react';
+import { exerciseHeadline } from '@/lib/fitness/history';
+import { lastTimeLine } from '@/lib/fitness/session-panel';
 import { CompareCard } from './CompareCard';
 
 const vals = (s: { reps: number | null; weightGrams: number | null; durationSec: number | null }) => ({
@@ -33,8 +36,11 @@ export async function SessionSummary({
   fresh,
   share,
   coach,
+  athlete,
 }: {
   summary: Summary;
+  /** R53 — vista do atleta: exercícios num cartão, cada um abre a comparação completa e o histórico. */
+  athlete?: boolean;
   fresh: boolean;
   share?: React.ReactNode;
   /** Visto pelo coach: os exercícios abrem o histórico do aluno e cada um leva a revisão (alvo, sugestão, resultado). */
@@ -65,6 +71,10 @@ export async function SessionSummary({
       />
       {/* Partilhar na comunidade, logo a seguir às métricas */}
       {share}
+      {athlete && !coach ? (
+        <SessionExercises summary={summary} />
+      ) : (
+        <>
       <h2 className="mg-body-section-title">{t('byExercise')}</h2>
       {summary.byExercise.map(({ exercise, sets, previous }) => (
         <div key={exercise.id} className="mg-session-summary__ex">
@@ -95,6 +105,79 @@ export async function SessionSummary({
           {coach?.reviews[exercise.id]}
         </div>
       ))}
+        </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * R53 — Exercícios da sessão (vista do atleta): cada linha mostra as séries e o destaque contra a última vez (carga,
+ * repetições ou «igual»; «Primeira vez» sem com que comparar) e abre a comparação completa com a ligação ao histórico.
+ * Com mais de quatro, os três primeiros ficam à vista e os outros abrem em «Ver os N exercícios».
+ */
+async function SessionExercises({ summary }: { summary: Summary }) {
+  const [t, th, { locale, kg }] = await Promise.all([getTranslations('fitness.summary'), getTranslations('fitness.timeline'), localeTools()]);
+  const loc = intlLocale(locale);
+  const setsLine = (exercise: Summary['byExercise'][number]['exercise'], sets: Summary['byExercise'][number]['sets']) => {
+    if (sets.some((s) => s.durationSec != null))
+      return sets.map((s) => (timeUnit(exercise) === 'min' ? t('minutesShort', { n: formatDuration(s.durationSec ?? 0, 'min', loc) }) : t('secondsShort', { n: s.durationSec ?? 0 }))).join(' · ');
+    const line = lastTimeLine(sets);
+    if (line.kind === 'same') return `${line.sets.map((s) => s.reps ?? 0).join(' · ')} × ${t('kgValue', { kg: kg(line.weightGrams) })}`;
+    if (line.kind === 'perSet') return line.sets.map((s) => (s.weightGrams != null ? `${s.reps} × ${kg(s.weightGrams)}` : String(s.reps))).join(' · ');
+    return line.sets.map((s) => s.reps ?? 0).join(' · ');
+  };
+  const headline = (sets: Summary['byExercise'][number]['sets'], previous: Summary['byExercise'][number]['previous']) => {
+    const h = exerciseHeadline(sets, previous?.sets ?? null);
+    const sign = (n: number) => (n > 0 ? '+' : '−');
+    switch (h.kind) {
+      case 'first':
+        return { up: false, text: t('firstTime') };
+      case 'same':
+        return { up: false, text: th('same') };
+      case 'kg':
+        return { up: h.delta > 0, text: `${sign(h.delta)}${t('kgValue', { kg: kg(Math.abs(h.delta)) })}` };
+      case 'reps':
+        return { up: h.delta > 0, text: `${sign(h.delta)}${th('reps', { n: Math.abs(h.delta) })}` };
+      case 'sec':
+        return { up: h.delta > 0, text: `${sign(h.delta)}${t('secondsShort', { n: Math.abs(h.delta) })}` };
+    }
+  };
+  const item = ({ exercise, sets, previous }: Summary['byExercise'][number]) => {
+    const h = headline(sets, previous);
+    return (
+      <details key={exercise.id} className="mg-done-ex">
+        <summary className="mg-done-ex__summary">
+          <span className="mg-done-ex__text">
+            <span className="mg-done-ex__name">{exercise.name}</span>
+            <span className="mg-done-ex__sets">{setsLine(exercise, sets)}</span>
+          </span>
+          <span className={`mg-done-ex__delta${h.up ? ' mg-done-ex__delta--up' : ''}`}>{h.text}</span>
+          <ChevronDown className="mg-done-ex__chevron" size={18} aria-hidden="true" />
+        </summary>
+        <div className="mg-done-ex__body">
+          {previous ? <CompareCard comparison={compareWithPrevious(summarize(sets.map(vals)), summarize(previous.sets.map(vals)))} /> : <p className="mg-session-row__meta">{t('firstTime')}</p>}
+          <Link href={`/exercises/${encodeURIComponent(exercise.id)}`} className="mg-done-ex__history">
+            {th('exerciseHistory')}
+          </Link>
+        </div>
+      </details>
+    );
+  };
+  const all = summary.byExercise;
+  const fold = all.length > 4;
+  return (
+    <section className="mg-done-exs" aria-labelledby="done-exs-title">
+      <h2 id="done-exs-title" className="mg-done-exs__title">
+        {t('byExercise')}
+      </h2>
+      {(fold ? all.slice(0, 3) : all).map(item)}
+      {fold && (
+        <details className="mg-done-exs__more">
+          <summary className="mg-done-exs__more-summary">{th('allExercises', { n: all.length })}</summary>
+          {all.slice(3).map(item)}
+        </details>
+      )}
     </section>
   );
 }

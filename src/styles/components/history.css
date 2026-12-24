@@ -1,0 +1,306 @@
+/* R53 — Sessões (HistoryList, HistoryCalendar) e exercícios da sessão aberta (SessionSummary, vista do atleta) */
+
+.mg-history__filter {
+  margin-bottom: var(--space-1);
+}
+
+.mg-history__filter .mg-segmented__option {
+  min-height: var(--control-height);
+  text-decoration: none;
+}
+
+.mg-history__month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-history__month + .mg-history__month {
+  margin-top: var(--space-3);
+}
+
+.mg-history__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-history__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-history__card-title,
+.mg-history__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+}
+
+.mg-history__calendar {
+  min-height: var(--control-height);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--highlight);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.mg-history__calendar:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.mg-history__totals {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 0;
+  text-align: center;
+}
+
+.mg-history__totals div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.mg-history__totals dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.mg-history__totals dt {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-history__head {
+  padding: 0 var(--space-1);
+}
+
+.mg-history__line {
+  margin: 2px 0 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-history__list {
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-history__list li + li {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-history-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-history-row:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.mg-history-row__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  width: 32px;
+}
+
+.mg-history-row__day {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+}
+
+.mg-history-row__dow {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-history-row__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mg-history-row__name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-history-row__meta {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-history-row__prs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-history-row__chevron {
+  flex: none;
+  color: var(--text-muted);
+}
+
+/* Sessão aberta: exercícios num cartão */
+.mg-done-exs {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-done-exs__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-done-ex + .mg-done-ex,
+.mg-done-exs__more,
+.mg-done-exs__more .mg-done-ex {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-done-ex__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mg-done-ex__summary::-webkit-details-marker,
+.mg-done-exs__more-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-done-ex__summary:focus-visible,
+.mg-done-exs__more-summary:focus-visible,
+.mg-done-ex__history:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.mg-done-ex__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mg-done-ex__name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-done-ex__sets {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-done-ex__delta {
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-done-ex__delta--up {
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-done-ex__chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.mg-done-ex[open] > .mg-done-ex__summary .mg-done-ex__chevron {
+  transform: rotate(180deg);
+}
+
+.mg-done-ex__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+}
+
+.mg-done-ex__history {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--highlight);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.mg-done-exs__more-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mg-done-exs__more[open] > .mg-done-exs__more-summary {
+  display: none;
+}
+
+.mg-rewards__record {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}

@@ -1645,6 +1645,32 @@
       "rotationHint": "They rotate in this order",
       "summary": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}",
       "summaryTime": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}, about {min} min"
+    },
+    "timeline": {
+      "filter": "Session type",
+      "filters": {
+        "all": "All",
+        "workouts": "Workouts",
+        "activities": "Activities"
+      },
+      "workoutsLabel": "{n, plural, =0 {workouts} one {workout} other {workouts}}",
+      "activitiesLabel": "{n, plural, =0 {activities} one {activity} other {activities}}",
+      "total": "in total",
+      "workoutsN": "{n, plural, =0 {0 workouts} one {# workout} other {# workouts}}",
+      "activitiesN": "{n, plural, =0 {0 activities} one {# activity} other {# activities}}",
+      "hours": "{n} h",
+      "minutes": "{n} min",
+      "meta": "{sets}, {time}",
+      "prs": "{n, plural, =0 {0 records} one {# record} other {# records}}",
+      "more": "Show older",
+      "emptyWorkouts": "You haven't finished a workout yet.",
+      "emptyActivities": "You haven't logged an activity yet.",
+      "same": "same",
+      "reps": "{n, plural, one {# rep} other {# reps}}",
+      "exerciseHistory": "See exercise history",
+      "allExercises": "See all {n} exercises",
+      "record": "Record: {name}, {kg} kg",
+      "calendar": "Calendar"
     }
   },
   "shell": {
