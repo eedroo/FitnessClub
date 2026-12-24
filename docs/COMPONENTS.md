@@ -544,3 +544,11 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **ThreadComposer** (client, `session-thread.css`) — campo fixo em baixo (`mg-thread-composer`, `__row`, `__input`, `__send`). Aluno: responde ao último comentário. Coach: `__tools` com os chips `__chip` «Exercício» (abre `__select` com os exercícios da sessão) e «Sugerir com IA» (rascunho na caixa; só vai se enviar).
 - **ThreadLink** (server, `session-thread.css`) — bloco no resumo da sessão (aluno e coach) que abre a conversa: `mg-thread-link`, `__icon`, `__body`, `__title` («Conversa do treino, N mensagens» ou «Comentar»), `__hint` (último comentário), `__chevron`.
 - Página `mg-thread-page`, `__sub`, `__ended` (vínculo terminado: só de leitura).
+
+## R56 — Por tratar e Avisos
+- **CoachTodoList** (server, `coach-todo.css`) — linhas do «Por tratar» (`mg-todo`, `__row`, `__body`, `__title`, `__sub`, `__action`, `__chip`, `--strong`, `__detail`, `__detail-text`, `__quote`). `mode`: `compact` (Hoje: três primeiras, a troca abre a página), `full` (página Por tratar: a troca decide-se ali) e `student` (ficha, sem o nome). Inativo com lembretes silenciados mostra «Mensagem» em vez de «Lembrar».
+- **CoachAskedList** (server, `coach-todo.css`) — «Do aluno»: dias, foto, formulários e anamnese pedidos e por chegar, com a data do pedido (`mg-todo__link`).
+- **CoachNoticeList** (server, `coach-todo.css`) — Avisos (`mg-todo--notices`, `__row--new`, `__icon`, `__dot`): texto na língua do coach a partir da chave e dos dados; vínculo terminado sem textos nem dados de saúde.
+- **TodoSwapActions** (client, `coach-todo.css`) — Aprovar / Recusar uma troca na própria linha (`mg-todo__decide`).
+- Páginas: `/coach/todo` (separadores `mg-todo-tabs`, `__tab`, `--on`; grupos `mg-todo-group`, `__title`, `__count`, `__more`, `__done`; `mg-todo-page`, `__empty`), `/coach/notices` (Hoje / Esta semana / Antes) e `/coach/notices/[id]` (redireciona).
+- `ProgramReviewCard` ganhou `short` («Novo» na ficha); `CoachReportWriter` ganhou «Descartar o rascunho» no rascunho do mês; `CoachDraftBar` pede o prazo novo quando o prazo de revisão chegou.

@@ -50,7 +50,7 @@ export async function notifyDueReviews(): Promise<number> {
     if (!shouldNotifyReview({ reviewAt: p.reviewAt, notified: !!p.reviewNotifiedAt, archived: false, draft: false, linkActive: true, studentToday: p.today })) continue;
     const { count } = await db.fitnessProgram.updateMany({ where: { id: p.id, reviewNotifiedAt: null, reviewAt: { not: null } }, data: { reviewNotifiedAt: new Date() } });
     if (!count) continue;
-    await notifyCoach(p.link.coachId, 'programReview', `/coach/students/${p.userId}`, { name: await displayName(p.userId), program: p.name }, `coach-review-${p.id}`);
+    await notifyCoach(p.link.coachId, 'programReview', `/coach/students/${p.userId}`, { name: await displayName(p.userId), program: p.name }, `coach-review-${p.id}`, { linkId: p.link.id });
     sent++;
   }
   return sent;

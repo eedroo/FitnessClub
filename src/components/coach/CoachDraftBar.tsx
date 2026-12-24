@@ -21,7 +21,7 @@ export function CoachDraftBar({
   review,
 }: {
   /** R54: prazo de revisão já formatado («Revisão a 21 de jan»), ou null sem prazo. Só nos programas feitos pelo coach. */
-  review?: { label: string | null };
+  review?: { label: string | null; due?: boolean };
   programId: string;
   studentId: string;
   draft: boolean;
@@ -102,9 +102,9 @@ export function CoachDraftBar({
         <span className="mg-coach-hint">{draft ? t('draftHint') : t('sentHint')}</span>
       </p>
       {/* R54: no envio, o prazo de revisão; depois, o prazo atual e a forma de o mudar (guarda logo). */}
-      {draft ? (
+      {draft || review?.due ? (
         <label className="mg-coach-review-pick">
-          <span>{tr('weeksLabel')}</span>
+          <span>{draft ? tr('weeksLabel') : tr('dueWeeksLabel', { date: review?.label ?? '' })}</span>
           <select className="mg-input" value={weeks} disabled={pending} onChange={(e) => setWeeks(e.target.value)}>
             {weekOptions}
           </select>
@@ -130,7 +130,7 @@ export function CoachDraftBar({
         </div>
       ) : null}
       <div className="mg-coach-draft__actions">
-        <Button className="mg-btn--body" loading={pending} onClick={() => run(() => (draft ? sendProgram(programId, weeks ? Number(weeks) : null) : sendProgram(programId)), 'refresh', draft ? t('sentOk') : t('updatedOk'))}>
+        <Button className="mg-btn--body" loading={pending} onClick={() => run(() => (draft || review?.due ? sendProgram(programId, weeks ? Number(weeks) : null) : sendProgram(programId)), 'refresh', draft ? t('sentOk') : t('updatedOk'))}>
           {draft ? t('send') : t('sendUpdate')}
         </Button>
         {draft && (

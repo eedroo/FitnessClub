@@ -115,6 +115,7 @@ model User {
   coachInvites      CoachInvite[]
   coachSignupUsed   CoachSignupInvite[]
   coachLinks        CoachLink[]         @relation("LinkCoach")
+  coachNotices      CoachNotice[]       @relation("CoachNotices")
   mediaFiles        MediaFile[]
   anamnesis         CoachAnamnesis?
   studentLinks      CoachLink[]         @relation("LinkStudent")
@@ -934,6 +935,7 @@ model CoachLink {
   photoRequestedAt DateTime? // o coach pediu uma foto de acompanhamento (limpa quando o aluno envia)
   wantsProgram     Boolean? // o que o aluno quer: true = programa novo, false = acompanhar o que já faz, null = não disse
   showInTeam       Boolean             @default(false) // R48: o aluno aparece na Equipa do coach (foto, nome e nível); desligado por defeito
+  anamnesisSeenAt  DateTime? // R56: quando o coach abriu a anamnese (a tarefa «anamnese com atenção» sai até ela mudar)
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   coach            User                @relation("LinkCoach", fields: [coachId], references: [id], onDelete: Cascade)
@@ -947,6 +949,7 @@ model CoachLink {
   weekPlans        CoachWeekPlan[]
   reports          CoachReport[]
   formResponses    CoachFormResponse[]
+  notices          CoachNotice[]
 
   @@index([coachId, status])
   @@index([studentId, status])
@@ -1023,6 +1026,23 @@ model CoachReminder {
   link      CoachLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, date])
+}
+
+// R56: aviso guardado para o coach (página Avisos): escrito onde sai o push, mesmo com as notificações desligadas.
+// Guarda a chave, os dados e o endereço; o texto faz-se na língua do coach ao mostrar. Fica 60 dias.
+model CoachNotice {
+  id        String     @id @default(cuid())
+  coachId   String
+  linkId    String?
+  key       String
+  data      Json       @default("{}")
+  url       String
+  createdAt DateTime   @default(now())
+  seenAt    DateTime?
+  coach     User       @relation("CoachNotices", fields: [coachId], references: [id], onDelete: Cascade)
+  link      CoachLink? @relation(fields: [linkId], references: [id], onDelete: SetNull)
+
+  @@index([coachId, createdAt])
 }
 
 // Comentário do coach a um treino feito pelo aluno (o aluno recebe um aviso e vê-o no resumo).

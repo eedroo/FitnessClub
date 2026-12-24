@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { sendMonthlyReport, writeReport } from '@/actions/coach-reports';
+import { discardMonthlyReport, sendMonthlyReport, writeReport } from '@/actions/coach-reports';
 import { Button } from '@/components/ui/Button';
 import { CheckChip } from '@/components/ui/CheckChip';
 
@@ -46,6 +46,22 @@ export function CoachReportWriter({ studentId, kind, initial = '', fromAi = fals
       <Button className="mg-btn--body" loading={pending} disabled={!text.trim()} onClick={send}>
         {t('send')}
       </Button>
+      {/* R56: o rascunho do mês também se descarta (sai de «Por tratar», como o da semana). */}
+      {fromAi && (
+        <Button
+          variant="ghost"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const res = await discardMonthlyReport(studentId);
+              if (!res.ok) return setError(te(res.error));
+              router.refresh();
+            })
+          }
+        >
+          {t('discard')}
+        </Button>
+      )}
     </div>
   );
 }

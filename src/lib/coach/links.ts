@@ -114,7 +114,7 @@ export async function acceptInvite(token: string, studentId: string): Promise<{ 
   const link = await db.coachLink.create({
     data: { coachId: invite.coachId, studentId, inviteId: invite.id, status: 'ACTIVE', acceptedAt: now, consentAt: now, consentVersion: cfg.coach.consentVersion },
   });
-  await notifyCoach(invite.coachId, 'accepted', `/coach/students/${studentId}`, { name: await displayName(studentId) });
+  await notifyCoach(invite.coachId, 'accepted', `/coach/students/${studentId}`, { name: await displayName(studentId) }, undefined, { linkId: link.id });
   return { ok: true, linkId: link.id };
 }
 
@@ -160,6 +160,7 @@ export async function endLink(linkId: string, byUserId: string): Promise<boolean
     await tx.fitnessProgram.deleteMany({ where: { coachLinkId: link.id, coachDraft: true } });
   });
   const other = byUserId === link.coachId ? link.studentId : link.coachId;
-  await notifyCoach(other, 'ended', byUserId === link.coachId ? '/corpo' : '/coach', { name: await displayName(byUserId) });
+  // R56: o fim pela parte do aluno fica também nos Avisos do coach.
+  await notifyCoach(other, 'ended', byUserId === link.coachId ? '/corpo' : '/coach', { name: await displayName(byUserId) }, undefined, other === link.coachId ? { linkId: link.id } : undefined);
   return true;
 }

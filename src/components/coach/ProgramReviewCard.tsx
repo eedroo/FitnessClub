@@ -22,7 +22,8 @@ export interface ReviewItem {
  * R54 — «Rever o programa de {aluno}» (Hoje do coach e ficha do aluno): Ajustar abre o programa (a barra do coach
  * edita, envia a atualização e muda o prazo), Manter pede um prazo novo a contar de hoje, Programa novo abre a criação.
  */
-export function ProgramReviewCard({ items }: { items: ReviewItem[] }) {
+/** `short` (ficha): «Novo» em vez de «Programa novo», como no desenho. */
+export function ProgramReviewCard({ items, short = false }: { items: ReviewItem[]; short?: boolean }) {
   const t = useTranslations('coach.programReview');
   const te = useTranslations();
   const router = useRouter();
@@ -80,7 +81,7 @@ export function ProgramReviewCard({ items }: { items: ReviewItem[] }) {
                 {t('keep')}
               </Button>
               <Link href={`/coach/students/${r.studentId}/generate`} className="mg-btn mg-btn--ghost">
-                {t('newProgram')}
+                {short ? t('newShort') : t('newProgram')}
               </Link>
             </div>
           )}

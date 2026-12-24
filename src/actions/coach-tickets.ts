@@ -62,7 +62,7 @@ export async function createTicket(input: { exerciseId: string; sessionId?: stri
   const media = await saveMedia(uid, p.data.media);
   if ('error' in media) return fail(media.error);
   const ticket = await db.coachTicket.create({ data: { linkId: link!.id, studentId: uid, exerciseId: exercise.id, sessionId, text: p.data.text, mediaId: media.id } });
-  await notifyCoach(link!.coachId, 'ticketNew', `/tickets/${ticket.id}`, { name: await displayName(uid), exercise: await exerciseLabel(exercise.id, link!.coachId) });
+  await notifyCoach(link!.coachId, 'ticketNew', `/tickets/${ticket.id}`, { name: await displayName(uid), exercise: await exerciseLabel(exercise.id, link!.coachId) }, undefined, { linkId: link!.id });
   revalidatePath('/coach/tickets');
   return { ok: true, data: { id: ticket.id } };
 }

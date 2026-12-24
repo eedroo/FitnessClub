@@ -3845,7 +3845,8 @@
         "labelWeekly": "Relatório da semana",
         "labelMonthly": "Relatório do mês",
         "askDays": "Perguntar os dias da próxima semana",
-        "send": "Enviar ao aluno"
+        "send": "Enviar ao aluno",
+        "discard": "Descartar o rascunho"
       }
     },
     "commentSheet": {
@@ -3902,7 +3903,9 @@
       "keepHint": "Novo prazo, a contar de hoje",
       "keepConfirm": "Confirmar",
       "newProgram": "Programa novo",
-      "section": "Revisões"
+      "section": "Revisões",
+      "newShort": "Novo",
+      "dueWeeksLabel": "O prazo chegou ({date}). Novo prazo ao enviar"
     },
     "thread": {
       "title": "Conversa do treino",
@@ -3925,6 +3928,146 @@
       "linkTitle": "{n, plural, one {Conversa do treino, # mensagem} other {Conversa do treino, # mensagens}}",
       "comment": "Comentar",
       "commentHint": "Abre a conversa deste treino"
+    },
+    "todo": {
+      "title": "Por tratar",
+      "back": "Hoje",
+      "count": "{n, plural, one {# coisa} other {# coisas}}",
+      "tabWaiting": "À tua espera, {n}",
+      "tabAsked": "Do aluno, {n}",
+      "seeAll": "{n, plural, one {Ver a tarefa} other {Ver as #}}",
+      "allDone": "Está tudo tratado.",
+      "askedEmpty": "Não há nada pedido à espera.",
+      "notices": "Avisos",
+      "noticesNew": "{n, plural, one {Avisos, # novo} other {Avisos, # novos}}",
+      "groups": {
+        "requests": "Pedidos e dúvidas",
+        "programs": "Programas",
+        "reports": "Relatórios",
+        "inactive": "Sem treinar"
+      },
+      "see": "Ver",
+      "open": "Abrir",
+      "reply": "Responder",
+      "message": "Mensagem",
+      "approve": "Aprovar",
+      "reject": "Recusar",
+      "swap": {
+        "title": "{name} quer trocar um exercício",
+        "titleSolo": "Quer trocar um exercício",
+        "sub": "{from} por {to}",
+        "detail": "{from} por {to}, no treino {workout}"
+      },
+      "ticket": {
+        "title": "Dúvida de {name}",
+        "titleSolo": "Dúvida sobre um exercício"
+      },
+      "anamnesis": {
+        "filled": "{name} preencheu a anamnese",
+        "updated": "{name} atualizou a anamnese",
+        "filledSolo": "Preencheu a anamnese",
+        "updatedSolo": "Atualizou a anamnese",
+        "sub": "Tem pontos de saúde a ver"
+      },
+      "review": {
+        "title": "Rever o programa de {name}",
+        "titleSolo": "Rever o programa",
+        "today": "O prazo chegou hoje",
+        "since": "O prazo chegou a {date}",
+        "action": "Rever"
+      },
+      "draft": {
+        "title": "Programa de {name}",
+        "titleSolo": "{program}",
+        "sub": "Rascunho pronto a enviar: {program}",
+        "subSolo": "Rascunho pronto a enviar"
+      },
+      "report": {
+        "weekly": "Relatório da semana de {name}",
+        "monthly": "Relatório do mês de {name}",
+        "weeklySolo": "Relatório da semana",
+        "monthlySolo": "Relatório do mês",
+        "sub": "Rascunho da IA por rever"
+      },
+      "inactive": {
+        "days": "{n, plural, one {{name} não treina há # dia} other {{name} não treina há # dias}}",
+        "daysSolo": "{n, plural, one {Não treina há # dia} other {Não treina há # dias}}",
+        "drop": "{name} está a treinar menos",
+        "dropSolo": "Está a treinar menos",
+        "last": "Último treino a {date}",
+        "never": "Ainda não treinou"
+      },
+      "asked": {
+        "weekPlan": "Dias da semana de {name}",
+        "photo": "Foto de evolução de {name}",
+        "form": "Formulário «{form}» de {name}",
+        "anamnesis": "Anamnese de {name}",
+        "since": "Pedido: {date}",
+        "sinceStart": "Desde o início do acompanhamento"
+      }
+    },
+    "notices": {
+      "title": "Avisos",
+      "back": "Hoje",
+      "empty": "Ainda não há avisos.",
+      "new": "Novo",
+      "buckets": {
+        "today": "Hoje",
+        "week": "Esta semana",
+        "older": "Antes"
+      },
+      "items": {
+        "studentTrained": {
+          "title": "{name} treinou {workout}",
+          "sub": "{sets, plural, one {# série} other {# séries}}"
+        },
+        "commentReply": {
+          "title": "{name} respondeu ao teu comentário",
+          "sub": "«{text}»"
+        },
+        "swapRequested": {
+          "title": "{name} pediu para trocar um exercício",
+          "sub": "{from} por {to}"
+        },
+        "ticketNew": {
+          "title": "Dúvida nova de {name}",
+          "sub": "{exercise}"
+        },
+        "anamnesisDone": {
+          "title": "{name} preencheu a anamnese"
+        },
+        "formAnswered": {
+          "title": "{name} respondeu a um formulário"
+        },
+        "weekPlanAnswered": {
+          "title": "{n, plural, =0 {{name} disse que não treina esta semana} one {{name} confirmou # dia} other {{name} confirmou # dias}}"
+        },
+        "photoSent": {
+          "title": "{name} enviou uma foto de evolução"
+        },
+        "accepted": {
+          "title": "{name} aceitou o teu convite"
+        },
+        "ended": {
+          "title": "{name} terminou o acompanhamento"
+        },
+        "draftReady": {
+          "title": "O rascunho do programa de {name} está pronto"
+        },
+        "draftFailed": {
+          "title": "Não deu para criar o rascunho de {name}"
+        },
+        "retroReady": {
+          "title": "O relatório da semana de {name} está pronto para rever"
+        },
+        "weeklyReady": {
+          "title": "O resumo da semana está pronto"
+        },
+        "programReview": {
+          "title": "Chegou o prazo para rever o programa de {name}",
+          "sub": "{program}"
+        }
+      }
     }
   },
   "requests": {

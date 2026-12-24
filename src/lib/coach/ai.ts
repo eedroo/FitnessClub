@@ -132,7 +132,7 @@ export async function runCoachProgram(requestId: string): Promise<AiRunResult> {
   );
   if (!res.ok) {
     const r = await failOrQueue(requestId, res);
-    if (r === 'failed') await notifyCoach(link.coachId, 'draftFailed', `/coach/students/${link.studentId}`, { name: await displayName(link.studentId) });
+    if (r === 'failed') await notifyCoach(link.coachId, 'draftFailed', `/coach/students/${link.studentId}`, { name: await displayName(link.studentId) }, undefined, { linkId: link.id });
     return r;
   }
   const programId = await createDraft(res.value, link);
@@ -140,7 +140,7 @@ export async function runCoachProgram(requestId: string): Promise<AiRunResult> {
     where: { id: requestId },
     data: { status: 'DONE', retryAt: null, result: { programId } as Prisma.InputJsonValue, finishedAt: new Date(), error: null, ...usage(res) },
   });
-  await notifyCoach(link.coachId, 'draftReady', `/programs/${programId}`, { name: await displayName(link.studentId) });
+  await notifyCoach(link.coachId, 'draftReady', `/programs/${programId}`, { name: await displayName(link.studentId) }, undefined, { linkId: link.id });
   return 'done';
 }
 

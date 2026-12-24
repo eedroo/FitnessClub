@@ -15,5 +15,5 @@ export async function onAnamnesisCompleted(linkId: string): Promise<void> {
     if (prof?.trainingDays.length) await db.coachLink.update({ where: { id: linkId }, data: { plannedDays: prof.trainingDays } });
   }
   // O coach é sempre avisado (antes só era quando não se pedia rascunho, e o aviso perdia-se se a IA falhasse).
-  await notifyCoach(link.coachId, link.wantsProgram === false ? 'anamnesisDoneFollow' : 'anamnesisDone', link.wantsProgram === false ? `/coach/students/${link.studentId}` : `/coach/students/${link.studentId}/generate`, { name: await displayName(link.studentId) });
+  await notifyCoach(link.coachId, link.wantsProgram === false ? 'anamnesisDoneFollow' : 'anamnesisDone', link.wantsProgram === false ? `/coach/students/${link.studentId}` : `/coach/students/${link.studentId}/generate`, { name: await displayName(link.studentId) }, undefined, { linkId, key: 'anamnesisDone' });
 }

@@ -109,7 +109,7 @@ export async function runCoachWeekly(requestId: string): Promise<AiRunResult> {
     const data = { coachId, status: 'DONE' as const, result: { message: r.message } as Prisma.InputJsonValue, finishedAt: new Date(), approvedAt: null, error: null };
     await db.aiRequest.upsert({ where: key, create: { userId: studentId, kind: 'COACH_RETRO', weekStart: toDbDate(weekStart), ...data }, update: data });
   }
-  await notifyCoach(coachId, 'weeklyReady', '/coach/ai', { n: res.value.retros.length });
+  await notifyCoach(coachId, 'weeklyReady', '/coach/ai', { n: res.value.retros.length }, undefined, {});
   return 'done';
 }
 
@@ -163,7 +163,7 @@ export async function runStudentRetro(requestId: string): Promise<AiRunResult> {
   if (!res.ok) return failOrQueue(requestId, res);
   await db.aiRequest.update({ where: { id: requestId }, data: { status: 'DONE', retryAt: null, result: { message: res.value.message } as Prisma.InputJsonValue, finishedAt: new Date(), ...usage(res) } });
   // Para rever: o coach é avisado e abre a ficha do aluno.
-  await notifyCoach(coachId, 'retroReady', `/coach/students/${req.userId}`, { name: await displayName(req.userId) }, `coach-retro-ready-${req.userId}`);
+  await notifyCoach(coachId, 'retroReady', `/coach/students/${req.userId}`, { name: await displayName(req.userId) }, `coach-retro-ready-${req.userId}`, {});
   return 'done';
 }
 

@@ -116,13 +116,13 @@ export async function answerCoachForm(responseId: string, raw: Record<string, un
   if (!idSchema.safeParse(responseId).success || typeof raw !== 'object' || raw === null) return fail();
   const r = await db.coachFormResponse.findFirst({
     where: { id: responseId, answeredAt: null, link: { studentId: uid, status: 'ACTIVE', consentAt: { not: null } } },
-    select: { id: true, questions: true, link: { select: { coachId: true } } },
+    select: { id: true, questions: true, link: { select: { id: true, coachId: true } } },
   });
   if (!r) return fail('coach.forms.errors.closed');
   const v = validateAnswers(r.questions as FormQuestion[], raw);
   if (!v.ok) return { ok: true, data: { errors: v.errors } };
   await db.coachFormResponse.update({ where: { id: r.id }, data: { answers: v.answers as Prisma.InputJsonValue, answeredAt: new Date() } });
-  await notifyCoach(r.link.coachId, 'formAnswered', `/coach/students/${uid}/forms/${r.id}`, { name: await displayName(uid) }, `coach-form-${r.id}`);
+  await notifyCoach(r.link.coachId, 'formAnswered', `/coach/students/${uid}/forms/${r.id}`, { name: await displayName(uid) }, `coach-form-${r.id}`, { linkId: r.link.id });
   revalidatePath(`/forms/${r.id}`);
   revalidatePath('/corpo');
   revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje

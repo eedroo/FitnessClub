@@ -55,7 +55,7 @@ export async function requestSwap(studentId: string, itemId: string, toExerciseI
     name: await displayName(studentId),
     from: names.get(it.exerciseId) ?? '',
     to: names.get(toExerciseId) ?? '',
-  });
+  }, undefined, { linkId: link.id });
   return pending ? 'updated' : 'sent';
 }
 

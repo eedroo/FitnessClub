@@ -6,7 +6,7 @@ import { requireStudentAccess } from '@/lib/coach/server';
 import { displayName } from '@/lib/coach/notify';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import Link from '@/components/ui/Link';
-import { CalendarClock, CalendarDays, ChevronRight, ClipboardList, Dumbbell, NotebookPen, Repeat, Sparkles } from 'lucide-react';
+import { CalendarClock, CalendarDays, ChevronRight, ClipboardList, Dumbbell, NotebookPen, Sparkles } from 'lucide-react';
 import { StudentCard } from '@/components/coach/StudentCard';
 import { anamnesisState, healthFlags } from '@/lib/coach/anamnesis';
 import { CoachPrograms } from '@/components/coach/CoachPrograms';
@@ -20,6 +20,8 @@ import { canCoachSeeWeight } from '@/lib/coach/permissions';
 import { listSessions } from '@/lib/fitness/queries';
 import { addDays, formatDayMonth, fromDbDate, todayInTz } from '@/lib/dates';
 import { ProgramReviewCard } from '@/components/coach/ProgramReviewCard';
+import { CoachTodoList } from '@/components/coach/CoachTodoList';
+import { coachTodo } from '@/lib/coach/todo-server';
 import { dueReviews } from '@/lib/coach/review-server';
 import { formatGramsAsKg } from '@/lib/weight';
 import { SessionRow } from '@/components/body/SessionSummary';
@@ -87,12 +89,11 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   const row = rows.find((r) => r.studentId === studentId);
   const flagged = healthFlags(health);
   const anamnesisKey = `anamnesisState.${anamnesisState(health)}`;
-  const [ta, monthly, me, swaps, tsw, tps, retro, reviews, trv] = await Promise.all([
+  const [ta, monthly, me, swaps, tps, retro, reviews, tdo, todo] = await Promise.all([
     getTranslations('coach.ai'),
     db.aiRequest.findFirst({ where: { coachId: userId, userId: studentId, kind: 'COACH_MONTHLY' }, orderBy: { weekStart: 'desc' }, select: { status: true, result: true, weekStart: true, approvedAt: true } }),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
     pendingSwapsForLink(link.id, userId),
-    getTranslations('coach.swap'),
     getTranslations('social.profileStats'),
     db.aiRequest.findFirst({
       where: { coachId: userId, userId: studentId, kind: 'COACH_RETRO' },
@@ -100,7 +101,8 @@ export default async function CoachStudentPage({ params, searchParams }: { param
       select: { id: true, status: true, result: true, weekStart: true, approvedAt: true },
     }),
     dueReviews(userId, studentId),
-    getTranslations('coach.programReview'),
+    getTranslations('coach.todo'),
+    coachTodo(userId, studentId, rows),
   ]);
   const today = todayInTz(me?.timezone ?? 'UTC');
   const lastMonth = addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7);
@@ -158,14 +160,13 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   const formsWaiting = sentForms.filter((f) => !f.answeredAt).length;
   const overview = (
     <div className="mg-student-overview">
-      {reviews.length > 0 && (
-        <StudentCard icon={CalendarClock} title={trv('section')} meta={tt('cards.toReview')} tone="alert">
-          <ProgramReviewCard items={reviews.map((r) => ({ ...r, date: formatDayMonth(r.reviewAt, locale) }))} />
-        </StudentCard>
-      )}
-      {swaps.length > 0 && (
-        <StudentCard icon={Repeat} title={tsw('title', { n: swaps.length })} meta={tt('cards.toReview')} tone="alert">
-          <CoachSwapRequests rows={swaps} />
+      {/* R56: «Por tratar» deste aluno (a mesma função do Hoje): prazo de revisão (Ajustar / Manter / Novo) e trocas
+          decidem-se aqui; o resto abre a página certa. */}
+      {todo.waiting.length > 0 && (
+        <StudentCard icon={CalendarClock} title={tdo('title')} meta={tdo('count', { n: todo.waiting.length })} tone="alert">
+          {reviews.length > 0 && <ProgramReviewCard short items={reviews.map((r) => ({ ...r, date: formatDayMonth(r.reviewAt, locale) }))} />}
+          {swaps.length > 0 && <CoachSwapRequests rows={swaps} />}
+          <CoachTodoList items={todo.waiting.filter((i) => i.kind !== 'review' && i.kind !== 'swap')} mode="student" locale={locale} tz={me?.timezone ?? 'UTC'} />
         </StudentCard>
       )}
       <StudentCard icon={Dumbbell} title={t('programs')} meta={programs.length ? tt('cards.programsCount', { n: programs.length }) : null}>

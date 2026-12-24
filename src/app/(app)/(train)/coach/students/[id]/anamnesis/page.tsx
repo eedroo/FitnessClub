@@ -18,7 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CoachStudentAnamnesisPage({ params }: { params: { id: string } }) {
   const { userId, locale } = await bodyPage();
   const studentId = params.id.slice(0, 40);
-  await requireStudentAccess(userId, studentId);
+  const link = await requireStudentAccess(userId, studentId);
+  // R56: abrir a anamnese tira «anamnese com atenção» do Por tratar (até ela voltar a mudar).
+  await db.coachLink.update({ where: { id: link.id }, data: { anamnesisSeenAt: new Date() } });
   const [t, name, profile, health, body] = await Promise.all([
     getTranslations('coach.student'),
     displayName(studentId),

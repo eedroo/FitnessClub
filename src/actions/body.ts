@@ -76,7 +76,7 @@ export async function logWeight(input: { date: string; kg: string; photo?: z.inp
     const link = await db.coachLink.findFirst({ where: { studentId: a.uid, status: 'ACTIVE', consentAt: { not: null }, photoRequestedAt: { not: null } }, select: { id: true, coachId: true } });
     if (link) {
       await db.coachLink.update({ where: { id: link.id }, data: { photoRequestedAt: null } });
-      await notifyCoach(link.coachId, 'photoSent', `/coach/students/${a.uid}?tab=body`, { name: await displayName(a.uid) }, `coach-photo-${a.uid}`);
+      await notifyCoach(link.coachId, 'photoSent', `/coach/students/${a.uid}?tab=body`, { name: await displayName(a.uid) }, `coach-photo-${a.uid}`, { linkId: link.id });
     }
   }
   refresh();

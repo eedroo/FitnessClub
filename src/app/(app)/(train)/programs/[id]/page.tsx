@@ -19,12 +19,13 @@ import { programGuideSchema } from '@/lib/ai/program';
 import { programVolume } from '@/lib/fitness/volume-program';
 import Link from '@/components/ui/Link';
 import { db } from '@/lib/db';
-import { formatDayMonth, fromDbDate } from '@/lib/dates';
+import { formatDayMonth, fromDbDate, todayInTz } from '@/lib/dates';
 import { studentReviewDate } from '@/lib/coach/review';
 import { Avatar } from '@/components/social/Avatar';
 import { CurrentProgramCard } from '@/components/programs/CurrentProgramCard';
 import { ProgramMenu } from '@/components/programs/OpenMenus';
 import { getCurrentPlan } from '@/lib/fitness/today-server';
+import { reviewDue } from '@/lib/coach/review';
 import { upNext } from '@/lib/fitness/programs-home';
 import { programActions } from '@/lib/fitness/open-views';
 
@@ -74,7 +75,11 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
             programId={program.id}
             studentId={access.ownerId}
             draft={program.coachDraft}
-            review={{ label: program.reviewAt ? (await getTranslations('coach.programReview'))('at', { date: formatDayMonth(program.reviewAt, locale) }) : null }}
+            review={{
+              label: program.reviewAt ? (await getTranslations('coach.programReview'))('at', { date: formatDayMonth(program.reviewAt, locale) }) : null,
+              // R56: prazo vencido — enviar a atualização pede o prazo novo.
+              due: !!program.reviewAt && reviewDue(program.reviewAt, todayInTz((await db.user.findUnique({ where: { id: access.ownerId }, select: { timezone: true } }))?.timezone ?? 'UTC')),
+            }}
           />
         )}
         {studentProgram && access.canEdit && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={false} byStudent editing={editing} />}

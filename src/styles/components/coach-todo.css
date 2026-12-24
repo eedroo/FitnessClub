@@ -1,0 +1,245 @@
+/* R56: Por tratar e Avisos do coach (CoachTodoList, CoachAskedList, CoachNoticeList, TodoSwapActions) */
+.mg-todo-page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mg-todo-page__empty {
+  margin: var(--space-6) 0;
+  text-align: center;
+}
+
+/* Separadores «À tua espera» / «Do aluno» (ligações, com o desenho do controlo segmentado) */
+.mg-todo-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.mg-todo-tabs__tab {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mg-todo-tabs__tab--on {
+  background: var(--text-primary);
+  color: var(--system-bg);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-todo-tabs__tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Cartão de um grupo */
+.mg-todo-group {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-todo-group__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-todo-group__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-todo-group__more {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-todo-group__more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-todo-group__done {
+  margin: 0;
+  padding: var(--space-2) 0;
+  color: var(--text-secondary);
+}
+
+/* Linhas */
+.mg-todo {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-todo__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+}
+
+.mg-todo__row:has(> .mg-todo__body:first-child) {
+  grid-template-columns: 1fr auto;
+}
+
+.mg-todo__row + .mg-todo__row {
+  border-top: var(--border-width) solid var(--separator);
+}
+
+.mg-todo__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-todo__link {
+  min-height: 44px;
+  align-content: center;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-todo__link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-todo__title {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/* Avisos já vistos: título sem negrito (o novo fica em negrito, com o ponto) */
+.mg-todo--notices .mg-todo__row:not(.mg-todo__row--new) .mg-todo__title {
+  font-weight: var(--weight-regular);
+}
+
+.mg-todo__sub {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.mg-todo__action {
+  display: flex;
+  align-items: center;
+}
+
+.mg-todo__chip {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mg-todo__chip--strong {
+  background: var(--text-primary);
+  color: var(--system-bg);
+}
+
+.mg-todo__chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-todo__chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Pedido de troca aberto (página Por tratar) */
+.mg-todo__detail {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill-2);
+}
+
+.mg-todo__detail-text,
+.mg-todo__quote {
+  margin: 0;
+}
+
+.mg-todo__quote {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-todo__decide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Avisos: ícone sem aluno e ponto de «novo» */
+.mg-todo__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--body-accent-soft);
+  color: var(--body-accent);
+}
+
+.mg-todo__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+/* Na ficha, dentro do cartão do aluno */
+.mg-student-card .mg-todo {
+  margin-top: var(--space-1);
+}

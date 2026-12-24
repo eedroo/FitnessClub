@@ -3845,7 +3845,8 @@
         "labelWeekly": "Weekly report",
         "labelMonthly": "Monthly report",
         "askDays": "Ask for next week's days",
-        "send": "Send to client"
+        "send": "Send to client",
+        "discard": "Discard the draft"
       }
     },
     "commentSheet": {
@@ -3902,7 +3903,9 @@
       "keepHint": "New date, counting from today",
       "keepConfirm": "Confirm",
       "newProgram": "New program",
-      "section": "Reviews"
+      "section": "Reviews",
+      "newShort": "New",
+      "dueWeeksLabel": "Review was due ({date}). New deadline when sending"
     },
     "thread": {
       "title": "Workout conversation",
@@ -3925,6 +3928,146 @@
       "linkTitle": "{n, plural, one {Workout conversation, # message} other {Workout conversation, # messages}}",
       "comment": "Comment",
       "commentHint": "Opens this workout’s conversation"
+    },
+    "todo": {
+      "title": "To do",
+      "back": "Today",
+      "count": "{n, plural, one {# item} other {# items}}",
+      "tabWaiting": "Waiting on you, {n}",
+      "tabAsked": "From students, {n}",
+      "seeAll": "{n, plural, one {See the task} other {See all #}}",
+      "allDone": "You’re all caught up.",
+      "askedEmpty": "Nothing you asked for is pending.",
+      "notices": "Notifications",
+      "noticesNew": "{n, plural, one {Notifications, # new} other {Notifications, # new}}",
+      "groups": {
+        "requests": "Requests and questions",
+        "programs": "Programs",
+        "reports": "Reports",
+        "inactive": "Not training"
+      },
+      "see": "View",
+      "open": "Open",
+      "reply": "Reply",
+      "message": "Message",
+      "approve": "Approve",
+      "reject": "Decline",
+      "swap": {
+        "title": "{name} wants to swap an exercise",
+        "titleSolo": "Wants to swap an exercise",
+        "sub": "{from} for {to}",
+        "detail": "{from} for {to}, in {workout}"
+      },
+      "ticket": {
+        "title": "Question from {name}",
+        "titleSolo": "Question about an exercise"
+      },
+      "anamnesis": {
+        "filled": "{name} filled in the health form",
+        "updated": "{name} updated the health form",
+        "filledSolo": "Filled in the health form",
+        "updatedSolo": "Updated the health form",
+        "sub": "Has health points to check"
+      },
+      "review": {
+        "title": "Review {name}’s program",
+        "titleSolo": "Review the program",
+        "today": "Due today",
+        "since": "Due since {date}",
+        "action": "Review"
+      },
+      "draft": {
+        "title": "{name}’s program",
+        "titleSolo": "{program}",
+        "sub": "Draft ready to send: {program}",
+        "subSolo": "Draft ready to send"
+      },
+      "report": {
+        "weekly": "{name}’s weekly report",
+        "monthly": "{name}’s monthly report",
+        "weeklySolo": "Weekly report",
+        "monthlySolo": "Monthly report",
+        "sub": "AI draft to review"
+      },
+      "inactive": {
+        "days": "{n, plural, one {{name} hasn’t trained in # day} other {{name} hasn’t trained in # days}}",
+        "daysSolo": "{n, plural, one {Hasn’t trained in # day} other {Hasn’t trained in # days}}",
+        "drop": "{name} is training less",
+        "dropSolo": "Training less",
+        "last": "Last workout on {date}",
+        "never": "No workouts yet"
+      },
+      "asked": {
+        "weekPlan": "{name}’s days for the week",
+        "photo": "{name}’s progress photo",
+        "form": "{name}’s “{form}” form",
+        "anamnesis": "{name}’s health form",
+        "since": "Asked: {date}",
+        "sinceStart": "Since coaching started"
+      }
+    },
+    "notices": {
+      "title": "Notifications",
+      "back": "Today",
+      "empty": "No notifications yet.",
+      "new": "New",
+      "buckets": {
+        "today": "Today",
+        "week": "This week",
+        "older": "Earlier"
+      },
+      "items": {
+        "studentTrained": {
+          "title": "{name} did {workout}",
+          "sub": "{sets, plural, one {# set} other {# sets}}"
+        },
+        "commentReply": {
+          "title": "{name} replied to your comment",
+          "sub": "“{text}”"
+        },
+        "swapRequested": {
+          "title": "{name} asked to swap an exercise",
+          "sub": "{from} for {to}"
+        },
+        "ticketNew": {
+          "title": "New question from {name}",
+          "sub": "{exercise}"
+        },
+        "anamnesisDone": {
+          "title": "{name} filled in the health form"
+        },
+        "formAnswered": {
+          "title": "{name} answered a form"
+        },
+        "weekPlanAnswered": {
+          "title": "{n, plural, =0 {{name} won’t train this week} one {{name} confirmed # day} other {{name} confirmed # days}}"
+        },
+        "photoSent": {
+          "title": "{name} sent a progress photo"
+        },
+        "accepted": {
+          "title": "{name} accepted your invite"
+        },
+        "ended": {
+          "title": "{name} ended coaching"
+        },
+        "draftReady": {
+          "title": "{name}’s program draft is ready"
+        },
+        "draftFailed": {
+          "title": "Couldn’t create {name}’s draft"
+        },
+        "retroReady": {
+          "title": "{name}’s weekly report is ready to review"
+        },
+        "weeklyReady": {
+          "title": "Your weekly summary is ready"
+        },
+        "programReview": {
+          "title": "Time to review {name}’s program",
+          "sub": "{program}"
+        }
+      }
     }
   },
   "requests": {

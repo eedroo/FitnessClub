@@ -462,7 +462,8 @@ async function reviewFromToday(studentId: string, weeks: ReviewWeeks | null) {
 
 /**
  * «Enviar ao aluno»: o rascunho passa a programa do aluno, só de leitura (autor = coach). Avisa o aluno. R54: no
- * primeiro envio leva o prazo de revisão (4 semanas por defeito, ou nenhum); enviar uma atualização não muda o prazo.
+ * primeiro envio leva o prazo de revisão (4 semanas por defeito, ou nenhum); enviar uma atualização só muda o prazo se
+ * vier um (R56: a barra pede-o quando o prazo já chegou).
  */
 export async function sendProgram(programId: string, reviewWeeks?: number | null): Promise<Result> {
   const uid = await me();
@@ -473,8 +474,11 @@ export async function sendProgram(programId: string, reviewWeeks?: number | null
   if (!p) return fail();
   const workouts = await db.fitnessWorkout.count({ where: { programId: p.id, archivedAt: null, items: { some: {} } } });
   if (!workouts) return fail('coach.programs.errors.empty');
-  const review = p.coachDraft ? { reviewAt: await reviewFromToday(p.userId, weeks.data as ReviewWeeks | null), reviewNotifiedAt: null } : {};
+  // R56: numa atualização, o prazo só muda quando vem um (a barra pede-o se o prazo já chegou: «Ajustar» tira a tarefa).
+  const review = p.coachDraft || reviewWeeks !== undefined ? { reviewAt: await reviewFromToday(p.userId, weeks.data as ReviewWeeks | null), reviewNotifiedAt: null } : {};
   await db.fitnessProgram.update({ where: { id: p.id }, data: { coachDraft: false, sentAt: new Date(), archivedAt: null, ...review } });
+  // R56: um programa novo substitui a revisão dos anteriores deste vínculo («Programa novo» tira a tarefa).
+  if (p.coachDraft) await db.fitnessProgram.updateMany({ where: { coachLinkId: p.coachLinkId, id: { not: p.id }, reviewAt: { not: null } }, data: { reviewAt: null, reviewNotifiedAt: null } });
   await notifyCoach(p.userId, p.coachDraft ? 'programSent' : 'programUpdated', `/programs/${p.id}`, { name: await displayName(uid), program: p.name });
   revalidatePath(`/coach/students/${p.userId}`);
   revalidatePath('/');
@@ -701,13 +705,13 @@ export async function answerWeekPlan(planId: string, days: number[], note: strin
   if (!p.success) return fail();
   const plan = await db.coachWeekPlan.findFirst({
     where: { id: p.data.planId, link: { studentId: uid, status: 'ACTIVE', consentAt: { not: null } } },
-    select: { id: true, weekStart: true, link: { select: { coachId: true, student: { select: { timezone: true } } } } },
+    select: { id: true, weekStart: true, link: { select: { id: true, coachId: true, student: { select: { timezone: true } } } } },
   });
   if (!plan) return fail();
   const clean = cleanDays(p.data.days);
   await db.coachWeekPlan.update({ where: { id: plan.id }, data: { days: clean, note: p.data.note || null, answeredAt: new Date() } });
   const current = fromDbDate(plan.weekStart) === weekStartOf(todayInTz(plan.link.student.timezone));
-  await notifyCoach(plan.link.coachId, current ? 'weekPlanAnsweredNow' : 'weekPlanAnswered', `/coach/students/${uid}`, { name: await displayName(uid), n: clean.length }, `coach-week-plan-${uid}`);
+  await notifyCoach(plan.link.coachId, current ? 'weekPlanAnsweredNow' : 'weekPlanAnswered', `/coach/students/${uid}`, { name: await displayName(uid), n: clean.length }, `coach-week-plan-${uid}`, { linkId: plan.link.id, key: 'weekPlanAnswered' });
   revalidatePath('/coach-plan');
   revalidatePath('/corpo');
   revalidatePath('/'); // R49: os pedidos do coach vivem no Hoje

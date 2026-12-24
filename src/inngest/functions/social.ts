@@ -3,6 +3,8 @@ import { notifyFriendsTrained } from '@/lib/social/friendWorkout';
 import { notifyCoachTrained } from '@/lib/coach/trained';
 import { notifyDueReviews } from '@/lib/coach/review-server';
 import { reportJobFailure } from '../sentry';
+import { NOTICE_KEEP_DAYS } from '@/lib/coach/notices';
+import { db } from '@/lib/db';
 
 /** «Fulana treinou»: avisa os amigos de quem terminou um treino (e o coach, R36). */
 export const friendTrained = inngest.createFunction(
@@ -22,6 +24,8 @@ export const coachReviewCron = inngest.createFunction(
   { cron: 'TZ=UTC 7 * * * *' },
   async ({ step }) => {
     const sent = await step.run('notify', () => notifyDueReviews());
-    return { sent };
+    // R56: os avisos do coach ficam 60 dias.
+    const cleared = await step.run('prune-notices', async () => (await db.coachNotice.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - NOTICE_KEEP_DAYS * 86_400_000) } } })).count);
+    return { sent, cleared };
   },
 );

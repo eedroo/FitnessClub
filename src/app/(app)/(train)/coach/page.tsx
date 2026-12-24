@@ -15,8 +15,9 @@ import { PlanNotice } from '@/components/body/PlanNotice';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { CoachWeeklyCard } from '@/components/coach/CoachWeeklyCard';
-import { ProgramReviewCard } from '@/components/coach/ProgramReviewCard';
-import { dueReviews } from '@/lib/coach/review-server';
+import { CoachTodoList } from '@/components/coach/CoachTodoList';
+import { coachTodo } from '@/lib/coach/todo-server';
+import { TODO_VISIBLE } from '@/lib/coach/todo';
 import { AskWeekDaysButton } from '@/components/coach/AskWeekDaysButton';
 import { Avatar } from '@/components/social/Avatar';
 
@@ -33,15 +34,18 @@ export default async function CoachAreaPage() {
   const { userId, locale } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, tn, rows, cfg, openTickets, reviews, tr] = await Promise.all([
+  const [t, tn, rows, cfg, openTickets, td, me, unseenNotices] = await Promise.all([
     getTranslations('coach.area'),
     getTranslations('fitness.nav'),
     coachStudents(userId),
     getConfig(),
     db.coachTicket.count({ where: { status: 'OPEN', link: { coachId: userId, status: 'ACTIVE', consentAt: { not: null } } } }),
-    dueReviews(userId),
-    getTranslations('coach.programReview'),
+    getTranslations('coach.todo'),
+    db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
+    db.coachNotice.count({ where: { coachId: userId, seenAt: null } }),
   ]);
+  // R56: «Por tratar» (a mesma função da página e da ficha), com as linhas de alunos já carregadas.
+  const todo = await coachTodo(userId, undefined, rows);
   const focus = rows.filter((r) => r.stats.plannedToday || r.stats.alerts.length > 0);
   const names = new Map(rows.map((r) => [r.studentId, r.name]));
   const oldest = rows.reduce((m, r) => (r.today < m ? r.today : m), rows[0]?.today ?? '9999-12-31');
@@ -79,15 +83,26 @@ export default async function CoachAreaPage() {
             </div>
           ))}
         </dl>
-        {/* R54: prazos de revisão que chegaram (Ajustar / Manter / Programa novo). */}
-        {reviews.length > 0 && (
-          <section aria-labelledby="coach-reviews-title">
-            <h2 id="coach-reviews-title" className="mg-body-section-title">
-              {tr('section')}
-            </h2>
-            <ProgramReviewCard items={reviews.map((r) => ({ ...r, date: formatDayMonth(r.reviewAt, locale) }))} />
-          </section>
-        )}
+        {/* R56: Por tratar (as três primeiras e «Ver as N») e Avisos. Os prazos de revisão (R54) estão aqui. */}
+        <section className="mg-todo-group" aria-labelledby="coach-todo-title">
+          <h2 id="coach-todo-title" className="mg-todo-group__title">
+            {td('title')}
+            {todo.waiting.length > 0 && <span className="mg-todo-group__count">{todo.waiting.length}</span>}
+          </h2>
+          {todo.waiting.length ? (
+            <>
+              <CoachTodoList items={todo.waiting.slice(0, TODO_VISIBLE)} mode="compact" locale={locale} tz={me?.timezone ?? 'UTC'} />
+              <Link href="/coach/todo" className="mg-todo-group__more">
+                {td('seeAll', { n: todo.waiting.length })}
+              </Link>
+            </>
+          ) : (
+            <p className="mg-todo-group__done">{td('allDone')}</p>
+          )}
+          <Link href="/coach/notices" className="mg-todo-group__more">
+            {unseenNotices ? td('noticesNew', { n: unseenNotices }) : td('notices')}
+          </Link>
+        </section>
         {rows.length > 0 && <CoachWeeklyCard coachId={userId} names={names} />}
         <h2 className="mg-body-section-title">{t('todayTitle')}</h2>
         {focus.length ? <CoachStudentList rows={focus} remind /> : <p className="mg-coach-hint">{rows.length ? t('todayEmpty') : t('noStudents')}</p>}

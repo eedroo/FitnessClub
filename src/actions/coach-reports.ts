@@ -61,6 +61,18 @@ export async function sendMonthlyReport(studentId: string, text: string): Promis
   return { ok: true };
 }
 
+/** R56 — Descartar o rascunho do relatório do mês (a IA não volta a escrever esse mês sozinha; o coach pode escrevê-lo). */
+export async function discardMonthlyReport(studentId: string): Promise<Result> {
+  const uid = await me();
+  if (!uid) return fail('common.errors.unauthorized');
+  if (!id.safeParse(studentId).success) return fail();
+  const n = await db.aiRequest.updateMany({ where: { coachId: uid, userId: studentId, kind: 'COACH_MONTHLY', status: 'DONE', approvedAt: null }, data: { status: 'DISCARDED' } });
+  if (!n.count) return fail();
+  revalidatePath(`/coach/students/${studentId}`);
+  revalidatePath('/coach');
+  return { ok: true };
+}
+
 /** O comentário do coach num treino do aluno, se for desse aluno. */
 async function ownComment(uid: string, commentId: string) {
   const c = await db.coachComment.findUnique({ where: { id: commentId }, select: { id: true, linkId: true, sessionId: true, session: { select: { userId: true } } } });
@@ -89,7 +101,11 @@ export async function replyToComment(commentId: string, text: string): Promise<{
   const key = chatPushKey(unread);
   const name = await displayName(uid);
   // R55: o aviso ao coach abre a conversa do treino (a resposta continua também no chat).
-  await notifyCoach(access!.otherId, key, `/sessions/${c.sessionId}/conversation`, key === 'chat' ? { name, text: p.data.text.slice(0, 120) } : { name, n: unread }, `coach-chat-${c.linkId}`);
+  await notifyCoach(access!.otherId, key, `/sessions/${c.sessionId}/conversation`, key === 'chat' ? { name, text: p.data.text.slice(0, 120) } : { name, n: unread }, `coach-chat-${c.linkId}`, {
+    linkId: c.linkId,
+    key: 'commentReply',
+    data: { name, text: p.data.text.slice(0, 120) },
+  });
   // Sem revalidar o layout aqui: o pop-up mostra «resposta enviada» e só ao fechar se atualiza (e abre o seguinte, se houver).
   return { ok: true, linkId: c.linkId };
 }
