@@ -192,6 +192,10 @@
   font-weight: var(--weight-semibold);
 }
 
+.mg-panel__last-sets--loads {
+  font-size: var(--text-md);
+}
+
 .mg-panel__empty {
   display: flex;
   flex: 1;
@@ -201,7 +205,7 @@
   font-size: var(--text-md);
 }
 
-/* Pontos: 44 px de alvo, o ponto visível pequeno. */
+/* Pontos: alvo de 44 × 44 px lado a lado (sem folga entre alvos), o ponto visível pequeno. */
 .mg-panel__dots {
   display: flex;
   justify-content: center;
@@ -209,7 +213,7 @@
 
 .mg-panel__dot {
   position: relative;
-  width: 28px;
+  width: var(--control-height);
   height: var(--control-height);
   margin: calc(var(--space-2) * -1) 0;
   padding: 0;
@@ -246,7 +250,7 @@
 @media (max-height: 700px) {
   .mg-panel__face {
     gap: var(--space-2);
-    min-height: 112px;
+    min-height: 128px;
     padding: var(--space-3) var(--space-4);
   }
 

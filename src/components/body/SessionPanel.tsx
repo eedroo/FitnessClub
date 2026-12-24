@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { SkipForward, Timer } from 'lucide-react';
-import { restFace, type PanelCompare, type PanelRest } from '@/lib/fitness/session-panel';
+import { lastTimeLine, restFace, type PanelCompare, type PanelRest } from '@/lib/fitness/session-panel';
 import { formatGramsAsKg } from '@/lib/weight';
 import { beep } from './RestTimer';
 import { formatClock, useNow } from './useNow';
@@ -44,12 +44,14 @@ export function SessionPanel({
   const face = restFace(rest, now.getTime(), plannedSec);
   const track = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
-  const ended = useRef<string | null>(null);
+  const beeped = useRef<string | null>(null);
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
 
   const go = (p: number, smooth = true) => {
     const el = track.current;
     if (!el) return;
-    el.scrollTo({ left: p * el.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+    el.scrollTo?.({ left: p * el.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
     setPage(p);
   };
 
@@ -58,14 +60,20 @@ export function SessionPanel({
     if (restKey) go(0);
   }, [restKey]);
 
-  // Fim do descanso: som e vibração só se o fim foi visto com a app aberta; o painel fica onde está.
+  // Fim do descanso: som e vibração (uma vez, e só se o fim foi visto com a app aberta) e, 1,2 s depois, `onEnd`.
+  // O efeito depende só de «acabou» e do `endsAt`: os ticks do relógio não o refazem (antes cancelavam o
+  // temporizador a cada 250 ms e o `onEnd` nunca chegava). Desmontar, saltar, +30 s ou uma série nova limpam-no.
+  const isEnded = face.kind === 'ended';
+  const endsAt = rest?.endsAt ?? null;
   useEffect(() => {
-    if (face.kind !== 'ended' || !rest || ended.current === rest.endsAt) return;
-    ended.current = rest.endsAt;
-    if (now.getTime() - new Date(rest.endsAt).getTime() < 3000) beep();
-    const id = window.setTimeout(onEnd, 1200);
+    if (!isEnded || !endsAt) return;
+    if (beeped.current !== endsAt) {
+      beeped.current = endsAt;
+      if (Date.now() - new Date(endsAt).getTime() < 3000) beep();
+    }
+    const id = window.setTimeout(() => onEndRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [face.kind, rest, now, onEnd]);
+  }, [isEnded, endsAt]);
 
   const onScroll = () => {
     const el = track.current;
@@ -133,17 +141,21 @@ export function SessionPanel({
             <p className="mg-panel__empty">{t('first')}</p>
           ) : compare.kind === 'last' ? (
             <div className="mg-panel__last">
-              <span className="mg-panel__last-sets mg-num">
-                {compare.sets.map((s) => (s.durationSec != null ? t('sec', { n: s.durationSec }) : String(s.reps ?? 0))).join(' · ')}
-              </span>
-              <span className="mg-panel__meta">
-                {[
-                  compare.sets.find((s) => s.weightGrams != null)?.weightGrams != null ? kg(Math.max(...compare.sets.map((s) => s.weightGrams ?? 0))) : null,
-                  new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${compare.date}T00:00:00Z`)),
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-              </span>
+              {(() => {
+                const line = lastTimeLine(compare.sets);
+                const date = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${compare.date}T00:00:00Z`));
+                const n = (g: number) => formatGramsAsKg(g, loc);
+                return (
+                  <>
+                    <span className={`mg-panel__last-sets mg-num${line.kind === 'perSet' ? ' mg-panel__last-sets--loads' : ''}`}>
+                      {line.kind === 'perSet'
+                        ? line.sets.map((x) => (x.weightGrams != null ? t('loadReps', { kg: n(x.weightGrams), reps: x.reps }) : String(x.reps))).join(' · ')
+                        : line.sets.map((x) => (x.durationSec != null ? t('sec', { n: x.durationSec }) : String(x.reps ?? 0))).join(' · ')}
+                    </span>
+                    <span className="mg-panel__meta">{line.kind === 'same' ? `${kg(line.weightGrams)}, ${date}` : date}</span>
+                  </>
+                );
+              })()}
             </div>
           ) : (
             <dl className="mg-panel__grid">

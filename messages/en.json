@@ -1605,7 +1605,8 @@
           "kgPerRep": "Kg per rep",
           "totalSec": "Total time",
           "secPerSet": "Per set"
-        }
+        },
+        "loadReps": "{kg} × {reps}"
       }
     },
     "programsHome": {

@@ -86,6 +86,22 @@ export function panelCompare(i: { current: PanelExercise | null; resting: PanelE
   return rows ? { kind: 'compare', name, rows } : { kind: 'first', name };
 }
 
+/**
+ * «Última vez» antes da primeira série: com a mesma carga em todas, as reps e a carga uma vez («11 · 11 · 11», «160
+ * kg»); com cargas diferentes, a carga de cada série («18 × 16 · 25 × 10 · 25 × 10»), para não enganar; sem carga, só reps ou tempo.
+ */
+export type LastTimeLine =
+  | { kind: 'same'; sets: SetVals[]; weightGrams: number }
+  | { kind: 'perSet'; sets: { reps: number; weightGrams: number | null }[] }
+  | { kind: 'plain'; sets: SetVals[] };
+
+export function lastTimeLine(sets: SetVals[]): LastTimeLine {
+  const loads = sets.map((s) => s.weightGrams ?? null);
+  if (loads.every((w) => w == null)) return { kind: 'plain', sets };
+  if (loads.every((w) => w === loads[0])) return { kind: 'same', sets, weightGrams: loads[0]! };
+  return { kind: 'perSet', sets: sets.map((s) => ({ reps: s.reps ?? 0, weightGrams: s.weightGrams ?? null })) };
+}
+
 /** Toque duplo: depois de guardar, ignora novos toques durante 1 s (o botão fica sempre debaixo do dedo). */
 export const SAVE_GUARD_MS = 1000;
 export function canSave(lastSavedAt: number | null, now: number): boolean {
