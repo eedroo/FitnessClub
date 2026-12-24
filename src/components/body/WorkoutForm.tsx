@@ -8,11 +8,12 @@ import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
 
 /** Novo treino num programa, ou edição (nome, notas) e arquivo de um treino. */
-export function WorkoutForm({ programId, workout }: { programId: string; workout?: { id: string; name: string; notes: string | null } }) {
+export function WorkoutForm({ programId, workout, startOpen = false, closeHref }: { programId: string; workout?: { id: string; name: string; notes: string | null }; /** R52: aberto a partir do «…» (`?edit=1`). */ startOpen?: boolean; /** R52: ao cancelar ou guardar, volta a este endereço. */ closeHref?: string }) {
   const t = useTranslations('fitness.workouts');
   const te = useTranslations();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(startOpen);
+  const setOpen = (v: boolean) => (!v && closeHref ? router.replace(closeHref, { scroll: false }) : setOpenState(v));
   const [name, setName] = useState(workout?.name ?? '');
   // As notas editam-se no NotesCard; aqui só se preservam ao gravar o nome.
   const notes = workout?.notes ?? '';

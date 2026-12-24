@@ -117,6 +117,42 @@ async function lastDoneDates(userId: string, exerciseIds: string[]): Promise<Map
   return new Map(rows.filter((r) => r._max.completedAt).map((r) => [r.exerciseId, r._max.completedAt!]));
 }
 
+/**
+ * R52 — Última vez de cada exercício: o dia (no fuso da pessoa, o da sessão) e a carga mais alta dessa sessão. Sempre
+ * três consultas, seja qual for o número de exercícios (nunca uma por exercício).
+ */
+async function lastLoads(userId: string, exerciseIds: string[]): Promise<Map<string, { at: Date; date: DateISO; weightGrams: number | null }>> {
+  const out = new Map<string, { at: Date; date: DateISO; weightGrams: number | null }>();
+  const dates = await lastDoneDates(userId, exerciseIds);
+  if (!dates.size) return out;
+  const latest = await db.sessionSet.findMany({
+    where: { userId, OR: [...dates].map(([exerciseId, completedAt]) => ({ exerciseId, completedAt })) },
+    select: { exerciseId: true, sessionId: true, session: { select: { date: true } } },
+  });
+  const sessionOf = new Map(latest.map((l) => [l.exerciseId, l]));
+  const sets = await db.sessionSet.findMany({
+    where: { userId, OR: [...sessionOf.values()].map((l) => ({ sessionId: l.sessionId, exerciseId: l.exerciseId })) },
+    select: { exerciseId: true, weightGrams: true },
+  });
+  for (const [exerciseId, at] of dates) {
+    const l = sessionOf.get(exerciseId);
+    if (!l) continue;
+    const w = sets.filter((x) => x.exerciseId === exerciseId && x.weightGrams != null).map((x) => x.weightGrams!);
+    out.set(exerciseId, { at, date: fromDbDate(l.session.date), weightGrams: w.length ? Math.max(...w) : null });
+  }
+  return out;
+}
+
+/** R52 — As últimas três sessões terminadas de um treino (para o tempo do treino, `workoutMinutes`). Uma consulta. */
+export async function recentWorkoutSessions(userId: string, workoutId: string) {
+  return db.fitnessSession.findMany({
+    where: { userId, workoutId, endedAt: { not: null } },
+    orderBy: { startedAt: 'desc' },
+    take: 3,
+    select: { startedAt: true, endedAt: true },
+  });
+}
+
 export async function getWorkout(userId: string, id: string, locale: AppLocale, opts: { includeDraft?: boolean } = {}) {
   const [w, prefs] = await Promise.all([
     db.fitnessWorkout.findFirst({
@@ -130,7 +166,7 @@ export async function getWorkout(userId: string, id: string, locale: AppLocale, 
   ]);
   if (!w) return null;
   const [last, exNotes] = await Promise.all([
-    lastDoneDates(userId, w.items.map((i) => i.exerciseId)),
+    lastLoads(userId, w.items.map((i) => i.exerciseId)),
     db.exerciseNote.findMany({ where: { userId, exerciseId: { in: w.items.map((i) => i.exerciseId) } }, select: { exerciseId: true, text: true } }),
   ]);
   const noteOf = new Map(exNotes.map((n) => [n.exerciseId, n.text]));
@@ -157,7 +193,9 @@ export async function getWorkout(userId: string, id: string, locale: AppLocale, 
       itemNote: i.notes,
       // Porquê da IA para este exercício: só na vista do coach (o aluno nunca recebe o campo).
       coachWhy: opts.includeDraft ? i.coachWhy : null,
-      lastDoneAt: last.get(i.exerciseId)?.toISOString() ?? null,
+      lastDoneAt: last.get(i.exerciseId)?.at.toISOString() ?? null,
+      lastDate: last.get(i.exerciseId)?.date ?? null,
+      lastWeightGrams: last.get(i.exerciseId)?.weightGrams ?? null,
     })),
   };
 }

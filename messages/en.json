@@ -1630,6 +1630,21 @@
       "more": "More training options",
       "emptyTitle": "You don't have any programs yet",
       "emptyText": "Build one your way, with AI or from a template."
+    },
+    "open": {
+      "programMenu": "More program actions",
+      "workoutMenu": "More workout actions",
+      "itemMenu": "More actions: {name}",
+      "reorderWorkouts": "Reorder workouts",
+      "reorderExercises": "Reorder exercises",
+      "editNameNotes": "Edit name and notes",
+      "done": "Done",
+      "reorderHint": "Use the arrows to change the order. It's saved straight away.",
+      "moved": "{name}: position {n} of {total}",
+      "workoutsTitle": "Workouts",
+      "rotationHint": "They rotate in this order",
+      "summary": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}",
+      "summaryTime": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}, about {min} min"
     }
   },
   "shell": {

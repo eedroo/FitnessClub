@@ -1630,6 +1630,21 @@
       "more": "Mais opções de treino",
       "emptyTitle": "Você ainda não tem programas",
       "emptyText": "Crie um do seu jeito, com IA ou a partir de um modelo."
+    },
+    "open": {
+      "programMenu": "Mais ações do programa",
+      "workoutMenu": "Mais ações do treino",
+      "itemMenu": "Mais ações: {name}",
+      "reorderWorkouts": "Reordenar treinos",
+      "reorderExercises": "Reordenar exercícios",
+      "editNameNotes": "Editar nome e notas",
+      "done": "Concluir",
+      "reorderHint": "Use as setas para mudar a ordem. A ordem é salva na hora.",
+      "moved": "{name}: posição {n} de {total}",
+      "workoutsTitle": "Treinos",
+      "rotationHint": "Seguem nesta ordem",
+      "summary": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}",
+      "summaryTime": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}, cerca de {min} min"
     }
   },
   "shell": {

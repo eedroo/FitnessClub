@@ -17,6 +17,11 @@ import { pendingSwapsByItem, swapAllowed } from '@/lib/coach/swaps';
 import { db } from '@/lib/db';
 import { programVolume } from '@/lib/fitness/volume-program';
 import { MuscleVolume } from '@/components/body/MuscleVolume';
+import Link from '@/components/ui/Link';
+import { WorkoutMenu } from '@/components/programs/OpenMenus';
+import { recentWorkoutSessions } from '@/lib/fitness/queries';
+import { workoutActions, workoutMinutes, workoutSummary } from '@/lib/fitness/open-views';
+import { todayInTz } from '@/lib/dates';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('fitness');
@@ -24,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Exercícios do treino com o alvo; adicionar, reordenar, editar; "Começar treino". */
-export default async function WorkoutRoute({ params }: { params: { id: string } }) {
+export default async function WorkoutRoute({ params, searchParams = {} }: { params: { id: string }; searchParams?: { edit?: string; reorder?: string } }) {
   const { userId, locale } = await bodyPage();
   // Módulo Coach: o coach autor edita o treino do aluno; o aluno vê o prescrito só para ler e treinar.
   const access = await workoutAccess(userId, params.id.slice(0, 40));
@@ -53,7 +58,8 @@ export default async function WorkoutRoute({ params }: { params: { id: string } 
   // Séries semanais por músculo do programa todo (só a tabela): só para o coach, a rever o do aluno ou na biblioteca.
   const library = coachView ? false : !!(await db.fitnessProgram.findUnique({ where: { id: workout.programId }, select: { library: true } }))?.library;
   const volume = coachView || library ? await programVolume(workout.programId, coachView ? owner : null) : null;
-  return (
+  // Vista do coach (aluno ou biblioteca): igual à de sempre (o redesenho do coach vem depois).
+  if (coachView || library) return (
     <>
       <BodyHeader title={workout.name} backHref={`/programs/${workout.programId}`} backLabel={workout.programName} />
       <div className="mg-body-shell__main">
@@ -68,6 +74,51 @@ export default async function WorkoutRoute({ params }: { params: { id: string } 
         )}
         {!readOnly && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} />}
         {!coachView && workout.items.length > 0 && (
+          <div className="mg-body-cta">
+            <StartSessionButton workoutId={workout.id} label={t('workouts.start')} />
+          </div>
+        )}
+      </div>
+    </>
+  );
+
+  // ── R52: vista do atleta ─────────────────────────────────────────────────────────────────────────
+  // Resumo (exercícios, séries, tempo = mediana das últimas três sessões), nota, exercícios com alvo, última vez, medalha
+  // e nota, cada um com o seu «…»; «Adicionar exercícios» no fim (quem edita); «Começar treino» fixo em baixo.
+  const base = `/workouts/${workout.id}`;
+  const actions = workoutActions({ readOnly, items: workout.items.length });
+  const reorder = actions.includes('reorder') && searchParams.reorder === '1';
+  const edit = actions.includes('edit') && searchParams.edit === '1';
+  const [to, recent, user] = await Promise.all([
+    getTranslations('fitness.open'),
+    recentWorkoutSessions(userId, workout.id),
+    db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
+  ]);
+  const sum = workoutSummary(workout.items);
+  const minutes = workoutMinutes(recent);
+  return (
+    <>
+      <BodyHeader
+        title={workout.name}
+        backHref={`/programs/${workout.programId}`}
+        backLabel={workout.programName}
+        actions={reorder ? undefined : <WorkoutMenu workoutId={workout.id} programId={workout.programId} name={workout.name} actions={actions} base={base} />}
+      />
+      <div className="mg-body-shell__main">
+        {workout.items.length > 0 && <p className="mg-open__summary">{minutes != null ? to('summaryTime', { exercises: sum.exercises, sets: sum.sets, min: minutes }) : to('summary', { exercises: sum.exercises, sets: sum.sets })}</p>}
+        {edit && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} startOpen closeHref={base} />}
+        {!reorder && <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />}
+        {reorder && (
+          <div className="mg-open__reorder-head">
+            <h2 className="mg-open__reorder-title">{to('reorderExercises')}</h2>
+            <Link href={base} className="mg-btn mg-btn--primary mg-open__done" scroll={false}>
+              {to('done')}
+            </Link>
+          </div>
+        )}
+        {reorder && <p className="mg-open__hint">{to('reorderHint')}</p>}
+        <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} swaps={canSwap ? pendingSwaps : undefined} menu reorder={reorder} today={todayInTz(user?.timezone ?? 'UTC')} />
+        {!reorder && workout.items.length > 0 && (
           <div className="mg-body-cta">
             <StartSessionButton workoutId={workout.id} label={t('workouts.start')} />
           </div>

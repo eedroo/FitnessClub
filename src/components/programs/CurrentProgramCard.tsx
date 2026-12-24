@@ -24,12 +24,15 @@ export async function CurrentProgramCard({
   today,
   locale,
   showHead = true,
+  heading,
 }: {
   program: CurrentProgramView;
   upNextId: string | null;
   today: DateISO;
   locale: string;
   showHead?: boolean;
+  /** R52 (programa aberto): «Treinos» e «Rodam por esta ordem» por cima da lista. */
+  heading?: { title: string; hint: string };
 }) {
   const t = await getTranslations('fitness.programsHome');
   const fmt = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -39,7 +42,15 @@ export async function CurrentProgramCard({
     return t('last', { when: l.kind === 'today' ? t('today') : l.kind === 'yesterday' ? t('yesterday') : fmt.format(new Date(`${l.date}T00:00:00Z`)).replace('.', '') });
   };
   return (
-    <section className="mg-current-program" aria-labelledby={showHead ? 'current-program-title' : undefined}>
+    <section className="mg-current-program" aria-labelledby={showHead ? 'current-program-title' : heading ? 'program-workouts-title' : undefined}>
+      {!showHead && heading && (
+        <div className="mg-current-program__list-head">
+          <h2 id="program-workouts-title" className="mg-current-program__list-title">
+            {heading.title}
+          </h2>
+          <span className="mg-current-program__list-hint">{heading.hint}</span>
+        </div>
+      )}
       {showHead && (
         <div className="mg-current-program__head">
           <div className="mg-current-program__titles">

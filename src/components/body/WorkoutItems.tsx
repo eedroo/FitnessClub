@@ -9,6 +9,7 @@ import type { ExerciseView } from '@/lib/fitness/types';
 import { Button } from '@/components/ui/Button';
 import { ExercisePicker } from './ExercisePicker';
 import { WorkoutItemRow, type WorkoutItemView } from './WorkoutItemRow';
+import type { DateISO } from '@/lib/dates';
 
 /** Exercícios do treino com "Adicionar exercícios" e "Trocar" (folha de pesquisa). */
 export function WorkoutItems({
@@ -18,6 +19,9 @@ export function WorkoutItems({
   readOnly = false,
   coachNote = false,
   swaps,
+  menu = false,
+  reorder = false,
+  today,
 }: {
   workoutId: string;
   items: WorkoutItemView[];
@@ -28,6 +32,11 @@ export function WorkoutItems({
   coachNote?: boolean;
   /** Aluno num programa do coach: pode pedir trocas (item → exercício já pedido, à espera do coach). */
   swaps?: Record<string, string>;
+  /** R52 (vista do atleta): ações de cada exercício no menu «…». */
+  menu?: boolean;
+  /** R52: modo reordenar. */
+  reorder?: boolean;
+  today?: DateISO;
 }) {
   const t = useTranslations('fitness.workouts');
   const ts = useTranslations('coach.swap');
@@ -38,6 +47,8 @@ export function WorkoutItems({
   const [asking, setAsking] = useState<string | null>(null);
   const [swapMsg, setSwapMsg] = useState<string | null>(null);
   const ids = items.map((i) => i.id);
+  const to = useTranslations('fitness.open');
+  const [moved, setMoved] = useState('');
   return (
     <>
       {items.length ? (
@@ -54,11 +65,20 @@ export function WorkoutItems({
               onReplace={readOnly ? undefined : () => setReplacing(item.id)}
               onRequestSwap={swaps ? () => setAsking(item.id) : undefined}
               pendingSwap={swaps?.[item.id] ?? null}
+              menu={menu}
+              reorder={reorder}
+              today={today}
+              onMoved={(n) => setMoved(to('moved', { name: item.exercise.name, n: n + 1, total: items.length }))}
             />
           ))}
         </ul>
       ) : (
         <p className="mg-body-empty">{t('noItems')}</p>
+      )}
+      {menu && (
+        <p className="mg-visually-hidden" role="status" aria-live="polite">
+          {moved}
+        </p>
       )}
       {swapMsg && (
         <p className="mg-form__status" role="status">
@@ -82,7 +102,7 @@ export function WorkoutItems({
           }}
         />
       )}
-      {readOnly ? null : (
+      {readOnly || reorder ? null : (
         <>
       <Button variant="subtle" onClick={() => setOpen(true)}>
         {t('addExercises')}

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 
 /** Subir e descer um elemento numa lista; `onReorder` recebe a nova ordem de ids. */
-export function ReorderButtons({ ids, index, onReorder }: { ids: string[]; index: number; onReorder: (order: string[]) => Promise<unknown> }) {
+export function ReorderButtons({ ids, index, onReorder, onMoved }: { ids: string[]; index: number; onReorder: (order: string[]) => Promise<unknown>; /** R52: depois de mover (a lista anuncia a posição nova). */ onMoved?: (to: number) => void }) {
   const t = useTranslations('fitness');
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -17,6 +17,7 @@ export function ReorderButtons({ ids, index, onReorder }: { ids: string[]; index
       next.splice(to, 0, x!);
       await onReorder(next);
       router.refresh();
+      onMoved?.(to);
     });
   return (
     <span className="mg-reorder">

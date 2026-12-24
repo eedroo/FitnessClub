@@ -14,6 +14,11 @@ import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
 import { ExerciseThumb } from './ExerciseThumb';
 import { ReorderButtons } from './ReorderButtons';
+import { ActionMenu } from '@/components/ui/ActionMenu';
+import { itemActions } from '@/lib/fitness/open-views';
+import { lastDoneLabel } from '@/lib/fitness/programs-home';
+import { formatGramsAsKg } from '@/lib/weight';
+import type { DateISO } from '@/lib/dates';
 
 export interface WorkoutItemView {
   id: string;
@@ -32,6 +37,9 @@ export interface WorkoutItemView {
   /** Nível de força neste exercício (só os exercícios com padrão). */
   tier?: StrengthTierName | null;
   lastDoneAt: string | null;
+  /** R52: o dia da última vez (fuso da pessoa) e a carga mais alta dessa sessão. */
+  lastDate?: DateISO | null;
+  lastWeightGrams?: number | null;
 }
 
 const WEEK_MS = 7 * 86_400_000;
@@ -66,6 +74,10 @@ export function WorkoutItemRow({
   pendingSwap = null,
   readOnly = false,
   coachNote = false,
+  menu = false,
+  reorder = false,
+  today,
+  onMoved,
 }: {
   workoutId: string;
   item: WorkoutItemView;
@@ -81,9 +93,19 @@ export function WorkoutItemRow({
   readOnly?: boolean;
   /** O coach a editar: mostra o campo da dica para o aluno. */
   coachNote?: boolean;
+  /** R52 (vista do atleta): ações no menu «…» da linha em vez de botões à vista. */
+  menu?: boolean;
+  /** R52: modo reordenar (setas no lugar do menu). */
+  reorder?: boolean;
+  /** R52: hoje (fuso da pessoa), para «Última: ontem, 100 kg». */
+  today?: DateISO;
+  /** R52: depois de mover, a lista anuncia a nova posição. */
+  onMoved?: (to: number) => void;
 }) {
   const t = useTranslations('fitness.workouts');
   const ts = useTranslations('coach.swap');
+  const th = useTranslations('fitness.programsHome');
+  const to = useTranslations('fitness.open');
   const target = useTargetText();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -130,6 +152,86 @@ export function WorkoutItemRow({
     </label>
   );
 
+  const editForm = (
+        <div className="mg-workout-item-form">
+          {field('sets', t('targetSets'))}
+          {isTime ? field('sec', unit === 'min' ? t('targetMin') : t('targetSec'), unit === 'min') : (
+            <>
+              {field('min', t('repsMin'))}
+              {field('max', t('repsMax'))}
+            </>
+          )}
+          {field('rest', t('restOwn'))}
+          {coachNote && (
+            <label className="mg-workout-item-form__note">
+              {t('coachNote')}
+              <TextInput value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
+            </label>
+          )}
+          <div className="mg-workout-item__actions">
+            <Button className="mg-btn--body" loading={pending} onClick={save}>
+              {t('save')}
+            </Button>
+            <Button variant="ghost" onClick={() => setEditing(false)}>
+              {t('cancel')}
+            </Button>
+          </div>
+        </div>
+  );
+
+  if (menu) {
+    const actions = itemActions({ readOnly, canSwap: !!onRequestSwap, pendingSwap });
+    const lastLabel = (() => {
+      const l = today ? lastDoneLabel(item.lastDate ?? null, today) : null;
+      if (!l) return null;
+      const when = l.kind === 'today' ? th('today') : l.kind === 'yesterday' ? th('yesterday') : new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${l.date}T00:00:00Z`)).replace('.', '');
+      return th('last', { when: item.lastWeightGrams != null ? `${when}, ${formatGramsAsKg(item.lastWeightGrams, loc)} kg` : when });
+    })();
+    return (
+      <li className="mg-workout-item mg-workout-item--menu">
+        <div className="mg-workout-item__head">
+          <ExerciseThumb src={item.exercise.thumb} className="mg-workout-item__thumb" />
+          <span className="mg-workout-item__text">
+            <span className="mg-workout-item__title">
+              <Link href={`/exercises/${encodeURIComponent(item.exercise.id)}`} className="mg-workout-item__name">
+                {item.exercise.name}
+              </Link>
+              {item.tier && <StrengthTier tier={item.tier} compact />}
+            </span>
+            <span className="mg-workout-item__target">{target(item, item.restSec, unit)}</span>
+            {lastLabel && <span className="mg-workout-item__last">{lastLabel}</span>}
+            {item.notes && <span className="mg-workout-item__note">{item.notes}</span>}
+            {pendingSwap && <span className="mg-workout-item__swap-pending">{ts('pending', { name: pendingSwap })}</span>}
+          </span>
+          {reorder ? (
+            <ReorderButtons ids={ids} index={index} onReorder={(order) => reorderWorkoutItems(workoutId, order)} onMoved={onMoved} />
+          ) : (
+            <ActionMenu
+              variant="row"
+              label={to('itemMenu', { name: item.exercise.name })}
+              items={actions.map((a) => ({
+                key: a,
+                label: a === 'editTarget' ? t('editTarget') : a === 'replace' ? t('replace') : a === 'remove' ? t('remove') : a === 'changeSwap' ? ts('change') : ts('request'),
+                danger: a === 'remove',
+                onSelect: () => {
+                  if (a === 'editTarget') setEditing(true);
+                  else if (a === 'replace') onReplace?.();
+                  else if (a === 'remove')
+                    start(async () => {
+                      await removeWorkoutItem(item.id);
+                      router.refresh();
+                    });
+                  else onRequestSwap?.();
+                },
+              }))}
+            />
+          )}
+        </div>
+        {editing && !readOnly && editForm}
+      </li>
+    );
+  }
+
   return (
     <li className="mg-workout-item">
       <div className="mg-workout-item__head">
@@ -158,30 +260,7 @@ export function WorkoutItemRow({
           </Button>
         </div>
       ) : readOnly ? null : editing ? (
-        <div className="mg-workout-item-form">
-          {field('sets', t('targetSets'))}
-          {isTime ? field('sec', unit === 'min' ? t('targetMin') : t('targetSec'), unit === 'min') : (
-            <>
-              {field('min', t('repsMin'))}
-              {field('max', t('repsMax'))}
-            </>
-          )}
-          {field('rest', t('restOwn'))}
-          {coachNote && (
-            <label className="mg-workout-item-form__note">
-              {t('coachNote')}
-              <TextInput value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
-            </label>
-          )}
-          <div className="mg-workout-item__actions">
-            <Button className="mg-btn--body" loading={pending} onClick={save}>
-              {t('save')}
-            </Button>
-            <Button variant="ghost" onClick={() => setEditing(false)}>
-              {t('cancel')}
-            </Button>
-          </div>
-        </div>
+        editForm
       ) : (
         <div className="mg-workout-item__actions">
           <Button variant="ghost" onClick={() => setEditing(true)}>

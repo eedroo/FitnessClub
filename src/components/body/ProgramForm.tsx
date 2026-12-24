@@ -24,11 +24,12 @@ interface ProgramFormProps {
 }
 
 /** Novo programa (do zero ou a partir de um modelo) ou edição de um programa. */
-export function ProgramForm({ program, templates = [], ai, canArchive = true, subtle = false }: ProgramFormProps & { subtle?: boolean }) {
+export function ProgramForm({ program, templates = [], ai, canArchive = true, subtle = false, startOpen = false, closeHref }: ProgramFormProps & { subtle?: boolean; /** R52: aberto a partir do «…» (`?edit=1`). */ startOpen?: boolean; /** R52: ao cancelar ou guardar, volta a este endereço. */ closeHref?: string }) {
   const t = useTranslations('fitness.programs');
   const te = useTranslations();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(startOpen);
+  const setOpen = (v: boolean) => (!v && closeHref ? router.replace(closeHref, { scroll: false }) : setOpenState(v));
   const [name, setName] = useState(program?.name ?? '');
   const [description, setDescription] = useState(program?.description ?? '');
   const [kind, setKind] = useState<Kind>(program?.kind ?? 'STRENGTH');
@@ -37,7 +38,7 @@ export function ProgramForm({ program, templates = [], ai, canArchive = true, su
   // R50: «Novo programa» da folha do «+» em Treinos abre este formulário (`#novo-programa`).
   useEffect(() => {
     if (program) return;
-    const check = () => window.location.hash === '#novo-programa' && setOpen(true);
+    const check = () => window.location.hash === '#novo-programa' && setOpenState(true);
     check();
     window.addEventListener('hashchange', check);
     return () => window.removeEventListener('hashchange', check);

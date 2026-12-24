@@ -1,0 +1,73 @@
+/* ── ActionMenu (R52): menu «…» com alvo de 44 px ─────────────────────────────────────────────────── */
+.mg-action-menu {
+  position: relative;
+  flex: none;
+}
+
+.mg-action-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mg-action-menu--row .mg-action-menu__trigger {
+  background: none;
+  color: var(--text-secondary);
+}
+
+.mg-action-menu__trigger:focus-visible,
+.mg-action-menu__item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-action-menu__list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--glass-stroke);
+  border-radius: var(--radius-lg);
+  background-color: var(--system-elevated);
+  box-shadow: var(--glass-shadow);
+  list-style: none;
+}
+
+.mg-action-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-md);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mg-action-menu__item:hover {
+  background-color: var(--accent-soft);
+}
+
+.mg-action-menu__item--danger {
+  color: var(--danger);
+}
