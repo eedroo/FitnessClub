@@ -2844,10 +2844,17 @@
       "recentEmpty": "Ainda não tem treinos nos últimos dias.",
       "freeWorkout": "Treino livre",
       "commented": "comentado",
-      "upcomingTitle": "Próximos treinos",
+      "upcomingTitle": "Próximos 7 dias",
       "upcomingEmpty": "Nenhum treino planejado nos próximos 7 dias.",
       "confirmed": "confirmado",
-      "askAllHint": "No fechamento da semana, pergunte aos alunos quais dias eles vão treinar: as respostas aparecem aqui."
+      "askAllHint": "No fechamento da semana, pergunte aos alunos quais dias eles vão treinar: as respostas aparecem aqui.",
+      "trainToday": "{n, plural, =0 {Nenhum aluno treina hoje} one {# aluno treina hoje} other {# alunos treinam hoje}}",
+      "noStudentsTitle": "Ainda sem alunos",
+      "inviteFirst": "Convidar o primeiro aluno",
+      "upcomingCount": "{n, plural, one {# treino planejado} other {# treinos planejados}}",
+      "daysMissing": "{n, plural, one {Falta a resposta de # aluno} other {Falta a resposta de # alunos}}",
+      "daysAllAnswered": "Todos responderam para a próxima semana",
+      "seats": "{n} de {seats} vagas ocupadas"
     },
     "entry": {
       "area": "Área do coach",
@@ -3563,7 +3570,8 @@
       "back": "Eu",
       "questionNow": "Quais dias você ainda vai treinar nesta semana ({week})?",
       "askNow": "Perguntar os dias desta semana",
-      "nothing": "{name} não pediu seus dias de treino por enquanto."
+      "nothing": "{name} não pediu seus dias de treino por enquanto.",
+      "askAllRow": "Pedir os dias da semana"
     },
     "report": {
       "title": "Relatório da semana",
@@ -4004,7 +4012,8 @@
         "anamnesis": "Anamnese de {name}",
         "since": "Pedido: {date}",
         "sinceStart": "Desde o início do acompanhamento"
-      }
+      },
+      "askedLink": "{n, plural, one {Do aluno: # pedido pendente} other {Do aluno: # pedidos pendentes}}"
     },
     "notices": {
       "title": "Avisos",
@@ -4068,6 +4077,21 @@
           "sub": "{program}"
         }
       }
+    },
+    "todayWorkouts": {
+      "title": "Treinos de hoje",
+      "done": "{done} de {total} feitos",
+      "what": "{workout}, {min} min",
+      "free": "Treino livre",
+      "toComment": "Para comentar",
+      "commented": "Comentado",
+      "yesterday": "Ontem",
+      "twoDaysAgo": "Anteontem",
+      "doneShort": "Feito",
+      "planned": "Treino planejado",
+      "message": "Mensagem",
+      "empty": "Ninguém tem treino hoje.",
+      "seeAll": "Ver os {n}"
     }
   },
   "requests": {

@@ -552,3 +552,8 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **TodoSwapActions** (client, `coach-todo.css`) — Aprovar / Recusar uma troca na própria linha (`mg-todo__decide`).
 - Páginas: `/coach/todo` (separadores `mg-todo-tabs`, `__tab`, `--on`; grupos `mg-todo-group`, `__title`, `__count`, `__more`, `__done`; `mg-todo-page`, `__empty`), `/coach/notices` (Hoje / Esta semana / Antes) e `/coach/notices/[id]` (redireciona).
 - `ProgramReviewCard` ganhou `short` («Novo» na ficha); `CoachReportWriter` ganhou «Descartar o rascunho» no rascunho do mês; `CoachDraftBar` pede o prazo novo quando o prazo de revisão chegou.
+
+## R57 — Hoje do coach
+- **CoachTodayWorkouts** (server, `coach-todo.css` + `coach-today.css`) — «Treinos de hoje»: feito (por comentar / comentado, abre o treino), planeado por fazer (`RemindButton`, ou «Mensagem» com lembretes silenciados) e treinos de ontem/anteontem por comentar; três e «Ver os N» (`?treinos=all`). Lógica pura em `src/lib/coach/today.ts`.
+- **AskWeekDaysRow** (client, `coach-today.css`) — «Pedir os dias da semana» em linha (pergunta a todos os alunos ativos, como o antigo botão).
+- Hoje: `mg-coach-today`, sino `__bell` + `__badge` no cabeçalho, `__meta`, `__done`, linhas `__rows`, `__row`, `__icon`, `__chevron`. Página `/coach/upcoming` (Próximos 7 dias) com a lista que estava no Hoje.

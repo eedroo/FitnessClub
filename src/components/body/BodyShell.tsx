@@ -11,7 +11,7 @@ export async function BodyShell({
 }: {
   children: ReactNode;
   activeSession: { startedAt: string } | null;
-  /** Modo coach: Hoje · Alunos · Programas · Mensagens · Eu (com o número de mensagens e dúvidas por ver). */
+  /** Modo coach (R57): Alunos · Programas · Hoje (ao centro) · Mensagens · Eu (com o número de mensagens e dúvidas por ver). */
   coach?: { unread: number } | null;
 }) {
   const t = await getTranslations('fitness');
@@ -24,9 +24,9 @@ export async function BodyShell({
         <BodyNav
           label={tc('label')}
           items={[
-            { href: '/coach', label: tc('today'), match: ['/coach$', '/coach/ai'], icon: 'today' },
             { href: '/coach/students', label: tc('students'), match: ['/coach/students', '/coaches'], icon: 'students' },
             { href: '/coach/programs', label: tc('programs'), match: ['/coach/programs', '/programs', '/workouts'], icon: 'programs' },
+            { href: '/coach', label: tc('today'), match: ['/coach$', '/coach/ai', '/coach/todo', '/coach/notices', '/coach/upcoming'], icon: 'today' },
             { href: '/coach/inbox', label: tc('inbox'), match: ['/coach/inbox', '/coach/tickets', '/chat', '/tickets'], icon: 'inbox', badge: coach.unread },
             { href: '/corpo', label: tc('me'), match: ['/corpo', '/weight', '/achievements', '/settings'], icon: 'me' },
           ]}

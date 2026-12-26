@@ -2844,10 +2844,17 @@
       "recentEmpty": "No workouts in the last few days yet.",
       "freeWorkout": "Free workout",
       "commented": "commented",
-      "upcomingTitle": "Upcoming workouts",
+      "upcomingTitle": "Next 7 days",
       "upcomingEmpty": "No workouts planned in the next 7 days.",
       "confirmed": "confirmed",
-      "askAllHint": "At the end of the week, ask your students which days they will train: their answers show up here."
+      "askAllHint": "At the end of the week, ask your students which days they will train: their answers show up here.",
+      "trainToday": "{n, plural, =0 {No students training today} one {# student training today} other {# students training today}}",
+      "noStudentsTitle": "No students yet",
+      "inviteFirst": "Invite your first student",
+      "upcomingCount": "{n, plural, one {# workout planned} other {# workouts planned}}",
+      "daysMissing": "{n, plural, one {# student hasn’t answered} other {# students haven’t answered}}",
+      "daysAllAnswered": "Everyone answered for next week",
+      "seats": "{n} of {seats} spots taken"
     },
     "entry": {
       "area": "Coach area",
@@ -3563,7 +3570,8 @@
       "back": "Me",
       "questionNow": "Which days are you still training this week ({week})?",
       "askNow": "Ask for this week's days",
-      "nothing": "{name} hasn't asked for your training days yet."
+      "nothing": "{name} hasn't asked for your training days yet.",
+      "askAllRow": "Ask for next week’s days"
     },
     "report": {
       "title": "Weekly report",
@@ -4004,7 +4012,8 @@
         "anamnesis": "{name}’s health form",
         "since": "Asked: {date}",
         "sinceStart": "Since coaching started"
-      }
+      },
+      "askedLink": "{n, plural, one {From students: # pending} other {From students: # pending}}"
     },
     "notices": {
       "title": "Notifications",
@@ -4068,6 +4077,21 @@
           "sub": "{program}"
         }
       }
+    },
+    "todayWorkouts": {
+      "title": "Today’s workouts",
+      "done": "{done} of {total} done",
+      "what": "{workout}, {min} min",
+      "free": "Free workout",
+      "toComment": "To comment",
+      "commented": "Commented",
+      "yesterday": "Yesterday",
+      "twoDaysAgo": "2 days ago",
+      "doneShort": "Done",
+      "planned": "Planned workout",
+      "message": "Message",
+      "empty": "No one has a workout today.",
+      "seeAll": "See all {n}"
     }
   },
   "requests": {
