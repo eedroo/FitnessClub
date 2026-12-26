@@ -1,5 +1,6 @@
 'use client';
 
+import { goBack } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -51,7 +52,7 @@ export function CoachDraftBar({
     start(async () => {
       const res = await fn();
       if (!res.ok) return setStatus({ ok: false, text: te(res.error ?? 'common.errors.generic') });
-      if (done === 'back') return router.push(`/coach/students/${studentId}`);
+      if (done === 'back') return goBack(router, `/coach/students/${studentId}`);
       setStatus(okText ? { ok: true, text: okText } : null);
       router.refresh();
     });

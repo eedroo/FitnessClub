@@ -1,13 +1,14 @@
 import Link from '@/components/ui/Link';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { ChevronLeft, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { BackButton } from './BackButton';
 
 /**
  * Barra de navegação numa só linha. Páginas de topo (sem `backHref`): título grande à esquerda e as definições (⚙) à
- * direita, alinhados. Páginas de dentro: botão redondo ‹ à esquerda, o título ao lado e as acções à direita. Com
- * `historyBack`, ‹ regressa à página anterior (e `backHref` só serve quando não há histórico).
+ * direita, alinhados. Páginas de dentro: botão redondo ‹ à esquerda, o título ao lado e as acções à direita.
+ * R59: ‹ regressa sempre à página anterior dentro do app; `backHref` (a página "mãe") só serve quando não há
+ * histórico (link de uma notificação, app acabada de abrir). `historyBack` ficou só para páginas sem `backHref`.
  */
 export async function BodyHeader({
   title,
@@ -32,13 +33,7 @@ export async function BodyHeader({
   const sub = historyBack || !!backHref;
   return (
     <header className={sub ? 'mg-body-header mg-body-header--sub' : 'mg-body-header'}>
-      {historyBack ? (
-        <BackButton fallback={backHref ?? '/'} label={backLabel ?? tc('back')} className="mg-body-header__back" />
-      ) : backHref ? (
-        <Link href={backHref} className="mg-body-header__back" aria-label={backLabel ?? tc('back')}>
-          <ChevronLeft size={26} strokeWidth={2.25} aria-hidden="true" />
-        </Link>
-      ) : null}
+      {sub && <BackButton fallback={backHref ?? '/'} label={backLabel ?? tc('back')} className="mg-body-header__back" />}
       {eyebrow ? <p className="mg-body-header__title mg-body-header__title--eyebrow">{title}</p> : <h1 className="mg-body-header__title">{title}</h1>}
       {(actions || (!historyBack && !backHref && settings)) && (
         <div className="mg-body-header__actions">

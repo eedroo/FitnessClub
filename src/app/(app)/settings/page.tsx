@@ -3,6 +3,7 @@ import Link from '@/components/ui/Link';
 import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ChevronLeft } from 'lucide-react';
+import { BackButton } from '@/components/body/BackButton';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
 import { logout } from '@/actions/auth';
@@ -106,10 +107,10 @@ export default async function SettingsPage() {
   return (
     <main className="mg-shell__main" id="main">
       <p className="mg-settings__back">
-        <Link href={pro ? '/' : '/locked'} className="mg-btn mg-btn--subtle">
+        <BackButton fallback={pro ? '/' : '/locked'} label={tf('title')} className="mg-btn mg-btn--subtle">
           <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           {tf('title')}
-        </Link>
+        </BackButton>
       </p>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
 

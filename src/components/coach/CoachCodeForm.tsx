@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -23,7 +24,7 @@ export function CoachCodeForm() {
         start(async () => {
           const res = await findCoachInvite(code);
           if (!res.ok) return setError(te(res.error));
-          router.push(`/c/${res.data.token}`);
+          finishFlow(router, `/c/${res.data.token}`);
         });
       }}
     >

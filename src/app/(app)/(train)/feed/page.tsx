@@ -60,7 +60,7 @@ export default async function FeedPage({ searchParams }: { searchParams: { scope
       <div className="mg-body-shell__main">
         <nav className="mg-feed-scope" aria-label={t('scope.label')}>
           {tabs.map(([key, href]) => (
-            <Link key={key} href={href} aria-current={scope === key ? 'page' : undefined} className={scope === key ? 'mg-feed-scope__tab mg-feed-scope__tab--on' : 'mg-feed-scope__tab'}>
+            <Link key={key} href={href} replace aria-current={scope === key ? 'page' : undefined} className={scope === key ? 'mg-feed-scope__tab mg-feed-scope__tab--on' : 'mg-feed-scope__tab'}>
               {t(`scope.${key}`)}
             </Link>
           ))}

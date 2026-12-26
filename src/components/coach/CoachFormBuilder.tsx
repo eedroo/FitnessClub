@@ -1,5 +1,6 @@
 'use client';
 
+import { leaveDeleted } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -151,7 +152,7 @@ export function CoachFormBuilder({ id, initial }: { id: string; initial: Draft }
             start(async () => {
               if (!window.confirm(t('archiveConfirm'))) return;
               const res = await archiveCoachForm(id);
-              if (res.ok) router.push('/coach/forms');
+              if (res.ok) leaveDeleted(router, `/coach/forms/${id}`, '/coach/forms');
               else setMsg({ ok: false, text: te(res.error) });
             })
           }

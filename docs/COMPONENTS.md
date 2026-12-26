@@ -568,3 +568,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **StudentAskSheet** (client, `coach-students.css`) — «Pedir» na ficha: lembrar de treinar, dias da próxima semana, foto (só com consentimento de saúde), formulário e atualizar a anamnese, cada um com quando foi pedido.
 - Ficha: topo `mg-student-head`, `__text`, `__name`, `__sub`, `__actions`, `__btn`; atalho `mg-student-comment`. Alunos: `mg-student-search`, `__icon`, `__input`; `mg-todo-tabs--three`; `mg-student-seats`. Página `/coach/students/options` (alertas, conversas antigas, pedir uma funcionalidade).
 - `StudentCard` ganhou `id` (âncora `#forms`).
+
+## R59 — Voltar inteligente
+- **BackButton** passou a ser o ‹ de todas as páginas de dentro (`BodyHeader`); aceita `children` (seta + texto nas Definições). Ajudas em `src/lib/go-back.ts`: `goBack`, `finishFlow`, `leaveDeleted`, `markReplace`, `resetNavStack`; registo em `src/lib/nav-history.ts` (`NavTracker`).

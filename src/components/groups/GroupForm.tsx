@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow, goBack, leaveDeleted } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -33,11 +34,11 @@ export function GroupForm({ groupId, initial }: { groupId?: string; initial: Gro
       if (groupId) {
         const res = await updateGroup(groupId, input);
         if (!res.ok) return setError(te(res.error));
-        router.push(`/groups/${groupId}`);
+        return goBack(router, `/groups/${groupId}`);
       } else {
         const res = await createGroup(input);
         if (!res.ok) return setError(te(res.error));
-        router.push(`/groups/${res.data.id}`);
+        finishFlow(router, `/groups/${res.data.id}`);
       }
       router.refresh();
     });
@@ -89,7 +90,7 @@ export function GroupForm({ groupId, initial }: { groupId?: string; initial: Gro
             start(async () => {
               if (!window.confirm(t('form.deleteConfirm'))) return;
               await deleteGroup(groupId);
-              router.push('/groups');
+              leaveDeleted(router, `/groups/${groupId}`, '/groups');
               router.refresh();
             })
           }

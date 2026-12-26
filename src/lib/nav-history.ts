@@ -26,3 +26,29 @@ export function readStack(raw: string | null): string[] {
     return [];
   }
 }
+
+/** R59: a próxima navegação substitui a página atual (fim de um formulário, item apagado), sem a empilhar. */
+export const NAV_REPLACE_KEY = 'fc_nav_replace';
+
+/** Nova pilha depois de uma navegação com `replace`: a página do topo dá lugar a `path`. */
+export function replacePath(stack: string[], path: string): string[] {
+  if (!stack.length) return [path];
+  if (stack[stack.length - 2] === path) return stack.slice(0, -1);
+  return [...stack.slice(0, -1), path];
+}
+
+/** `path` é `prefix` ou uma página dentro dele (`/programs/a` e `/programs/a/edit`, não `/programs/ab`). */
+export function underPrefix(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`);
+}
+
+/** Tira da pilha as páginas de algo que deixou de existir (programa apagado, vínculo terminado). */
+export function purgePrefix(stack: string[], prefix: string): string[] {
+  return stack.filter((p) => !underPrefix(p, prefix));
+}
+
+/** R59: endereços que só redirecionam (abrir um aviso, o último relatório): não são páginas para onde voltar. */
+const REDIRECT_ONLY = [/^\/coach\/notices\/[^/]+$/, /^\/coach-report$/, /^\/day$/];
+export function isRedirectOnly(path: string): boolean {
+  return REDIRECT_ONLY.some((r) => r.test(path));
+}

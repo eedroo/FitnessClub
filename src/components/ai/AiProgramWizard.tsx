@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -35,7 +36,7 @@ export function AiProgramWizard({ initial, consent }: { initial: TrainingProfile
       }
       const res = await requestAiProgram(brief);
       if (!res.ok) return setError(te(res.error));
-      router.push(`/ai/program/${res.data.id}`);
+      finishFlow(router, `/ai/program/${res.data.id}`);
     });
 
   return (

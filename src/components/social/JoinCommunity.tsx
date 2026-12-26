@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -19,7 +20,7 @@ export function JoinCommunity({ initial, edit = false }: { initial: { handle: st
     start(async () => {
       const res = await saveSocialProfile({ ...v, bio: v.bio || null });
       if (!res.ok) return setError(te(res.error));
-      router.push('/corpo');
+      finishFlow(router, '/corpo');
       router.refresh();
     });
   return (

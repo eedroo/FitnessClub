@@ -37,7 +37,7 @@ export default async function CoachStudentSessionsPage({ params, searchParams }:
           <p className="mg-coach-hint">{t('noSessions')}</p>
         )}
         {more && (
-          <Link href={`/coach/students/${studentId}/sessions?n=${take + PAGE}`} className="mg-btn mg-btn--subtle mg-btn--block">
+          <Link href={`/coach/students/${studentId}/sessions?n=${take + PAGE}`} replace scroll={false} className="mg-btn mg-btn--subtle mg-btn--block">
             {t('more')}
           </Link>
         )}

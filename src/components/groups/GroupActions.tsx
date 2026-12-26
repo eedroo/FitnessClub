@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow, leaveDeleted } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -55,7 +56,7 @@ export function GroupActions({ groupId, code, member, owner, joinable }: { group
             start(async () => {
               if (!window.confirm(t('leaveConfirm'))) return;
               await leaveGroup(groupId);
-              router.push('/groups');
+              leaveDeleted(router, `/groups/${groupId}`, '/groups');
               router.refresh();
             })
           }
@@ -111,7 +112,7 @@ export function JoinByCode({ code }: { code: string }) {
           start(async () => {
             const res = await joinGroup({ code });
             if (!res.ok) return setError(te(res.error));
-            router.push(`/groups/${res.data.id}`);
+            finishFlow(router, `/groups/${res.data.id}`);
           })
         }
       >

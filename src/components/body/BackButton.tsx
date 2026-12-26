@@ -1,6 +1,7 @@
 'use client';
 
 import Link from '@/components/ui/Link';
+import type React from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import { NAV_STACK_KEY, canGoBack, readStack } from '@/lib/nav-history';
@@ -9,14 +10,14 @@ import { NAV_STACK_KEY, canGoBack, readStack } from '@/lib/nav-history';
  * Voltar à página de onde se veio (sessão, treino, mapa muscular, biblioteca…). Sem histórico dentro da app (link
  * aberto de fora), vai para `fallback`.
  */
-export function BackButton({ fallback, label, className }: { fallback: string; label: string; className?: string }) {
+export function BackButton({ fallback, label, className, children }: { fallback: string; label: string; className?: string; /** R59: conteúdo próprio (seta + texto nas Definições); sem ele, só a seta. */ children?: React.ReactNode }) {
   // O nome fica só para leitores de ecrã: o botão é a seta, como nas apps do iPhone.
   const router = useRouter();
   return (
     <Link
       href={fallback}
       className={className}
-      aria-label={label}
+      aria-label={children ? undefined : label}
       onClick={(e) => {
         let fromApp = false;
         try {
@@ -29,7 +30,7 @@ export function BackButton({ fallback, label, className }: { fallback: string; l
         router.back();
       }}
     >
-      <ChevronLeft size={26} strokeWidth={2.25} aria-hidden="true" />
+      {children ?? <ChevronLeft size={26} strokeWidth={2.25} aria-hidden="true" />}
     </Link>
   );
 }

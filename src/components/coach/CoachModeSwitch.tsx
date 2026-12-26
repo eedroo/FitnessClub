@@ -1,5 +1,6 @@
 'use client';
 
+import { resetNavStack } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -39,6 +40,7 @@ export function CoachModeSwitch({ initial }: { initial: boolean }) {
               setMode(next === 'coach' ? 'user' : 'coach');
               return setError(te(res.error));
             }
+            resetNavStack();
             router.push(next === 'coach' ? '/coach' : '/');
             router.refresh();
           });

@@ -1,5 +1,6 @@
 'use client';
 
+import { resetNavStack } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -37,6 +38,7 @@ export function CoachModeGate() {
                 setGoing(false);
                 return setError(te(res.error));
               }
+              resetNavStack(window.location.pathname);
               router.refresh();
             });
           }}

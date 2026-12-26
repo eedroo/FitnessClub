@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -22,14 +23,14 @@ export function AiProgramActions({ requestId, canSave }: { requestId: string; ca
       if (kind === 'save') {
         const res = await saveAiProgram(requestId);
         if (!res.ok) return setError(te(res.error));
-        router.push(`/programs/${res.data.programId}`);
+        finishFlow(router, `/programs/${res.data.programId}`);
       } else if (kind === 'again') {
         const res = await retryAiProgram(requestId);
         if (!res.ok) return setError(te(res.error));
-        router.push(`/ai/program/${res.data.id}`);
+        finishFlow(router, `/ai/program/${res.data.id}`);
       } else {
         await discardAiProgram(requestId);
-        router.push('/programs');
+        finishFlow(router, '/programs');
       }
     });
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -67,7 +68,7 @@ export function CoachBriefForm({ studentId, suggestion, disabled }: { studentId:
     start(async () => {
       const res = await coachGenerateProgram(studentId, brief);
       if (!res.ok) return setError(te(res.error));
-      router.push('/coach/programs');
+      finishFlow(router, '/coach/programs');
     });
 
   return (

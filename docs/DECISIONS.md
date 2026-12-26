@@ -768,3 +768,13 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Ligação aos avisos → sino no Hoje; avisos guardados em `/coach/notices` (R56/R57).
 - Atalho «Área do coach» no Eu e separadores de cima → removidos: a área do coach abre só no modo coach; no modo pessoal, «Mudar para o modo coach» (R57).
 - Lista e ficha dos alunos → R58 (acima).
+
+### R59 — Voltar inteligente
+- **Regra:** o ‹ de todas as páginas de dentro volta à página anterior dentro do app (como no iPhone). O destino fixo de cada página (`backHref`, a página "mãe") só serve quando não há página anterior: link de uma notificação ou de fora, ou app acabada de abrir. As cinco páginas da barra de baixo continuam sem ‹.
+- **Exceções:**
+  - **Fim de um formulário com página própria** (criar programa com IA, rever o programa gerado, novo grupo, convite, chamado, atividade, terminar ou descartar o treino, código do coach, gerar para um aluno): o resultado toma o lugar do formulário (`finishFlow`), e o ‹ já não volta ao formulário. Editar (grupo, atividade, perfil de treino, enviar o rascunho do coach) volta para onde se estava (`goBack`).
+  - **Item apagado** (programa, treino, exercício próprio, formulário do coach, grupo apagado ou deixado, atividade, vínculo terminado pelo coach): volta à página de antes se ela não for desse item; senão vai à lista. As páginas do item saem do ‹ (`leaveDeleted`).
+  - **Separadores e filtros** (`?tab=`, `?list=`, `?filter=`, `?status=`, `?view=`, escopo do Feed, "ver mais"): não contam como página. O registo do ‹ guarda só o caminho e os links desses separadores usam `replace`.
+  - **Troca de modo** (pessoal ↔ coach, também pelo ecrã «Isso é do modo coach»): o ‹ esquece as páginas do outro modo.
+  - **Endereços que só redirecionam** (abrir um aviso, o último relatório) não entram no registo.
+- Testes: `nav-history.test.ts` e `go-back.test.ts`. Percursos verificados no browser: Pendências → anamnese ‹ → ficha ‹ → Hoje; 3 trocas de separador na ficha e ‹ sai da ficha; filtros dos Alunos e ‹ do browser sai dos Alunos; anamnese aberta de fora ‹ → ficha; Avisos → aviso ‹ → Avisos; aviso aberto como notificação ‹ fica no app; criar grupo ‹ → Grupos; arquivar programa → Treinos.

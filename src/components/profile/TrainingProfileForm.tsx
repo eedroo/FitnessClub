@@ -1,5 +1,6 @@
 'use client';
 
+import { goBack } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -31,7 +32,7 @@ export function TrainingProfileForm({ initial, weightAllowed }: { initial: Train
       setStatus(null);
       setSaved(true);
       setTimeout(() => {
-        router.push('/settings#trainingProfile');
+        goBack(router, '/settings#trainingProfile');
         router.refresh();
       }, 1200);
     });

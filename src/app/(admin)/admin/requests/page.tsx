@@ -25,7 +25,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
       <h1 className="mg-admin__title">Pedidos de funcionalidade</h1>
       <div className="mg-form__row">
         {(Object.keys(STATUS) as FeatureRequestStatus[]).map((s) => (
-          <Link key={s} href={`/admin/requests?status=${s}`} className={s === status ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'}>
+          <Link key={s} href={`/admin/requests?status=${s}`} replace className={s === status ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'}>
             {STATUS[s]} ({count(s)})
           </Link>
         ))}

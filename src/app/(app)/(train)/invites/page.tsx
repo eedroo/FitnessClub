@@ -35,10 +35,10 @@ export default async function InvitesPage({ searchParams }: { searchParams: { vi
           {t('new')}
         </Link>
         <div className="mg-feed-scope" role="tablist" aria-label={t('title')}>
-          <Link href="/invites" role="tab" aria-selected={!map} className={!map ? 'mg-feed-scope__tab mg-feed-scope__tab--on' : 'mg-feed-scope__tab'}>
+          <Link href="/invites" replace role="tab" aria-selected={!map} className={!map ? 'mg-feed-scope__tab mg-feed-scope__tab--on' : 'mg-feed-scope__tab'}>
             {t('list')}
           </Link>
-          <Link href="/invites?view=map" role="tab" aria-selected={map} className={map ? 'mg-feed-scope__tab mg-feed-scope__tab--on' : 'mg-feed-scope__tab'}>
+          <Link href="/invites?view=map" replace role="tab" aria-selected={map} className={map ? 'mg-feed-scope__tab mg-feed-scope__tab--on' : 'mg-feed-scope__tab'}>
             {t('mapTab')}
           </Link>
         </div>

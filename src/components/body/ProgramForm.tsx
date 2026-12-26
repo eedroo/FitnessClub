@@ -1,5 +1,6 @@
 'use client';
 
+import { leaveDeleted } from '@/lib/go-back';
 import Link from '@/components/ui/Link';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -148,7 +149,7 @@ export function ProgramForm({ program, templates = [], ai, canArchive = true, su
               start(async () => {
                 if (!window.confirm(t('archiveConfirm', { name: program.name }))) return;
                 await archiveProgram(program.id);
-                router.push('/programs');
+                leaveDeleted(router, `/programs/${program.id}`, '/programs');
               })
             }
           >

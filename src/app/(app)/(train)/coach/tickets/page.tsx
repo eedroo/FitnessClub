@@ -47,7 +47,7 @@ export default async function CoachTicketsPage({ searchParams }: { searchParams:
       <div className="mg-body-shell__main">
         <div className="mg-coach-chips" role="group" aria-label={t('title')}>
           {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((k) => (
-            <Link key={k} href={`/coach/tickets?status=${k}`} className={k === key ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'} aria-current={k === key ? 'true' : undefined}>
+            <Link key={k} href={`/coach/tickets?status=${k}`} replace className={k === key ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'} aria-current={k === key ? 'true' : undefined}>
               {t(`filter.${k}`, { n: count(FILTERS[k]) })}
             </Link>
           ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { leaveDeleted } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -65,7 +66,7 @@ export function WorkoutForm({ programId, workout, startOpen = false, closeHref }
               start(async () => {
                 if (!window.confirm(t('archiveConfirm', { name: workout.name }))) return;
                 await archiveWorkout(workout.id);
-                router.push(`/programs/${programId}`);
+                leaveDeleted(router, `/workouts/${workout.id}`, `/programs/${programId}`);
               })
             }
           >

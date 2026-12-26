@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useMemo, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -65,7 +66,7 @@ export function InviteForm({ today, friends }: { today: string; friends: { userI
         invitees,
       });
       if (!res.ok) return setError(te(res.error));
-      router.push(`/invites/${res.data.id}`);
+      finishFlow(router, `/invites/${res.data.id}`);
     });
 
   return (

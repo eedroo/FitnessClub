@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -264,7 +265,7 @@ export function SessionScreen({
       setEnded(false);
       return setError(te(res.error));
     }
-    router.push(res.data ? res.data.next : '/');
+    finishFlow(router, res.data ? res.data.next : '/');
   }, [router, session.id, te]);
 
   useEffect(() => {
@@ -348,7 +349,7 @@ export function SessionScreen({
     const res = await discardSession(session.id);
     if (!res.ok) return setError(te(res.error));
     writeQueue(session.id, []);
-    router.push('/');
+    finishFlow(router, '/');
   };
 
   const status = (

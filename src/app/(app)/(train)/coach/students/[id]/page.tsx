@@ -513,7 +513,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
       {/* R36: encerrar o vínculo só aqui, como último botão da ficha. */}
       <section className="mg-student-end" aria-label={t('endTitle')}>
         <p className="mg-coach-hint">{t('endHint')}</p>
-        <EndLinkButton linkId={link.id} side="coach" name={name} afterHref="/coach/students" />
+        <EndLinkButton linkId={link.id} side="coach" name={name} afterHref="/coach/students" leavePrefix={`/coach/students/${studentId}`} />
       </section>
     </div>
   );

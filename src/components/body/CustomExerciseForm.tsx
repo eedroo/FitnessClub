@@ -1,5 +1,6 @@
 'use client';
 
+import { leaveDeleted } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -135,7 +136,7 @@ export function CustomExerciseForm({ exercise, onCreated, initialOpen = false, i
               start(async () => {
                 if (!window.confirm(t('custom.archiveConfirm', { name: exercise.name }))) return;
                 await archiveCustomExercise(exercise.id);
-                router.push('/exercises?tab=mine');
+                leaveDeleted(router, `/exercises/${encodeURIComponent(exercise.id)}`, '/exercises?tab=mine');
               })
             }
           >

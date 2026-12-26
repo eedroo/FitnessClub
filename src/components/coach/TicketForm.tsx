@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow } from '@/lib/go-back';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -90,7 +91,7 @@ export function TicketForm({
         } catch {
           /* ignora */
         }
-        router.push(`/tickets/${res.data.id}`);
+        finishFlow(router, `/tickets/${res.data.id}`);
       } catch {
         setError(t('errors.upload'));
       }

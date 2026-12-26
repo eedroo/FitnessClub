@@ -1,5 +1,6 @@
 'use client';
 
+import { finishFlow, goBack, leaveDeleted } from '@/lib/go-back';
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -59,7 +60,8 @@ export function ActivityForm({ initial, today }: { initial: ActivityFormValue; t
         notes: v.notes,
       });
       if (!res.ok) return setError(te(res.error));
-      router.push('/sessions');
+      if (v.id) return goBack(router, '/sessions');
+      finishFlow(router, '/sessions');
       router.refresh();
     });
 
@@ -67,7 +69,7 @@ export function ActivityForm({ initial, today }: { initial: ActivityFormValue; t
     start(async () => {
       if (!v.id || !window.confirm(t('deleteConfirm'))) return;
       await deleteActivity(v.id);
-      router.push('/sessions');
+      leaveDeleted(router, `/activities/${v.id}`, '/sessions');
       router.refresh();
     });
 

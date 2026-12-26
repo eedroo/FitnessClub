@@ -1,5 +1,6 @@
 'use client';
 
+import { leaveDeleted } from '@/lib/go-back';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { archiveProgram, archiveWorkout } from '@/actions/fitness';
@@ -23,7 +24,7 @@ export function ProgramMenu({ programId, name, actions, base }: { programId: str
               onSelect: async () => {
                 if (!window.confirm(tp('archiveConfirm', { name }))) return;
                 await archiveProgram(programId);
-                router.push('/programs');
+                leaveDeleted(router, `/programs/${programId}`, '/programs');
               },
             }
           : { key: a, label: a === 'edit' ? tp('edit') : t('reorderWorkouts'), href: `${base}?${a}=1` },
