@@ -746,3 +746,25 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Número fixo de consultas:** alunos, Por tratar, sessões dos últimos três dias e rotação, seja qual for o número de alunos.
 - **Onde ficou cada função:** grelha de contadores → saiu: alunos/lugares → Alunos («N de M lugares ocupados»); treino hoje e já treinaram → frase e «X de Y feitos»; alertas → Por tratar «Sem treinar»; dúvidas abertas → Por tratar e Mensagens › Dúvidas. «Para hoje» (planeados e alertas com Lembrar) → Treinos de hoje e Por tratar. «Treinos recentes» → Treinos de hoje (hoje, mais ontem/anteontem por comentar; os comentados de dias anteriores ficam na ficha › Treinos). Lista dos próximos treinos e botão de pedir os dias → página Próximos 7 dias (o botão também na linha do Hoje). Ligação aos Avisos → sino.
 - **Área do coach só no modo coach (acrescento aprovado):** saiu o atalho «Área do coach» do Eu, os separadores de cima (`CoachTabs`) e o «voltar ao Eu» das páginas do coach. Uma página do coach aberta no modo pessoal (por exemplo, por uma notificação) mostra «Isto é do modo coach» com «Mudar para o modo coach», que troca e fica na mesma página (`coach/layout.tsx` + `CoachModeGate`). «O meu perfil de coach» continua no Eu; o modo troca-se nas Definições.
+
+### R58 — Alunos e ficha
+- **Alunos:** procura (sem acentos nem maiúsculas), Todos / Atenção / Hoje com o número de cada, uma linha por aluno (último treino, a semana em sete pontos, estado de atenção e mensagens por ler; quem precisa de atenção primeiro). Convidar abre numa folha (vagas, código, partilhar, copiar, convite novo). Menu «…»: ordenar (alertas, último treino, sequência, nome), Alertas, Conversas antigas e Pedir uma funcionalidade (estas três em `/coach/students/options`). As vagas ficam no fim da lista.
+- **Ficha em quatro partes**, com o topo sempre igual (nome, desde quando e último treino, Mensagem e Pedir):
+  - Resumo: Por tratar, esta semana (sete pontos, média e sequência), «Comentar o treino de hoje», programas, notas privadas.
+  - Treinos: hoje, próximos, histórico, volume por músculo (últimos 7 dias) e totais.
+  - Corpo: peso, meta, fotos (só com o consentimento de saúde) e força.
+  - Registos: relatórios da semana e do mês, anamnese e formulários, dias de treino; terminar o acompanhamento é o último botão.
+- **Pedir** junta lembrar de treinar, dias da próxima semana, foto, formulário e atualizar a anamnese; cada linha diz quando foi pedido. A foto só aparece com o consentimento de saúde.
+- **Endereços antigos:** `?tab=overview` → Resumo, `workouts` e `volume` → Treinos, `body` e `strength` → Corpo (`filePart`, com teste).
+- **Consultas:** medido localmente com 4 e com 30 alunos: Hoje 57, Alunos 34, ficha 92 consultas nos dois casos.
+- **Onde ficou cada função:** filtros e ordenação em pastilhas → Todos/Atenção/Hoje + ordenar no «…»; linha antiga (último treino, por semana, sequência, dias planeados, confirmado, alertas, Mensagens, Lembrar) → linha nova (último treino, sete pontos, selo de atenção, mensagens por ler) e ficha (desde/último no topo; média, sequência e confirmado em «Esta semana»; Mensagem no topo; Lembrar em Pedir); cartão Convidar → folha Convidar; alertas, conversas antigas e pedir funcionalidade → «…» › Opções dos alunos; separadores Volume e Força → Treinos (volume, totais) e Corpo (força); dias, formulários e relatórios do Resumo → Registos; pedir foto (Corpo) → também em Pedir; perguntar os dias (Dias de treino) → também em Pedir; pedir atualização da anamnese (página da anamnese) → também em Pedir.
+
+### Prompt 7 — onde ficou cada função (R55–R58)
+- Comentários no resumo da sessão e formulário de comentar → conversa do treino (`/sessions/[id]/conversation`); o resumo mostra o último e o número (R55).
+- Pop-up de comentário do aluno → folha a meia altura com resposta ali mesmo (R55).
+- Secção «Revisões» do Hoje e cartões «Revisões»/«Trocas» da ficha → Por tratar (Hoje, página e ficha) (R56).
+- Grelha de contadores do Hoje → frase do dia, «X de Y feitos», Por tratar, vagas nos Alunos (R57).
+- «Para hoje» e «Treinos recentes» → Treinos de hoje; próximos treinos e pedir os dias → Próximos 7 dias e linha Pedir os dias (R57).
+- Ligação aos avisos → sino no Hoje; avisos guardados em `/coach/notices` (R56/R57).
+- Atalho «Área do coach» no Eu e separadores de cima → removidos: a área do coach abre só no modo coach; no modo pessoal, «Mudar para o modo coach» (R57).
+- Lista e ficha dos alunos → R58 (acima).

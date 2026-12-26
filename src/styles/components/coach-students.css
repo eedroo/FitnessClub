@@ -1,0 +1,245 @@
+/* R58: Alunos (procura, filtros, StudentRow, sete pontos, StatusChip), Convidar e Pedir em folha, topo da ficha */
+.mg-student-search {
+  position: relative;
+}
+
+.mg-student-search__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  color: var(--text-secondary);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.mg-student-search__input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--space-4) + 26px);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.mg-student-search__input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-todo-tabs--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.mg-student-seats {
+  margin: 0;
+  text-align: center;
+}
+
+/* StudentRow */
+.mg-student-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-student-rows li + li {
+  border-top: var(--border-width) solid var(--separator);
+}
+
+.mg-student-rows__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-student-rows__row:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-student-rows__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-student-rows__name {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-student-rows__sub {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-student-rows__unread {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-student-rows__chevron {
+  color: var(--text-tertiary);
+}
+
+/* StatusChip */
+.mg-status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.mg-status-chip--warning {
+  background: var(--warning-bg);
+  /* 4.5:1 nos dois temas: o tom de aviso puxado para a cor do texto. */
+  color: color-mix(in srgb, var(--warning) 70%, var(--text-primary));
+}
+
+/* Sete pontos da semana */
+.mg-week-dots {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: var(--space-1);
+}
+
+.mg-week-dots__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.mg-week-dots__dot--done {
+  background: var(--body-accent);
+}
+
+.mg-week-dots__dot--planned {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text-secondary);
+}
+
+.mg-student-card .mg-week-dots {
+  gap: var(--space-2);
+}
+
+.mg-student-card .mg-week-dots__dot {
+  width: 14px;
+  height: 14px;
+}
+
+/* Cabeça das folhas (título e fechar) */
+.mg-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.mg-sheet-head .mg-body-sheet__title {
+  margin: 0;
+}
+
+.mg-sheet-head__close {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mg-sheet-head__close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-body-sheet button.mg-tools__row {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.mg-body-sheet button.mg-tools__row:disabled {
+  cursor: default;
+}
+
+.mg-body-sheet button.mg-tools__row:disabled .mg-tools__title {
+  color: var(--text-secondary);
+}
+
+/* Topo da ficha */
+.mg-student-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.mg-student-head__text {
+  min-width: 0;
+}
+
+.mg-student-head__name {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.mg-student-head__sub {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-student-head__actions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.mg-student-head__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  width: 100%;
+}
+
+.mg-student-comment {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}

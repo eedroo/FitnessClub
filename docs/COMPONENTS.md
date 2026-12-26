@@ -559,3 +559,12 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - ~~**CoachTabs**~~ — removido no R57: a área do coach só abre no modo coach, com a barra de baixo.
 - **AskWeekDaysRow** (client, `coach-today.css`) — «Pedir os dias da semana» em linha (pergunta a todos os alunos ativos, como o antigo botão).
 - Hoje: `mg-coach-today`, sino `__bell` + `__badge` no cabeçalho, `__meta`, `__done`, linhas `__rows`, `__row`, `__icon`, `__chevron`. Página `/coach/upcoming` (Próximos 7 dias) com a lista que estava no Hoje.
+
+## R58 — Alunos e ficha
+- **CoachStudentRows** (server, `coach-students.css`) — StudentRow: avatar, nome, último treino, `WeekDots`, StatusChip `--warning` («8 dias», «Treina menos») e mensagens por ler; toca para abrir a ficha (`mg-student-rows`, `__row`, `__body`, `__name`, `__sub`, `__unread`, `__chevron`). Substitui **CoachStudentList** (removido).
+- **WeekDots** (server, `coach-students.css`) — a semana em sete pontos, domingo a sábado (`mg-week-dots`, `__dot`, `--done`, `--planned`, `--rest`, `--today`). Lógica em `src/lib/coach/student-file.ts`.
+- **StatusChip** (CSS, `coach-students.css`) — `mg-status-chip`, `--warning` (4.5:1 nos dois temas).
+- **CoachInviteSheet** (client, `coach-students.css`) — botão de convidar no topo dos Alunos; folha com `CoachInviteCard` (vagas, código, partilhar/copiar, convite novo). Cabeça de folha `mg-sheet-head`, `__close`.
+- **StudentAskSheet** (client, `coach-students.css`) — «Pedir» na ficha: lembrar de treinar, dias da próxima semana, foto (só com consentimento de saúde), formulário e atualizar a anamnese, cada um com quando foi pedido.
+- Ficha: topo `mg-student-head`, `__text`, `__name`, `__sub`, `__actions`, `__btn`; atalho `mg-student-comment`. Alunos: `mg-student-search`, `__icon`, `__input`; `mg-todo-tabs--three`; `mg-student-seats`. Página `/coach/students/options` (alertas, conversas antigas, pedir uma funcionalidade).
+- `StudentCard` ganhou `id` (âncora `#forms`).

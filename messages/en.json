@@ -2810,7 +2810,10 @@
         "full": "Your plan is full. The free plan includes 1 client; end a connection or upgrade to invite more.",
         "module_off": "The coach module isn't available for your account.",
         "not_coach": "Request verification in Settings first."
-      }
+      },
+      "open": "Invite a client",
+      "sheetTitle": "Invite a client",
+      "close": "Close"
     },
     "end": {
       "button": "Disconnect",
@@ -4098,6 +4101,94 @@
       "text": "To see your clients, programs and notifications, switch to coach mode. You can switch back in Settings.",
       "switch": "Switch to coach mode",
       "back": "Stay in personal mode"
+    },
+    "studentRow": {
+      "trainedToday": "Trained today",
+      "trainedTodayStreak": "Trained today, {n}-week streak",
+      "trainsToday": "Training today",
+      "never": "No workouts yet",
+      "lastYesterday": "Last workout yesterday",
+      "last": "Last workout on {date}",
+      "chipDays": "{n, plural, one {# day} other {# days}}",
+      "chipDrop": "Training less",
+      "weekLabel": "This week: {done} of {planned} workouts",
+      "unread": "{n, plural, one {# unread message} other {# unread messages}}"
+    },
+    "studentsMenu": {
+      "label": "More client options",
+      "sortBy": "Sort: {by}",
+      "alerts": "Alerts",
+      "archives": "Past conversations",
+      "request": "Request a feature",
+      "search": "Search clients",
+      "filter": {
+        "all": "All, {n}",
+        "alerts": "Attention, {n}",
+        "today": "Today, {n}"
+      },
+      "optionsTitle": "Client options",
+      "back": "Clients",
+      "archivesEmpty": "No conversations from ended coaching yet."
+    },
+    "file": {
+      "since": "Since {date}",
+      "last": {
+        "trainedToday": "trained today",
+        "trainedTodayStreak": "trained today, {n}-week streak",
+        "trainsToday": "training today",
+        "never": "no workouts yet",
+        "lastYesterday": "last workout yesterday",
+        "last": "last workout on {date}"
+      },
+      "message": "Message",
+      "messageUnread": "Message, {n}",
+      "parts": {
+        "summary": "Summary",
+        "workouts": "Workouts",
+        "body": "Body",
+        "records": "Records"
+      },
+      "weekTitle": "This week",
+      "weekMeta": "{done} of {planned} workouts",
+      "weekStats": "{avg} a week on average · {streak, plural, one {#-week streak} other {#-week streak}}",
+      "confirmed": "days confirmed",
+      "commentToday": "Comment on today’s workout",
+      "totals": "Totals"
+    },
+    "ask": {
+      "open": "Ask",
+      "title": "Ask {name}",
+      "close": "Close",
+      "sent": "Request sent.",
+      "remind": {
+        "title": "Remind to train",
+        "ready": "Send a reminder now",
+        "sent": "Already reminded today",
+        "trained": "Already trained today",
+        "muted": "Turned off reminders"
+      },
+      "days": {
+        "title": "Next week’s days",
+        "answered": "Answered: {days}",
+        "waiting": "Asked on {date}, no answer yet",
+        "none": "Not asked yet"
+      },
+      "photo": {
+        "title": "Progress photo",
+        "waiting": "Asked on {date}, not sent yet",
+        "last": "Last one on {date}",
+        "none": "No photos yet"
+      },
+      "form": {
+        "title": "Form",
+        "pick": "Pick one of yours"
+      },
+      "anamnesis": {
+        "title": "Update the health form",
+        "waiting": "Asked on {date}, no answer yet",
+        "answered": "Answered on {date}",
+        "none": "Not filled in yet"
+      }
     }
   },
   "requests": {

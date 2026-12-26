@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react';
  * Com `fold`, o cartão abre e fecha (fechado por defeito, a não ser com `open`), para o que se usa menos.
  */
 export function StudentCard({
+  id,
   icon: Icon,
   title,
   meta,
@@ -14,6 +15,8 @@ export function StudentCard({
   open = false,
   children,
 }: {
+  /** Âncora (ex.: `forms`, para «Pedir › Formulário»). */
+  id?: string;
   icon: LucideIcon;
   title: string;
   /** Estado curto à direita do título (ex.: «À espera»). */
@@ -35,14 +38,14 @@ export function StudentCard({
   );
   if (fold) {
     return (
-      <details className="mg-student-card mg-student-card--fold" open={open}>
+      <details id={id} className="mg-student-card mg-student-card--fold" open={open}>
         <summary className="mg-student-card__head">{head}</summary>
         <div className="mg-student-card__body">{children}</div>
       </details>
     );
   }
   return (
-    <section className="mg-student-card">
+    <section id={id} className="mg-student-card">
       <h2 className="mg-student-card__head">{head}</h2>
       <div className="mg-student-card__body">{children}</div>
     </section>

@@ -26,6 +26,7 @@ export interface StudentRow {
   remindedToday: boolean;
   muted: boolean;
   unread: number; // mensagens do aluno por ler
+  weekTrained: DateISO[]; // R58: dias desta semana (domingo a hoje) com treino, para os sete pontos
 }
 
 const LOOKBACK_DAYS = 42;
@@ -84,6 +85,7 @@ export async function coachStudents(coachId: string, opts: { sort?: StudentSort;
       remindedToday: reminders.some((r) => r.studentId === l.studentId && fromDbDate(r.date) === today),
       muted: l.student.fitnessPrefs?.muteCoachReminders ?? false,
       unread: unread.get(l.id) ?? 0,
+      weekTrained: [...new Set((daysOf.get(l.studentId) ?? []).filter((d) => d >= weekStartOf(today) && d <= today))],
     };
   });
   return sortAndFilter(rows, opts.sort ?? 'alerts', opts.filter ?? 'all');

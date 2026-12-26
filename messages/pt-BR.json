@@ -2810,7 +2810,10 @@
         "full": "Seu plano está cheio. No plano grátis você tem 1 aluno; encerre um vínculo ou assine o plano pago para convidar mais.",
         "module_off": "O módulo de coach não está disponível para sua conta.",
         "not_coach": "Peça primeiro a verificação nas Configurações."
-      }
+      },
+      "open": "Convidar aluno",
+      "sheetTitle": "Convidar aluno",
+      "close": "Fechar"
     },
     "end": {
       "button": "Encerrar vínculo",
@@ -4098,6 +4101,94 @@
       "text": "Pra ver seus alunos, programas e avisos, mude para o modo coach. Você volta ao modo pessoal nas Configurações.",
       "switch": "Mudar para o modo coach",
       "back": "Ficar no modo pessoal"
+    },
+    "studentRow": {
+      "trainedToday": "Treinou hoje",
+      "trainedTodayStreak": "Treinou hoje, {n} sem. seguidas",
+      "trainsToday": "Treina hoje",
+      "never": "Ainda sem treinos",
+      "lastYesterday": "Último treino ontem",
+      "last": "Último treino em {date}",
+      "chipDays": "{n, plural, one {# dia} other {# dias}}",
+      "chipDrop": "Treinando menos",
+      "weekLabel": "Esta semana: {done} de {planned} treinos",
+      "unread": "{n, plural, one {# mensagem não lida} other {# mensagens não lidas}}"
+    },
+    "studentsMenu": {
+      "label": "Mais opções dos alunos",
+      "sortBy": "Ordenar: {by}",
+      "alerts": "Alertas",
+      "archives": "Conversas antigas",
+      "request": "Pedir uma funcionalidade",
+      "search": "Buscar aluno",
+      "filter": {
+        "all": "Todos, {n}",
+        "alerts": "Atenção, {n}",
+        "today": "Hoje, {n}"
+      },
+      "optionsTitle": "Opções dos alunos",
+      "back": "Alunos",
+      "archivesEmpty": "Ainda não tem conversas de acompanhamentos encerrados."
+    },
+    "file": {
+      "since": "Desde {date}",
+      "last": {
+        "trainedToday": "treinou hoje",
+        "trainedTodayStreak": "treinou hoje, {n} sem. seguidas",
+        "trainsToday": "treina hoje",
+        "never": "ainda sem treinos",
+        "lastYesterday": "último treino ontem",
+        "last": "último treino em {date}"
+      },
+      "message": "Mensagem",
+      "messageUnread": "Mensagem, {n}",
+      "parts": {
+        "summary": "Resumo",
+        "workouts": "Treinos",
+        "body": "Corpo",
+        "records": "Registros"
+      },
+      "weekTitle": "Esta semana",
+      "weekMeta": "{done} de {planned} treinos",
+      "weekStats": "Média de {avg} por semana · {streak, plural, one {# semana seguida} other {# semanas seguidas}}",
+      "confirmed": "dias confirmados",
+      "commentToday": "Comentar o treino de hoje",
+      "totals": "Totais"
+    },
+    "ask": {
+      "open": "Pedir",
+      "title": "Pedir a {name}",
+      "close": "Fechar",
+      "sent": "Pedido enviado.",
+      "remind": {
+        "title": "Lembrar de treinar",
+        "ready": "Envie um lembrete agora",
+        "sent": "Você já lembrou hoje",
+        "trained": "Já treinou hoje",
+        "muted": "Silenciou os lembretes"
+      },
+      "days": {
+        "title": "Dias da próxima semana",
+        "answered": "Respondido: {days}",
+        "waiting": "Pedido em {date}, sem resposta",
+        "none": "Você ainda não pediu"
+      },
+      "photo": {
+        "title": "Foto de evolução",
+        "waiting": "Pedida em {date}, ainda não chegou",
+        "last": "Última em {date}",
+        "none": "Ainda sem fotos"
+      },
+      "form": {
+        "title": "Formulário",
+        "pick": "Escolha um dos seus"
+      },
+      "anamnesis": {
+        "title": "Atualizar a anamnese",
+        "waiting": "Pedido em {date}, sem resposta",
+        "answered": "Respondida em {date}",
+        "none": "Ainda não preenchida"
+      }
     }
   },
   "requests": {
