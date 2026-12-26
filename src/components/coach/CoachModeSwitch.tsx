@@ -8,8 +8,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { MODE_TRANSITION_MS, MODE_TRANSITION_REDUCED_MS, ModeTransition } from './ModeTransition';
 
 /**
- * Definições: modo pessoal ↔ modo coach. Só muda a interface (a navegação); as mensagens, os avisos e a área do
- * coach continuam acessíveis nos dois modos. Ao mudar, o ecrã da marca (`ModeTransition`) cobre a troca e abre logo a
+ * Definições: modo pessoal ↔ modo coach. A área do coach só abre no modo coach (R57; no modo pessoal, `CoachModeGate`). Ao mudar, o ecrã da marca (`ModeTransition`) cobre a troca e abre logo a
  * página principal do modo: Hoje (coach) ou Treinos (para mim).
  */
 export function CoachModeSwitch({ initial }: { initial: boolean }) {

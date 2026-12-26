@@ -3385,7 +3385,7 @@
       "toUser": "Modo pessoal",
       "user": "Para mim",
       "coach": "Como coach",
-      "hint": "No modo coach, a barra de baixo passa a ter Hoje, Alunos, Programas e Mensagens. Os teus treinos e o teu coach continuam em «Eu». Voltas atrás aqui, na roda dentada."
+      "hint": "A área do coach só abre no modo coach. Nele, a barra de baixo passa a ter Alunos, Programas, Hoje e Mensagens. Os teus treinos e o teu coach continuam em «Eu». Voltas atrás aqui, na roda dentada."
     },
     "programsPage": {
       "title": "Programas",
@@ -4092,6 +4092,12 @@
       "message": "Mensagem",
       "empty": "Ninguém tem treino hoje.",
       "seeAll": "Ver os {n}"
+    },
+    "modeGate": {
+      "title": "Isto é do modo coach",
+      "text": "Para ver os teus alunos, programas e avisos, muda para o modo coach. Voltas ao modo pessoal nas Definições.",
+      "switch": "Mudar para o modo coach",
+      "back": "Ficar no modo pessoal"
     }
   },
   "requests": {

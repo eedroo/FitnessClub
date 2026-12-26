@@ -8,7 +8,6 @@ import { bodyPage } from '@/lib/fitness/page';
 import { getCoachContext } from '@/lib/coach/server';
 import { getConfig } from '@/lib/config/server';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { CoachTabs } from '@/components/coach/CoachTabs';
 import { TicketList } from '@/components/coach/TicketList';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 
@@ -46,7 +45,6 @@ export default async function CoachTicketsPage({ searchParams }: { searchParams:
       <BodyHeader title={t('title')} backHref="/coach/inbox" backLabel={tn('body')} />
       <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main">
-        <CoachTabs active="inbox" hidden={ctx.coachMode} />
         <div className="mg-coach-chips" role="group" aria-label={t('title')}>
           {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((k) => (
             <Link key={k} href={`/coach/tickets?status=${k}`} className={k === key ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'} aria-current={k === key ? 'true' : undefined}>

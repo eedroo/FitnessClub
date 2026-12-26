@@ -12,7 +12,6 @@ import { addDays, fromDbDate, todayInTz, toDbDate } from '@/lib/dates';
 import { weekStartOf } from '@/lib/weeks';
 import { intlLocale } from '@/i18n/locales';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { CoachTabs } from '@/components/coach/CoachTabs';
 import { PlanNotice } from '@/components/body/PlanNotice';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { CoachWeeklyCard } from '@/components/coach/CoachWeeklyCard';
@@ -38,9 +37,8 @@ export default async function CoachAreaPage({ searchParams }: { searchParams: { 
   const { userId, locale } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, tn, rows, cfg, td, me, unseenNotices] = await Promise.all([
+  const [t, rows, cfg, td, me, unseenNotices] = await Promise.all([
     getTranslations('coach.area'),
-    getTranslations('fitness.nav'),
     coachStudents(userId),
     getConfig(),
     getTranslations('coach.todo'),
@@ -85,10 +83,9 @@ export default async function CoachAreaPage({ searchParams }: { searchParams: { 
   );
   return (
     <>
-      <BodyHeader title={dateLine} eyebrow backHref={ctx.coachMode ? undefined : '/corpo'} backLabel={tn('body')} actions={bell} settings={false} />
+      <BodyHeader title={dateLine} eyebrow actions={bell} settings={false} />
       <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main mg-coach-today">
-        <CoachTabs active="today" hidden={ctx.coachMode} />
         <h1 className="mg-today__title">{rows.length ? t('trainToday', { n: workouts.total }) : t('noStudentsTitle')}</h1>
         <PlanNotice userId={userId} />
         {!rows.length && (

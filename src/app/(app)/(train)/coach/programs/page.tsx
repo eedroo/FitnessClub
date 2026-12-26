@@ -7,7 +7,6 @@ import { bodyPage } from '@/lib/fitness/page';
 import { getCoachContext } from '@/lib/coach/server';
 import { coachStudents } from '@/lib/coach/area';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { CoachTabs } from '@/components/coach/CoachTabs';
 import { Avatar } from '@/components/social/Avatar';
 import { CoachLibrary } from '@/components/coach/CoachLibrary';
 import { getConfig } from '@/lib/config/server';
@@ -26,9 +25,8 @@ export default async function CoachProgramsPage() {
   const { userId } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, tn, rows, library, cfg] = await Promise.all([
+  const [t, rows, library, cfg] = await Promise.all([
     getTranslations('coach.programsPage'),
-    getTranslations('fitness.nav'),
     coachStudents(userId),
     db.fitnessProgram.findMany({
       where: { userId, library: true, archivedAt: null },
@@ -85,9 +83,8 @@ export default async function CoachProgramsPage() {
   const empty = !drafts.length && !sent.length && !pending.length && !waiting.length;
   return (
     <>
-      <BodyHeader title={t('title')} backHref={ctx.coachMode ? undefined : '/corpo'} backLabel={tn('body')} />
+      <BodyHeader title={t('title')} />
       <div className="mg-body-shell__main">
-        <CoachTabs active="programs" hidden={ctx.coachMode} />
         {empty && <p className="mg-coach-hint">{t('empty')}</p>}
         {drafts.length > 0 && (
           <>

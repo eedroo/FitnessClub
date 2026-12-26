@@ -11,7 +11,6 @@ import { coachAlertSettings, coachStudents } from '@/lib/coach/area';
 import { STUDENT_FILTERS, STUDENT_SORTS, type StudentFilter, type StudentSort } from '@/lib/coach/stats';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { GlassCard } from '@/components/ui/GlassCard';
-import { CoachTabs } from '@/components/coach/CoachTabs';
 import { CoachInviteCard } from '@/components/coach/CoachInviteCard';
 import { CoachStudentList } from '@/components/coach/CoachStudentList';
 import { CoachAlertsForm } from '@/components/coach/CoachAlertsForm';
@@ -29,10 +28,9 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
   if (!ctx.profile || !ctx.visible) notFound();
   const sort: StudentSort = (STUDENT_SORTS as string[]).includes(searchParams.sort ?? '') ? (searchParams.sort as StudentSort) : 'alerts';
   const filter: StudentFilter = (STUDENT_FILTERS as string[]).includes(searchParams.filter ?? '') ? (searchParams.filter as StudentFilter) : 'all';
-  const [t, ta, tn, rows, block, used, invite, alerts, archives] = await Promise.all([
+  const [t, ta, rows, block, used, invite, alerts, archives] = await Promise.all([
     getTranslations('coach.students'),
     getTranslations('coach.area'),
-    getTranslations('fitness.nav'),
     coachStudents(userId, { sort, filter }),
     coachInviteBlock(userId),
     activeStudentCount(userId),
@@ -60,9 +58,8 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
   );
   return (
     <>
-      <BodyHeader title={ta('title')} backHref={ctx.coachMode ? undefined : '/corpo'} backLabel={tn('body')} />
+      <BodyHeader title={ta('title')} />
       <div className="mg-body-shell__main">
-        <CoachTabs active="students" hidden={ctx.coachMode} />
         {/* R57: os lugares do plano saíram dos contadores do Hoje. */}
         <p className="mg-coach-hint">{ta('seats', { n: used, seats: ctx.profile.seats })}</p>
         {chips(t('sortLabel'), STUDENT_SORTS, sort, 'sort')}

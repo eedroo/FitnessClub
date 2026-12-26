@@ -100,3 +100,31 @@
 .mg-coach-today__chevron {
   color: var(--text-tertiary);
 }
+
+/* R57: página do coach aberta no modo pessoal (CoachModeGate) */
+.mg-coach-gate {
+  display: grid;
+  min-height: 70vh;
+  place-items: center;
+}
+
+.mg-coach-gate__card {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.mg-coach-gate__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-coach-gate__text {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+}

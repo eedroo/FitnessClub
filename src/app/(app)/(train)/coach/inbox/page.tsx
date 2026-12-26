@@ -10,7 +10,6 @@ import { coachStudents } from '@/lib/coach/area';
 import { getConfig } from '@/lib/config/server';
 import { formatInstant } from '@/lib/dates';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { CoachTabs } from '@/components/coach/CoachTabs';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { Avatar } from '@/components/social/Avatar';
 
@@ -24,10 +23,9 @@ export default async function CoachInboxPage() {
   const { userId, locale } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, ta, tn, rows, cfg, me, openTickets] = await Promise.all([
+  const [t, ta, rows, cfg, me, openTickets] = await Promise.all([
     getTranslations('coach.inbox'),
     getTranslations('coach.area'),
-    getTranslations('fitness.nav'),
     coachStudents(userId),
     getConfig(),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
@@ -56,10 +54,9 @@ export default async function CoachInboxPage() {
   };
   return (
     <>
-      <BodyHeader title={t('title')} backHref={ctx.coachMode ? undefined : '/corpo'} backLabel={tn('body')} />
+      <BodyHeader title={t('title')} />
       <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main">
-        <CoachTabs active="inbox" hidden={ctx.coachMode} />
         <Link href="/coach/tickets" className="mg-workout-row mg-coach-inbox__tickets">
           <CircleHelp size={22} aria-hidden="true" />
           <span className="mg-workout-row__text">

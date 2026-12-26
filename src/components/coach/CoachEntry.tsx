@@ -7,7 +7,7 @@ import { unreadByLink } from '@/lib/coach/chat';
 import { Avatar } from '@/components/social/Avatar';
 
 /**
- * No Eu: «Área do coach» para quem é coach (com o módulo visível) e «O meu coach» (retrátil) para quem tem vínculo
+ * No Eu: «O meu perfil de coach» para quem é coach (com o módulo visível) e «O meu coach» (retrátil) para quem tem vínculo
  * ativo, com mensagens, dúvidas e o perfil do coach (onde fica «Terminar ligação», de forma discreta). Com o módulo visível e sem coach, o atalho «Tenho um código».
  */
 export async function CoachEntry({ userId }: { userId: string }) {
@@ -33,12 +33,7 @@ export async function CoachEntry({ userId }: { userId: string }) {
   const coachName = coach?.socialProfile?.displayName || coach?.name || '—';
   return (
     <div className="mg-coach-entry">
-      {ctx.profile && ctx.visible && (
-        <Link href="/coach" className="mg-coach-entry__row">
-          <span className="mg-coach-entry__title">{t('area')}</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      )}
+      {/* R57: sem atalho para a área do coach no modo pessoal; entra-se pelo modo coach (Definições). */}
       {/* R48: o próprio coach vê o seu Sobre como a comunidade o vê (o /u/ dele volta ao Eu), com «Editar bio e fotos». */}
       {ctx.profile && ctx.visible && (
         <Link href={`/coaches/${userId}`} className="mg-coach-entry__row">
