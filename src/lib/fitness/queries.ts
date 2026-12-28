@@ -535,3 +535,22 @@ export async function getExerciseNote(userId: string, exerciseId: string): Promi
 export async function getTrainingProfile(userId: string) {
   return db.trainingProfile.findUnique({ where: { userId } });
 }
+
+/**
+ * R72 — «Feitos há pouco»: o melhor de cada exercício nas últimas 20 sessões terminadas, do mais recente para o mais
+ * antigo, numa só consulta. Quem chama tira os repetidos e os que já não existem (`pickRecent`).
+ */
+export async function recentExerciseRows(userId: string): Promise<{ exerciseId: string; date: DateISO; weightGrams: number | null; reps: number | null; durationSec: number | null }[]> {
+  const rows = await db.$queryRaw<{ exerciseId: string; date: Date; w: number | null; r: number | null; d: number | null }[]>`
+    SELECT ss."exerciseId", f.date, max(ss."weightGrams") AS w, max(ss.reps) AS r, max(ss."durationSec") AS d, max(f."startedAt") AS at
+    FROM "SessionSet" ss
+    JOIN (
+      SELECT id, date, "startedAt" FROM "FitnessSession"
+      WHERE "userId" = ${userId} AND "endedAt" IS NOT NULL
+      ORDER BY "startedAt" DESC LIMIT 20
+    ) f ON f.id = ss."sessionId"
+    GROUP BY ss."exerciseId", f.id, f.date
+    ORDER BY at DESC
+    LIMIT 60`;
+  return rows.map((r) => ({ exerciseId: r.exerciseId, date: fromDbDate(r.date), weightGrams: r.w, reps: r.r, durationSec: r.d }));
+}

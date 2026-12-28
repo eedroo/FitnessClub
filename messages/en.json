@@ -1044,7 +1044,16 @@
       "search": "Search",
       "cancel": "Cancel",
       "none": "No exercises found.",
-      "more": "{n} more. Narrow your search."
+      "more": "{n} more. Narrow your search.",
+      "titleOne": "Choose exercise",
+      "groups": {
+        "mine": "Mine",
+        "recent": "Done recently",
+        "library": "Library",
+        "results": "Results"
+      },
+      "itemOrder": "{name}, picked {n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+      "addN": "{n, plural, one {Add # exercise} other {Add # exercises}}"
     },
     "filters": {
       "muscle": "Muscle",
@@ -1052,7 +1061,9 @@
       "category": "Category",
       "anyMuscle": "All muscles",
       "anyEquipment": "All equipment",
-      "anyCategory": "All categories"
+      "anyCategory": "All categories",
+      "show": "{n, plural, =0 {No exercises} one {Show # exercise} other {Show # exercises}}",
+      "all": "All"
     },
     "exercises": {
       "details": "Details and actions",
@@ -1067,7 +1078,17 @@
       "added": "Added.",
       "howTo": "How to do it",
       "imageAlt": "{name}, position {n}",
-      "secondary": "{muscle} (secondary)"
+      "secondary": "{muscle} (secondary)",
+      "today": "today",
+      "yesterday": "yesterday",
+      "repsN": "{n} reps",
+      "last": "Last: {when}",
+      "lastWithBest": "Last: {when}, {best}",
+      "tabMineN": "Mine, {n}",
+      "recent": "Done recently",
+      "allAz": "All, A to Z",
+      "resultsN": "{n, plural, one {# exercise} other {# exercises}}",
+      "createFirst": "Create exercise"
     },
     "custom": {
       "new": "+ Create exercise",
@@ -1079,7 +1100,18 @@
       "save": "Save",
       "cancel": "Cancel",
       "archive": "Archive",
-      "archiveConfirm": "Archive \"{name}\"? Your history is kept."
+      "archiveConfirm": "Archive \"{name}\"? Your history is kept.",
+      "newAria": "Create exercise",
+      "newTitle": "Create exercise",
+      "leaveConfirm": "You have unsaved changes. Leave anyway?",
+      "musclesTitle": "Muscles",
+      "musclesCount": "{n} of {max}",
+      "menu": "More exercise options",
+      "measureShort": {
+        "REPS_WEIGHT": "Weight & reps",
+        "REPS": "Reps only",
+        "DURATION": "Time"
+      }
     },
     "history": {
       "title": "History",

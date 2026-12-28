@@ -114,6 +114,7 @@ export function WorkoutItems({
       <ExercisePicker
         exercises={exercises}
         open={open}
+        recent={!coachNote}
         onClose={() => setOpen(false)}
         confirmLabel={t('add')}
         onConfirm={async (sel) => {
@@ -126,6 +127,7 @@ export function WorkoutItems({
         exercises={exercises}
         open={replacing !== null}
         multiple={false}
+        recent={!coachNote}
         onClose={() => setReplacing(null)}
         confirmLabel={t('replace')}
         onConfirm={async (sel) => {

@@ -13,7 +13,7 @@ import { toDbDate, todayInTz } from '@/lib/dates';
 import { freeLimitHit, getEntitlements, requireFeature } from '@/lib/entitlements/server';
 import { translatorFor } from '@/i18n/translator';
 import { findTemplate } from '@/lib/fitness/templates';
-import { getFitnessPrefs, recomputeExercisePrs, usableExercise } from '@/lib/fitness/queries';
+import { getFitnessPrefs, recentExerciseRows, recomputeExercisePrs, usableExercise } from '@/lib/fitness/queries';
 import { SET_LIMITS, validateSet } from '@/lib/fitness/session';
 import { defaultTimeTarget, timeUnit } from '@/lib/fitness/duration';
 import { freeWeightLoad } from '@/lib/fitness/load';
@@ -644,4 +644,14 @@ export async function markBadgesSeen(ids: string[]): Promise<FitnessResult> {
   const seen = [...new Set([...(prefs?.badgesSeen ?? []), ...p.data])];
   await db.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, badgesSeen: seen, badgesSeenAt: new Date() }, update: { badgesSeen: seen, badgesSeenAt: new Date() } });
   return ok();
+}
+
+/** R72 — «Feitos há pouco» no seletor (pedido só quando a folha abre; o coach a escolher para um aluno não pede). */
+export async function recentExerciseIds(): Promise<string[]> {
+  const uid = await userId();
+  if (!uid) return [];
+  const rows = await recentExerciseRows(uid);
+  const seen: string[] = [];
+  for (const r of rows) if (!seen.includes(r.exerciseId) && seen.push(r.exerciseId) === 5) break;
+  return seen;
 }

@@ -8,7 +8,6 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { NotesCard } from '@/components/body/NotesCard';
 import { AddToWorkout } from '@/components/body/AddToWorkout';
-import { CustomExerciseForm } from '@/components/body/CustomExerciseForm';
 import { ExerciseDetail, ExerciseHistory, ExerciseHowTo } from '@/components/body/ExerciseDetail';
 import { getExerciseProgress } from '@/lib/body/queries';
 import { ExerciseTabs } from '@/components/body/ExerciseTabs';
@@ -83,7 +82,9 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
           {hasHistory && freeWeightLoad(view) === 'pair' && <DoubleLoadHistory exerciseId={view.id} done={await loadDoubled(userId, view.id)} />}
           {hasHistory && <MoveHistory exerciseId={view.id} name={view.name} exercises={sameMeasure} />}
           {view.source === 'CUSTOM' && !detail.archived && (
-            <CustomExerciseForm exercise={{ id: view.id, name: view.name, measure: view.measure, primaryMuscles: view.primaryMuscles, equipment: view.equipment }} />
+            <Link href={`/exercises/${encodeURIComponent(view.id)}/edit`} className="mg-btn mg-btn--ghost">
+              {t('custom.edit')}
+            </Link>
           )}
         </ExerciseDetail>
         {note && <NotesCard kind="exercise" targetId={view.id} initial={note.text} byAi={note.byAi} />}

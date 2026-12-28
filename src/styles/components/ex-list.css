@@ -134,3 +134,110 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+
+/* ─── R72: biblioteca, filtros em folha e formulário ─── */
+.mg-ex-browse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-ex-filters {
+  flex-wrap: nowrap;
+}
+
+.mg-ex-filters__chip {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--separator);
+  border-radius: var(--radius-pill);
+  background: var(--system-bg-2);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.mg-ex-filters__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-ex-filters__chip svg {
+  flex: none;
+}
+
+.mg-ex-filters__chip--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ex-filters__chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-ex-filters__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-3);
+}
+
+.mg-ex-filters__options .mg-chip-toggle,
+.mg-ex-form__chips .mg-chip-toggle {
+  min-height: 44px;
+}
+
+.mg-ex-row__chevron {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.mg-ex-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-ex-form__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ex-form__muscles {
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mg-ex-form__legend {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ex-form__count {
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-ex-form__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

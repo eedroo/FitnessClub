@@ -1044,7 +1044,16 @@
       "search": "Procurar (português ou inglês)",
       "cancel": "Cancelar",
       "none": "Nenhum exercício encontrado.",
-      "more": "Mais {n}. Afina a pesquisa."
+      "more": "Mais {n}. Afina a pesquisa.",
+      "titleOne": "Escolher exercício",
+      "groups": {
+        "mine": "Os meus",
+        "recent": "Feitos há pouco",
+        "library": "Biblioteca",
+        "results": "Resultados"
+      },
+      "itemOrder": "{name}, escolhido em {n}.º",
+      "addN": "{n, plural, one {Adicionar # exercício} other {Adicionar # exercícios}}"
     },
     "filters": {
       "muscle": "Músculo",
@@ -1052,7 +1061,9 @@
       "category": "Categoria",
       "anyMuscle": "Todos os músculos",
       "anyEquipment": "Todo o equipamento",
-      "anyCategory": "Todas as categorias"
+      "anyCategory": "Todas as categorias",
+      "show": "{n, plural, =0 {Nenhum exercício} one {Ver # exercício} other {Ver # exercícios}}",
+      "all": "Todos"
     },
     "exercises": {
       "details": "Detalhes e acções",
@@ -1067,7 +1078,17 @@
       "added": "Adicionado.",
       "howTo": "Como se faz",
       "imageAlt": "{name}, posição {n}",
-      "secondary": "{muscle} (secundário)"
+      "secondary": "{muscle} (secundário)",
+      "today": "hoje",
+      "yesterday": "ontem",
+      "repsN": "{n} reps",
+      "last": "Último: {when}",
+      "lastWithBest": "Último: {when}, {best}",
+      "tabMineN": "Os meus, {n}",
+      "recent": "Feitos há pouco",
+      "allAz": "Todos, de A a Z",
+      "resultsN": "{n, plural, one {# exercício} other {# exercícios}}",
+      "createFirst": "Criar exercício"
     },
     "custom": {
       "new": "+ Criar exercício",
@@ -1079,7 +1100,18 @@
       "save": "Guardar",
       "cancel": "Cancelar",
       "archive": "Arquivar",
-      "archiveConfirm": "Arquivar \"{name}\"? O histórico fica guardado."
+      "archiveConfirm": "Arquivar \"{name}\"? O histórico fica guardado.",
+      "newAria": "Criar exercício",
+      "newTitle": "Criar exercício",
+      "leaveConfirm": "Tens alterações por guardar. Sair mesmo assim?",
+      "musclesTitle": "Músculos",
+      "musclesCount": "{n} de {max}",
+      "menu": "Mais opções do exercício",
+      "measureShort": {
+        "REPS_WEIGHT": "Peso e reps",
+        "REPS": "Só reps",
+        "DURATION": "Tempo"
+      }
     },
     "history": {
       "title": "Histórico",

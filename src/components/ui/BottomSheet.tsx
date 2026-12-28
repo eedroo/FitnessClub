@@ -20,7 +20,7 @@ export function BottomSheet({ open, onClose, title, children, footer, className 
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className={className ? `mg-body-sheet ${className}` : 'mg-body-sheet'} aria-labelledby={id} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className={className ? `mg-body-sheet ${className}` : 'mg-body-sheet'} aria-labelledby={id} onClose={(e) => e.target === e.currentTarget && onClose()} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="mg-sheet-head">
         <h2 id={id} className="mg-body-sheet__title">
           {title}
