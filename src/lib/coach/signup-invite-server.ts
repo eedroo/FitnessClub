@@ -1,5 +1,6 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
+import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { getConfig } from '@/lib/config/server';
 import { SIGNUP_TOKEN_RE, signupInviteView, type SignupInviteView } from './signup-invite';
@@ -20,8 +21,20 @@ export async function createSignupInvite(adminId: string, note: string | null, i
 }
 
 /**
+ * Quem o admin convida para coach entra com tudo (R68): além do plano pago de coach, o Premium da conta, sem fim. É uma
+ * liberação manual como as outras: o admin tira-a na ficha da pessoa. `User.plan` é só o espelho.
+ */
+export async function grantInvitedPremium(tx: Prisma.TransactionClient, uid: string): Promise<void> {
+  const now = new Date();
+  await tx.proGrant.updateMany({ where: { userId: uid, source: 'MANUAL', revokedAt: null }, data: { revokedAt: now } });
+  await tx.proGrant.create({ data: { userId: uid, source: 'MANUAL', note: 'Convite para coach' } });
+  await tx.user.updateMany({ where: { id: uid, plan: 'FREE' }, data: { planSince: now } });
+  await tx.user.update({ where: { id: uid }, data: { plan: 'PREMIUM', planSource: 'MANUAL', planExpiresAt: null, premiumRequestedAt: null } });
+}
+
+/**
  * Aceitar o convite em nome de `uid` (R67): gasta-o (uma vez, numa transação), cria o perfil de coach PENDING (beta,
- * plano pago, como os acrescentados pelo admin) e liga o modo coach, que passa a ser o modo por omissão da conta.
+ * plano pago e Premium, como os acrescentados pelo admin) e liga o modo coach, que passa a ser o modo por omissão da conta.
  * Usa-se ao criar conta ou entrar a partir do link e no botão «Aceitar convite» (quem já tinha sessão).
  */
 export async function acceptSignupInvite(token: string, uid: string): Promise<boolean> {
@@ -33,8 +46,9 @@ export async function acceptSignupInvite(token: string, uid: string): Promise<bo
     await tx.coachProfile.upsert({
       where: { userId: uid },
       create: { userId: uid, beta: true, paid: true, seats: cfg.coach.defaultSeats },
-      update: { beta: true, paid: true },
+      update: { beta: true, paid: true, paidRequestedAt: null },
     });
+    await grantInvitedPremium(tx, uid);
     await tx.fitnessPrefs.upsert({ where: { userId: uid }, create: { userId: uid, coachMode: true }, update: { coachMode: true } });
     return true;
   });

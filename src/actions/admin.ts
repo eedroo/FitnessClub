@@ -21,7 +21,7 @@ import { RESET_MODE_KEY } from '@/lib/account/reset-mode';
 import { auth } from '@/auth';
 import { announceRanking, catchUpLeagueWeeks } from '@/lib/social/ranking';
 import { removeUserAccount } from '@/lib/account/delete';
-import { createSignupInvite } from '@/lib/coach/signup-invite-server';
+import { createSignupInvite, grantInvitedPremium } from '@/lib/coach/signup-invite-server';
 import { appUrl } from '@/lib/env';
 import { createBots, deleteBots, runAutoTrainDay, runBotsDay, setAutoTrain, setBotsVisible } from '@/lib/bots/server';
 import { adminRetryProgram } from '@/lib/ai/server';
@@ -501,11 +501,14 @@ export async function addCoachByEmail(email: string): Promise<AdminResult> {
   await requireAdmin();
   const p = z.string().trim().toLowerCase().email().safeParse(email);
   if (!p.success) return { ok: false, error: 'Email inválido.' };
-  const user = await db.user.findUnique({ where: { email: p.data }, select: { id: true } });
+  const user = await db.user.findUnique({ where: { email: p.data }, select: { id: true, coachProfile: { select: { userId: true } } } });
   if (!user) return { ok: false, error: 'Não há conta com esse email.' };
   const cfg = await getConfig();
-  // Coaches convidados pelo admin começam com o plano pago ativo (o admin pode desligá-lo em Admin › Coaches).
-  await db.coachProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, beta: true, paid: true, seats: cfg.coach.defaultSeats }, update: { beta: true } });
+  // Coaches convidados pelo admin começam com o plano pago de coach e o Premium da conta (R68); o admin pode tirar cada um.
+  await db.$transaction(async (tx) => {
+    await tx.coachProfile.upsert({ where: { userId: user.id }, create: { userId: user.id, beta: true, paid: true, seats: cfg.coach.defaultSeats }, update: { beta: true } });
+    if (!user.coachProfile) await grantInvitedPremium(tx, user.id);
+  });
   revalidatePath('/admin/coaches');
   return { ok: true };
 }

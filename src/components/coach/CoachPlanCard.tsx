@@ -8,7 +8,7 @@ import { CoachPlanRequest } from './CoachPlanRequest';
 
 /**
  * R67 — Plano no Hoje do coach, com «Pedir o plano pago» (o admin recebe o aviso e ativa em Admin › Coaches). Aparece
- * enquanto falta o plano pago de coach ou o dos treinos do próprio; com os dois ativos, fica o aviso do plano normal.
+ * enquanto falta o plano pago de coach ou o dos treinos do próprio (não é o caso de quem entra por convite, R68); com os dois ativos, fica o aviso do plano normal.
  */
 export async function CoachPlanCard({ userId }: { userId: string }) {
   const [profile, ent, cfg, t, tn] = await Promise.all([

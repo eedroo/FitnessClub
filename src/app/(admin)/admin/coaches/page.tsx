@@ -75,7 +75,7 @@ export default async function AdminCoachesPage() {
       <GlassCard title="Convidar coach">
         <p className="mg-admin__note">
           Um link por pessoa, que só funciona uma vez. O nome aparece na página do convite. Criar conta ou entrar a partir dela já é
-          aceitar: a seguir vêm o perfil de coach e o documento profissional; o pedido aparece na fila abaixo para aprovares (recebes um aviso). Começa com o beta e o plano pago.
+          aceitar: a seguir vêm o perfil de coach e o documento profissional; o pedido aparece na fila abaixo para aprovares (recebes um aviso). Começa com tudo ativo: beta, plano pago de coach e Premium da conta.
         </p>
         <AdminCoachSignupLinks
           invites={signups.map((s) => ({

@@ -835,3 +835,9 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Guia do modo coach:** uma volta curta na primeira vez em cada separador, a começar pelo Hoje. Quem já era coach não o vê (migração).
 - **Pedido do plano pago:** no Hoje do coach, enquanto faltar o plano de coach ou o Premium da conta. Os admins recebem um push e o pedido fica em Admin › Coaches; «Ativar» liga os dois e avisa o coach. O convite continua a dar logo o plano pago de coach (R37).
 - **Nome no convite:** escreve-se ao criar o link (`inviteeName`, à parte da nota interna), aparece na página e preenche o registo. Apaga-se com a conta.
+
+### R68 — O convite para coach dá os dois planos
+- **Quem o admin convida entra com tudo:** o plano pago de coach (R37) e o Premium da conta, sem fim e sem pedir nada. Vale para o link e para «Acrescentar coach» pelo email. Muda a R67, em que os treinos do próprio ficavam no Grátis.
+- O Premium é uma liberação manual (`ProGrant` MANUAL, nota «Convite para coach»): tira-se na ficha da pessoa, como os outros.
+- **«Pedir o plano pago»** aparece só a coaches sem um dos planos: quem se candidatou sozinho ou a quem o admin o tirou.
+- Quem já tinha entrado por convite recebeu o Premium pela migração, menos quem já teve um Premium à mão.
