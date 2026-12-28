@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { hiddenBotIds } from '@/lib/bots/server';
 import { levelsFor } from '@/lib/gamification/server';
+import { friendStateOf, type FriendState } from './friend-state';
 import { handleBase, workoutSnapshotSchema, type Visibility, type WorkoutSnapshot } from './rules';
 
 /** Leitura da rede social (Fase C). Toda a filtragem por amizade, bloqueio e moderação acontece aqui, no servidor. */
@@ -223,6 +224,19 @@ export async function searchProfiles(viewerId: string, q: string) {
     orderBy: { handle: 'asc' },
     select: { userId: true, handle: true, displayName: true, avatarUrl: true },
   });
+}
+
+/** R69 — Pesquisa de Amigos com o estado de cada pessoa encontrada (as 20 numa só consulta de amizades). */
+export async function searchWithState(viewerId: string, q: string): Promise<{ userId: string; handle: string; displayName: string; avatarUrl: string | null; state: FriendState }[]> {
+  const found = await searchProfiles(viewerId, q);
+  if (!found.length) return [];
+  const ids = found.map((p) => p.userId);
+  const links = await db.friendship.findMany({
+    where: { OR: [{ requesterId: viewerId, addresseeId: { in: ids } }, { addresseeId: viewerId, requesterId: { in: ids } }] },
+    select: { id: true, requesterId: true, addresseeId: true, status: true },
+  });
+  const by = new Map(links.map((l) => [l.requesterId === viewerId ? l.addresseeId : l.requesterId, l]));
+  return found.map((p) => ({ ...p, state: friendStateOf(viewerId, by.get(p.userId)) }));
 }
 
 export async function getFriendsPage(userId: string) {

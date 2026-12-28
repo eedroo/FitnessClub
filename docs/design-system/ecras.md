@@ -5,7 +5,7 @@
 | | 1 | 2 | 3 | 4 | 5 | Abre em |
 |---|---|---|---|---|---|---|
 | Atleta | Feed | Treinos | **Hoje** | Sessões | Eu | Hoje |
-| Coach | **Hoje** | Alunos | Programas | Mensagens | Eu | Hoje |
+| Coach | Alunos | Programas | **Hoje** | Mensagens | Eu | Hoje |
 
 ## Hoje do atleta
 
@@ -46,6 +46,14 @@ Três vistas no mesmo separador: **Todos**, **Amigos** e **Comunidade**.
 - O topo tem só avisos e nova publicação.
 - Quem publica escolhe um de cinco estilos: Clássico, Rodapé, Número, Vidro ou Separado. O Story sai com o mesmo; em Separado, usa o Clássico. O admin conta quais são os mais usados, para depois ficar um.
 
+## Comunidade
+
+Ranking, amigos, treinos marcados e grupos abrem a partir da vista Comunidade, e o voltar leva lá.
+
+- Em todas, o que espera uma resposta vem primeiro e responde-se ali mesmo.
+- "+" cria. O menu "…" junta editar, cancelar, tirar e sair.
+- As regras do ranking não mudam. Os três primeiros aparecem em pódio.
+
 ## Perfis
 
 Eu, perfil público e perfil do coach usam o mesmo modelo.
@@ -64,6 +72,13 @@ O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e p
 - **Sessões** é o histórico, por mês, com o total de cada mês.
 - A sessão aberta usa os mesmos blocos do Hoje depois do treino.
 
+## Exercícios e criar programa
+
+- **Exercícios** abre em Treinos. A mesma lista serve para consultar e para escolher: pesquisa, filtros em folhas e "Feitos há pouco" antes de todos.
+- Um **exercício** tem três partes: Séries, Evolução e Recordes. "Como se faz" vem antes delas, fechado; "Perguntar ao coach" fecha a página. O que é raro (mover ou dobrar o histórico) vive no menu "…".
+- **Novo programa** abre uma folha: do zero ou de um modelo. Só aparece o que a pessoa pode usar.
+- Só o coach cria programas com IA. Os desenhos da IA para o atleta estão guardados e não são para fazer agora.
+
 ## Por desenhar
 
-Do atleta: páginas de ranking, amigos, treinos marcados, grupos, exercícios e criação de programas.
+Do atleta: registo de atividade, conquistas e definições. Do coach: as perguntas antes de a IA preparar o programa.

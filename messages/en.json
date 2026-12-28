@@ -2357,7 +2357,27 @@
       "records": "{n, plural, one {# record} other {# records}}"
     },
     "seeAllBadges": "See all",
-    "highlights": "Highlights"
+    "highlights": "Highlights",
+    "friendsPage": {
+      "count": "{n, plural, =0 {No friends yet} one {# friend} other {# friends}}",
+      "search": "Search by name or @",
+      "clear": "Clear search",
+      "results": "Search results",
+      "noResults": "No one with that name or @.",
+      "yours": "Your friends",
+      "none": "You don't have any friends here yet. Find someone by name or @.",
+      "sentTitle": "Sent requests",
+      "add": "Add",
+      "addAria": "Add {name} as a friend",
+      "answer": "Respond",
+      "answerAria": "Respond to {name}'s request",
+      "accept": "Accept",
+      "decline": "Decline",
+      "stateSent": "Request sent",
+      "cancelAria": "Request sent to {name}. Tap to cancel",
+      "cancelConfirm": "Cancel your friend request to {name}?",
+      "stateFriends": "Friends"
+    }
   },
   "groups": {
     "title": "Groups",
@@ -2665,7 +2685,15 @@
     "noWins": "No podiums yet. The top 3 in each league earn a medal when the week ends.",
     "wins": "Ranking wins",
     "winTitle": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} · {name} league",
-    "winMeta": "Week of {date} · {xp} XP"
+    "winMeta": "Week of {date} · {xp} XP",
+    "youShort": "You",
+    "rowLabel": "Place {rank}, {name}, @{handle}, {xp} XP",
+    "leagueMine": "{name}, your league",
+    "mineTag": "Your league",
+    "meFirst": "You're {rank} of {total}. You're first this week.",
+    "meBehind": "{rank} of {total}, {gap} XP behind place {above}",
+    "podium": "This week's podium",
+    "listLabel": "Standings"
   },
   "landing": {
     "beta": "Private beta",

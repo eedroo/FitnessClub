@@ -2357,7 +2357,27 @@
       "records": "{n, plural, one {# recorde} other {# recordes}}"
     },
     "seeAllBadges": "Ver todos",
-    "highlights": "Destaques"
+    "highlights": "Destaques",
+    "friendsPage": {
+      "count": "{n, plural, =0 {Ainda sem amigos} one {# amigo} other {# amigos}}",
+      "search": "Buscar por nome ou @",
+      "clear": "Limpar a busca",
+      "results": "Resultados da busca",
+      "noResults": "Ninguém com esse nome ou @.",
+      "yours": "Seus amigos",
+      "none": "Você ainda não tem amigos aqui. Busque alguém pelo nome ou pelo @.",
+      "sentTitle": "Pedidos enviados",
+      "add": "Adicionar",
+      "addAria": "Adicionar {name} aos amigos",
+      "answer": "Responder",
+      "answerAria": "Responder ao pedido de {name}",
+      "accept": "Aceitar",
+      "decline": "Recusar",
+      "stateSent": "Pedido enviado",
+      "cancelAria": "Pedido enviado para {name}. Toque para cancelar",
+      "cancelConfirm": "Cancelar o pedido de amizade para {name}?",
+      "stateFriends": "Amigos"
+    }
   },
   "groups": {
     "title": "Grupos",
@@ -2665,7 +2685,15 @@
     "noWins": "Ainda sem pódios. Os 3 primeiros de cada liga ganham uma medalha no fim da semana.",
     "wins": "Vitórias no ranking",
     "winTitle": "{rank}º lugar · Liga {name}",
-    "winMeta": "Semana de {date} · {xp} XP"
+    "winMeta": "Semana de {date} · {xp} XP",
+    "youShort": "Você",
+    "rowLabel": "{rank}º lugar, {name}, @{handle}, {xp} XP",
+    "leagueMine": "{name}, sua liga",
+    "mineTag": "Sua liga",
+    "meFirst": "Você está em {rank}º de {total}. É o primeiro desta semana.",
+    "meBehind": "{rank}º de {total}, a {gap} XP do {above}º lugar",
+    "podium": "Pódio da semana",
+    "listLabel": "Classificação"
   },
   "landing": {
     "beta": "Beta fechado",

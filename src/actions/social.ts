@@ -12,7 +12,7 @@ import { dbToAppLocale } from '@/i18n/locales';
 import { translatorFor } from '@/i18n/translator';
 import { socialNotification } from '@/lib/notifications/content';
 import { pushToUser } from '@/lib/notifications/send';
-import { blockedIds, ensureProfile, friendIds } from '@/lib/social/server';
+import { blockedIds, ensureProfile, friendIds, searchWithState } from '@/lib/social/server';
 import { giveCheer } from '@/lib/social/cheers';
 import { del } from '@vercel/blob';
 import { MAX_POST_IMAGES, ownBlobUrl } from '@/lib/media/blob';
@@ -146,6 +146,15 @@ export async function answerFriend(friendshipId: string, accept: boolean): Promi
   } else await db.friendship.delete({ where: { id: row.id } });
   refresh();
   return { ok: true };
+}
+
+/** R69 — Pesquisa de Amigos enquanto se escreve (a partir de 2 letras), com o estado de cada pessoa. */
+export async function searchPeople(q: string) {
+  const uid = await me();
+  if (!uid) return [];
+  const term = z.string().max(40).safeParse(q);
+  if (!term.success || term.data.trim().replace(/^@/, '').length < 2) return [];
+  return searchWithState(uid, term.data);
 }
 
 /** Desfazer amizade ou cancelar um pedido (de qualquer um dos lados). */

@@ -846,3 +846,126 @@ a.mg-level__seal {
   line-height: 14px;
   text-align: center;
 }
+
+/* R69: Amigos — pesquisa ao vivo, pedidos, amigos por ordem alfabética, botão com o estado de cada pessoa */
+.mg-friends {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mg-friends__count {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.mg-friends__search--hi .mg-student-search__input {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.mg-friends__search .mg-student-search__input {
+  padding-right: 48px;
+}
+
+.mg-friends__search .mg-student-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.mg-friends__clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.mg-friends__card {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.mg-friends__list {
+  margin: 0;
+  padding: 0 var(--space-3);
+  list-style: none;
+}
+
+.mg-friends__list > li + li {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-friends__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 60px;
+  padding: var(--space-2) 0;
+}
+
+.mg-friends__row--request .mg-profile-actions {
+  width: 100%;
+  padding-left: calc(40px + var(--space-3));
+}
+
+.mg-friends__who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 44px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-friends__who:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.mg-friends__text {
+  display: grid;
+  min-width: 0;
+}
+
+.mg-friends__name {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.mg-friends__handle {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.mg-friends__chevron {
+  color: var(--text-tertiary);
+}
+
+.mg-friends__btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.mg-friends__answer {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.mg-friends__state {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-friends__sent {
+  padding-top: var(--space-2);
+}
