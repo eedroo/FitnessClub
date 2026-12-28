@@ -1432,10 +1432,15 @@
       "sets": "{n} sets per week",
       "legendGood": "10 or more",
       "legendLow": "under 10",
-      "note": "The main muscle counts the full set; a secondary one counts half. Shoulders and abs count as a single group (exercises don't separate front and rear delts).",
+      "note": "The main muscle counts the full set; a secondary one counts half. Delts are split into front, side and rear by exercise; abs count as a single group.",
       "empty": "No exercises with sets yet.",
       "shoulders": "Shoulders",
-      "scaled": "{workouts} workouts for {days} days a week: each workout counts only the share that fits in a week."
+      "scaled": "{workouts} workouts for {days} days a week: each workout counts only the share that fits in a week.",
+      "delts": {
+        "front-delts": "Front delts",
+        "side-delts": "Side delts",
+        "rear-delts": "Rear delts"
+      }
     },
     "charts": {
       "freeLimit": "On the free plan you see the last {n} months."
@@ -2857,7 +2862,9 @@
       "upcomingCount": "{n, plural, one {# workout planned} other {# workouts planned}}",
       "daysMissing": "{n, plural, one {# student hasn’t answered} other {# students haven’t answered}}",
       "daysAllAnswered": "Everyone answered for next week",
-      "seats": "{n} of {seats} spots taken"
+      "seats": "{n} of {seats} spots taken",
+      "daysAllAnsweredNow": "Everyone answered for this week",
+      "askAllRow": "Ask for the week’s days"
     },
     "entry": {
       "area": "Coach area",
@@ -3250,7 +3257,7 @@
         "discard": "Discard",
         "week": "Week of {date}",
         "edit": "Message for {name}",
-        "askDays": "Also ask for next week's training days"
+        "askDays": "Also ask for the week's training days"
       },
       "monthlyFailed": "The last request failed and didn't count. You can ask again.",
       "weeklyReportTitle": "Weekly report",
@@ -3855,7 +3862,7 @@
         "placeholderMonthly": "Write the monthly report for your client…",
         "labelWeekly": "Weekly report",
         "labelMonthly": "Monthly report",
-        "askDays": "Ask for next week's days",
+        "askDays": "Ask for the week's training days",
         "send": "Send to client",
         "discard": "Discard the draft"
       }
@@ -4171,7 +4178,8 @@
         "title": "Next week’s days",
         "answered": "Answered: {days}",
         "waiting": "Asked on {date}, no answer yet",
-        "none": "Not asked yet"
+        "none": "Not asked yet",
+        "titleNow": "This week’s days"
       },
       "photo": {
         "title": "Progress photo",

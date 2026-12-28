@@ -150,6 +150,15 @@ export function upcomingWeekStart(today: DateISO): DateISO {
   return start === today ? start : shiftWeek(start, -1);
 }
 
+/**
+ * R60: semana por que o coach pergunta os dias quando não escolhe (Pedir, «Pedir os dias da semana», relatórios): ao
+ * domingo e à segunda é a semana que acabou de começar (ainda dá para a planear); de terça a sábado, a seguinte.
+ */
+export function planningWeekStart(today: DateISO): DateISO {
+  const start = weekStartOf(today);
+  return weekdayIndex(today) <= 1 ? start : shiftWeek(start, -1);
+}
+
 /** Domingos de `from` até `to` (inclusive), por ordem. Ambos têm de ser domingos. */
 export function sundaysBetween(from: DateISO, to: DateISO): DateISO[] {
   const out: DateISO[] = [];

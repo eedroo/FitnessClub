@@ -9,7 +9,7 @@ import { getCoachContext } from '@/lib/coach/server';
 import { coachStudents, upcomingWorkouts } from '@/lib/coach/area';
 import { getConfig } from '@/lib/config/server';
 import { addDays, fromDbDate, todayInTz, toDbDate } from '@/lib/dates';
-import { weekStartOf } from '@/lib/weeks';
+import { planningWeekStart, weekStartOf } from '@/lib/weeks';
 import { intlLocale } from '@/i18n/locales';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { PlanNotice } from '@/components/body/PlanNotice';
@@ -67,8 +67,9 @@ export default async function CoachAreaPage({ searchParams }: { searchParams: { 
     plannedWorkout,
   );
   const nextCount = upcoming.filter((u) => !u.today).length;
-  // Quem ainda não respondeu aos dias da próxima semana (pedido ou não).
-  const missingDays = rows.filter((r) => !r.weekPlans.some((p) => p.weekStart === addDays(weekStartOf(r.today), 7) && p.answeredAt)).length;
+  // Quem ainda não respondeu aos dias da semana a planear (R60: esta semana ao domingo e à segunda, senão a seguinte).
+  const missingDays = rows.filter((r) => !r.weekPlans.some((p) => p.weekStart === planningWeekStart(r.today) && p.answeredAt)).length;
+  const planNow = rows.length ? planningWeekStart(rows[0]!.today) === weekStartOf(rows[0]!.today) : false;
   const today = todayInTz(tz);
   const dateLine = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(toDbDate(today));
   const bell = (
@@ -129,7 +130,7 @@ export default async function CoachAreaPage({ searchParams }: { searchParams: { 
               </span>
               <ChevronRight size={20} className="mg-coach-today__chevron" aria-hidden="true" />
             </Link>
-            <AskWeekDaysRow sub={missingDays ? t('daysMissing', { n: missingDays }) : t('daysAllAnswered')} />
+            <AskWeekDaysRow sub={missingDays ? t('daysMissing', { n: missingDays }) : t(planNow ? 'daysAllAnsweredNow' : 'daysAllAnswered')} />
           </div>
         )}
       </div>

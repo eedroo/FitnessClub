@@ -1,7 +1,7 @@
 import 'server-only';
 import { db } from '@/lib/db';
 import { addDays, fromDbDate, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
-import { upcomingWeekStart, weekStartOf } from '@/lib/weeks';
+import { planningWeekStart, shiftWeek, weekStartOf } from '@/lib/weeks';
 import { displayName, notifyCoach } from './notify';
 
 /**
@@ -11,20 +11,21 @@ import { displayName, notifyCoach } from './notify';
  */
 export type AskResult = 'asked' | 'answered' | 'no_link';
 
-export async function askWeekPlan(coachId: string, studentId: string, which: 'next' | 'current' = 'next'): Promise<AskResult> {
+/** R60: `auto` (sem escolha) pergunta pela semana em curso ao domingo e à segunda; `next` é sempre a seguinte. */
+export async function askWeekPlan(coachId: string, studentId: string, which: 'next' | 'current' | 'auto' = 'auto'): Promise<AskResult> {
   const link = await db.coachLink.findFirst({
     where: { coachId, studentId, status: 'ACTIVE', consentAt: { not: null } },
     select: { id: true, plannedDays: true, student: { select: { timezone: true } } },
   });
   if (!link) return 'no_link';
   const today = todayInTz(link.student.timezone);
-  const weekStart = which === 'current' ? weekStartOf(today) : upcomingWeekStart(today);
+  const weekStart = which === 'current' ? weekStartOf(today) : which === 'next' ? shiftWeek(weekStartOf(today), -1) : planningWeekStart(today);
   const key = { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(weekStart) } };
   const existing = await db.coachWeekPlan.findUnique({ where: key, select: { answeredAt: true } });
   if (existing?.answeredAt) return 'answered';
   // Sugestão inicial: os dias habituais (o aluno muda o que quiser).
   await db.coachWeekPlan.upsert({ where: key, create: { linkId: link.id, weekStart: toDbDate(weekStart), days: link.plannedDays }, update: { askedAt: new Date() } });
-  await notifyCoach(studentId, which === 'current' ? 'weekPlanAskedNow' : 'weekPlanAsked', '/coach-plan', { coach: await displayName(coachId) }, 'coach-week-plan');
+  await notifyCoach(studentId, weekStart === weekStartOf(today) ? 'weekPlanAskedNow' : 'weekPlanAsked', '/coach-plan', { coach: await displayName(coachId) }, 'coach-week-plan');
   return 'asked';
 }
 

@@ -10,6 +10,8 @@ import { askNextWeekDays, remindStudent, requestAnamnesisUpdate, requestProgress
 type Ask = 'remind' | 'days' | 'photo' | 'anamnesis';
 export interface AskRow {
   sub: string;
+  /** R60: título próprio (os dias: «desta semana» ao domingo e à segunda, «da próxima semana» no resto). */
+  title?: string;
   /** Sem ação agora (ex.: já treinou hoje, lembretes silenciados). */
   disabled?: boolean;
 }
@@ -30,7 +32,7 @@ export function StudentAskSheet({ studentId, name, rows, formHref, formSub }: { 
   const run = (k: Ask) =>
     start(async () => {
       const res =
-        k === 'remind' ? await remindStudent(studentId) : k === 'days' ? await askNextWeekDays(studentId) : k === 'photo' ? await requestProgressPhoto(studentId) : await requestAnamnesisUpdate(studentId);
+        k === 'remind' ? await remindStudent(studentId) : k === 'days' ? await askNextWeekDays(studentId, 'auto') : k === 'photo' ? await requestProgressPhoto(studentId) : await requestAnamnesisUpdate(studentId);
       setDone((d) => ({ ...d, [k]: res.ok ? t('sent') : te(res.error) }));
       router.refresh();
     });
@@ -43,7 +45,7 @@ export function StudentAskSheet({ studentId, name, rows, formHref, formSub }: { 
           <Icon size={20} strokeWidth={1.75} />
         </span>
         <span className="mg-tools__text">
-          <span className="mg-tools__title">{t(`${k}.title`)}</span>
+          <span className="mg-tools__title">{r.title ?? t(`${k}.title`)}</span>
           <span className="mg-tools__hint" role={done[k] ? 'status' : undefined}>
             {done[k] ?? r.sub}
           </span>

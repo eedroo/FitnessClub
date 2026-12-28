@@ -1432,10 +1432,15 @@
       "sets": "{n} séries por semana",
       "legendGood": "10 ou mais",
       "legendLow": "menos de 10",
-      "note": "O músculo principal conta a série inteira; o secundário conta meia. Ombros e abdômen contam como um grupo só (os exercícios não separam deltoide anterior e posterior).",
+      "note": "O músculo principal conta a série inteira; o secundário conta meia. O deltoide aparece em três partes (anterior, lateral e posterior), de acordo com o exercício; o abdômen conta como um grupo só.",
       "empty": "Ainda não tem exercícios com séries definidas.",
       "shoulders": "Ombros",
-      "scaled": "{workouts} treinos para {days} dias por semana: cada treino conta só a parte que cabe numa semana."
+      "scaled": "{workouts} treinos para {days} dias por semana: cada treino conta só a parte que cabe numa semana.",
+      "delts": {
+        "front-delts": "Deltoide anterior",
+        "side-delts": "Deltoide lateral",
+        "rear-delts": "Deltoide posterior"
+      }
     },
     "charts": {
       "freeLimit": "No plano grátis você vê os últimos {n} meses."
@@ -2857,7 +2862,8 @@
       "upcomingCount": "{n, plural, one {# treino planejado} other {# treinos planejados}}",
       "daysMissing": "{n, plural, one {Falta a resposta de # aluno} other {Falta a resposta de # alunos}}",
       "daysAllAnswered": "Todos responderam para a próxima semana",
-      "seats": "{n} de {seats} vagas ocupadas"
+      "seats": "{n} de {seats} vagas ocupadas",
+      "daysAllAnsweredNow": "Todos responderam para esta semana"
     },
     "entry": {
       "area": "Área do coach",
@@ -3250,7 +3256,7 @@
         "discard": "Descartar",
         "week": "Semana de {date}",
         "edit": "Mensagem para {name}",
-        "askDays": "Perguntar também os dias da próxima semana"
+        "askDays": "Perguntar também os dias de treino da semana"
       },
       "monthlyFailed": "O último pedido falhou e não contou. Você pode pedir de novo.",
       "weeklyReportTitle": "Relatório da semana",
@@ -3855,7 +3861,7 @@
         "placeholderMonthly": "Escreva o relatório do mês para o aluno…",
         "labelWeekly": "Relatório da semana",
         "labelMonthly": "Relatório do mês",
-        "askDays": "Perguntar os dias da próxima semana",
+        "askDays": "Perguntar os dias de treino da semana",
         "send": "Enviar ao aluno",
         "discard": "Descartar o rascunho"
       }
@@ -4171,7 +4177,8 @@
         "title": "Dias da próxima semana",
         "answered": "Respondido: {days}",
         "waiting": "Pedido em {date}, sem resposta",
-        "none": "Você ainda não pediu"
+        "none": "Você ainda não pediu",
+        "titleNow": "Dias desta semana"
       },
       "photo": {
         "title": "Foto de evolução",

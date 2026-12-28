@@ -51,7 +51,7 @@ import { CoachGoalRate } from '@/components/coach/CoachGoalRate';
 import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
 import { exerciseName, type ExerciseNames } from '@/lib/fitness/library';
 import { formatDateRange, formatWeekdayShort, toDbDate } from '@/lib/dates';
-import { upcomingWeekStart, weekStartOf } from '@/lib/weeks';
+import { planningWeekStart, shiftWeek, weekStartOf } from '@/lib/weeks';
 import { progressPhotos } from '@/lib/body/photos';
 import { ProgressCompare } from '@/components/body/ProgressCompare';
 import { RequestPhotoButton } from '@/components/coach/RequestPhotoButton';
@@ -135,7 +135,8 @@ export default async function CoachStudentPage({ params, searchParams }: { param
     : null;
   // Volume feito nos últimos 7 dias (no dia local do aluno), próximos treinos, fecho semanal, peso, força.
   const studentToday = row?.today ?? today;
-  const nextWeek = upcomingWeekStart(studentToday);
+  // R60: a secção «próxima semana» dos Registos é sempre a seguinte; o Pedir pergunta pela semana a planear.
+  const nextWeek = shiftWeek(weekStartOf(studentToday), -1);
   const thisWeek = weekStartOf(studentToday);
   const [tt, td, volume, upcoming, weekPlan, nowPlan, sessionCount, weightData, photos, photoAsk, myForms, sentForms, strength, game, tfm] = await Promise.all([
     getTranslations('coach.studentTabs'),
@@ -144,7 +145,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
     row ? upcomingWorkouts([row], 7, true) : Promise.resolve([]),
     db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(nextWeek) } }, select: { days: true, answeredAt: true, note: true, askedAt: true } }),
     // R34: planeamento da semana em curso (para quem chegou a meio da semana).
-    db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(thisWeek) } }, select: { days: true, answeredAt: true, note: true } }),
+    db.coachWeekPlan.findUnique({ where: { linkId_weekStart: { linkId: link.id, weekStart: toDbDate(thisWeek) } }, select: { days: true, answeredAt: true, note: true, askedAt: true } }),
     db.fitnessSession.count({ where: { userId: studentId, endedAt: { not: null } } }),
     healthOk ? getWeightData(studentId) : Promise.resolve(null),
     healthOk ? progressPhotos(studentId) : Promise.resolve(null),
@@ -521,9 +522,14 @@ export default async function CoachStudentPage({ params, searchParams }: { param
   const on = (d: Date | null | undefined) => (d ? formatDayMonth(todayInTz(tz, d), locale) : '');
   const remindState = row?.stats.trainedToday ? 'trained' : row?.muted ? 'muted' : row?.remindedToday ? 'sent' : 'ready';
   const lastPhoto = photos?.at(-1)?.date ?? null;
+  const planNow = planningWeekStart(studentToday) === thisWeek;
+  const askPlan = planNow ? nowPlan : weekPlan;
   const askRows = {
     remind: { sub: tk(`remind.${remindState}`), disabled: remindState !== 'ready' },
-    days: { sub: weekPlan?.answeredAt ? tk('days.answered', { days: dayList(weekPlan.days) }) : weekPlan ? tk('days.waiting', { date: on(weekPlan.askedAt) }) : tk('days.none') },
+    days: {
+      title: tk(planNow ? 'days.titleNow' : 'days.title'),
+      sub: askPlan?.answeredAt ? tk('days.answered', { days: dayList(askPlan.days) }) : askPlan ? tk('days.waiting', { date: on(askPlan.askedAt) }) : tk('days.none'),
+    },
     ...(healthOk
       ? { photo: { sub: photoAsk?.photoRequestedAt ? tk('photo.waiting', { date: on(photoAsk.photoRequestedAt) }) : lastPhoto ? tk('photo.last', { date: formatDayMonth(lastPhoto, locale) }) : tk('photo.none') } }
       : {}),

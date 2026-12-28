@@ -34,7 +34,7 @@ export function MuscleVolume({
   const rows = VOLUME_GROUPS.filter((g) => volume[g] > 0).sort((a, b) => volume[b] - volume[a]);
   const max = Math.max(1, ...rows.map((g) => volume[g]));
   const fmt = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
-  const label = (g: VolumeGroup) => (g === 'shoulders' ? t('shoulders') : tm(`muscles.${g}`));
+  const label = (g: VolumeGroup) => (g === 'front-delts' || g === 'side-delts' || g === 'rear-delts' ? t(`delts.${g}`) : tm(`muscles.${g}`));
   const partValue = (m: MapMuscle) => {
     const g = GROUP_OF_PART[m];
     return g ? volume[g] : 0;
@@ -59,7 +59,7 @@ export function MuscleVolume({
             shapes={v.shapes}
             label={v.label}
             recovery={recovery}
-            selected={selected ? GROUP_MAP[selected][0]! : null}
+            selected={selected ? GROUP_MAP[selected][0] ?? null : null}
             onPick={pick}
             describe={(m) => `${tm(`muscles.${m}`)}: ${t('sets', { n: fmt(partValue(m)) })}`}
           />

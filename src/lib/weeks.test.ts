@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, reportWeekStart, weekInProgress, monthKey, shiftWeek, upcomingWeekStart, weekDays, weekKey, weekStartOf, weeksOfMonth, weekdayIndex, weekStreak } from './weeks';
+import { addMonths, isMonthKey, isSunday, lastFinishedWeekStart, monthGrid, reportWeekStart, weekInProgress, monthKey, shiftWeek, upcomingWeekStart, planningWeekStart, weekDays, weekKey, weekStartOf, weeksOfMonth, weekdayIndex, weekStreak } from './weeks';
 
 describe('semanas (começam ao domingo)', () => {
   it('quarta 6 de maio → domingo 3 de maio, semana 1 de maio', () => {
@@ -93,6 +93,15 @@ describe('weekdayIndex e weekStreak (Módulo Coach)', () => {
     expect(weekStreak(['2026-12-01', '2026-11-23'], '2026-12-11')).toBe(2);
     expect(weekStreak(['2026-11-23'], '2026-12-11')).toBe(0);
     expect(weekStreak([], '2026-12-11')).toBe(0);
+  });
+});
+
+describe('planningWeekStart (R60)', () => {
+  it('domingo e segunda: a semana em curso; terça a sábado: a seguinte', () => {
+    expect(planningWeekStart('2026-12-27')).toBe('2026-12-27'); // domingo
+    expect(planningWeekStart('2026-12-28')).toBe('2026-12-27'); // segunda
+    expect(planningWeekStart('2026-12-29')).toBe('2027-01-03'); // terça
+    expect(planningWeekStart('2027-01-02')).toBe('2027-01-03'); // sábado
   });
 });
 

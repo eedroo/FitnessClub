@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_PROFILE } from '@/lib/fitness/profile';
 import { briefSchema, profileWithBrief, suggestBrief, suggestSplit } from './brief';
-import { volumeBand, weeklySetsByMuscle } from '@/lib/fitness/volume';
+import { deltHead, volumeBand, weeklySetsByMuscle } from '@/lib/fitness/volume';
 
 describe('suggestSplit', () => {
   it('escolhe pela frequência e pelo nível', () => {
@@ -38,19 +38,21 @@ describe('briefSchema e profileWithBrief', () => {
 describe('weeklySetsByMuscle', () => {
   it('primário conta inteiro, secundário meio', () => {
     const v = weeklySetsByMuscle([
-      { sets: 4, primary: ['chest'], secondary: ['triceps', 'shoulders'] },
+      { sets: 4, primary: ['chest'], secondary: ['triceps', 'shoulders'], name: 'Barbell_Bench_Press' },
       { sets: 3, primary: ['triceps'], secondary: [] },
       { sets: null, primary: ['biceps'], secondary: [] },
     ]).sets;
     expect(v.chest).toBe(4);
     expect(v.triceps).toBe(5);
-    expect(v.shoulders).toBe(2);
+    expect(v['front-delts']).toBe(2);
     expect(v.biceps).toBe(0);
     expect([volumeBand(0), volumeBand(6), volumeBand(12), volumeBand(24)]).toEqual(['none', 'low', 'good', 'high']);
   });
   it('ombros e abdominais contam uma vez (sem dobrar em anterior/posterior ou oblíquos)', () => {
     const v = weeklySetsByMuscle([{ sets: 3, primary: ['shoulders', 'abdominals'], secondary: ['lats', 'middle back'] }]).sets;
-    expect(v.shoulders).toBe(3);
+    // Sem nome, puxa com dorsais: deltoide posterior, uma vez só.
+    expect(v['rear-delts']).toBe(3);
+    expect(v['front-delts'] + v['side-delts']).toBe(0);
     expect(v.abs).toBe(3);
     expect(v['upper-back']).toBe(1.5);
   });
@@ -61,5 +63,31 @@ describe('weeklySetsByMuscle', () => {
     expect(v.sets.chest).toBe(16);
     expect(weeklySetsByMuscle(items, 6).sets.chest).toBe(24);
     expect(weeklySetsByMuscle(items, null).sets.chest).toBe(24);
+  });
+});
+
+describe('deltHead (R60)', () => {
+  it('separa o deltoide pelo exercício', () => {
+    expect(deltHead('Seated_Dumbbell_Press', ['shoulders'], ['triceps'])).toBe('front-delts');
+    expect(deltHead('Front_Plate_Raise', ['shoulders'], [])).toBe('front-delts');
+    expect(deltHead('Side_Lateral_Raise', ['shoulders'], [])).toBe('side-delts');
+    expect(deltHead('Upright_Barbell_Row', ['shoulders'], ['traps'])).toBe('side-delts');
+    expect(deltHead('Face_Pull', ['shoulders'], ['middle back'])).toBe('rear-delts');
+    expect(deltHead('Reverse_Machine_Flyes', ['shoulders'], [])).toBe('rear-delts');
+    expect(deltHead('Seated_Cable_Rows', ['middle back'], ['shoulders'])).toBe('rear-delts');
+    expect(deltHead('Barbell_Bench_Press_-_Medium_Grip', ['chest'], ['shoulders'])).toBe('front-delts');
+    // Exercício próprio com nome em português: «elevação lateral».
+    expect(deltHead('cx1 Elevação lateral na polia', ['shoulders'], [])).toBe('side-delts');
+    expect(deltHead('cx2 Crucifixo inverso', ['shoulders'], [])).toBe('rear-delts');
+    expect(deltHead('cx3 Desenvolvimento com halteres', ['shoulders'], [])).toBe('front-delts');
+  });
+
+  it('um supino e uma elevação lateral já não somam no mesmo «Ombros»', () => {
+    const v = weeklySetsByMuscle([
+      { sets: 4, primary: ['chest'], secondary: ['shoulders'], name: 'Dumbbell_Bench_Press' },
+      { sets: 3, primary: ['shoulders'], secondary: [], name: 'Side_Lateral_Raise' },
+      { sets: 3, primary: ['shoulders'], secondary: [], name: 'Reverse_Flyes' },
+    ]).sets;
+    expect([v['front-delts'], v['side-delts'], v['rear-delts']]).toEqual([2, 3, 3]);
   });
 });

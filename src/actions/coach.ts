@@ -676,17 +676,17 @@ export async function decideExerciseSwap(requestId: string, approve: boolean): P
 /* ── R12: fecho semanal — «que dias vais treinar na próxima semana?» ── */
 
 /** O coach pergunta a um aluno os dias da semana seguinte (no fuso do aluno). */
-export async function askNextWeekDays(studentId: string, which: 'next' | 'current' = 'next'): Promise<Result<{ status: AskResult }>> {
+export async function askNextWeekDays(studentId: string, which: 'next' | 'current' | 'auto' = 'auto'): Promise<Result<{ status: AskResult }>> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
-  if (!z.string().min(1).max(40).safeParse(studentId).success || !z.enum(['next', 'current']).safeParse(which).success) return fail();
+  if (!z.string().min(1).max(40).safeParse(studentId).success || !z.enum(['next', 'current', 'auto']).safeParse(which).success) return fail();
   const status = await askWeekPlan(uid, studentId, which);
   if (status === 'no_link') return fail();
   revalidatePath(`/coach/students/${studentId}`);
   return { ok: true, data: { status } };
 }
 
-/** «Perguntar a todos»: a cada aluno ativo que ainda não respondeu para a semana seguinte. */
+/** «Perguntar a todos»: a cada aluno ativo que ainda não respondeu para a semana a planear (R60: `planningWeekStart`). */
 export async function askNextWeekDaysAll(): Promise<Result<{ asked: number }>> {
   const uid = await me();
   if (!uid) return fail('common.errors.unauthorized');
