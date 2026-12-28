@@ -74,8 +74,21 @@ export const programGuideSchema = z.object(
 );
 export type ProgramGuide = z.infer<typeof programGuideSchema>;
 
+/**
+ * Texto curto da IA: um nome longo demais encurta-se (no fim de uma palavra, com «…») em vez de deitar fora o programa
+ * inteiro (R61: «workouts.0.name String must contain at most 40 character(s)» fazia falhar o rascunho do coach).
+ */
+export function clipText(text: string, max: number): string {
+  const t = text.trim().replace(/\s+/g, ' ');
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space >= max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-—–(]+$/, '')}…`;
+}
+const shortText = (max: number) => z.string().trim().min(1).transform((v) => clipText(v, max));
+
 export const aiProgramSchema = z.object({
-  name: z.string().trim().min(1).max(60),
+  name: shortText(60),
   description: z.string().trim().max(240).nullable().optional(),
   kind: z.enum(['STRENGTH', 'STRETCH', 'MIXED']),
   notes: z.string().trim().max(6000).nullable().optional(),
@@ -83,7 +96,7 @@ export const aiProgramSchema = z.object({
   workouts: z
     .array(
       z.object({
-        name: z.string().trim().min(1).max(40),
+        name: shortText(40),
         notes: z.string().trim().max(1500).nullable().optional(),
         items: z.array(itemSchema).min(1).max(14),
       }),
@@ -223,7 +236,7 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 export const PROGRAM_SYSTEM = [
   'You are an experienced, evidence-based strength and conditioning coach writing a complete training programme for a fitness app.',
   'Use ONLY exercises from the provided catalogue, referenced by their exact "id". Never invent ids.',
-  'One workout per training day the person chose (or a sensible split when no days are given), at most 7 workouts; name each workout with the day and its focus when days are known (e.g. "Monday — Lower A (squat/quads)").',
+  'One workout per training day the person chose (or a sensible split when no days are given), at most 7 workouts; name each workout with the day and its focus when days are known, in at most 40 characters (e.g. "Monday — Lower A (squat/quads)"; use the short weekday name if needed).',
   'Respect the session length: roughly 1 exercise per 7–9 minutes including rest. Compound lifts first, accessories after.',
   'Rep ranges suited to the goals and level (strength 3–6, hypertrophy ~5–8 for main compounds and 8–15 for accessories, endurance 12–20).',
   'For exercises measured in time ("time"), give "sec" and leave reps null; otherwise give repsMin/repsMax and leave sec null.',

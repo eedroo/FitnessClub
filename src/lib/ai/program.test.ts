@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAiProgram, fakeProgram, pickCandidates, programPrompt, type CandidateExercise } from './program';
+import { checkAiProgram, clipText, fakeProgram, pickCandidates, programPrompt, type CandidateExercise } from './program';
 import { EMPTY_PROFILE } from '@/lib/fitness/profile';
 
 const ex = (id: string, o: Partial<CandidateExercise> = {}): CandidateExercise => ({
@@ -97,5 +97,23 @@ describe('programPrompt', () => {
     expect(p).toContain('Brazilian Portuguese');
     expect(p).toContain('Monday, Wednesday, Friday');
     expect(p).toContain('Barbell_Bench_Press | Barbell Bench Press');
+  });
+});
+
+describe('nomes longos da IA (R61)', () => {
+  it('encurta no fim de uma palavra em vez de recusar', () => {
+    const name = 'Segunda-feira — Inferior A (agachamento/quadríceps)';
+    const out = clipText(name, 40);
+    expect(out.length).toBeLessThanOrEqual(40);
+    expect(out.endsWith('…')).toBe(true);
+    expect(clipText('Treino A', 40)).toBe('Treino A');
+  });
+  it('um treino com nome de mais de 40 letras já não faz falhar o programa', () => {
+    const r = checkAiProgram(
+      { name: 'P', kind: 'STRENGTH', workouts: [{ name: 'Segunda-feira — Inferior A (agachamento/quadríceps)', items: [{ exerciseId: 'Leg_Press', sets: 3, restSec: 90 }] }] },
+      lib,
+    );
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.program.workouts[0]!.name.length).toBeLessThanOrEqual(40);
   });
 });
