@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canUseTemplate, foldName, libraryUsage, preparing, programsView, reviewState, sortWithStudents } from './programs-home';
 
-describe('Programas do coach (R62)', () => {
+describe('Programas do coach (R63)', () => {
   it('abre a parte do endereço; o resto abre «Dos alunos»', () => {
     expect(programsView('forms')).toBe('forms');
     expect(programsView('library')).toBe('library');
@@ -60,7 +60,7 @@ describe('Programas do coach (R62)', () => {
   });
 });
 
-describe('Endereços antigos (R62)', () => {
+describe('Endereços antigos (R63)', () => {
   it('/coach/forms só redireciona: não entra na pilha do ‹', async () => {
     const { isRedirectOnly } = await import('@/lib/nav-history');
     expect(isRedirectOnly('/coach/forms')).toBe(true);

@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const STATUS: Record<QuestionFilter, TicketStatus> = { open: 'OPEN', answered: 'ANSWERED', resolved: 'RESOLVED' };
 
 /**
- * R64 — Mensagens do coach: Conversas (por ler primeiro, depois as mais recentes; quem não tem mensagens no fim) e
+ * R65 — Mensagens do coach: Conversas (por ler primeiro, depois as mais recentes; quem não tem mensagens no fim) e
  * Dúvidas (Abertas / Respondidas / Resolvidas; abertas da mais antiga). `/coach/tickets` redireciona para aqui.
  */
 export default async function CoachInboxPage({ searchParams }: { searchParams: { tab?: string; status?: string } }) {

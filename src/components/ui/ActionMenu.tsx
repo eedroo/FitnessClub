@@ -11,7 +11,7 @@ export interface ActionMenuItem {
   href?: string;
   onSelect?: () => void;
   danger?: boolean;
-  /** R63: visível mas sem efeito, com o motivo por baixo (ex.: sem quota de IA). */
+  /** R64: visível mas sem efeito, com o motivo por baixo (ex.: sem quota de IA). */
   disabled?: boolean;
   hint?: string;
 }

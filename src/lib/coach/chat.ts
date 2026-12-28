@@ -68,7 +68,7 @@ export async function unreadByLink(viewerId: string, linkIds: string[]): Promise
   return new Map(rows.map((r) => [r.linkId, r._count._all]));
 }
 
-/** Número no separador Mensagens do coach (R64): só as mensagens dos alunos ativos ainda não lidas; as dúvidas abertas contam no separador Dúvidas. */
+/** Número no separador Mensagens do coach (R65): só as mensagens dos alunos ativos ainda não lidas; as dúvidas abertas contam no separador Dúvidas. */
 export async function coachInboxCount(coachId: string): Promise<number> {
   return db.coachMessage.count({ where: { link: { coachId, status: 'ACTIVE', consentAt: { not: null } }, senderId: { not: coachId }, readAt: null, hiddenAt: null } });
 }

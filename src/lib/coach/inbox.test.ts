@@ -4,7 +4,7 @@ import { isRedirectOnly } from '@/lib/nav-history';
 
 const d = (s: string) => new Date(s);
 
-describe('R64 inbox', () => {
+describe('R65 inbox', () => {
   it('ordena conversas: por ler, depois recentes, sem mensagens no fim', () => {
     const rows = [
       { name: 'Zé', unread: 0, lastAt: null },

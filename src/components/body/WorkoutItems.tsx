@@ -38,7 +38,7 @@ export function WorkoutItems({
   /** R52: modo reordenar. */
   reorder?: boolean;
   today?: DateISO;
-  /** R63: o coach vê os pedidos de troca do aluno na linha do exercício, com Aprovar/Recusar. */
+  /** R64: o coach vê os pedidos de troca do aluno na linha do exercício, com Aprovar/Recusar. */
   coachSwaps?: Record<string, { id: string; to: string; reason: string | null }>;
 }) {
   const t = useTranslations('fitness.workouts');

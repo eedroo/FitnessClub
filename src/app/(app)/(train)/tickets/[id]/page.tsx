@@ -33,7 +33,7 @@ export default async function TicketPage({ params }: { params: { id: string } })
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
   ]);
   if (!thread) notFound();
-  // R64: a última vez que o aluno fez o exercício (para o coach, o histórico do aluno).
+  // R65: a última vez que o aluno fez o exercício (para o coach, o histórico do aluno).
   const last = (await previousByExercise(thread.studentId, [thread.exerciseId], new Date())).get(thread.exerciseId) ?? null;
   const tz = me?.timezone ?? 'UTC';
   const history = access.isCoach ? `/coach/students/${thread.studentId}/exercises/${encodeURIComponent(thread.exerciseId)}` : `/exercises/${encodeURIComponent(thread.exerciseId)}`;

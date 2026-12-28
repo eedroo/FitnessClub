@@ -30,7 +30,7 @@ export default async function ChatPage({ params }: { params: { linkId: string } 
   ]);
   const tz = people.find((p) => p.id === userId)?.timezone ?? 'UTC';
   const avatar = people.find((p) => p.id === access.otherId)?.socialProfile?.avatarUrl ?? null;
-  // R64: atalho no topo: a ficha do aluno para o coach (só com o vínculo ativo), o perfil do coach para o aluno.
+  // R65: atalho no topo: a ficha do aluno para o coach (só com o vínculo ativo), o perfil do coach para o aluno.
   const shortcut = access.isCoach ? (access.canWrite ? `/coach/students/${access.otherId}` : null) : `/coaches/${access.otherId}`;
   const back = access.isCoach && access.canWrite ? `/coach/students/${access.otherId}` : access.isCoach ? '/coach/students' : '/corpo';
   return (

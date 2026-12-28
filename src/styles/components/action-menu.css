@@ -72,7 +72,7 @@
   color: var(--danger);
 }
 
-/* R63: ação visível mas indisponível, com o motivo */
+/* R64: ação visível mas indisponível, com o motivo */
 .mg-action-menu__item--disabled {
   flex-direction: column;
   align-items: flex-start;

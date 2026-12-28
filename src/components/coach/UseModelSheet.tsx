@@ -8,7 +8,7 @@ import { assignLibraryProgram } from '@/actions/coach';
 import { Button } from '@/components/ui/Button';
 import { StudentPicker, type PickerStudent } from './StudentPicker';
 
-/** R63 — «Usar com um aluno» no modelo aberto: escolher o aluno e criar o rascunho (como «Usar» nos Modelos). */
+/** R64 — «Usar com um aluno» no modelo aberto: escolher o aluno e criar o rascunho (como «Usar» nos Modelos). */
 export function UseModelSheet({ programId, name, students, disabledReason }: { programId: string; name: string; students: PickerStudent[]; disabledReason: string | null }) {
   const t = useTranslations('coach.programsHome');
   const tv = useTranslations('coach.programView');

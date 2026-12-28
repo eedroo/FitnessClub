@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 
 /**
  * Barra do coach num programa do próprio aluno (`byStudent`): «Editar» abre o modo de edição e «Concluir edição»
- * fecha-o (com alterações, o aluno é avisado). Aparece também nas páginas dos treinos desse programa. R63: enviar,
+ * fecha-o (com alterações, o aluno é avisado). Aparece também nas páginas dos treinos desse programa. R64: enviar,
  * o prazo, pedir outro à IA e apagar o rascunho passaram para a folha Enviar e o «…» do programa.
  */
 export function CoachDraftBar({ programId, editing = false }: { programId: string; editing?: boolean }) {

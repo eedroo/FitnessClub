@@ -914,7 +914,7 @@ button.mg-coach-chips__chip {
   border-top: 1px solid var(--separator);
 }
 
-/* R64: Mensagens do coach (Conversas e Dúvidas) */
+/* R65: Mensagens do coach (Conversas e Dúvidas) */
 .mg-inbox {
   display: grid;
   gap: var(--space-3);
@@ -1016,7 +1016,7 @@ button.mg-coach-chips__chip {
   min-height: 44px;
 }
 
-/* R64: conversa — separadores de dia, mensagem tocável, «Mensagens novas», campo fixo por cima do teclado */
+/* R65: conversa — separadores de dia, mensagem tocável, «Mensagens novas», campo fixo por cima do teclado */
 .mg-chat__item {
   display: flex;
   flex-direction: column;
@@ -1117,7 +1117,7 @@ a.mg-chat__quote {
   gap: var(--space-3);
 }
 
-/* R64: dúvida aberta — exercício e última vez no topo, campo fixo em baixo com «Marcar como resolvida» por cima */
+/* R65: dúvida aberta — exercício e última vez no topo, campo fixo em baixo com «Marcar como resolvida» por cima */
 .mg-ticket-top {
   display: flex;
   align-items: center;

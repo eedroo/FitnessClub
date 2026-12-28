@@ -16,7 +16,7 @@ export interface ConversationRow {
   when: string | null;
 }
 
-/** R64 — Conversas do coach: já ordenadas no servidor; procura sem acentos nem maiúsculas. */
+/** R65 — Conversas do coach: já ordenadas no servidor; procura sem acentos nem maiúsculas. */
 export function ConversationList({ rows }: { rows: ConversationRow[] }) {
   const t = useTranslations('coach.inbox');
   const [q, setQ] = useState('');

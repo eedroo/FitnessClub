@@ -9,7 +9,7 @@ import { REVIEW_DEFAULT } from '@/lib/coach/review';
 import { Button } from '@/components/ui/Button';
 
 /**
- * R63 — Botão fixo «Enviar a {aluno}» / «Enviar atualização» e a folha Enviar: 2, 4, 6, 8 ou 12 semanas, ou sem
+ * R64 — Botão fixo «Enviar a {aluno}» / «Enviar atualização» e a folha Enviar: 2, 4, 6, 8 ou 12 semanas, ou sem
  * prazo (4 já escolhidas), com a data calculada no fuso do aluno. Uma atualização só pede o prazo se o anterior já
  * chegou (R54/R56); senão a folha só confirma o envio. Sem treinos com exercícios, o botão fica desligado com o motivo.
  */

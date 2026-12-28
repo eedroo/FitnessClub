@@ -3,7 +3,7 @@ import { addDays, compareDates, formatDayMonth, formatTimeInTz, formatWeekdayLon
 import type { AppLocale } from '@/i18n/locales';
 import { foldName } from './programs-home';
 
-/** R64: Mensagens do coach em dois separadores; `/coach/tickets` passa a ser o separador Dúvidas. */
+/** R65: Mensagens do coach em dois separadores; `/coach/tickets` passa a ser o separador Dúvidas. */
 export const INBOX_TABS = ['conversations', 'questions'] as const;
 export type InboxTab = (typeof INBOX_TABS)[number];
 export function inboxTab(v: string | undefined): InboxTab {

@@ -134,7 +134,7 @@
   grid-column: 1 / -1;
 }
 
-/* R63: pedido de troca do aluno, visto pelo coach na linha do exercício */
+/* R64: pedido de troca do aluno, visto pelo coach na linha do exercício */
 .mg-workout-item__swap-ask {
   display: grid;
   gap: var(--space-2);

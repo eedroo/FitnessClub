@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * R62 — Área do coach › Programas, em três partes (`?view=`): Dos alunos (A preparar e Com os alunos), Modelos (a
+ * R63 — Área do coach › Programas, em três partes (`?view=`): Dos alunos (A preparar e Com os alunos), Modelos (a
  * biblioteca por nível) e Formulários. Número fixo de consultas, seja qual for o número de alunos.
  */
 export default async function CoachProgramsPage({ searchParams }: { searchParams: { view?: string; all?: string } }) {

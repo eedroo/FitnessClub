@@ -60,7 +60,7 @@ export function CoachChat({
     ]);
   }, [linkId]);
 
-  // R64: abre nas últimas mensagens; se a pessoa estiver a ler as antigas, não a puxa para baixo: mostra «Mensagens novas».
+  // R65: abre nas últimas mensagens; se a pessoa estiver a ler as antigas, não a puxa para baixo: mostra «Mensagens novas».
   const [away, setAway] = useState(false);
   const [fresh, setFresh] = useState(false);
   const awayRef = useRef(false);

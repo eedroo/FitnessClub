@@ -1,4 +1,4 @@
-/* R62: Programas do coach (Dos alunos, Modelos, Formulários), folha Novo programa e escolha do aluno */
+/* R63: Programas do coach (Dos alunos, Modelos, Formulários), folha Novo programa e escolha do aluno */
 .mg-cprog__head {
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@
   font-weight: var(--weight-medium);
 }
 
-/* R63: programa aberto pelo coach (para quem, estado, treinos numerados, botão fixo, folha Enviar) */
+/* R64: programa aberto pelo coach (para quem, estado, treinos numerados, botão fixo, folha Enviar) */
 .mg-cprogram__for {
   display: flex;
   align-items: center;

@@ -68,7 +68,7 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
   // Séries semanais por músculo: só para o coach (a planear o do aluno ou na biblioteca), não para o aluno.
   const library = program.library;
   const volume = coachView || library ? await programVolume(program.id, coachView ? access.ownerId : null) : null;
-  // ── R63: vista do coach (programa do aluno ou modelo) com o desenho da R52 ──────────────────────────
+  // ── R64: vista do coach (programa do aluno ou modelo) com o desenho da R52 ──────────────────────────
   if (coachView || library) {
     const state = coachProgramState({ library, coachAuthor: coachOwn, draft: program.coachDraft });
     const base = `/programs/${program.id}`;

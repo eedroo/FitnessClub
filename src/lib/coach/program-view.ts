@@ -1,5 +1,5 @@
 /**
- * R63 — Programa aberto do lado do coach (puro, testado): o estado do programa, as ações do «…» em cada estado (só as
+ * R64 — Programa aberto do lado do coach (puro, testado): o estado do programa, as ações do «…» em cada estado (só as
  * possíveis), quando se pode enviar e quando o envio pede um prazo. As regras do prazo são as da R54/R56.
  */
 export type CoachProgramState = 'draft' | 'sent' | 'student' | 'library';

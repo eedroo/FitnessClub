@@ -10,7 +10,7 @@ import { PRIVATE_TYPES } from '@/lib/media/private-path';
 import { Button } from '@/components/ui/Button';
 import { uploadTicketMedia, videoDuration, type PickedMedia } from './ticketMedia';
 
-/** Responder (texto e/ou foto; o aluno também pode juntar vídeo) e marcar como resolvido. R64: campo fixo em baixo. */
+/** Responder (texto e/ou foto; o aluno também pode juntar vídeo) e marcar como resolvido. R65: campo fixo em baixo. */
 export function TicketReply({
   ticketId,
   userId,
@@ -59,7 +59,7 @@ export function TicketReply({
       }
     });
 
-  // R64: campo fixo em baixo, como no chat; «Marcar como resolvida» por cima do campo.
+  // R65: campo fixo em baixo, como no chat; «Marcar como resolvida» por cima do campo.
   return (
     <div className="mg-ticket-dock">
       {!resolved && (

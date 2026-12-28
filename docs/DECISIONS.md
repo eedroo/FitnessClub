@@ -785,9 +785,14 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 
 ### R61 — nome comprido de um treino já não faz falhar o programa da IA
 - O rascunho do coach falhava com «schema: workouts.0.name String must contain at most 40 character(s)»: o prompt pede o dia e o foco no nome do treino («Segunda-feira — Inferior A (agachamento/quadríceps)» tem 51 letras) e o validador recusava o programa inteiro por causa de um nome.
-- Agora os nomes da IA (programa até 60, treino até 40) **encurtam-se** no fim de uma palavra, com «…» (`clipText`), em vez de recusar; e o prompt pede nomes de treino com 40 letras no máximo (com o dia abreviado se for preciso). Vale para o programa do coach e para o da pessoa.
+- Agora os nomes da IA têm os **mesmos limites de quem cria à mão** (treino até 80 letras; programa até 60) e, se passarem, **encurtam-se** no fim de uma palavra, com «…» (`clipText`), em vez de recusar. Vale para o programa do coach e para o da pessoa.
+- O prompt deixou de pôr o dia da semana no nome: por omissão, letra e foco («Treino A — Inferior (quadríceps)»); números («Treino 1») ou dias da semana só se o coach o pedir no pedido (os dias de treino mudam).
 
-### R62 — Programas do coach em três partes
+### R62 — Animação ao entrar e sair da administração
+- «Abrir a administração» (Definições) e «Voltar à app» (navegação do admin) mostram o mesmo ecrã da marca da troca pessoal ↔ coach (`ModeTransition`), com «Administração» ou «De volta à app»: pelo menos 1,2 s (0,4 s e sem animação com movimento reduzido) e até a página de destino abrir. «Voltar à app» continua a ir para `/` (no modo coach, o Hoje do coach).
+- Abrir `/admin/…` por uma notificação ou endereço direto, e o voltar do browser, não têm animação.
+
+### R63 — Programas do coach em três partes
 - `/coach/programs?view=` tem Dos alunos (por defeito), Modelos (`library`) e Formulários (`forms`); os separadores trocam com `replace`. `/coach/forms` redireciona para Formulários (só redireciona: não entra na pilha do ‹); o editor continua em `/coach/forms/[id]`.
 - Dos alunos › **A preparar**, por esta ordem: quem pediu programa e não tem nenhum (nem rascunho, nem enviado, nem IA a preparar), rascunhos por enviar e pedidos à IA em curso ou em fila; o número é a soma; sem nada, não aparece. Mesmas regras do «Por tratar»: programas deste coach (`authorId`) nos vínculos ativos, por arquivar.
 - Dos alunos › **Com os alunos**: todos os programas enviados (já não para nos 10), com «Rever hoje», «Rever a {data}», «Revisão em atraso desde {data}» (só o coach vê; destacado) ou «Sem prazo», no dia do aluno. Vencidos e mais próximos primeiro; sem prazo no fim, os mais recentes primeiro. Mostra 4 e «Ver os N» (`?all=1`). Lógica pura em `src/lib/coach/programs-home.ts`.
@@ -796,7 +801,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Formulários**: lista, aviso do plano e o «+» (modelo base ou em branco). No editor, subir, descer e apagar passam para o «…» de cada pergunta; «Guardar» fica fixo em baixo quando há alterações; sair com alterações por guardar pede confirmação (links da app, ‹ e fechar a página).
 - O cartão «Programas» da ficha do aluno fica como estava (fora do âmbito).
 
-### R63 — Programa e treino abertos do lado do coach
+### R64 — Programa e treino abertos do lado do coach
 - O programa de um aluno, aberto pelo coach, segue o desenho da R52: nome, «Para {aluno}» (ou «De {aluno}» num programa do próprio aluno), uma linha de estado («Rascunho. {aluno} só o vê quando enviares.» ou «Enviado a {data}. Rever a {data}.», com «Revisão em atraso» destacada), treinos pela ordem da rotação com exercícios e séries, «Novo treino», e em baixo, fechados, Volume por músculo (planeado e feito pelo aluno nos últimos 7 dias), o guia e as notas (editáveis como antes).
 - Botão fixo «Enviar a {aluno}» / «Enviar atualização» com a folha Enviar (2, 4, 6, 8, 12 semanas ou sem prazo; 4 por defeito; data no fuso do aluno). Regras da R54/R56 sem mudança: uma atualização só pede prazo se o anterior já chegou. Sem treinos com exercícios, o botão fica desligado e diz porquê.
 - «…» com as ações válidas em cada estado (`src/lib/coach/program-view.ts`): rascunho — editar, reordenar, guardar nos modelos, pedir outro à IA, apagar rascunho; enviado — editar, reordenar, mudar o prazo, guardar nos modelos; do próprio aluno — editar e reordenar só no modo de edição; modelo — editar, reordenar, arquivar. Pedir outro à IA e apagar pedem confirmação; sem quota de IA, «Pedir outro» aparece desligado com o motivo.
@@ -804,7 +809,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Treino aberto pelo coach: o desenho do atleta sem «Começar treino», com alvos, adicionar, trocar, remover, reordenar, dica, notas e volume. Os pedidos de troca pendentes aparecem na linha do exercício com Aprovar/Recusar.
 - Visibilidade sem mudança: num programa do coach já enviado, o que o coach muda aparece logo ao aluno; «Enviar atualização» só o avisa. Num programa do próprio aluno, só se edita em «Editar», e «Concluir edição» avisa se algo mudou.
 
-### R64 — Mensagens do coach
+### R65 — Mensagens do coach
 - `/coach/inbox` tem dois separadores: Conversas e Dúvidas. `/coach/tickets` redireciona para Dúvidas com o mesmo filtro (`?status=`) e não fica no histórico do botão voltar.
 - Conversas: por ler primeiro, depois as mais recentes; alunos sem mensagens no fim, por nome. Procura sem acentos nem maiúsculas. Hora da última mensagem no fuso de quem vê: a hora se for hoje, «Ontem», o dia da semana até 6 dias, depois a data.
 - Dúvidas: Abertas / Respondidas / Resolvidas com o número de cada; as abertas da mais antiga para a mais recente, as outras da mais recente. O número no separador Dúvidas conta só as abertas. O número na barra de baixo (Mensagens) passa a contar só as mensagens por ler.

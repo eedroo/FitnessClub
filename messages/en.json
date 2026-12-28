@@ -115,7 +115,8 @@
     "admin": {
       "title": "Admin",
       "text": "Metrics, users, Premium requests, bots, notifications and AI.",
-      "open": "Open admin"
+      "open": "Open admin",
+      "toApp": "Back to the app"
     },
     "friendWorkouts": "Notify me when a friend trains",
     "coachProfileLink": "My coach's profile"

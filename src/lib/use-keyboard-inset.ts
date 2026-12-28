@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 
 /**
- * R64: com o teclado do iPhone aberto, o campo de escrever fica por cima do teclado e a barra de baixo esconde-se.
+ * R65: com o teclado do iPhone aberto, o campo de escrever fica por cima do teclado e a barra de baixo esconde-se.
  * Mede a parte do ecrã tapada pelo teclado (visualViewport) e põe-na em `--kb-inset`; com teclado, `mg-kb-open` no <html>.
  * `onOpen` corre quando o teclado abre (por ex. para manter a última mensagem à vista).
  */

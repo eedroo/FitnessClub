@@ -12,7 +12,7 @@ export interface PickerStudent {
   avatarUrl: string | null;
 }
 
-/** R62 — Escolher um aluno numa folha: procura sem acentos nem maiúsculas e uma linha de 44 px por aluno. */
+/** R63 — Escolher um aluno numa folha: procura sem acentos nem maiúsculas e uma linha de 44 px por aluno. */
 export function StudentPicker({ students, onPick, disabled }: { students: PickerStudent[]; onPick: (s: PickerStudent) => void; disabled?: boolean }) {
   const t = useTranslations('coach.programsHome');
   const [q, setQ] = useState('');

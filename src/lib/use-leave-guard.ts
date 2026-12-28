@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 
 /**
- * R62 — Sair com alterações por guardar pede confirmação: ao fechar ou recarregar a página (`beforeunload`) e ao tocar
+ * R63 — Sair com alterações por guardar pede confirmação: ao fechar ou recarregar a página (`beforeunload`) e ao tocar
  * num link da app (incluindo o ‹ do topo e a barra de baixo). A escuta é na fase de captura, antes do router.
  */
 export function useLeaveGuard(dirty: boolean, message: string) {

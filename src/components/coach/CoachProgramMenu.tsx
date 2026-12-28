@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { LIBRARY_LEVELS } from './LibraryRows';
 
 /**
- * R63 — «…» do programa aberto pelo coach: só as ações possíveis no estado (`coachProgramActions`). Editar e
+ * R64 — «…» do programa aberto pelo coach: só as ações possíveis no estado (`coachProgramActions`). Editar e
  * reordenar abrem o mesmo endereço com `?edit=1` / `?reorder=1`; o prazo e os modelos abrem uma folha; pedir outro à
  * IA e apagar o rascunho pedem confirmação.
  */

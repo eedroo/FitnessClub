@@ -19,7 +19,7 @@ export interface NewProgramAi {
 type Step = 'student' | 'options' | 'models';
 
 /**
- * R62 — Folha «Novo programa» (o «+» de Dos alunos e o «Criar» de quem pediu): primeiro o aluno (já escolhido quando
+ * R63 — Folha «Novo programa» (o «+» de Dos alunos e o «Criar» de quem pediu): primeiro o aluno (já escolhido quando
  * vem do «Criar»), depois Preparar com IA, Usar um modelo ou Começar do zero. Só aparece o que o coach pode usar; sem
  * quota de IA, a linha fica visível mas desligada, com o motivo. A IA abre o briefing de sempre.
  */

@@ -23,7 +23,7 @@ export interface LibraryModel {
 }
 
 /**
- * R62 — Modelos do coach por nível: tocar abre o modelo; «Usar» escolhe o aluno numa folha (com procura) e cria o
+ * R63 — Modelos do coach por nível: tocar abre o modelo; «Usar» escolhe o aluno numa folha (com procura) e cria o
  * rascunho; no «…», editar, mudar o nível e arquivar (com confirmação). Um modelo sem treinos não se usa e diz porquê.
  * No grátis, «Usados X de Y» e, no limite, o aviso em vez de «Novo modelo».
  */

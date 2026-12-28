@@ -59,7 +59,7 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
   // Séries semanais por músculo do programa todo (só a tabela): só para o coach, a rever o do aluno ou na biblioteca.
   const library = coachView ? false : !!(await db.fitnessProgram.findUnique({ where: { id: workout.programId }, select: { library: true } }))?.library;
   const volume = coachView || library ? await programVolume(workout.programId, coachView ? owner : null) : null;
-  // R63: o coach (programa do aluno ou modelo) vê o mesmo desenho do atleta, sem «Começar treino», com as
+  // R64: o coach (programa do aluno ou modelo) vê o mesmo desenho do atleta, sem «Começar treino», com as
   // ferramentas de sempre (alvos, adicionar, trocar, remover, reordenar, dica, porquê, notas, volume) e os pedidos de
   // troca do aluno na linha do exercício, com Aprovar/Recusar.
   const coachSide = coachView || library;

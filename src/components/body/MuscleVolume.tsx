@@ -26,7 +26,7 @@ export function MuscleVolume({
   caption?: string;
   /** Só a tabela, sem o mapa nem a legenda (dentro de um treino). */
   tableOnly?: boolean;
-  /** R63: séries feitas pelo aluno (últimos 7 dias), numa coluna ao lado do planeado. */
+  /** R64: séries feitas pelo aluno (últimos 7 dias), numa coluna ao lado do planeado. */
   done?: Record<VolumeGroup, number>;
 }) {
   const t = useTranslations('fitness.volume');

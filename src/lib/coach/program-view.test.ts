@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canSendProgram, coachProgramActions, coachProgramState, sendAsksDeadline } from './program-view';
 
-describe('Programa do coach (R63)', () => {
+describe('Programa do coach (R64)', () => {
   it('estado', () => {
     expect(coachProgramState({ library: true, coachAuthor: true, draft: false })).toBe('library');
     expect(coachProgramState({ library: false, coachAuthor: false, draft: false })).toBe('student');

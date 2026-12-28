@@ -91,7 +91,7 @@ export function WorkoutItemRow({
   onRequestSwap?: () => void;
   /** Exercício já pedido para este item (à espera do coach). */
   pendingSwap?: string | null;
-  /** R63: pedido de troca do aluno, visto pelo coach (aprovar ou recusar aqui). */
+  /** R64: pedido de troca do aluno, visto pelo coach (aprovar ou recusar aqui). */
   coachSwap?: { id: string; to: string; reason: string | null } | null;
   /** Programa prescrito pelo coach: o aluno vê o alvo e a dica, sem editar. */
   readOnly?: boolean;

@@ -19,7 +19,7 @@ const withOptions = (t: QuestionType) => t === 'single' || t === 'multi';
 /**
  * Editor de um formulário do coach: nome, descrição e perguntas (tipo, texto, ajuda, obrigatória, opções), com subir,
  * descer, apagar e acrescentar. Guarda tudo de uma vez; duplicar e arquivar ficam no fim.
- * R62: um cartão por pergunta, com subir, descer e apagar no «…» de cada uma; «Guardar» fixo em baixo quando há
+ * R63: um cartão por pergunta, com subir, descer e apagar no «…» de cada uma; «Guardar» fixo em baixo quando há
  * alterações; sair com alterações por guardar pede confirmação.
  */
 export function CoachFormBuilder({ id, initial }: { id: string; initial: Draft }) {
