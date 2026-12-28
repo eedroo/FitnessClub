@@ -2421,13 +2421,41 @@
       "target": "Quantos {kind} por semana",
       "create": "Criar grupo",
       "delete": "Apagar grupo",
-      "deleteConfirm": "Apagar este grupo para toda a gente?"
+      "deleteConfirm": "Apagar este grupo para toda a gente?",
+      "less": "Menos {n}",
+      "more": "Mais {n}",
+      "range": "De {min} a {max} {unit}"
     },
     "errors": {
       "invalid": "Verifica o nome e a meta.",
       "tooMany": "Já estás em 20 grupos, o máximo.",
       "full": "Este grupo está cheio (50 pessoas).",
       "notFound": "Este grupo já não existe."
+    },
+    "yours": "Os teus grupos",
+    "openToAll": "Abertos a todos",
+    "mineOf": "{value} de {target}",
+    "menu": "Mais ações do grupo",
+    "removePeople": "Tirar pessoas",
+    "removeAria": "Tirar {name} do grupo",
+    "removeConfirmName": "Tirar {name} do grupo?",
+    "nobodyElse": "Ainda não há mais ninguém no grupo.",
+    "private": "Só por convite",
+    "rowLabel": "{place}.º, {name}, {value}",
+    "you": "Tu",
+    "thisWeek": "Esta semana",
+    "seeAll": "Ver os {n}",
+    "visitorHint": "Entra no grupo para veres quem participa e como vai a semana.",
+    "joinNote": "Os membros veem o teu nome e o que fizeste para a meta.",
+    "goalCount": {
+      "SESSIONS": "{n, plural, one {# treino} other {# treinos}} por semana",
+      "MINUTES": "{n} minutos por semana",
+      "XP": "{n} XP por semana"
+    },
+    "count": {
+      "SESSIONS": "{n, plural, one {# treino} other {# treinos}}",
+      "MINUTES": "{n} min",
+      "XP": "{n} XP"
     }
   },
   "invites": {

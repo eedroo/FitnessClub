@@ -51,3 +51,33 @@ export function inviteCode(random: () => number = Math.random): string {
   const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
   return Array.from({ length: 10 }, () => abc[Math.floor(random() * abc.length)]).join('');
 }
+
+/** R71 — Passo dos botões − e + da meta: 1 treino, 10 minutos, 50 XP (sempre dentro dos limites). */
+export const GOAL_STEP: Record<GoalKind, number> = { SESSIONS: 1, MINUTES: 10, XP: 50 };
+
+export function stepGoal(kind: GoalKind, value: number, dir: 1 | -1): number {
+  const { min, max } = GOAL_LIMITS[kind];
+  const step = GOAL_STEP[kind];
+  // Fora do passo (escrito à mão), o primeiro toque arredonda para o passo seguinte nessa direção.
+  const next = dir > 0 ? Math.floor(value / step) * step + step : Math.ceil(value / step) * step - step;
+  return Math.max(min, Math.min(max, next));
+}
+
+/** R71 — O meu progresso para a meta de um grupo (os meus números calculados uma vez para todos os grupos). */
+export function goalProgress(stat: WeekStat | undefined, kind: GoalKind, target: number) {
+  const value = stat ? statFor(stat, kind) : 0;
+  return { value, progress: Math.min(1, value / target), met: value >= target };
+}
+
+/** R71 — As primeiras `n` linhas da semana e, se eu estiver mais abaixo, também a minha. */
+export function topWithMe<T extends { userId: string }>(rows: T[], meId: string, n = 5): { top: T[]; me: T | null; hidden: number } {
+  const top = rows.slice(0, n);
+  const mine = rows.findIndex((r) => r.userId === meId);
+  return { top, me: mine >= n ? rows[mine]! : null, hidden: Math.max(0, rows.length - n) };
+}
+
+/** R71 — O que se vê de um grupo: membro (tudo), visitante de um grupo público (meta e quantos são, sem nomes) ou nada. */
+export function groupAccess(member: boolean, isPublic: boolean): 'member' | 'visitor' | 'none' {
+  if (member) return 'member';
+  return isPublic ? 'visitor' : 'none';
+}

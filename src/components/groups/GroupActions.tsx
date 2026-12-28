@@ -1,14 +1,14 @@
 'use client';
 
-import { finishFlow, leaveDeleted } from '@/lib/go-back';
+import { finishFlow } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { joinGroup, leaveGroup, removeMember } from '@/actions/groups';
+import { joinGroup, removeMember } from '@/actions/groups';
 import { Button } from '@/components/ui/Button';
 
 /** Entrar, sair, ou partilhar o link de convite de um grupo. */
-export function GroupActions({ groupId, code, member, owner, joinable }: { groupId: string; code: string | null; member: boolean; owner: boolean; joinable: boolean }) {
+export function GroupActions({ groupId, code, member, joinable }: { groupId: string; code: string | null; member: boolean; owner?: boolean; joinable: boolean }) {
   const t = useTranslations('groups');
   const te = useTranslations();
   const router = useRouter();
@@ -48,22 +48,7 @@ export function GroupActions({ groupId, code, member, owner, joinable }: { group
           {copied ? t('copied') : t('invite')}
         </Button>
       )}
-      {member && !owner && (
-        <Button
-          variant="subtle"
-          disabled={pending}
-          onClick={() =>
-            start(async () => {
-              if (!window.confirm(t('leaveConfirm'))) return;
-              await leaveGroup(groupId);
-              leaveDeleted(router, `/groups/${groupId}`, '/groups');
-              router.refresh();
-            })
-          }
-        >
-          {t('leave')}
-        </Button>
-      )}
+      {/* R71: sair do grupo passou para o «…» (GroupMenu). */}
       {error && (
         <p className="mg-set-input__error" role="alert">
           {error}

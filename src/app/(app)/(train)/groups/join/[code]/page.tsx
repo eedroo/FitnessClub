@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('inviteTitle') };
 }
 
-/** Link de convite: mostra o grupo e "Entrar" (quem já é membro vai direto ao grupo). */
+/** Link de convite: nome, descrição, meta e quantos são, com "Entrar" (sem nomes nem fotos; quem já é membro vai direto ao grupo). */
 export default async function JoinGroupPage({ params }: { params: { code: string } }) {
   const { userId } = await bodyPage();
   if (!/^[a-z0-9]{10}$/.test(params.code)) notFound();
@@ -29,9 +29,11 @@ export default async function JoinGroupPage({ params }: { params: { code: string
           <h2 className="mg-social-join__title">{group.name}</h2>
           {group.description && <p className="mg-social-join__text">{group.description}</p>}
           <p className="mg-social-join__text">
-            {t('goalLine', { target: group.goalTarget, kind: t(`goal.${group.goalKind}`) })} · {t('members', { n: group._count.members })}
+            {t(`goalCount.${group.goalKind}`, { n: group.goalTarget })} · {t('members', { n: group._count.members })}
           </p>
           <JoinByCode code={params.code} />
+          {/* R71: sem nomes nem fotos dos membros antes de entrar. */}
+          <p className="mg-social-join__hint">{t('joinNote')}</p>
         </div>
       </div>
     </>

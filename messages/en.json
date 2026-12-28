@@ -2421,13 +2421,41 @@
       "target": "How many {kind} a week",
       "create": "Create group",
       "delete": "Delete group",
-      "deleteConfirm": "Delete this group for everyone?"
+      "deleteConfirm": "Delete this group for everyone?",
+      "less": "Minus {n}",
+      "more": "Plus {n}",
+      "range": "From {min} to {max} {unit}"
     },
     "errors": {
       "invalid": "Check the name and the goal.",
       "tooMany": "You're already in 20 groups, the maximum.",
       "full": "This group is full (50 people).",
       "notFound": "This group no longer exists."
+    },
+    "yours": "Your groups",
+    "openToAll": "Open to all",
+    "mineOf": "{value} of {target}",
+    "menu": "More group actions",
+    "removePeople": "Remove people",
+    "removeAria": "Remove {name} from the group",
+    "removeConfirmName": "Remove {name} from the group?",
+    "nobodyElse": "No one else is in the group yet.",
+    "private": "Invite only",
+    "rowLabel": "Place {place}, {name}, {value}",
+    "you": "You",
+    "thisWeek": "This week",
+    "seeAll": "See all {n}",
+    "visitorHint": "Join the group to see who's in and how the week is going.",
+    "joinNote": "Members see your name and what you've done toward the goal.",
+    "goalCount": {
+      "SESSIONS": "{n, plural, one {# workout} other {# workouts}} a week",
+      "MINUTES": "{n} minutes a week",
+      "XP": "{n} XP a week"
+    },
+    "count": {
+      "SESSIONS": "{n, plural, one {# workout} other {# workouts}}",
+      "MINUTES": "{n} min",
+      "XP": "{n} XP"
     }
   },
   "invites": {

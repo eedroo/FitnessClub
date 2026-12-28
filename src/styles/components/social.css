@@ -1242,3 +1242,185 @@ a.mg-level__seal {
   font-size: var(--text-sm);
   text-align: center;
 }
+
+/* R71: grupos — lista com o meu progresso, grupo aberto com a semana */
+.mg-groups {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mg-groups__section {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.mg-groups__list {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  list-style: none;
+}
+
+.mg-groups__list > li + li {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-groups__row {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: var(--space-3) 0;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-groups__row:focus-visible,
+.mg-group-week__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.mg-groups__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-groups__name {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.mg-groups__meta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.mg-groups__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.mg-groups__bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--system-bg-3);
+}
+
+.mg-groups__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.mg-groups__mine {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-group-head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.mg-group-head__desc {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mg-group-goal .mg-groups__bar {
+  margin-top: var(--space-2);
+}
+
+.mg-group-week__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-group-week__row--me {
+  margin: 0 calc(var(--space-2) * -1);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
+.mg-group-week__value {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-group-week__met {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  color: var(--highlight);
+}
+
+.mg-group-week__gap {
+  padding: var(--space-1) 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* R71: valor da meta com − e + */
+.mg-goal-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mg-goal-stepper__btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--system-bg-3);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mg-goal-stepper__btn:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.mg-goal-stepper__btn:focus-visible,
+.mg-goal-stepper__input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-goal-stepper__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

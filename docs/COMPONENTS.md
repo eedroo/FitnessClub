@@ -621,3 +621,9 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **InviteActions** — passou a ser só o botão principal (`inviteAction` em `src/lib/social/invite-view.ts`) ou o motivo (`mg-invite-block`). **InviteMenu** (client) — «…» com «Cancelar o treino» (anfitrião). **RequestButtons** ganhou `full`.
 - **InviteMap** — pinos com `type` (ícone do treino, `mg-map-pin__icon`) e `onPick` (em vez de abrir o treino).
 - **InviteForm** — linhas Quando / Onde / Convidar amigos (`mg-invite-form__row`) que abrem folhas, «Mais opções» fechado, motivo junto do botão (`mg-invite-form__why`).
+
+## R71 — Grupos
+- **GroupMenu** (client) — «…» do grupo: dono edita e tira pessoas (folha `BottomSheet` com a lista); membros saem. Lógica pura em `src/lib/social/groups.ts` (`goalProgress`, `stepGoal`, `GOAL_STEP`, `topWithMe`, `groupAccess`).
+- **GroupForm** — valor da meta com − e + (`mg-goal-stepper`, `__btn`, `__input`); «Grupo público» passou para depois da meta.
+- **GroupActions** — ficou com Entrar e Convidar (Sair passou para o GroupMenu).
+- Páginas: `mg-groups`, `__section`, `__list`, `__row`, `__name`, `__meta`, `__progress`, `__bar`, `__fill`, `__mine`; `mg-group-head`; `mg-group-week__row`, `--me`, `__value`, `__met`, `__gap`.
