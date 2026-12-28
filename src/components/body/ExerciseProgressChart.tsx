@@ -6,6 +6,7 @@ import { formatDayMonth, type DateISO } from '@/lib/dates';
 import { formatGramsAsKg } from '@/lib/weight';
 import { isAppLocale, intlLocale } from '@/i18n/locales';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { progressDelta } from '@/lib/fitness/exercise-view';
 
 type Metric = 'weight' | 'e1rm' | 'volume';
 const W = 340;
@@ -29,6 +30,8 @@ export function ExerciseProgressChart({
   const pts = sessions
     .map((s) => ({ date: s.date, v: metric === 'weight' ? s.bestWeightGrams : metric === 'e1rm' ? s.e1rmGrams : s.volumeGrams }))
     .filter((p): p is { date: DateISO; v: number } => p.v != null && p.v > 0);
+  // R73: o valor atual em grande e a diferença para a primeira sessão do gráfico.
+  const delta = progressDelta(pts.map((p) => p.v));
   const lo = pts.length ? Math.min(...pts.map((p) => p.v)) : 0;
   const hi = pts.length ? Math.max(...pts.map((p) => p.v)) : 1;
   const pad = Math.max((hi - lo) * 0.1, 500);
@@ -44,6 +47,22 @@ export function ExerciseProgressChart({
         onChange={setMetric}
         options={(['weight', 'e1rm', 'volume'] as const).map((m) => ({ value: m, label: t(m) }))}
       />
+      {delta && (
+        <div className="mg-ex-chart__now">
+          <p className="mg-ex-chart__value">
+            {kg(delta.now)} <small>kg</small>
+          </p>
+          {delta.sessions > 1 && (
+            <p className={delta.diff > 0 ? 'mg-ex-chart__delta mg-ex-chart__delta--up' : 'mg-ex-chart__delta'}>
+              {t('delta', {
+                diff: `${delta.diff > 0 ? '+' : delta.diff < 0 ? '−' : ''}${kg(Math.abs(delta.diff))} kg`,
+                pct: delta.pct == null ? '' : ` (${new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(delta.pct)} %)`,
+                n: delta.sessions,
+              })}
+            </p>
+          )}
+        </div>
+      )}
       {pts.length < 2 ? (
         <p className="mg-body-empty">{t('notEnough')}</p>
       ) : (

@@ -146,3 +146,282 @@
 .mg-metric--weight {
   color: var(--text-primary);
 }
+
+/* ─── R73: exercício aberto ─── */
+.mg-ex-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-ex-hero__photos {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--radius-lg);
+}
+
+.mg-ex-hero__photos::-webkit-scrollbar {
+  display: none;
+}
+
+.mg-ex-hero__photos:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-ex-hero__photo {
+  flex: 0 0 100%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  background: var(--system-bg-3);
+  scroll-snap-align: start;
+}
+
+.mg-ex-hero__name {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+}
+
+.mg-ex-hero__summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Histórico: uma linha por dia que abre as séries */
+.mg-ex-history__group {
+  padding: 0;
+  background: transparent;
+}
+
+.mg-ex-history__group + .mg-ex-history__group {
+  box-shadow: inset 0 var(--hairline) 0 var(--separator);
+}
+
+.mg-ex-history__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-2) 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.mg-ex-history__summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-ex-history__summary:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-ex-history__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-ex-history__day .mg-ex-history__date {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-transform: none;
+  color: var(--text-primary);
+}
+
+.mg-ex-history__line {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-ex-history__chevron {
+  flex: none;
+  color: var(--text-tertiary);
+  transition: transform var(--duration-fast) ease;
+}
+
+.mg-ex-history__day[open] .mg-ex-history__chevron {
+  transform: rotate(180deg);
+}
+
+.mg-ex-history__day .mg-ex-history__sets {
+  padding-bottom: var(--space-2);
+}
+
+.mg-show-more {
+  min-height: 44px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.mg-show-more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Adicionar a um treino: folha com os treinos por programa */
+.mg-add-to-workout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-3);
+}
+
+.mg-add-to-workout__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.mg-add-to-workout__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.mg-add-to-workout__option input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+/* Nível de força numa linha */
+.mg-strength-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-strength-row__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--system-bg-2);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-strength-row__link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-strength-row__medal {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.mg-strength-row__medal--none {
+  border-radius: var(--radius-pill);
+  background: var(--fill-3);
+}
+
+.mg-strength-row__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mg-strength-row__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-strength-row__name {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-strength-row__missing,
+.mg-strength-row__line {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-strength-row__hint {
+  margin: 0;
+  padding: 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-ex-howto .mg-ex-howto__steps {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + 1.2em);
+}
+
+/* Evolução: valor atual e diferença para a primeira sessão */
+.mg-ex-chart__now {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-2);
+}
+
+.mg-ex-chart__value {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-ex-chart__value small,
+.mg-ex-records__big small {
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.mg-ex-chart__delta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-ex-chart__delta--up {
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ex-action {
+  background: var(--system-bg-2);
+}
+
+.mg-ex-detail .mg-ex-detail__meta {
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.mg-ex-records__list .mg-ex-records__value {
+  white-space: nowrap;
+}

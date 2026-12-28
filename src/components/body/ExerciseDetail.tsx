@@ -1,90 +1,125 @@
 import type { ReactNode } from 'react';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { GlassCard } from '@/components/ui/GlassCard';
 import { formatGramsAsKg } from '@/lib/weight';
-import { formatLongDate } from '@/lib/dates';
 import { isAppLocale, intlLocale } from '@/i18n/locales';
 import type { ExerciseHistoryGroup, ExerciseView } from '@/lib/fitness/types';
 import { formatClock } from '@/lib/fitness/session';
 import { PrTrophy } from './PrTrophy';
 import { SetLine } from './SetLine';
-import type { TimeUnit } from '@/lib/fitness/duration';
+import { formatDuration, type TimeUnit } from '@/lib/fitness/duration';
+import { daySummary } from '@/lib/fitness/exercise-view';
+import { ShowMore } from '@/components/ui/ShowMore';
+import { ChevronDown } from 'lucide-react';
 
 /** "+4:02" (descanso antes desta série). */
 const restText = (sec: number | null) => (sec === null ? '' : `+${formatClock(sec).replace(/^00:/, '0:').replace(/^0(\d):/, '$1:')}`);
 
-/** Histórico do exercício por data: as séries em linhas (hora, descanso antes, reps e kg ou tempo), da mais recente para a mais antiga. */
+/**
+ * R73 — Histórico do exercício: uma linha por dia (data e resumo, ex.: «12 · 11 · 11 × 160 kg») que abre as séries com
+ * hora, descanso e recordes. O dia mais recente vem aberto; cinco à vista e «Ver mais», sem perder nenhum. Igual na
+ * vista do coach (só leitura).
+ */
 export async function ExerciseHistory({ groups, timezone, unit = 'sec' }: { groups: ExerciseHistoryGroup[]; timezone: string; unit?: TimeUnit }) {
   const [t, raw] = await Promise.all([getTranslations('fitness.history'), getLocale()]);
   const locale = isAppLocale(raw) ? raw : 'pt-PT';
-  const time = new Intl.DateTimeFormat(intlLocale(locale), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: timezone });
+  const il = intlLocale(locale);
+  const time = new Intl.DateTimeFormat(il, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: timezone });
+  const day = new Intl.DateTimeFormat(il, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const kg = (g: number) => formatGramsAsKg(g, il);
+  const secs = (n: number) => (n < 0 ? (unit === 'min' ? '{list} min' : '{list} s') : formatDuration(n, unit, il));
   if (!groups.length) return <p className="mg-body-empty">{t('empty')}</p>;
   return (
-    <ul className="mg-ex-history">
-      {groups.map((g) => (
+    <ShowMore className="mg-ex-history" moreLabel={t('more', { n: Math.max(0, groups.length - 5) })}>
+      {groups.map((g, i) => (
         <li key={g.sessionId} className="mg-ex-history__group">
-          <h3 className="mg-ex-history__date">{formatLongDate(g.date, locale)}</h3>
-          <ol className="mg-ex-history__sets">
-            {[...g.sets].reverse().map((s) => (
-              <li key={s.id}>
-                <SetLine
-                  time={time.format(new Date(s.time))}
-                  rest={restText(s.restBeforeSec) || null}
-                  reps={s.durationSec != null ? null : s.reps}
-                  kg={s.durationSec == null && s.weightGrams != null ? formatGramsAsKg(s.weightGrams, intlLocale(locale)) : null}
-                  seconds={s.durationSec}
-                  unit={unit}
-                  end={<PrTrophy kinds={s.prKinds} size={16} />}
-                />
-              </li>
-            ))}
-          </ol>
+          <details className="mg-ex-history__day" open={i === 0}>
+            <summary className="mg-ex-history__summary">
+              <span className="mg-ex-history__text">
+                <span className="mg-ex-history__date">{capitalize(day.format(new Date(`${g.date}T00:00:00Z`)))}</span>
+                <span className="mg-ex-history__line">{daySummary(g.sets, kg, secs, (list) => t('repsList', { list }))}</span>
+              </span>
+              <ChevronDown className="mg-ex-history__chevron" size={18} aria-hidden="true" />
+            </summary>
+            <ol className="mg-ex-history__sets">
+              {[...g.sets].reverse().map((s) => (
+                <li key={s.id}>
+                  <SetLine
+                    time={time.format(new Date(s.time))}
+                    rest={restText(s.restBeforeSec) || null}
+                    reps={s.durationSec != null ? null : s.reps}
+                    kg={s.durationSec == null && s.weightGrams != null ? kg(s.weightGrams) : null}
+                    seconds={s.durationSec}
+                    unit={unit}
+                    end={<PrTrophy kinds={s.prKinds} size={16} />}
+                  />
+                </li>
+              ))}
+            </ol>
+          </details>
         </li>
       ))}
-    </ul>
+    </ShowMore>
   );
 }
 
-/** Imagens e instruções na língua da pessoa. */
-export async function ExerciseHowTo({ images, instructions, name }: { images: string[]; instructions: string[]; name: string }) {
-  const t = await getTranslations('fitness.exercises');
-  if (!images.length && !instructions.length) return null;
+const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+
+/** R73 — Fotos em cima, que se deslizam (cada uma diz a posição a leitores de ecrã), nome e o músculo principal com o equipamento. */
+export async function ExerciseHero({ exercise, images }: { exercise: ExerciseView; images: string[] }) {
+  const t = await getTranslations('fitness');
+  const label = (ns: 'muscles' | 'equipment', k: string) => (t.has(`${ns}.${k}`) ? t(`${ns}.${k}`) : k);
+  const summary = [exercise.primaryMuscles[0] && label('muscles', exercise.primaryMuscles[0]), label('equipment', exercise.equipment ?? 'none')].filter(Boolean).join(', ');
   return (
-    <GlassCard title={t('howTo')}>
-      <div className="mg-ex-howto">
-        {images.length > 0 && (
-          <div className="mg-ex-howto__images">
-            {images.map((src, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt={t('imageAlt', { name, n: i + 1 })} loading="lazy" decoding="async" width={640} height={480} />
-            ))}
-          </div>
-        )}
-        {instructions.length > 0 && (
-          <ol className="mg-ex-howto__steps">
-            {instructions.map((s, i) => (
-              <li key={i}>{s}</li>
-            ))}
-          </ol>
-        )}
-      </div>
-    </GlassCard>
+    <section className="mg-ex-hero">
+      {images.length > 0 && (
+        <div className="mg-ex-hero__photos" role="group" aria-roledescription={t('exercises.gallery')} aria-label={t('exercises.photosOf', { name: exercise.name, n: images.length })} tabIndex={0}>
+          {images.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} className="mg-ex-hero__photo" src={src} alt={t('exercises.imageAltOf', { name: exercise.name, n: i + 1, total: images.length })} loading={i ? 'lazy' : 'eager'} decoding="async" width={640} height={480} />
+          ))}
+        </div>
+      )}
+      <h1 className="mg-ex-hero__name">{exercise.name}</h1>
+      <p className="mg-ex-hero__summary">{summary}</p>
+    </section>
+  );
+}
+
+/** R73 — «Como se faz», sempre fechado, com o número de passos à vista; sem instruções não aparece. */
+export async function ExerciseHowTo({ instructions }: { instructions: string[] }) {
+  const t = await getTranslations('fitness.exercises');
+  if (!instructions.length) return null;
+  return (
+    <details className="mg-guide mg-guide--collapsible mg-ex-howto">
+      <summary className="mg-guide__summary">
+        <span>{t('howTo')}</span>
+        <span className="mg-guide__summary-meta">{t('steps', { n: instructions.length })}</span>
+        <ChevronDown className="mg-guide__chevron" size={18} aria-hidden="true" />
+      </summary>
+      <ol className="mg-ex-howto__steps">
+        {instructions.map((s, i) => (
+          <li key={i}>{s}</li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
 /**
- * Debaixo do nome: uma linha curta (músculo principal · equipamento). O resto (todos os músculos, categoria, medida,
- * nível e as acções, como "Adicionar a um treino") fica em "Detalhes", fechado.
+ * R73 — «Detalhes», fechado, depois de «Adicionar a um treino»: músculos principais e secundários, equipamento,
+ * categoria, medida e nível (a linha curta passou para debaixo do nome, em `ExerciseHero`).
  */
 export async function ExerciseDetail({ exercise, level, children }: { exercise: ExerciseView; level: string | null; children?: ReactNode }) {
   const t = await getTranslations('fitness');
   const label = (ns: 'muscles' | 'equipment' | 'categories', k: string) => (t.has(`${ns}.${k}`) ? t(`${ns}.${k}`) : k);
-  const summary = [exercise.primaryMuscles[0] && label('muscles', exercise.primaryMuscles[0]), label('equipment', exercise.equipment ?? 'none')].filter(Boolean).join(' · ');
   return (
     <section className="mg-ex-detail">
-      <p className="mg-ex-detail__summary">{summary}</p>
-      <details className="mg-ex-detail__more">
-        <summary>{t('exercises.details')}</summary>
+      <details className="mg-guide mg-guide--collapsible">
+        <summary className="mg-guide__summary">
+          <span>{t('exercises.detailsTitle')}</span>
+          <span className="mg-guide__summary-meta">{t('exercises.detailsMeta')}</span>
+          <ChevronDown className="mg-guide__chevron" size={18} aria-hidden="true" />
+        </summary>
         <div className="mg-ex-detail__meta">
           {exercise.primaryMuscles.map((m) => (
             <span key={m} className="mg-ex-detail__tag">

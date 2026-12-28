@@ -357,8 +357,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **LevelCard** — selo com o número do nível, barra de XP até ao próximo e a sequência de semanas; em Treinos leva às conquistas. `mg-level`.
 - **BadgeGrid** — emblemas numa grelha de medalhas centradas (3 ou mais por linha, sem caixas): ganhos com a data; os outros em cinzento com a barra de progresso. `mg-badges`.
 - **StrengthTier** — selo pequeno do nível de força (bolinha na cor do nível + nome); `compact` ao lado do nome do exercício na sessão. `mg-tier`.
-- **ExerciseStrength** — na página do exercício: só o selo do nível de força, que leva às conquistas. `mg-strength-link`.
-- **StrengthProgress** — em "Detalhes e ações" do exercício: valor actual (1RM estimado em kg e × peso, ou repetições/segundos), barra e o que falta para a medalha seguinte; nos halteres lembra que se regista a soma dos dois. `mg-strength-progress`.
+- **StrengthRow** (`StrengthProgress.tsx`, R73; junta o antigo selo `ExerciseStrength` e o bloco `StrengthProgress`) — nível de força numa linha no topo do exercício: medalha, nome, «faltam …», barra e «1RM de 70 kg, Platina aos 80 kg» (ou reps/segundos); tocar abre as conquistas; nos halteres a explicação fica por baixo. `mg-strength-row`, `__link`, `__medal`, `__body`, `__top`, `__name`, `__missing`, `__line`, `__hint`.
 - **SessionRewards** — no resumo da sessão: +XP, subida de nível e emblemas novos. `mg-rewards`.
 - Página `/achievements`: de onde veio o XP (lista agrupada), emblemas e níveis de força (só a pessoa vê; `mg-game__strength`).
 
@@ -633,3 +632,15 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **ExerciseFilters** (client, `mg-ex-filters__chip`, `--on`, `__value`, `__options`) — três botões que abrem uma `BottomSheet` com «Todos» e as opções que existem, uma de cada vez; o botão da folha diz quantos vão aparecer.
 - Lógica pura em `src/lib/fitness/exercise-browse.ts` (`pickRecent`, `recentBest`, `filterOptions`, `applyFilters`, `pickerGroups`, `toggleOrdered`); consulta única `recentExerciseRows` em `queries.ts`; action `recentExerciseIds` para o seletor.
 - `BottomSheet` passou a fechar só com o seu próprio `close` (uma folha dentro de outra não fecha a de baixo).
+
+## R73 — Exercício aberto
+- **ExerciseHero** (`ExerciseDetail.tsx`, `ex-detail.css`: `mg-ex-hero`, `__photos`, `__photo`, `__name`, `__summary`) — fotos que se deslizam (scroll-snap; «foto n de N» no texto alternativo), nome e músculo principal com equipamento.
+- **ExerciseHowTo** — passou a «Como se faz» fechado (`mg-guide--collapsible`) com «N passos»; só os passos (as fotos estão no topo).
+- **ExerciseDetail** — «Detalhes» fechado (`mg-guide--collapsible`), só as etiquetas; já não leva as ações.
+- **ExerciseHistory** — uma linha por dia (`mg-ex-history__day`, `__summary`, `__text`, `__line`, `__chevron`) que abre as séries; o primeiro aberto; `ShowMore` com cinco. Mesmo bloco na vista do coach.
+- **ExerciseRecords** — `mg-ex-records__bests`, `__best`, `__trophy`, `__label`, `__big`, `__reps`, `__title`, `__list`, `__what`; recordes por peso com `ShowMore` («Ver todos»).
+- **ExerciseProgressChart** — `mg-ex-chart__now`, `__value`, `__delta`, `__delta--up`: valor atual e diferença para a primeira sessão (`progressDelta`).
+- **ShowMore** (client, `ui/ShowMore.tsx`, `mg-show-more`) — lista com os primeiros N e «Ver mais (n)».
+- **AddToWorkout** — botão à vista (`mg-ex-action`) que abre uma `BottomSheet` com os treinos por programa (`mg-add-to-workout__program`, `__title`, `__option`); abre também pelo evento `mg-ex:add-to-workout`.
+- **ExerciseMenu** (client) — «…» do exercício com as ações de `exerciseMenu` (`src/lib/fitness/exercise-view.ts`); dispara os eventos que `AddToWorkout`, `NotesCard` (`openEvent`, `hideEmpty`), `MoveHistory` e `DoubleLoadHistory` (`openEvent`) ouvem.
+- `ActionMenu`: um item com `hint` mostra a explicação por baixo do nome.

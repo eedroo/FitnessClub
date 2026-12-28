@@ -1088,7 +1088,15 @@
       "recent": "Feitos recentemente",
       "allAz": "Todos, de A a Z",
       "resultsN": "{n, plural, one {# exercício} other {# exercícios}}",
-      "createFirst": "Criar exercício"
+      "createFirst": "Criar exercício",
+      "gallery": "galeria",
+      "photosOf": "Fotos de {name}, {n}",
+      "imageAltOf": "{name}, foto {n} de {total}",
+      "steps": "{n, plural, one {# passo} other {# passos}}",
+      "detailsTitle": "Detalhes",
+      "detailsMeta": "Músculos, categoria e nível",
+      "addedTo": "Adicionado a {workout}.",
+      "addConfirm": "Adicionar"
     },
     "custom": {
       "new": "+ Criar exercício",
@@ -1118,7 +1126,9 @@
       "empty": "Você ainda não fez este exercício.",
       "reps": "{n} reps",
       "kg": "{kg} kg",
-      "seconds": "{n} s"
+      "seconds": "{n} s",
+      "more": "Ver mais ({n})",
+      "repsList": "{list} reps"
     },
     "session": {
       "title": "Sessão",
@@ -1263,7 +1273,10 @@
       "repsAt": "Máx. reps com {kg} kg",
       "repsBody": "Máx. reps",
       "kg": "{kg} kg",
-      "reps": "{n} reps"
+      "reps": "{n} reps",
+      "bestE1rmShort": "1RM estimado",
+      "repsTitle": "Mais repetições por peso",
+      "seeAll": "Ver todos ({n})"
     },
     "compare": {
       "title": "Comparado com a anterior",
@@ -1284,7 +1297,8 @@
       "e1rm": "1RM estimado",
       "volume": "Volume",
       "notEnough": "Faça este exercício em 2 sessões para ver a evolução.",
-      "label": "{metric} em {n} sessões"
+      "label": "{metric} em {n} sessões",
+      "delta": "{diff}{pct} desde a primeira de {n} sessões"
     },
     "exerciseTabs": {
       "label": "Visões do exercício",
@@ -1723,6 +1737,14 @@
       "allExercises": "Ver os {n} exercícios",
       "record": "Recorde: {name}, {kg} kg",
       "calendar": "Calendário"
+    },
+    "exerciseMenu": {
+      "label": "Mais opções do exercício",
+      "writeNote": "Escrever uma nota",
+      "editNote": "Editar minha nota",
+      "move": "Mover para outro exercício",
+      "moveHint": "Corrigir o histórico: séries no exercício errado",
+      "doubleHint": "Corrigir o histórico: um halter em vez dos dois"
     }
   },
   "shell": {
@@ -1947,7 +1969,12 @@
       "goal": "{tier} com {target} · faltam {missing}",
       "top": "Você chegou ao nível máximo.",
       "dumbbells": "Halteres: registre a soma dos dois (2 × 22,5 kg = 45 kg).",
-      "oneDumbbell": "Um halter: registre o peso dele."
+      "oneDumbbell": "Um halter: registre o peso dele.",
+      "missing": "faltam {v}",
+      "rowRatio": "1RM de {v}, {tier} com {target}",
+      "rowBest": "Melhor: {v}, {tier} com {target}",
+      "rowRatioTop": "1RM de {v}, nível máximo",
+      "rowBestTop": "Melhor: {v}, nível máximo"
     },
     "celebrate": {
       "kicker": "Emblema novo!",

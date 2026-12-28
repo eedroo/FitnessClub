@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Sparkles } from 'lucide-react';
@@ -17,6 +17,8 @@ export function NotesCard({
   initial,
   byAi = false,
   readOnly = false,
+  openEvent,
+  hideEmpty = false,
 }: {
   kind: 'program' | 'workout' | 'exercise';
   targetId: string;
@@ -24,6 +26,10 @@ export function NotesCard({
   byAi?: boolean;
   /** Programa prescrito pelo coach: o aluno lê as notas, não as edita. */
   readOnly?: boolean;
+  /** R73: um evento da janela (ex.: o menu «…» do exercício) abre a caixa de texto. */
+  openEvent?: string;
+  /** R73: sem nota e sem estar a escrever, não aparece. */
+  hideEmpty?: boolean;
 }) {
   const t = useTranslations('fitness.notes');
   const te = useTranslations();
@@ -32,7 +38,14 @@ export function NotesCard({
   const [text, setText] = useState(initial ?? '');
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  useEffect(() => {
+    if (!openEvent) return;
+    const open = () => setEditing(true);
+    window.addEventListener(openEvent, open);
+    return () => window.removeEventListener(openEvent, open);
+  }, [openEvent]);
   if (readOnly && !initial) return null;
+  if (hideEmpty && !initial && !editing) return null;
 
   const save = () =>
     start(async () => {

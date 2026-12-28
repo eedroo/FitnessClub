@@ -8,7 +8,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { NotesCard } from '@/components/body/NotesCard';
 import { AddToWorkout } from '@/components/body/AddToWorkout';
-import { ExerciseDetail, ExerciseHistory, ExerciseHowTo } from '@/components/body/ExerciseDetail';
+import { ExerciseDetail, ExerciseHero, ExerciseHistory, ExerciseHowTo } from '@/components/body/ExerciseDetail';
 import { getExerciseProgress } from '@/lib/body/queries';
 import { ExerciseTabs } from '@/components/body/ExerciseTabs';
 import { CompareBlock } from '@/components/body/CompareBlock';
@@ -18,8 +18,10 @@ import { compareDates, todayInTz } from '@/lib/dates';
 import { ExerciseRecords } from '@/components/body/ExerciseRecords';
 import { getStrengthBests } from '@/lib/gamification/server';
 import { strengthLevel } from '@/lib/gamification/strength';
-import { StrengthProgress } from '@/components/gamification/StrengthProgress';
-import { ExerciseStrength } from '@/components/gamification/ExerciseStrength';
+import { StrengthRow } from '@/components/gamification/StrengthProgress';
+import { ExerciseMenu, DOUBLE_EVENT, MOVE_EVENT, NOTE_EVENT } from '@/components/body/ExerciseMenu';
+import { exerciseMenu } from '@/lib/fitness/exercise-view';
+import { MessageCircleQuestion } from 'lucide-react';
 import { MoveHistory } from '@/components/body/MoveHistory';
 import { DoubleLoadHistory } from '@/components/body/DoubleLoadHistory';
 import { loadDoubled } from '@/lib/fitness/load-fix';
@@ -34,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-/** Um exercício: histórico agrupado por data, como se faz e "Adicionar a um treino". */
+/** R73 — Um exercício: fotos, nível de força, como se faz, Séries / Evolução / Recordes, notas, adicionar a um treino, detalhes e perguntar ao coach; o resto no «…». */
 export default async function ExerciseRoute({ params }: { params: { id: string } }) {
   const { userId, locale } = await bodyPage();
   const id = decodeURIComponent(params.id).slice(0, 191);
@@ -61,33 +63,24 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
   const strengthLvl = best ? strengthLevel(id, best, strength.bodyGrams) : null;
   if (!detail) notFound();
   const { view } = detail;
+  const pair = freeWeightLoad(view) === 'pair';
+  const doubled = hasHistory && pair ? await loadDoubled(userId, view.id) : false;
+  const menu = exerciseMenu({ custom: view.source === 'CUSTOM', archived: detail.archived, workouts: workouts.length, hasHistory, pair });
   return (
     <>
       {/* Voltar regressa a onde se veio (sessão, treino, mapa, biblioteca); só sem histórico vai à biblioteca. */}
-      <BodyHeader title={view.name} backHref="/exercises" historyBack />
+      <BodyHeader
+        title={view.name}
+        eyebrow
+        backHref="/exercises"
+        historyBack
+        actions={<ExerciseMenu id={view.id} name={view.name} keys={menu} hasNote={!!note} doubled={doubled} />}
+      />
       <div className="mg-body-shell__main">
-        <ExerciseStrength level={strengthLvl} />
-        <ExerciseDetail exercise={view} level={detail.level}>
-          {strengthLvl && (
-            <StrengthProgress level={strengthLvl} e1rmGrams={best?.e1rmGrams ?? null} bodyGrams={strength.bodyGrams} load={freeWeightLoad(view)} />
-          )}
-          {/* Sem nota, adiciona-se aqui (em "Detalhes e ações"); com nota, ela aparece por baixo. */}
-          {!note && <NotesCard kind="exercise" targetId={view.id} initial={null} />}
-          {coach.studentLink && (
-            <Link href={`/tickets/new?exercise=${encodeURIComponent(view.id)}`} className="mg-btn mg-btn--subtle">
-              {t('session.askCoach')}
-            </Link>
-          )}
-          {!detail.archived && <AddToWorkout exerciseId={view.id} workouts={workouts.map((w) => ({ id: w.id, label: `${w.program.name} · ${w.name}` }))} />}
-          {hasHistory && freeWeightLoad(view) === 'pair' && <DoubleLoadHistory exerciseId={view.id} done={await loadDoubled(userId, view.id)} />}
-          {hasHistory && <MoveHistory exerciseId={view.id} name={view.name} exercises={sameMeasure} />}
-          {view.source === 'CUSTOM' && !detail.archived && (
-            <Link href={`/exercises/${encodeURIComponent(view.id)}/edit`} className="mg-btn mg-btn--ghost">
-              {t('custom.edit')}
-            </Link>
-          )}
-        </ExerciseDetail>
-        {note && <NotesCard kind="exercise" targetId={view.id} initial={note.text} byAi={note.byAi} />}
+        <ExerciseHero exercise={view} images={detail.images} />
+        {/* R73: nível de força numa linha (só a própria pessoa vê). */}
+        {strengthLvl && <StrengthRow level={strengthLvl} e1rmGrams={best?.e1rmGrams ?? null} bodyGrams={strength.bodyGrams} load={freeWeightLoad(view)} />}
+        <ExerciseHowTo instructions={detail.instructions} />
         {/* Séries (histórico + comparação com a anterior) · Evolução · Recordes */}
         <ExerciseTabs
           sets={
@@ -106,7 +99,18 @@ export default async function ExerciseRoute({ params }: { params: { id: string }
           }
           records={<ExerciseRecords records={progress.records} />}
         />
-        <ExerciseHowTo images={detail.images} instructions={detail.instructions} name={view.name} />
+        {/* «As minhas notas» só com nota (escreve-se pelo «…»), com a marca da IA quando é dela. */}
+        <NotesCard kind="exercise" targetId={view.id} initial={note?.text ?? null} byAi={note?.byAi} openEvent={NOTE_EVENT} hideEmpty />
+        {!detail.archived && <AddToWorkout exerciseId={view.id} workouts={workouts.map((w) => ({ id: w.id, name: w.name, program: w.program.name }))} />}
+        <ExerciseDetail exercise={view} level={detail.level} />
+        {/* «Corrigir o histórico»: pedidos pelo «…»; aqui ficam só o seletor e as mensagens. */}
+        {menu.includes('double') && <DoubleLoadHistory exerciseId={view.id} done={doubled} openEvent={DOUBLE_EVENT} />}
+        {menu.includes('move') && <MoveHistory exerciseId={view.id} name={view.name} exercises={sameMeasure} openEvent={MOVE_EVENT} />}
+        {coach.studentLink && (
+          <Link href={`/tickets/new?exercise=${encodeURIComponent(view.id)}`} className="mg-btn mg-btn--subtle mg-btn--block mg-ex-action">
+            <MessageCircleQuestion size={18} aria-hidden="true" /> {t('session.askCoach')}
+          </Link>
+        )}
       </div>
     </>
   );

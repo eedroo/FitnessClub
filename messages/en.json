@@ -1088,7 +1088,15 @@
       "recent": "Done recently",
       "allAz": "All, A to Z",
       "resultsN": "{n, plural, one {# exercise} other {# exercises}}",
-      "createFirst": "Create exercise"
+      "createFirst": "Create exercise",
+      "gallery": "gallery",
+      "photosOf": "Photos of {name}, {n}",
+      "imageAltOf": "{name}, photo {n} of {total}",
+      "steps": "{n, plural, one {# step} other {# steps}}",
+      "detailsTitle": "Details",
+      "detailsMeta": "Muscles, category and level",
+      "addedTo": "Added to {workout}.",
+      "addConfirm": "Add"
     },
     "custom": {
       "new": "+ Create exercise",
@@ -1118,7 +1126,9 @@
       "empty": "You haven't done this exercise yet.",
       "reps": "{n} reps",
       "kg": "{kg} kg",
-      "seconds": "{n}s"
+      "seconds": "{n}s",
+      "more": "Show more ({n})",
+      "repsList": "{list} reps"
     },
     "session": {
       "title": "Session",
@@ -1263,7 +1273,10 @@
       "repsAt": "Most reps at {kg} kg",
       "repsBody": "Most reps",
       "kg": "{kg} kg",
-      "reps": "{n} reps"
+      "reps": "{n} reps",
+      "bestE1rmShort": "Estimated 1RM",
+      "repsTitle": "Most reps by weight",
+      "seeAll": "See all ({n})"
     },
     "compare": {
       "title": "Compared with last time",
@@ -1284,7 +1297,8 @@
       "e1rm": "Estimated 1RM",
       "volume": "Volume",
       "notEnough": "Do this exercise in 2 sessions to see your progress.",
-      "label": "{metric} over {n} sessions"
+      "label": "{metric} over {n} sessions",
+      "delta": "{diff}{pct} since the first of {n} sessions"
     },
     "exerciseTabs": {
       "label": "Exercise views",
@@ -1723,6 +1737,14 @@
       "allExercises": "See all {n} exercises",
       "record": "Record: {name}, {kg} kg",
       "calendar": "Calendar"
+    },
+    "exerciseMenu": {
+      "label": "More exercise options",
+      "writeNote": "Write a note",
+      "editNote": "Edit my note",
+      "move": "Move to another exercise",
+      "moveHint": "Fix history: sets on the wrong exercise",
+      "doubleHint": "Fix history: one dumbbell instead of both"
     }
   },
   "shell": {
@@ -1947,7 +1969,12 @@
       "goal": "{tier} at {target} · {missing} to go",
       "top": "You've reached the top level.",
       "dumbbells": "Dumbbells: log both together (2 × 22.5 kg = 45 kg).",
-      "oneDumbbell": "One dumbbell: log its weight."
+      "oneDumbbell": "One dumbbell: log its weight.",
+      "missing": "{v} to go",
+      "rowRatio": "1RM of {v}, {tier} at {target}",
+      "rowBest": "Best: {v}, {tier} at {target}",
+      "rowRatioTop": "1RM of {v}, top level",
+      "rowBestTop": "Best: {v}, top level"
     },
     "celebrate": {
       "kicker": "New badge!",
