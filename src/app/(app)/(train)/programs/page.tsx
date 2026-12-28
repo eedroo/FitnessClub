@@ -15,7 +15,8 @@ import { PlanNotice } from '@/components/body/PlanNotice';
 import { isAdminEmail } from '@/lib/admin';
 import { auth } from '@/auth';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { ProgramForm } from '@/components/body/ProgramForm';
+import { ProgramStartSheet } from '@/components/programs/ProgramStartSheet';
+import { newProgramCopy, newProgramOptions } from '@/lib/fitness/new-program';
 import { StartSessionButton } from '@/components/body/StartSessionButton';
 import { db } from '@/lib/db';
 import { getAiAccess } from '@/lib/ai/server';
@@ -65,7 +66,10 @@ export default async function ProgramsPage() {
   const aiReady = aiLatest && { ...aiLatest, key: aiLatest.status === 'DONE' ? 'ready' : aiLatest.status === 'FAILED' ? 'failed' : aiLatest.retryAt ? 'queued' : 'pending' };
   const premiumRequested = !ai.feature && !!(await db.user.findUnique({ where: { id: userId }, select: { premiumRequestedAt: true } }))?.premiumRequestedAt;
   const insightHeadline = (insight?.result as { headline?: string } | null)?.headline;
-  const templates = templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`) }));
+  const templates = templatesFor(isAdminEmail((await auth())?.user?.email)).map((tpl) => ({ id: tpl.id, name: t(`templates.${tpl.id}.name`), description: t(`templates.${tpl.id}.description`), workouts: tpl.workouts.length }));
+  // R74: formas de começar um programa desta conta (a IA só se o admin a ligou aos utilizadores).
+  const startOptions = newProgramOptions({ templates: templates.length, aiOffered: ai.offered });
+  const startCopy = newProgramCopy(startOptions);
 
   // R50: programa atual e «A seguir» com a mesma regra do Hoje; os treinos com a última vez (uma consulta) e a nota.
   const { program: cur, plan, today } = await getCurrentPlan(userId);
@@ -91,16 +95,17 @@ export default async function ProgramsPage() {
   const tp = await getTranslations('fitness.programsHome');
   const locale = await getLocale();
   const programForm = (
-    <ProgramForm
+    <ProgramStartSheet
+      options={startOptions}
       templates={templates}
-      ai={{ feature: ai.feature, available: ai.feature && ai.configured, premiumRequested, offered: ai.offered }}
+      ai={{ feature: ai.feature, available: ai.feature && ai.configured, premiumRequested }}
       subtle={programs.length > 0}
     />
   );
   const KIND_ICON = { STRENGTH: Dumbbell, STRETCH: StretchHorizontal, MIXED: Rows3 } as const;
   return (
     <>
-      <BodyHeader title={t('title')} actions={<ProgramsCreateSheet />} settings={false} />
+      <BodyHeader title={t('title')} actions={<ProgramsCreateSheet newHint={tp(`newHintBy.${startCopy}`)} />} settings={false} />
       <div className="mg-body-shell__main">
         {/* Avisos só quando existem: plano e programa com IA (pronto, falhou, em fila, a gerar). */}
         <PlanNotice userId={userId} />
@@ -116,7 +121,7 @@ export default async function ProgramsPage() {
         {programs.length === 0 && (
           <div className="mg-programs-empty">
             <h2 className="mg-programs-empty__title">{tp('emptyTitle')}</h2>
-            <p className="mg-programs-empty__text">{tp('emptyText')}</p>
+            <p className="mg-programs-empty__text">{tp(`emptyTextBy.${startCopy}`)}</p>
           </div>
         )}
         {currentView && <CurrentProgramCard program={currentView} upNextId={upNext(plan)} today={today} locale={locale} />}

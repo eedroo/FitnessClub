@@ -1694,7 +1694,19 @@
       "myExercisesCount": "{n, plural, one {# made by you} other {# made by you}}",
       "more": "More training options",
       "emptyTitle": "You don't have any programs yet",
-      "emptyText": "Build one your way, with AI or from a template."
+      "emptyText": "Build one your way, with AI or from a template.",
+      "newHintBy": {
+        "scratch": "From scratch, your way",
+        "scratchTemplate": "From scratch or from a template",
+        "scratchAi": "From scratch or with AI",
+        "all": "From scratch, with AI or from a template"
+      },
+      "emptyTextBy": {
+        "scratch": "Build one your way.",
+        "scratchTemplate": "Build one your way or from a template.",
+        "scratchAi": "Build one your way or with AI.",
+        "all": "Build one your way, with AI or from a template."
+      }
     },
     "open": {
       "programMenu": "More program actions",
@@ -1745,6 +1757,14 @@
       "move": "Move to another exercise",
       "moveHint": "Fix history: sets on the wrong exercise",
       "doubleHint": "Fix history: one dumbbell instead of both"
+    },
+    "newProgram": {
+      "back": "Back",
+      "scratch": "Start from scratch",
+      "scratchHint": "Name, description and type; add workouts next",
+      "template": "Use a template",
+      "templateHint": "{n, plural, one {# template ready to copy} other {# templates ready to copy}}",
+      "create": "Create program"
     }
   },
   "shell": {

@@ -5,9 +5,10 @@ import Link from '@/components/ui/Link';
 import { useTranslations } from 'next-intl';
 import { Layers, Play, Plus, Waves } from 'lucide-react';
 import { StartSessionButton } from '@/components/body/StartSessionButton';
+import { NEW_PROGRAM_EVENT } from './ProgramStartSheet';
 
 /** R50 — «+» do topo de Treinos: folha com novo programa, treino livre e registar atividade. */
-export function ProgramsCreateSheet() {
+export function ProgramsCreateSheet({ newHint }: { /** R74: só fala do que a pessoa pode usar. */ newHint?: string }) {
   const t = useTranslations('fitness.programsHome');
   const tf = useTranslations('fitness');
   const ref = useRef<HTMLDialogElement>(null);
@@ -22,13 +23,21 @@ export function ProgramsCreateSheet() {
           {t('create')}
         </h2>
         <div className="mg-tools">
-          <a href="#novo-programa" className="mg-tools__row" onClick={close}>
+          <a
+            href="#novo-programa"
+            className="mg-tools__row"
+            onClick={(e) => {
+              e.preventDefault();
+              close();
+              window.dispatchEvent(new Event(NEW_PROGRAM_EVENT));
+            }}
+          >
             <span className="mg-tools__icon" aria-hidden="true">
               <Layers size={20} strokeWidth={1.75} />
             </span>
             <span className="mg-tools__text">
               <span className="mg-tools__title">{tf('programs.new')}</span>
-              <span className="mg-tools__hint">{t('newHint')}</span>
+              <span className="mg-tools__hint">{newHint ?? t('newHint')}</span>
             </span>
           </a>
           <StartSessionButton

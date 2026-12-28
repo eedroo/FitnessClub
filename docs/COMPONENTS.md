@@ -644,3 +644,8 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **AddToWorkout** — botão à vista (`mg-ex-action`) que abre uma `BottomSheet` com os treinos por programa (`mg-add-to-workout__program`, `__title`, `__option`); abre também pelo evento `mg-ex:add-to-workout`.
 - **ExerciseMenu** (client) — «…» do exercício com as ações de `exerciseMenu` (`src/lib/fitness/exercise-view.ts`); dispara os eventos que `AddToWorkout`, `NotesCard` (`openEvent`, `hideEmpty`), `MoveHistory` e `DoubleLoadHistory` (`openEvent`) ouvem.
 - `ActionMenu`: um item com `hint` mostra a explicação por baixo do nome.
+
+## R74 — Novo programa em folha
+- **ProgramStartSheet** (client, `programs-home.css`: `mg-new-program`, `__back`, `__form`, `__templates`) — botão «Novo programa» (`#novo-programa`, `data-tour="new-program"`) e `BottomSheet` com «Começar do zero» (nome, descrição, tipo segmentado; abre o programa vazio), «Usar um modelo» (nome, treinos e descrição; cria a cópia) e «Criar com IA» só com a IA de utilizador oferecida. Com uma só forma, abre-a logo. Abre também por `#novo-programa` e pelo evento `mg:new-program` (o «+» de Treinos). Lógica pura em `src/lib/fitness/new-program.ts` (`newProgramOptions`, `directStep`, `newProgramCopy`).
+- **ProgramsCreateSheet** — «Novo programa» abre a folha pelo evento; a frase vem de `newHintBy.*` (só fala do que a pessoa pode usar).
+- **ProgramForm** — fica para editar (`?edit=1`), como antes.

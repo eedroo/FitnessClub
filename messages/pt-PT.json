@@ -1694,7 +1694,19 @@
       "myExercisesCount": "{n, plural, one {# criado por ti} other {# criados por ti}}",
       "more": "Mais opções de treino",
       "emptyTitle": "Ainda não tens programas",
-      "emptyText": "Cria um à tua medida, com IA ou a partir de um modelo."
+      "emptyText": "Cria um à tua medida, com IA ou a partir de um modelo.",
+      "newHintBy": {
+        "scratch": "Do zero, à tua medida",
+        "scratchTemplate": "Do zero ou a partir de um modelo",
+        "scratchAi": "Do zero ou com IA",
+        "all": "Do zero, com IA ou a partir de um modelo"
+      },
+      "emptyTextBy": {
+        "scratch": "Cria um à tua medida.",
+        "scratchTemplate": "Cria um à tua medida ou a partir de um modelo.",
+        "scratchAi": "Cria um à tua medida ou com IA.",
+        "all": "Cria um à tua medida, com IA ou a partir de um modelo."
+      }
     },
     "open": {
       "programMenu": "Mais ações do programa",
@@ -1745,6 +1757,14 @@
       "move": "Mover para outro exercício",
       "moveHint": "Corrigir o histórico: séries no exercício errado",
       "doubleHint": "Corrigir o histórico: um halter em vez dos dois"
+    },
+    "newProgram": {
+      "back": "Voltar",
+      "scratch": "Começar do zero",
+      "scratchHint": "Nome, descrição e tipo; depois juntas os treinos",
+      "template": "Usar um modelo",
+      "templateHint": "{n, plural, one {# modelo pronto a copiar} other {# modelos prontos a copiar}}",
+      "create": "Criar programa"
     }
   },
   "shell": {

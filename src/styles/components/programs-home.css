@@ -313,3 +313,51 @@ button.mg-header-plus:focus-visible {
   font-weight: var(--weight-regular);
   line-height: 1;
 }
+
+/* ─── R74: Novo programa em folha ─── */
+.mg-new-program {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+.mg-new-program__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--space-2) 0 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mg-new-program__back:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-new-program__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-new-program__templates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-new-program .mg-tools__row {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}

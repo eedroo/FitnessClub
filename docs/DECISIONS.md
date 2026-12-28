@@ -876,3 +876,12 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Depois: «As minhas notas» só quando há nota (com a marca da IA), «Adicionar a um treino» à vista (folha com os treinos por programa, os mesmos de antes; sem treinos editáveis não aparece), «Detalhes» fechado e «Perguntar ao coach» como último botão, só a quem tem coach.
 - **Menu «…»**, só com o possível: adicionar a um treino, escrever ou editar a nota, editar e arquivar (só os meus, não arquivados) e, com histórico, «Mover para outro exercício» e (dois halteres) «Dobrar os registos antigos», com a explicação «Corrigir o histórico: …» por baixo. Mesmas condições, avisos e confirmações; depois de dobrado o item fica desativado com «já foram dobrados».
 - **Vista do coach** (`/coach/students/[id]/exercises/[eid]`): usa os mesmos blocos de histórico, evolução e recordes, só de leitura, sem nível de força nem menu.
+
+### R74 — Novo programa em folha
+- «Novo programa» passou a uma folha por cima de Treinos (em vez do formulário que abria na página). Abre pelo botão (no estado sem programas e com programas), pelo «Novo programa» do «+» e por `#novo-programa`; o `data-tour="new-program"` continua no botão.
+- **Começar do zero:** nome, descrição e tipo (Força, Alongamentos, Misto), com os limites de sempre; «Criar programa» abre o programa vazio e o ‹ volta a Treinos (R59).
+- **Usar um modelo:** só para quem já os via (`templatesFor`); cada um com nome, número de treinos e descrição; escolher cria a cópia, como antes.
+- **Criar com IA:** só se o admin ligou a IA aos utilizadores e o recurso aparece (`ai.offered`); com as condições de antes (disponível, indisponível ou Premium com o pedido) e abre a página atual. Desligada, nada na folha fala de IA. O fluxo do coach não muda.
+- Com uma só forma (sem modelos nem IA), a folha abre logo «Começar do zero».
+- As frases de Treinos (no «+» e no estado vazio) só falam do que a pessoa pode usar: do zero; do zero ou modelo; do zero ou IA; ou as três.
+- Editar um programa (`?edit=1`) continua no `ProgramForm`, com as regras atuais.
