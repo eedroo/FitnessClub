@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Bell, Check, FileText, HeartPulse, Link2, MessageCircle, Send, Sparkles } from 'lucide-react';
+import { Bell, Check, Dumbbell, FileText, HeartPulse, Link2, MessageCircle, Send, Sparkles, TrendingUp, type LucideIcon } from 'lucide-react';
 
+const COUNT = 6;
 /** Em cada passo, quem envia: o coach ao aluno (`out`) ou o aluno ao coach (`in`). */
-const STEPS = [
+const COACH = [
   { n: 1, dir: 'out', you: Link2, them: Check },
   { n: 2, dir: 'in', you: HeartPulse, them: FileText },
   { n: 3, dir: 'out', you: Sparkles, them: Send },
@@ -13,13 +14,25 @@ const STEPS = [
   { n: 5, dir: 'out', you: MessageCircle, them: MessageCircle },
   { n: 6, dir: 'out', you: Sparkles, them: FileText },
 ] as const;
+/** O lado do aluno (R67): `out` é o que ele envia, `in` o que recebe do coach. */
+const STUDENT = [
+  { n: 1, dir: 'out', you: Link2, them: Check },
+  { n: 2, dir: 'out', you: FileText, them: HeartPulse },
+  { n: 3, dir: 'in', you: Dumbbell, them: Send },
+  { n: 4, dir: 'out', you: null, them: Bell },
+  { n: 5, dir: 'in', you: MessageCircle, them: MessageCircle },
+  { n: 6, dir: 'in', you: TrendingUp, them: FileText },
+] as const;
 
 /**
  * «Tu e o teu aluno» (R66): seis passos presos ao scroll. Todos ficam no HTML (para os leitores de ecrã);
- * o scroll só escolhe o que está à vista. Com movimento reduzido, é uma lista normal.
+ * o scroll só escolhe o que está à vista. Com movimento reduzido, é uma lista normal. `side`: de que lado se conta;
+ * `you`: o nome de quem lê, no cartão dele; `coach`: o nome do coach, nos textos do aluno (R67).
  */
-export function CoachFlowScene() {
-  const t = useTranslations('coach.landing.flow');
+export function CoachFlowScene({ side = 'coach', you, coach = '' }: { side?: 'coach' | 'student'; you?: string | null; coach?: string }) {
+  const tr = useTranslations(side === 'coach' ? 'coach.landing.flow' : 'coach.studentLanding.flow');
+  const t = (key: string) => tr(key, { name: coach });
+  const STEPS = side === 'coach' ? COACH : STUDENT;
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -29,7 +42,7 @@ export function CoachFlowScene() {
       if (!el) return;
       const { top, height } = el.getBoundingClientRect();
       const p = -top / Math.max(1, height - window.innerHeight);
-      setActive(Math.max(0, Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))));
+      setActive(Math.max(0, Math.min(COUNT - 1, Math.floor(p * COUNT))));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -61,10 +74,8 @@ export function CoachFlowScene() {
               </div>
               <div className="mg-flow__duo" data-dir={dir}>
                 <div className="mg-flow__card mg-flow__card--you">
-                  <small>{t('you')}</small>
-                  <span className="mg-flow__icon" aria-hidden="true">
-                    <You size={22} strokeWidth={1.75} />
-                  </span>
+                  <small>{you || t('you')}</small>
+                  <Mark icon={You} />
                   <strong>{t(`s${n}.yt`)}</strong>
                   <span>{t(`s${n}.ys`)}</span>
                 </div>
@@ -73,19 +84,7 @@ export function CoachFlowScene() {
                 </span>
                 <div className="mg-flow__card mg-flow__card--them">
                   <small>{t('them')}</small>
-                  {Them ? (
-                    <span className="mg-flow__icon" aria-hidden="true">
-                      <Them size={22} strokeWidth={1.75} />
-                    </span>
-                  ) : (
-                    <span className="mg-flow__sets" aria-hidden="true">
-                      {[1, 2, 3].map((s) => (
-                        <i key={s}>
-                          <Check size={16} />
-                        </i>
-                      ))}
-                    </span>
-                  )}
+                  <Mark icon={Them} />
                   <strong>{t(`s${n}.tt`)}</strong>
                   <span>{t(`s${n}.ts`)}</span>
                 </div>
@@ -95,5 +94,22 @@ export function CoachFlowScene() {
         </ol>
       </div>
     </div>
+  );
+}
+
+/** O ícone do cartão; sem ícone, as três séries a ficarem feitas. */
+function Mark({ icon: Icon }: { icon: LucideIcon | null }) {
+  return Icon ? (
+    <span className="mg-flow__icon" aria-hidden="true">
+      <Icon size={22} strokeWidth={1.75} />
+    </span>
+  ) : (
+    <span className="mg-flow__sets" aria-hidden="true">
+      {[1, 2, 3].map((s) => (
+        <i key={s}>
+          <Check size={16} />
+        </i>
+      ))}
+    </span>
   );
 }

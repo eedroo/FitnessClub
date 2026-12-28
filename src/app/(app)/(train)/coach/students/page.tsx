@@ -70,7 +70,7 @@ export default async function CoachStudentsPage({ searchParams }: { searchParams
         settings={false}
         actions={
           <>
-            {menu}
+            <span data-tour="coach-students-menu">{menu}</span>
             <CoachInviteSheet url={invite ? `${base}/c/${invite.token}` : null} code={invite?.code ?? null} block={block} used={used} seats={ctx.profile.seats} />
           </>
         }

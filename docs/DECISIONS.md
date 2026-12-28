@@ -825,3 +825,13 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Tema:** a página é sempre escura (o tema principal do design system), com a demonstração em claro; não segue o tema da pessoa. O telemóvel troca de tema num botão.
 - **Movimento:** ligado ao scroll, em CSS, sem biblioteca nova (`LandingMotion` só escreve variáveis). É uma página de campanha, por isso passa dos 300 ms do resto da app. Com «Reduzir movimento», as cenas ficam paradas, inteiras e em lista.
 - O link é pessoal: a página fica fora dos motores de busca (`noindex`).
+
+### R67 — Convites: página do aluno, registo direto como coach, guia e pedido do plano pago
+- **Ações só no fim:** nas duas páginas de convite, a barra de topo tem só a marca e o progresso, e a abertura não tem botões. Criar conta e entrar existem apenas na última cena (muda a R66).
+- **Convite do aluno** (`/invite/<token>`): o mesmo desenho, com o nome, a foto, a bio e a galeria do coach e uma demonstração de um treino com coach. A animação «o que muda com um coach» e o arranque com coach ficam iguais, a seguir à escolha.
+- **Criar conta pelo link já é aceitar:** o convite para coach gasta-se ao criar a conta, ou ao entrar pelo botão da página (`?coach=1`). Entrar por outro caminho, com o cookie ainda guardado, não o gasta. «Aceitar convite» fica só para quem abre o link já com sessão.
+- **Arranque do coach** (`/coach-setup`): perfil e documento, em vez das perguntas de quem vem treinar (objetivo, descanso, dias). O documento pode ficar para depois: o Hoje do coach lembra-o e, até ser aprovado, não se convidam alunos.
+- **Modo coach por omissão** para quem entra por convite; muda-se nas Definições. O tour do atleta espera por essa mudança.
+- **Guia do modo coach:** uma volta curta na primeira vez em cada separador, a começar pelo Hoje. Quem já era coach não o vê (migração).
+- **Pedido do plano pago:** no Hoje do coach, enquanto faltar o plano de coach ou o Premium da conta. Os admins recebem um push e o pedido fica em Admin › Coaches; «Ativar» liga os dois e avisa o coach. O convite continua a dar logo o plano pago de coach (R37).
+- **Nome no convite:** escreve-se ao criar o link (`inviteeName`, à parte da nota interna), aparece na página e preenche o registo. Apaga-se com a conta.

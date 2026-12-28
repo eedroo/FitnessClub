@@ -56,9 +56,9 @@ export default async function CoachProgramsPage({ searchParams }: { searchParams
   });
   const students = rows.map((r) => ({ id: r.studentId, name: r.name, avatarUrl: r.avatarUrl }));
   const tabs = (
-    <nav className="mg-todo-tabs mg-todo-tabs--three" aria-label={t('tabsLabel')}>
+    <nav className="mg-todo-tabs mg-todo-tabs--three" aria-label={t('tabsLabel')} data-tour="coach-programs-tabs">
       {PROGRAM_VIEWS.map((v) => (
-        <Link key={v} href={v === 'students' ? '/coach/programs' : `/coach/programs?view=${v}`} replace className={v === view ? 'mg-todo-tabs__tab mg-todo-tabs__tab--on' : 'mg-todo-tabs__tab'} aria-current={v === view ? 'page' : undefined}>
+        <Link key={v} href={v === 'students' ? '/coach/programs' : `/coach/programs?view=${v}`} replace className={v === view ? 'mg-todo-tabs__tab mg-todo-tabs__tab--on' : 'mg-todo-tabs__tab'} aria-current={v === view ? 'page' : undefined} data-tour={`coach-programs-${v}`}>
           {t(`tabs.${v}`)}
         </Link>
       ))}

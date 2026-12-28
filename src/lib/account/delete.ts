@@ -18,6 +18,8 @@ export async function removeUserAccount(userId: string): Promise<void> {
   await db.$transaction([
     db.sessionSet.deleteMany({ where: { userId } }),
     db.fitnessProgram.deleteMany({ where: { userId } }),
+    // O nome escrito no convite para coach (R67) vai com a conta.
+    db.coachSignupInvite.updateMany({ where: { usedById: userId }, data: { inviteeName: null } }),
     db.user.delete({ where: { id: userId } }),
   ]);
 }

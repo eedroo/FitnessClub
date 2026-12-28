@@ -37,7 +37,9 @@
       "submit": "Entrar",
       "noAccount": "Ainda não tem conta?",
       "registerLink": "Cadastre-se",
-      "withCoach": "Entre com a sua conta para aceitar o convite de {name}."
+      "withCoach": "Entre com a sua conta para aceitar o convite de {name}.",
+      "coachTitle": "Entre para ser coach",
+      "coachText": "Seu convite é aceito com a conta em que você entrar."
     },
     "register": {
       "title": "Crie sua conta",
@@ -46,7 +48,9 @@
       "hasAccount": "Já tem conta?",
       "loginLink": "Entrar",
       "withCoach": "Crie sua conta para começar a treinar com {name}.",
-      "emailTakenLogin": "Se a conta é sua, é só entrar com ela."
+      "emailTakenLogin": "Se a conta é sua, é só entrar com ela.",
+      "coachTitle": "Crie sua conta de coach",
+      "coachText": "Seu convite é aceito com esta conta. Depois vêm o seu perfil e o documento."
     },
     "fields": {
       "name": "Nome",
@@ -352,6 +356,10 @@
         "programReview": {
           "title": "Hora de revisar o programa",
           "body": "Chegou o prazo para revisar «{program}» de {name}: ajustar, manter ou criar um novo."
+        },
+        "planActive": {
+          "title": "Seu plano pago está ativo",
+          "body": "Você já tem tudo do plano pago, no modo coach e nos seus treinos."
         }
       },
       "appBack": {
@@ -2546,6 +2554,76 @@
         "title": "Seus programas",
         "text": "Programas e treinos agora ficam nesta aba. É lá que você cria e edita."
       }
+    },
+    "coachDone": "Ver meu espaço",
+    "coachGotIt": "Entendi",
+    "coach": {
+      "today": {
+        "hello": {
+          "title": "Boas-vindas ao modo coach",
+          "text": "O app abre aqui: quem treina hoje e o que está esperando por você. Vamos dar uma volta rápida."
+        },
+        "status": {
+          "title": "Sua verificação",
+          "text": "Aqui você vê em que ponto ela está. Quando aprovarmos seu documento, você já pode convidar alunos."
+        },
+        "todo": {
+          "title": "Pendências",
+          "text": "Dúvidas, trocas de exercício e programas para enviar ficam nesta lista até você resolver."
+        },
+        "notices": {
+          "title": "Avisos",
+          "text": "Quando um aluno treina, bate um recorde ou aceita seu convite, o aviso fica no sino."
+        },
+        "nav": {
+          "title": "Suas abas",
+          "text": "Alunos, programas, mensagens e o seu perfil. Na primeira vez que você abrir cada uma, eu mostro o essencial."
+        }
+      },
+      "students": {
+        "list": {
+          "title": "Seus alunos",
+          "text": "Cada aluno tem uma ficha com treinos, evolução, programas e notas. Quem precisa de atenção aparece primeiro."
+        },
+        "invite": {
+          "title": "Convidar",
+          "text": "Seu link e seu código ficam aqui. Servem para vários alunos."
+        },
+        "menu": {
+          "title": "Mais opções",
+          "text": "Ordene a lista, escolha quando quer ser alertado e abra conversas antigas."
+        }
+      },
+      "programs": {
+        "tabs": {
+          "title": "Programas em três partes",
+          "text": "Os que você está preparando e os que já enviou, seus modelos e os formulários."
+        },
+        "library": {
+          "title": "Seus modelos",
+          "text": "Guarde aqui os programas que você usa sempre e adapte para cada aluno."
+        }
+      },
+      "inbox": {
+        "conversations": {
+          "title": "Conversas",
+          "text": "Uma conversa com cada aluno. As que você ainda não leu ficam no topo."
+        },
+        "questions": {
+          "title": "Dúvidas",
+          "text": "Perguntas ligadas a um exercício, com foto ou vídeo. Você responde e marca como resolvidas."
+        }
+      },
+      "me": {
+        "profile": {
+          "title": "Seu perfil",
+          "text": "Sua foto, sua bio e também os seus próprios treinos e medidas."
+        },
+        "settings": {
+          "title": "Configurações",
+          "text": "Mude aqui para o modo pessoal quando for a sua vez de treinar e complete seu perfil de coach."
+        }
+      }
     }
   },
   "ranking": {
@@ -2774,8 +2852,6 @@
         "login": "Já tenho conta",
         "accept": "Aceitar convite",
         "later": "Agora não",
-        "applyTitle": "Falta o seu documento",
-        "applyIntro": "Para verificarmos você como coach, escolha o país e envie seu documento profissional. Quando aprovarmos, você recebe um aviso e já pode convidar alunos.",
         "sentTitle": "Pedido de coach",
         "invalidTitle": "Convite indisponível",
         "invalidText": "Este convite já foi usado ou deixou de funcionar. Peça um novo para quem te enviou.",
@@ -3833,8 +3909,6 @@
     },
     "invitePage": {
       "title": "Convite para treinar",
-      "kicker": "Você recebeu um convite de",
-      "lead": "{name} quer acompanhar seus treinos no FitnessClub: um programa feito para você, comentários a cada treino e dúvidas respondidas pelo app.",
       "see": "Ver como funciona",
       "hasAccount": "Já tem conta?",
       "login": "Entrar",
@@ -4368,18 +4442,11 @@
     "landing": {
       "metaTitle": "Convite para ser coach",
       "metaText": "Programas, treinos, dúvidas e relatórios dos seus alunos em um só lugar. Teste o modo coach antes de criar a conta.",
-      "nav": {
-        "try": "Demonstração",
-        "create": "Criar conta",
-        "accept": "Aceitar"
-      },
       "hero": {
         "kicker": "Convite pessoal para coach",
         "line1": "Cada aluno,",
         "line2": "sempre à vista",
         "lead": "Programas, treinos, dúvidas e relatórios dos seus alunos em um só lugar. Antes de criar a conta, veja como vai ser o seu dia.",
-        "cta": "Testar o modo coach",
-        "login": "Já tenho conta",
         "scroll": "Role para ver",
         "n1": {
           "t": "Carolina treinou Pernas",
@@ -4392,7 +4459,8 @@
         "n3": {
           "t": "Beatriz aceitou seu convite",
           "s": "Agora mesmo"
-        }
+        },
+        "kickerName": "Convite pessoal para {name}"
       },
       "mess": {
         "before": "Seu trabalho anda espalhado",
@@ -4448,7 +4516,8 @@
           }
         },
         "doneTitle": "Dia resolvido",
-        "doneText": "Um programa enviado, uma troca decidida e uma dúvida respondida, sem sair do app."
+        "doneText": "Um programa enviado, uma troca decidida e uma dúvida respondida, sem sair do app.",
+        "doneTitleName": "Dia resolvido, {name}"
       },
       "phone": {
         "day": "Terça, 22 de dezembro",
@@ -4668,11 +4737,316 @@
       },
       "final": {
         "title": "O convite é seu. Falta a conta.",
-        "text": "Este link só funciona uma vez. Crie a conta, aceite e envie seu documento.",
+        "text": "Este link só funciona uma vez. Crie a conta e siga direto para o seu perfil de coach.",
         "acceptTitle": "O convite é seu. Falta aceitar.",
         "acceptText": "Este link só funciona uma vez. Aceite e envie seu documento.",
         "terms": "Termos e condições",
-        "privacy": "Privacidade"
+        "privacy": "Privacidade",
+        "titleName": "{name}, só falta a conta",
+        "acceptTitleName": "{name}, só falta aceitar"
+      },
+      "metaTitleName": "{name}, você recebeu um convite para ser coach"
+    },
+    "statusCard": {
+      "missing": {
+        "title": "Falta o seu documento",
+        "text": "Envie seu documento profissional para a verificação. Depois você já pode convidar alunos.",
+        "cta": "Enviar documento"
+      },
+      "review": {
+        "title": "Documento em análise",
+        "text": "Avisamos quando for aprovado. Enquanto isso, você pode preparar seus modelos de programas."
+      },
+      "rejected": {
+        "title": "Documento recusado",
+        "text": "Corrija o que falta e envie de novo.",
+        "cta": "Enviar de novo"
+      },
+      "reason": "Motivo: {reason}"
+    },
+    "planCard": {
+      "coachTitle": "Você está no plano Grátis",
+      "personalTitle": "Seus treinos estão no plano Grátis",
+      "personalText": "Quando é você quem treina, os limites são estes:",
+      "cta": "Pedir o plano pago",
+      "sent": "Pedido enviado. Avisamos quando o plano pago estiver ativo."
+    },
+    "setup": {
+      "title": "Perfil de coach",
+      "profileTitle": "Seu perfil de coach",
+      "profileText": "É assim que seus alunos vão ver você, a começar pelo convite.",
+      "name": "Nome",
+      "handle": "Seu @",
+      "next": "Próximo",
+      "documentTitle": "Seu documento",
+      "documentText": "Só falta confirmar que você é profissional.",
+      "documentIntro": "Assim que aprovarmos, você recebe um aviso e pode convidar alunos.",
+      "later": "Enviar depois",
+      "doneTitle": "Documento enviado",
+      "doneText": "Avisamos quando for aprovado. Enquanto isso, conheça seu espaço e prepare seus programas.",
+      "enter": "Entrar no modo coach"
+    },
+    "studentLanding": {
+      "metaTitle": "{name} convidou você para treinar",
+      "hero": {
+        "kicker": "{name} convidou você",
+        "line1": "Treine com",
+        "lead": "Um programa feito para você, comentários nos seus treinos e respostas para as suas dúvidas. Veja como vai ser.",
+        "scroll": "Deslize para ver",
+        "n1": {
+          "t": "Programa novo",
+          "s": "Feito por {name}"
+        },
+        "n2": {
+          "t": "{name} comentou seu treino",
+          "s": "“Na próxima, mais 2,5 kg.”"
+        },
+        "n3": {
+          "t": "Recorde no supino",
+          "s": "42,5 kg"
+        }
+      },
+      "mess": {
+        "before": "Treinar sozinho é adivinhar",
+        "after": "Com {name}, tem um plano",
+        "c1": "Quantas séries?",
+        "c2": "Vídeo 1 de 47",
+        "c3": "Foto de um treino",
+        "c4": "Quanto peso eu coloco?",
+        "c5": "“Será que estou fazendo certo?”",
+        "c6": "Notas no celular",
+        "c7": "Parei três semanas",
+        "c8": "O mesmo treino de sempre",
+        "r1": "Programa",
+        "r2": "Comentários",
+        "r3": "Recordes",
+        "r4": "Evolução"
+      },
+      "demo": {
+        "title": "Um treino com coach",
+        "lead": "Veja a demonstração ou toque no celular e faça você. O treino é um exemplo, os passos são os do app.",
+        "phone": "Demonstração de um treino com coach",
+        "s": {
+          "today": {
+            "t": "Você abre e o treino está lá",
+            "x": "Escolhido por {name}, com exercícios, séries e cargas."
+          },
+          "session": {
+            "t": "Você segue série por série",
+            "x": "Você vê o que fez da última vez e a carga sugerida para hoje."
+          },
+          "comment": {
+            "t": "{name} comenta",
+            "x": "O treino chega para {name} quando você termina, e a resposta fica com você."
+          },
+          "question": {
+            "t": "Você pergunta na hora",
+            "x": "Cada exercício tem “Dúvida para o coach”, com foto ou vídeo."
+          },
+          "progress": {
+            "t": "Você vê que está funcionando",
+            "x": "Sua semana, os recordes e o volume por músculo."
+          }
+        },
+        "doneTitle": "Treino feito",
+        "doneText": "{name} já viu e já respondeu."
+      },
+      "phone": {
+        "day": "Terça, 22 de dezembro",
+        "headline": "Hoje é dia de peito",
+        "headlineDone": "Treino de hoje feito",
+        "workout": "Peito e tríceps",
+        "duration": "48 min",
+        "e1": "Supino com barra",
+        "e1s": "3 × 8, sugerido 42,5 kg",
+        "e2": "Supino inclinado",
+        "e2s": "3 × 10, sugerido 16 kg",
+        "e3": "Tríceps na polia",
+        "e3s": "3 × 12, sugerido 20 kg",
+        "start": "Começar treino",
+        "seeWorkout": "Ver o treino",
+        "byCoach": "Feito por {name}",
+        "note": "Desça devagar, sem pressa",
+        "back": "Voltar",
+        "setOf": "Série {n} de {total}",
+        "setsDone": "As três séries estão feitas",
+        "weight": "Carga",
+        "weightValue": "42,5",
+        "weightUp": "2,5 kg",
+        "reps": "Repetições",
+        "repsUp": "1 a mais",
+        "sets": "Séries",
+        "lastTime": "Última vez: 40 kg × 7",
+        "setN": "Série {n}",
+        "setText": "42,5 kg × 8",
+        "done": "Feita",
+        "todo": "A fazer",
+        "completeSet": "Concluir série",
+        "finish": "Finalizar treino",
+        "doneTitle": "Treino finalizado",
+        "vsLast": "Em relação à última vez",
+        "e1r": "8 · 8 · 8 × 42,5 kg",
+        "e1d": "+2,5 kg",
+        "e2r": "10 · 10 · 10 × 16 kg",
+        "comment": "Treino ótimo! Na próxima, tente 45 kg no supino.",
+        "ask": "Dúvida para o coach",
+        "questionText": "A pegada está larga demais?",
+        "answer": "Feche um palmo. Me mande um vídeo da próxima série.",
+        "sentNow": "Enviado agora",
+        "send": "Enviar",
+        "program": "Força, 3 dias",
+        "wMeta": "5 exercícios, 15 séries",
+        "w2": "Costas e bíceps",
+        "w3": "Pernas",
+        "today": "Hoje, 48 min",
+        "s1": "Segunda, 52 min",
+        "s2": "Sábado, 45 min",
+        "f1": "Treinou pernas, 18 séries",
+        "f2": "Recorde na remada: 50 kg",
+        "week": "Esta semana",
+        "weekN": "2 de 4 treinos",
+        "days": "DSTQQSS",
+        "record": "Recorde no supino",
+        "recordS": "42,5 kg, 2,5 kg a mais que o anterior",
+        "muscle": "Volume por músculo",
+        "mu1": "Peito",
+        "mu2": "Costas",
+        "mu3": "Quadríceps",
+        "nSets": "{n} séries",
+        "tabs": {
+          "feed": "Feed",
+          "workouts": "Treinos",
+          "today": "Hoje",
+          "sessions": "Sessões",
+          "me": "Eu"
+        }
+      },
+      "flow": {
+        "title": "Você treina, {name} acompanha",
+        "lead": "Do convite aos resultados, os dois no mesmo app.",
+        "you": "Você",
+        "them": "{name}",
+        "s1": {
+          "t": "Você aceita o convite",
+          "x": "Antes de aceitar, você vê exatamente o que seu coach vai ver.",
+          "yt": "Aceitar e conectar",
+          "ys": "Você pode encerrar quando quiser",
+          "tt": "Você tem um aluno novo",
+          "ts": "Recebe o aviso na hora"
+        },
+        "s2": {
+          "t": "Você conta como está",
+          "x": "Objetivos, lesões e rotina, uma vez só, no celular.",
+          "yt": "Suas respostas",
+          "ys": "Ganhar força, 3 dias por semana",
+          "tt": "Anamnese preenchida",
+          "ts": "Com os pontos de saúde em destaque"
+        },
+        "s3": {
+          "t": "Você recebe seu programa",
+          "x": "Feito para você. Aparece em Treinos, pronto para usar.",
+          "yt": "Programa novo",
+          "ys": "Força, 3 dias",
+          "tt": "Programa enviado",
+          "ts": "Revisado antes de chegar a você"
+        },
+        "s4": {
+          "t": "Você treina",
+          "x": "Mesmo sem internet. Cada série já vem com a carga sugerida.",
+          "yt": "Hoje: 42,5 kg, 3 × 8",
+          "ys": "Três séries feitas",
+          "tt": "Você acabou de treinar",
+          "ts": "Vê o treino série por série"
+        },
+        "s5": {
+          "t": "Você tem resposta",
+          "x": "Comentários no treino certo e respostas para as suas dúvidas.",
+          "yt": "Senti a diferença, valeu!",
+          "ys": "Você responde ali mesmo",
+          "tt": "Mais fundo na próxima. Boa!",
+          "ts": "Comentário no seu treino"
+        },
+        "s6": {
+          "t": "Você vê a evolução",
+          "x": "Você recebe relatórios escritos pelo seu coach, com os números da semana.",
+          "yt": "Sua semana",
+          "ys": "3 treinos e um recorde",
+          "tt": "Relatório enviado",
+          "ts": "O que foi bem e o que vem a seguir"
+        }
+      },
+      "coach": {
+        "noBio": "{name} vai acompanhar seus treinos no FitnessClub."
+      },
+      "more": {
+        "title": "E ainda tem isto",
+        "week": {
+          "t": "A semana combinada",
+          "x": "Você diz os dias em que treina e {name} acompanha com você."
+        },
+        "comment": {
+          "badge": "Comentário de {name}",
+          "typed": "Boa semana: 3 treinos e um recorde no supino. Na próxima, mantenha a carga e busque mais uma rep.",
+          "t": "Alguém repara no que você faz",
+          "x": "{name} vê seus treinos e diz o que mudar."
+        },
+        "offline": {
+          "t": "Treine sem internet",
+          "x": "As séries ficam salvas e seguem quando a internet voltar."
+        },
+        "library": {
+          "t": "Mais de 900 exercícios",
+          "x": "Para você saber sempre o que está fazendo."
+        },
+        "records": {
+          "t": "Recordes e conquistas",
+          "x": "O app comemora com você cada marca nova."
+        },
+        "friends": {
+          "t": "Amigos e grupos",
+          "x": "Compartilhe treinos, se quiser, e combine o próximo."
+        },
+        "privacy": {
+          "t": "Seus dados, com respeito",
+          "x": "Antes de aceitar, você vê a lista do que {name} vai poder ver. O peso só aparece com o seu consentimento."
+        }
+      },
+      "start": {
+        "title": "Três passos até o primeiro treino",
+        "s1": {
+          "t": "Crie a conta",
+          "x": "Ou entre com a que você já tem."
+        },
+        "s2": {
+          "t": "Aceite o convite",
+          "x": "Você fica em contato com {name}."
+        },
+        "s3": {
+          "t": "Responda à anamnese",
+          "x": "Umas perguntas rápidas e {name} começa a trabalhar no seu plano."
+        },
+        "faqTitle": "Antes de decidir",
+        "faq": {
+          "cost": {
+            "q": "Quanto custa o app?",
+            "a": "Nada, enquanto {name} for seu coach. O preço do acompanhamento vocês combinam entre si."
+          },
+          "data": {
+            "q": "O que o meu coach vê?",
+            "a": "Seus treinos, as respostas da anamnese e os programas. O peso, só com o seu consentimento."
+          },
+          "install": {
+            "q": "Preciso instalar alguma coisa?",
+            "a": "Não precisa de loja. Você cria a conta no navegador e pode salvar o app na tela inicial."
+          },
+          "leave": {
+            "q": "E se eu quiser parar?",
+            "a": "Você encerra a conexão no perfil do seu coach, quando quiser. A conta e os treinos continuam seus."
+          }
+        }
+      },
+      "final": {
+        "title": "{name} está esperando por você"
       }
     }
   },

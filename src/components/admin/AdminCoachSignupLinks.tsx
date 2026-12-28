@@ -7,15 +7,17 @@ import { Button } from '@/components/ui/Button';
 
 export interface AdminSignupInvite {
   id: string;
+  name: string | null; // aparece na página do convite
   note: string | null;
   url: string;
   state: string; // «Por usar», «Usado por …», «Revogado»
   open: boolean;
 }
 
-/** Admin › Coaches › «Convidar coach»: criar um link por pessoa (com nota), copiar e revogar. Área interna, só PT-PT. */
+/** Admin › Coaches › «Convidar coach»: criar um link por pessoa (com o nome, que aparece na página, e uma nota), copiar e revogar. Área interna, só PT-PT. */
 export function AdminCoachSignupLinks({ invites }: { invites: AdminSignupInvite[] }) {
   const router = useRouter();
+  const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -27,15 +29,17 @@ export function AdminCoachSignupLinks({ invites }: { invites: AdminSignupInvite[
         onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
-            const r = await createCoachSignupLink(note);
+            const r = await createCoachSignupLink(note, name);
             if (!r.ok) return setMsg(r.error);
+            setName('');
             setNote('');
             await copy(r.url);
             router.refresh();
           });
         }}
       >
-        <input className="mg-input" value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} placeholder="Para quem (ex.: Ana, PT Lisboa)" aria-label="Para quem é o convite" />
+        <input className="mg-input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Nome (aparece na página)" aria-label="Nome da pessoa, que aparece na página do convite" />
+        <input className="mg-input" value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} placeholder="Nota só para ti (ex.: PT em Lisboa)" aria-label="Nota interna, que só tu vês" />
         <Button type="submit" loading={pending}>
           Criar link
         </Button>
@@ -46,7 +50,7 @@ export function AdminCoachSignupLinks({ invites }: { invites: AdminSignupInvite[
           {invites.map((i) => (
             <div key={i.id} className="mg-admin-row">
               <span>
-                {i.note || 'Sem nota'} · <span className="mg-admin__note">{i.state}</span>
+                {[i.name, i.note].filter(Boolean).join(' · ') || 'Sem nome'} · <span className="mg-admin__note">{i.state}</span>
               </span>
               {i.open && (
                 <span className="mg-admin-form__actions">

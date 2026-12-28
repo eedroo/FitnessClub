@@ -12,7 +12,8 @@ import { addDays, fromDbDate, todayInTz, toDbDate } from '@/lib/dates';
 import { planningWeekStart, weekStartOf } from '@/lib/weeks';
 import { intlLocale } from '@/i18n/locales';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { PlanNotice } from '@/components/body/PlanNotice';
+import { CoachPlanCard } from '@/components/coach/CoachPlanCard';
+import { CoachStatusCard } from '@/components/coach/CoachStatusCard';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { CoachWeeklyCard } from '@/components/coach/CoachWeeklyCard';
 import { CoachTodoList } from '@/components/coach/CoachTodoList';
@@ -73,7 +74,7 @@ export default async function CoachAreaPage({ searchParams }: { searchParams: { 
   const today = todayInTz(tz);
   const dateLine = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(toDbDate(today));
   const bell = (
-    <Link href="/coach/notices" className="mg-body-header__icon mg-coach-today__bell" aria-label={unseenNotices ? td('noticesNew', { n: unseenNotices }) : td('notices')}>
+    <Link href="/coach/notices" className="mg-body-header__icon mg-coach-today__bell" data-tour="coach-notices" aria-label={unseenNotices ? td('noticesNew', { n: unseenNotices }) : td('notices')}>
       <Bell size={24} strokeWidth={1.75} aria-hidden="true" />
       {unseenNotices > 0 && (
         <span className="mg-coach-today__badge" aria-hidden="true">
@@ -88,14 +89,15 @@ export default async function CoachAreaPage({ searchParams }: { searchParams: { 
       <AutoRefresh seconds={cfg.coach.panelPollSec} />
       <div className="mg-body-shell__main mg-coach-today">
         <h1 className="mg-today__title">{rows.length ? t('trainToday', { n: workouts.total }) : t('noStudentsTitle')}</h1>
-        <PlanNotice userId={userId} />
-        {!rows.length && (
+        <CoachStatusCard userId={userId} />
+        <CoachPlanCard userId={userId} />
+        {!rows.length && ctx.profile.status === 'VERIFIED' && (
           <Link href="/coach/students" className="mg-btn mg-btn--subtle mg-btn--block">
             {t('inviteFirst')}
           </Link>
         )}
         {/* R56: Por tratar (as três primeiras e «Ver as N»). Os Avisos estão no sino. */}
-        <section className="mg-todo-group" aria-labelledby="coach-todo-title">
+        <section className="mg-todo-group" aria-labelledby="coach-todo-title" data-tour="coach-todo">
           <h2 id="coach-todo-title" className="mg-todo-group__title">
             {td('title')}
             {todo.waiting.length > 0 && <span className="mg-todo-group__count">{todo.waiting.length}</span>}

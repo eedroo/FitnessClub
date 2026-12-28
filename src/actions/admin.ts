@@ -272,11 +272,13 @@ export async function catchUpRankingWeeks(): Promise<{ ok: true; weeks: string[]
 }
 
 /** Convite para alguém se tornar coach (R37): cria o link (um por pessoa, usado uma vez). */
-export async function createCoachSignupLink(note: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+export async function createCoachSignupLink(note: string, name = ''): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const { userId } = await requireAdmin();
   const p = z.string().trim().max(80).safeParse(note);
   if (!p.success) return { ok: false, error: 'Nota demasiado longa.' };
-  const token = await createSignupInvite(userId, p.data || null);
+  const n = z.string().trim().max(40).safeParse(name);
+  if (!n.success) return { ok: false, error: 'Nome demasiado longo (máximo 40).' };
+  const token = await createSignupInvite(userId, p.data || null, n.data || null);
   revalidatePath('/admin/coaches');
   return { ok: true, url: `${appUrl()}/coach-join/${token}` };
 }
@@ -458,8 +460,29 @@ export async function setCoachPaid(id: string, paid: boolean): Promise<AdminResu
   await requireAdmin();
   const p = z.object({ userId, paid: z.boolean() }).safeParse({ userId: id, paid });
   if (!p.success) return { ok: false, error: 'Dados inválidos.' };
-  await db.coachProfile.updateMany({ where: { userId: p.data.userId }, data: { paid: p.data.paid } });
+  await db.coachProfile.updateMany({ where: { userId: p.data.userId }, data: { paid: p.data.paid, ...(p.data.paid && { paidRequestedAt: null }) } });
   revalidatePath('/admin/coaches');
+  return { ok: true };
+}
+
+/**
+ * Pedido de plano pago feito no Hoje do coach (R67). Ativar: plano pago de coach e, se a conta estiver no Grátis, o
+ * Premium (os treinos da própria pessoa); avisa o coach. Recusar só limpa o pedido, que pode voltar a ser feito.
+ */
+export async function resolveCoachPlanRequest(id: string, activate: boolean): Promise<AdminResult> {
+  await requireAdmin();
+  const p = z.object({ userId, activate: z.boolean() }).safeParse({ userId: id, activate });
+  if (!p.success) return { ok: false, error: 'Dados inválidos.' };
+  const profile = await db.coachProfile.findUnique({ where: { userId: p.data.userId }, select: { paidRequestedAt: true, user: { select: { plan: true } } } });
+  if (!profile?.paidRequestedAt) return { ok: false, error: 'Este pedido já foi tratado.' };
+  if (p.data.activate && profile.user.plan === 'FREE') {
+    const r = await setUserPlan(p.data.userId, 'PREMIUM', 'MANUAL', null);
+    if (!r.ok) return r;
+  }
+  await db.coachProfile.update({ where: { userId: p.data.userId }, data: { paidRequestedAt: null, ...(p.data.activate && { paid: true }) } });
+  if (p.data.activate) await notifyCoach(p.data.userId, 'planActive', '/coach');
+  revalidatePath('/admin/coaches');
+  revalidatePath('/coach');
   return { ok: true };
 }
 

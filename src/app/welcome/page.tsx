@@ -30,6 +30,8 @@ export default async function WelcomePage() {
   // Já vinculado a um coach a meio do arranque (ex.: abriu o app instalado no iPhone, que não tem o cookie do
   // navegador): retoma o arranque com coach.
   if (await db.coachLink.findFirst({ where: { studentId: session.user.id, status: 'ACTIVE', consentAt: { not: null } }, select: { id: true } })) redirect('/coach-start');
+  // Entrou por um convite para coach (R67): o perfil de coach e o documento, em vez das perguntas de quem vem treinar.
+  if (await db.coachProfile.findUnique({ where: { userId: session.user.id }, select: { userId: true } })) redirect('/coach-setup');
   const [t, tc, prefs, profile, user] = await Promise.all([
     getTranslations('fitness'),
     getTranslations('common'),

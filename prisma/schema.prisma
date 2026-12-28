@@ -283,6 +283,7 @@ model FitnessPrefs {
   todayTourAt          DateTime? // guia do Hoje (1.2) visto ou saltado; o tour de boas-vindas também o marca
   notifyFriendWorkouts Boolean          @default(true) // aviso quando um amigo treina
   muteCoachReminders   Boolean          @default(false) // silenciar o «Lembrar de treinar» do coach
+  coachToursSeen       String[]         @default([]) // ecrãs do modo coach cujo guia já se viu (R67, `src/lib/coach/tour.ts`)
   coachMode            Boolean          @default(false) // modo coach: a navegação do app passa a ser a do coach (só muda a interface)
   badgesSeen           String[]         @default([]) // emblemas já celebrados (o pop-up mostra só os novos)
   badgesSeenAt         DateTime? // última verificação; null = ainda não (os emblemas que já tinha não dão pop-up)
@@ -867,6 +868,7 @@ model CoachProfile {
   beta         Boolean       @default(false) // coach beta (módulo em beta: só coaches beta e os alunos deles)
   paid         Boolean       @default(false) // coach com plano pago (à mão no admin; ainda sem pagamentos): galeria de fotos
   pro          Boolean       @default(false) // plano avançado (à mão no admin): comentário de treino pela IA
+  paidRequestedAt DateTime? // pediu o plano pago no Hoje (R67); limpa-se quando o admin responde
   gallery      String[]      @default([]) // até 4 fotos públicas do perfil de coach (Blob público, `posts/<coach>/…`)
   alertDays    Int? // alerta «sem treinar há N dias» (null = o da config)
   alertDropPct Int? // alerta «queda de N% nos treinos por semana» (null = o da config)
@@ -894,7 +896,8 @@ model CoachInvite {
 model CoachSignupInvite {
   id          String    @id @default(cuid())
   token       String    @unique
-  note        String? // para quem é (só o admin vê)
+  note        String? // nota interna (só o admin vê)
+  inviteeName String? // nome da pessoa convidada: aparece na página do convite (R67)
   createdById String
   createdAt   DateTime  @default(now())
   usedAt      DateTime?

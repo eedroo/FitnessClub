@@ -135,7 +135,7 @@ export default async function CoachInboxPage({ searchParams }: { searchParams: {
   }
   const open = count('open');
   const tabLink = (k: 'conversations' | 'questions', label: string) => (
-    <Link href={k === 'conversations' ? '/coach/inbox' : '/coach/inbox?tab=questions'} replace className={tab === k ? 'mg-todo-tabs__tab mg-todo-tabs__tab--on' : 'mg-todo-tabs__tab'} aria-current={tab === k ? 'page' : undefined}>
+    <Link href={k === 'conversations' ? '/coach/inbox' : '/coach/inbox?tab=questions'} replace className={tab === k ? 'mg-todo-tabs__tab mg-todo-tabs__tab--on' : 'mg-todo-tabs__tab'} aria-current={tab === k ? 'page' : undefined} data-tour={`coach-inbox-${k}`}>
       {label}
     </Link>
   );

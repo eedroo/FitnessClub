@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { acceptCoachSignup, dismissCoachSignup } from '@/actions/coach-signup';
 import { Button } from '@/components/ui/Button';
 
-/** Convite para coach: «Aceitar convite» (cria o perfil e mostra o pedido de verificação) ou «Agora não». */
+/** Convite para coach: «Aceitar convite» (cria o perfil e abre `/coach-setup`) ou «Agora não». */
 export function CoachJoinAccept({ token }: { token: string }) {
   const t = useTranslations('coach.join.invite');
   const te = useTranslations();
@@ -22,7 +22,7 @@ export function CoachJoinAccept({ token }: { token: string }) {
           start(async () => {
             const res = await acceptCoachSignup(token);
             if (!res.ok) return setError(te(res.error));
-            router.refresh();
+            router.push('/coach-setup');
           })
         }
       >

@@ -1,4 +1,4 @@
-/* CoachLanding (/coach-join/<token>, R66): página do convite para coach, em cenas ligadas ao scroll.
+/* CoachLanding (/coach-join/<token>, R66) e StudentLanding (/invite/<token>, R67): páginas de convite, em cenas ligadas ao scroll.
  * LandingMotion escreve --enter e --p em cada [data-scene] e liga data-live; sem isso (sem JavaScript ou com
  * movimento reduzido) valem os valores por omissão e a página fica inteira e parada. */
 
@@ -116,31 +116,6 @@ body:has(.mg-clp) {
 
 .mg-clp__brand img {
   border-radius: var(--radius-sm);
-}
-
-.mg-clp__nav-link {
-  display: none;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-.mg-clp__nav-cta .mg-btn {
-  min-height: var(--control-height);
-}
-
-/* O botão da barra só chega depois da abertura (que já tem a sua ação) */
-.mg-clp[data-live] .mg-clp__nav-cta {
-  opacity: 0;
-  transform: translateY(-8px);
-  visibility: hidden;
-  transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease), visibility 0s var(--duration);
-}
-
-.mg-clp[data-live][data-scrolled] .mg-clp__nav-cta {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  transition-delay: 0s;
 }
 
 .mg-clp__progress {
@@ -271,11 +246,18 @@ body:has(.mg-clp) {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom) + var(--space-4));
   left: 50%;
-  display: none;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--text-secondary);
-  font-size: var(--text-footnote);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--system-elevated);
+  box-shadow: var(--shadow-float);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
   opacity: calc(1 - var(--p) * 6);
   transform: translateX(-50%);
 }
@@ -429,6 +411,49 @@ body:has(.mg-clp) {
   flex-direction: column;
   gap: var(--space-3);
   margin-bottom: var(--space-6);
+}
+
+/* ---------- Quem convida (convite para aluno, R67) ---------- */
+
+.mg-clp__from {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-primary);
+  font-size: var(--text-md);
+}
+
+.mg-clp__coach {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: calc(var(--space-8) * 1.5);
+}
+
+.mg-clp__coach-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.mg-clp__coach-card > div {
+  display: grid;
+  flex: 1 1 260px;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.mg-clp__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.mg-clp__gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-xl);
+  object-fit: cover;
 }
 
 /* ---------- 5. Funcionalidades ---------- */
@@ -645,12 +670,6 @@ body:has(.mg-clp) {
   height: 220svh;
 }
 
-/* A âncora do botão «Aceitar» aponta ao fim da cena, já com o portal aberto */
-.mg-clp__final-anchor {
-  position: absolute;
-  bottom: 100svh;
-}
-
 .mg-clp__final-pin {
   position: sticky;
   top: 0;
@@ -837,10 +856,6 @@ body:has(.mg-clp) {
     font-size: var(--text-lg);
   }
 
-  .mg-clp__nav-link,
-  .mg-clp__hint {
-    display: inline-flex;
-  }
 }
 
 @media (min-width: 960px) {
@@ -897,10 +912,6 @@ body:has(.mg-clp) {
     margin-top: 0;
   }
 
-  .mg-clp__final-anchor {
-    top: 0;
-    bottom: auto;
-  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

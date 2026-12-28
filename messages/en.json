@@ -37,7 +37,9 @@
       "submit": "Sign in",
       "noAccount": "Don't have an account yet?",
       "registerLink": "Sign up",
-      "withCoach": "Sign in to your account to accept {name}'s invite."
+      "withCoach": "Sign in to your account to accept {name}'s invite.",
+      "coachTitle": "Sign in to become a coach",
+      "coachText": "The account you sign in with accepts your invitation."
     },
     "register": {
       "title": "Create your account",
@@ -46,7 +48,9 @@
       "hasAccount": "Already have an account?",
       "loginLink": "Sign in",
       "withCoach": "Create your account to start training with {name}.",
-      "emailTakenLogin": "If it's your account, just sign in with it."
+      "emailTakenLogin": "If it's your account, just sign in with it.",
+      "coachTitle": "Create your coach account",
+      "coachText": "This account accepts your invitation. Your profile and certification come next."
     },
     "fields": {
       "name": "Name",
@@ -352,6 +356,10 @@
         "programReview": {
           "title": "Time to review the program",
           "body": "It's time to review {name}'s “{program}”: adjust it, keep it or make a new one."
+        },
+        "planActive": {
+          "title": "Your paid plan is active",
+          "body": "You now have everything in the paid plan, in coach mode and in your own training."
         }
       },
       "appBack": {
@@ -2546,6 +2554,76 @@
         "title": "Your programs",
         "text": "Programs and workouts now live in this tab. That’s where you create and edit them."
       }
+    },
+    "coachDone": "See my space",
+    "coachGotIt": "Got it",
+    "coach": {
+      "today": {
+        "hello": {
+          "title": "Welcome to coach mode",
+          "text": "The app opens here: who trains today and what’s waiting for you. Let’s take a quick look around."
+        },
+        "status": {
+          "title": "Your verification",
+          "text": "Check its progress here. Once we approve your certification, you can invite clients."
+        },
+        "todo": {
+          "title": "To do",
+          "text": "Questions, exercise swaps and programs to send stay on this list until you deal with them."
+        },
+        "notices": {
+          "title": "Notices",
+          "text": "When a client trains, sets a record or accepts your invite, you’ll find it under the bell."
+        },
+        "nav": {
+          "title": "Your tabs",
+          "text": "Clients, programs, messages and your profile. The first time you open each one, I’ll show you the basics."
+        }
+      },
+      "students": {
+        "list": {
+          "title": "Your clients",
+          "text": "Each client has a page with workouts, progress, programs and notes. Anyone who needs attention comes first."
+        },
+        "invite": {
+          "title": "Invite",
+          "text": "Your link and code live here. They work for several clients."
+        },
+        "menu": {
+          "title": "More options",
+          "text": "Sort the list, choose when to be alerted and open past conversations."
+        }
+      },
+      "programs": {
+        "tabs": {
+          "title": "Programs, in three parts",
+          "text": "The ones you’re preparing or have sent, your templates, and your forms."
+        },
+        "library": {
+          "title": "Your templates",
+          "text": "Keep the programs you use often here and adapt them to each client."
+        }
+      },
+      "inbox": {
+        "conversations": {
+          "title": "Conversations",
+          "text": "One conversation per client. Unread ones stay on top."
+        },
+        "questions": {
+          "title": "Questions",
+          "text": "Questions tied to an exercise, with a photo or video. Answer them and mark them as resolved."
+        }
+      },
+      "me": {
+        "profile": {
+          "title": "Your profile",
+          "text": "Your photo, your bio, and your own workouts and measurements too."
+        },
+        "settings": {
+          "title": "Settings",
+          "text": "Switch to personal mode here when it’s your turn to train, and complete your coach profile."
+        }
+      }
     }
   },
   "ranking": {
@@ -2774,8 +2852,6 @@
         "login": "I already have an account",
         "accept": "Accept invitation",
         "later": "Not now",
-        "applyTitle": "We still need your certification",
-        "applyIntro": "To verify you as a coach, choose your country and upload your professional certification. Once we approve it, you’ll get a notification and can start inviting clients.",
         "sentTitle": "Coach application",
         "invalidTitle": "Invitation unavailable",
         "invalidText": "This invitation has already been used or no longer works. Ask whoever sent it for a new one.",
@@ -3834,8 +3910,6 @@
     },
     "invitePage": {
       "title": "Training invite",
-      "kicker": "You've been invited by",
-      "lead": "{name} wants to coach you on FitnessClub: a programme made for you, feedback on every workout and your questions answered in the app.",
       "see": "See how it works",
       "hasAccount": "Already have an account?",
       "login": "Log in",
@@ -4369,18 +4443,11 @@
     "landing": {
       "metaTitle": "Your coach invitation",
       "metaText": "Programs, workouts, questions and reports for all your clients in one place. Try coach mode before you sign up.",
-      "nav": {
-        "try": "Live demo",
-        "create": "Create account",
-        "accept": "Accept"
-      },
       "hero": {
         "kicker": "Personal coach invitation",
         "line1": "Every client,",
         "line2": "always in view",
         "lead": "Programs, workouts, questions and reports for all your clients in one place. See what your day looks like before you sign up.",
-        "cta": "Try coach mode",
-        "login": "I already have an account",
         "scroll": "Scroll to explore",
         "n1": {
           "t": "Carolina finished Legs",
@@ -4393,7 +4460,8 @@
         "n3": {
           "t": "Beatriz accepted your invite",
           "s": "Just now"
-        }
+        },
+        "kickerName": "A personal invitation for {name}"
       },
       "mess": {
         "before": "Your work is all over the place",
@@ -4449,7 +4517,8 @@
           }
         },
         "doneTitle": "That’s your day done",
-        "doneText": "A program sent, a swap decided and a question answered, all in one app."
+        "doneText": "A program sent, a swap decided and a question answered, all in one app.",
+        "doneTitleName": "Day done, {name}"
       },
       "phone": {
         "day": "Tuesday 22 December",
@@ -4669,11 +4738,316 @@
       },
       "final": {
         "title": "The invite is yours. All that’s left is the account.",
-        "text": "This link works only once. Create your account, accept and send your certification.",
+        "text": "This link only works once. Create your account and go straight to your coach profile.",
         "acceptTitle": "The invite is yours. All that’s left is to accept.",
         "acceptText": "This link works only once. Accept it and send your certification.",
         "terms": "Terms and conditions",
-        "privacy": "Privacy"
+        "privacy": "Privacy",
+        "titleName": "{name}, all you need is an account",
+        "acceptTitleName": "{name}, all that’s left is to accept"
+      },
+      "metaTitleName": "{name}, you’re invited to be a coach"
+    },
+    "statusCard": {
+      "missing": {
+        "title": "Your certification is missing",
+        "text": "Upload your professional certification so we can verify you. Then you can invite clients.",
+        "cta": "Upload certification"
+      },
+      "review": {
+        "title": "Certification under review",
+        "text": "We’ll let you know once it’s approved. Until then, you can prepare your program templates."
+      },
+      "rejected": {
+        "title": "Certification declined",
+        "text": "Fix what’s missing and upload it again.",
+        "cta": "Upload again"
+      },
+      "reason": "Reason: {reason}"
+    },
+    "planCard": {
+      "coachTitle": "You’re on the Free plan",
+      "personalTitle": "Your own training is on the Free plan",
+      "personalText": "When you’re the one training, these limits apply:",
+      "cta": "Request the paid plan",
+      "sent": "Request sent. We’ll let you know when the paid plan is active."
+    },
+    "setup": {
+      "title": "Coach profile",
+      "profileTitle": "Your coach profile",
+      "profileText": "This is how your clients will see you, starting with the invite.",
+      "name": "Name",
+      "handle": "Your @",
+      "next": "Next",
+      "documentTitle": "Your certification",
+      "documentText": "We just need to confirm you’re a professional.",
+      "documentIntro": "Once we approve it, you’ll get a notification and can invite clients.",
+      "later": "Upload later",
+      "doneTitle": "Certification sent",
+      "doneText": "We’ll let you know once it’s approved. Until then, explore your space and prepare your programs.",
+      "enter": "Enter coach mode"
+    },
+    "studentLanding": {
+      "metaTitle": "{name} invited you to train",
+      "hero": {
+        "kicker": "{name} invited you",
+        "line1": "Train with",
+        "lead": "A program made for you, feedback on your workouts and answers to your questions. See what it’s like.",
+        "scroll": "Scroll to see",
+        "n1": {
+          "t": "New program",
+          "s": "Made by {name}"
+        },
+        "n2": {
+          "t": "{name} commented on your workout",
+          "s": "“Next time, add 2.5 kg.”"
+        },
+        "n3": {
+          "t": "Bench press record",
+          "s": "42.5 kg"
+        }
+      },
+      "mess": {
+        "before": "Training alone is guesswork",
+        "after": "With {name}, there’s a plan",
+        "c1": "How many sets?",
+        "c2": "Video 1 of 47",
+        "c3": "Photo of a workout",
+        "c4": "How much weight?",
+        "c5": "“Am I doing this right?”",
+        "c6": "Notes on my phone",
+        "c7": "Skipped three weeks",
+        "c8": "Same old workout",
+        "r1": "Program",
+        "r2": "Feedback",
+        "r3": "Records",
+        "r4": "Progress"
+      },
+      "demo": {
+        "title": "A workout with a coach",
+        "lead": "Watch the demo, or tap the phone and try it. The workout is an example; the steps are the app’s own.",
+        "phone": "Demo of a workout with a coach",
+        "s": {
+          "today": {
+            "t": "Open it and your workout is there",
+            "x": "Chosen by {name}, with exercises, sets and weights."
+          },
+          "session": {
+            "t": "Follow it set by set",
+            "x": "See what you did last time and the suggested weight for today."
+          },
+          "comment": {
+            "t": "{name} gives feedback",
+            "x": "{name} gets your workout when you finish, and the feedback stays with it."
+          },
+          "question": {
+            "t": "Ask in the moment",
+            "x": "Every exercise lets you ask your coach, with a photo or video."
+          },
+          "progress": {
+            "t": "See it working",
+            "x": "Your week, your records and volume by muscle."
+          }
+        },
+        "doneTitle": "Workout done",
+        "doneText": "{name} has already seen it and replied."
+      },
+      "phone": {
+        "day": "Tuesday, December 22",
+        "headline": "Today is chest day",
+        "headlineDone": "Today’s workout done",
+        "workout": "Chest and triceps",
+        "duration": "48 min",
+        "e1": "Barbell bench press",
+        "e1s": "3 × 8, suggested 42.5 kg",
+        "e2": "Incline press",
+        "e2s": "3 × 10, suggested 16 kg",
+        "e3": "Triceps pushdown",
+        "e3s": "3 × 12, suggested 20 kg",
+        "start": "Start workout",
+        "seeWorkout": "See workout",
+        "byCoach": "Made by {name}",
+        "note": "Lower it slowly, no rush",
+        "back": "Back",
+        "setOf": "Set {n} of {total}",
+        "setsDone": "All three sets done",
+        "weight": "Weight",
+        "weightValue": "42.5",
+        "weightUp": "2.5 kg",
+        "reps": "Reps",
+        "repsUp": "1 more",
+        "sets": "Sets",
+        "lastTime": "Last time: 40 kg × 7",
+        "setN": "Set {n}",
+        "setText": "42.5 kg × 8",
+        "done": "Done",
+        "todo": "To do",
+        "completeSet": "Complete set",
+        "finish": "Finish workout",
+        "doneTitle": "Workout finished",
+        "vsLast": "Compared with last time",
+        "e1r": "8 · 8 · 8 × 42.5 kg",
+        "e1d": "+2.5 kg",
+        "e2r": "10 · 10 · 10 × 16 kg",
+        "comment": "Great workout! Try 45 kg on the bench next time.",
+        "ask": "Question for your coach",
+        "questionText": "Is my grip too wide?",
+        "answer": "Bring it in a hand’s width. Send me a video of your next set.",
+        "sentNow": "Sent just now",
+        "send": "Send",
+        "program": "Strength, 3 days",
+        "wMeta": "5 exercises, 15 sets",
+        "w2": "Back and biceps",
+        "w3": "Legs",
+        "today": "Today, 48 min",
+        "s1": "Monday, 52 min",
+        "s2": "Saturday, 45 min",
+        "f1": "Trained legs, 18 sets",
+        "f2": "Row record: 50 kg",
+        "week": "This week",
+        "weekN": "2 of 4 workouts",
+        "days": "SMTWTFS",
+        "record": "Bench press record",
+        "recordS": "42.5 kg, 2.5 kg more than before",
+        "muscle": "Volume by muscle",
+        "mu1": "Chest",
+        "mu2": "Back",
+        "mu3": "Quads",
+        "nSets": "{n} sets",
+        "tabs": {
+          "feed": "Feed",
+          "workouts": "Workouts",
+          "today": "Today",
+          "sessions": "Sessions",
+          "me": "Me"
+        }
+      },
+      "flow": {
+        "title": "You train, {name} has your back",
+        "lead": "From invite to results, both of you in one app.",
+        "you": "You",
+        "them": "{name}",
+        "s1": {
+          "t": "Accept the invite",
+          "x": "Before you accept, you see exactly what your coach will see.",
+          "yt": "Accept and connect",
+          "ys": "End it whenever you like",
+          "tt": "You have a new client",
+          "ts": "Notified right away"
+        },
+        "s2": {
+          "t": "Tell your story",
+          "x": "Goals, injuries and routine, once, on your phone.",
+          "yt": "Your answers",
+          "ys": "Build strength, 3 days a week",
+          "tt": "Intake form completed",
+          "ts": "Health points highlighted"
+        },
+        "s3": {
+          "t": "Get your program",
+          "x": "Made for you. It shows up in Workouts, ready to go.",
+          "yt": "New program",
+          "ys": "Strength, 3 days",
+          "tt": "Program sent",
+          "ts": "Reviewed before it reaches you"
+        },
+        "s4": {
+          "t": "Train",
+          "x": "Even offline. Every set comes with a suggested weight.",
+          "yt": "Today: 42.5 kg, 3 × 8",
+          "ys": "Three sets done",
+          "tt": "You just trained",
+          "ts": "Sees your workout set by set"
+        },
+        "s5": {
+          "t": "Get answers",
+          "x": "Feedback on the right workout and answers to your questions.",
+          "yt": "I felt the difference, thanks!",
+          "ys": "Reply right there",
+          "tt": "Go deeper next time. Nice!",
+          "ts": "A comment on your workout"
+        },
+        "s6": {
+          "t": "See your progress",
+          "x": "Get reports from your coach, with your week in numbers.",
+          "yt": "Your week",
+          "ys": "3 workouts and a record",
+          "tt": "Report sent",
+          "ts": "What went well and what’s next"
+        }
+      },
+      "coach": {
+        "noBio": "{name} will coach you on FitnessClub."
+      },
+      "more": {
+        "title": "And there’s more",
+        "week": {
+          "t": "A week you agree on",
+          "x": "Say which days you’ll train and {name} follows along."
+        },
+        "comment": {
+          "badge": "Feedback from {name}",
+          "typed": "Good week: 3 workouts and a bench press record. Next time, keep the weight and go for one more rep.",
+          "t": "Someone notices what you do",
+          "x": "{name} sees your workouts and tells you what to change."
+        },
+        "offline": {
+          "t": "Train offline",
+          "x": "Your sets are saved and sync when you’re back online."
+        },
+        "library": {
+          "t": "Over 900 exercises",
+          "x": "So you always know what you’re doing."
+        },
+        "records": {
+          "t": "Records and badges",
+          "x": "The app celebrates every new best with you."
+        },
+        "friends": {
+          "t": "Friends and groups",
+          "x": "Share workouts if you like, and plan the next one."
+        },
+        "privacy": {
+          "t": "Your data, with respect",
+          "x": "Before you accept, you see everything {name} will be able to see. Your weight only shows with your consent."
+        }
+      },
+      "start": {
+        "title": "Three steps to your first workout",
+        "s1": {
+          "t": "Create your account",
+          "x": "Or sign in with the one you have."
+        },
+        "s2": {
+          "t": "Accept the invite",
+          "x": "You’re connected with {name}."
+        },
+        "s3": {
+          "t": "Fill in the intake form",
+          "x": "A few quick questions and {name} starts on your plan."
+        },
+        "faqTitle": "Before you decide",
+        "faq": {
+          "cost": {
+            "q": "How much does the app cost?",
+            "a": "Nothing while {name} is your coach. What you pay for coaching is between the two of you."
+          },
+          "data": {
+            "q": "What does my coach see?",
+            "a": "Your workouts, your intake answers and your programs. Your weight, only with your consent."
+          },
+          "install": {
+            "q": "Do I have to install anything?",
+            "a": "No app store needed. Create your account in the browser and add the app to your home screen."
+          },
+          "leave": {
+            "q": "What if I want to stop?",
+            "a": "End the connection from your coach’s profile whenever you like. Your account and workouts stay yours."
+          }
+        }
+      },
+      "final": {
+        "title": "{name} is waiting for you"
       }
     }
   },

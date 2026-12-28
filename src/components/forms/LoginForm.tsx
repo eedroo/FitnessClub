@@ -18,12 +18,14 @@ function SubmitButton() {
   );
 }
 
-export function LoginForm() {
+/** `coachInvite`: veio da página do convite para coach (R67); entrar já o aceita. */
+export function LoginForm({ coachInvite = false }: { coachInvite?: boolean }) {
   const t = useTranslations();
   const [state, action] = useFormState<AuthFormState, FormData>(login, {});
 
   return (
     <form action={action} className="mg-stack" noValidate>
+      {coachInvite && <input type="hidden" name="coachInvite" value="1" />}
       {state.formError && (
         <p className="mg-form-error" role="alert">
           {t(state.formError)}
@@ -48,7 +50,7 @@ export function LoginForm() {
       </p>
       <SubmitButton />
       <p className="mg-auth__footer">
-        {t('auth.login.noAccount')} <Link href="/register">{t('auth.login.registerLink')}</Link>
+        {t('auth.login.noAccount')} <Link href={coachInvite ? '/register?coach=1' : '/register'}>{t('auth.login.registerLink')}</Link>
       </p>
     </form>
   );

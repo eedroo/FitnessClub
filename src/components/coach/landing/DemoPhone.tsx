@@ -2,8 +2,9 @@
 
 import type { ReactNode, Ref } from 'react';
 import { useTranslations } from 'next-intl';
-import { Bell, Check, ChevronLeft, ChevronRight, ClipboardList, Dumbbell, MessageCircle, Play, Send, Sun, Trophy, Users } from 'lucide-react';
+import { Bell, Check, ClipboardList, MessageCircle, Play, Sun, Trophy, Users } from 'lucide-react';
 import { DEMO_WEEKS, demoLeft, demoTab, type DemoAction, type DemoState, type DemoTab } from '@/lib/coach/landing-demo';
+import { Back, Bubble, Card, Compare, Composer, Lines, Metric, PhoneFrame, Row } from './DemoUi';
 
 const TABS: { id: DemoTab; icon: typeof Sun }[] = [
   { id: 'students', icon: Users },
@@ -233,183 +234,38 @@ export function DemoPhone({
   };
 
   return (
-    <div className="mg-demo__phone" data-theme={theme} aria-hidden={still || undefined} {...(still ? ({ inert: '' } as object) : {})}>
-      <div className="mg-demo__screen" ref={screenRef}>
-        <div key={state.screen} className="mg-demo__view">
-          {screens[state.screen]()}
-        </div>
-        {state.sheet && (
-          <div className="mg-demo__sheet-wrap">
-            <button type="button" className="mg-demo__scrim" aria-label={t('close')} onClick={() => dispatch({ type: 'sheet', open: false })} />
-            <div className="mg-demo__sheet">
-              <p className="mg-demo__card-title">{t('reviewIn')}</p>
-              <div className="mg-demo__weeks">
-                {DEMO_WEEKS.map((n) => (
-                  <button key={n} type="button" className="mg-demo__pill" data-tap={`weeks-${n}`} aria-pressed={state.weeks === n} onClick={() => dispatch({ type: 'weeks', weeks: n })}>
-                    {t('weeks', { n })}
-                  </button>
-                ))}
+    <PhoneFrame
+      theme={theme}
+      still={still}
+      screen={state.screen}
+      screenRef={screenRef}
+      tabs={TABS.map(({ id, icon }) => ({ id, icon, label: t(`tabs.${id}`), on: tab === id, dot: id === 'messages' && !state.replySent }))}
+      onTab={(id) => go(id as DemoTab)}
+      overlay={
+        <>
+          {state.sheet && (
+            <div className="mg-demo__sheet-wrap">
+              <button type="button" className="mg-demo__scrim" aria-label={t('close')} onClick={() => dispatch({ type: 'sheet', open: false })} />
+              <div className="mg-demo__sheet">
+                <p className="mg-demo__card-title">{t('reviewIn')}</p>
+                <div className="mg-demo__weeks">
+                  {DEMO_WEEKS.map((n) => (
+                    <button key={n} type="button" className="mg-demo__pill" data-tap={`weeks-${n}`} aria-pressed={state.weeks === n} onClick={() => dispatch({ type: 'weeks', weeks: n })}>
+                      {t('weeks', { n })}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="mg-demo__pill mg-demo__pill--main mg-demo__pill--wide" data-tap="send-program" onClick={() => dispatch({ type: 'sendProgram' })}>
+                  {t('sendTo')}
+                </button>
               </div>
-              <button type="button" className="mg-demo__pill mg-demo__pill--main mg-demo__pill--wide" data-tap="send-program" onClick={() => dispatch({ type: 'sendProgram' })}>
-                {t('sendTo')}
-              </button>
             </div>
-          </div>
-        )}
-        <div className="mg-demo__tabs">
-          {TABS.map(({ id, icon: Icon }) => (
-            <button key={id} type="button" className="mg-demo__tab" data-tap={`tab-${id}`} aria-pressed={tab === id} onClick={() => go(id)}>
-              <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-              <span>{t(`tabs.${id}`)}</span>
-              {id === 'messages' && !state.replySent && <i className="mg-demo__tab-dot" aria-hidden="true" />}
-            </button>
-          ))}
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function Card({ title, count, side, children }: { title?: string; count?: number; side?: string; children: ReactNode }) {
-  return (
-    <div className="mg-demo__card">
-      {title && (
-        <p className="mg-demo__card-title">
-          <span>{title}</span>
-          {!!count && (
-            <span key={count} className="mg-demo__count">
-              {count}
-            </span>
           )}
-          {side && <small>{side}</small>}
-        </p>
-      )}
-      {children}
-    </div>
-  );
-}
-
-function Lines({ title, sub }: { title: string; sub: string }) {
-  return (
-    <span className="mg-demo__lines">
-      <strong>{title}</strong>
-      <small>{sub}</small>
-    </span>
-  );
-}
-
-/** Linha de lista. Com `onClick`, a linha inteira é o botão. */
-function Row({
-  initials,
-  icon,
-  title,
-  sub,
-  action,
-  done,
-  side,
-  chevron,
-  dots,
-  tap,
-  onClick,
-}: {
-  initials?: string;
-  icon?: boolean;
-  title: string;
-  sub: string;
-  action?: string;
-  done?: string;
-  side?: ReactNode;
-  chevron?: boolean;
-  dots?: number[];
-  tap?: string;
-  onClick?: () => void;
-}) {
-  const body = (
-    <>
-      {initials && (
-        <span className="mg-demo__avatar" aria-hidden="true">
-          {initials}
-        </span>
-      )}
-      {icon && (
-        <span className="mg-demo__tile" aria-hidden="true">
-          <Dumbbell size={18} strokeWidth={1.75} />
-        </span>
-      )}
-      <Lines title={title} sub={sub} />
-      {dots && (
-        <span className="mg-demo__dots" aria-hidden="true">
-          {dots.map((d, i) => (
-            <i key={i} data-dot={d} />
-          ))}
-        </span>
-      )}
-      {done && (
-        <span className="mg-demo__done">
-          <Check size={14} aria-hidden="true" /> {done}
-        </span>
-      )}
-      {action && <span className="mg-demo__pill">{action}</span>}
-      {side && <span className="mg-demo__side">{side}</span>}
-      {chevron && <ChevronRight size={18} aria-hidden="true" />}
-    </>
-  );
-  return onClick ? (
-    <button type="button" className="mg-demo__row" data-tap={tap} onClick={onClick}>
-      {body}
-    </button>
-  ) : (
-    <div className="mg-demo__row">{body}</div>
-  );
-}
-
-function Back({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button type="button" className="mg-demo__round" aria-label={label} onClick={onClick}>
-      <ChevronLeft size={20} aria-hidden="true" />
-    </button>
-  );
-}
-
-function Metric({ label, value, unit, up }: { label: string; value: string; unit?: string; up: string }) {
-  return (
-    <div className="mg-demo__card mg-demo__metric">
-      <small>{label}</small>
-      <b className="mg-num">
-        {value}
-        {unit && <span className="mg-unit"> {unit}</span>}
-      </b>
-      <em>▲ {up}</em>
-    </div>
-  );
-}
-
-function Compare({ name, sets, diff }: { name: string; sets: string; diff: string }) {
-  return (
-    <div className="mg-demo__row">
-      <Lines title={name} sub={sets} />
-      <em className="mg-demo__diff">{diff}</em>
-    </div>
-  );
-}
-
-function Bubble({ text, meta }: { text: string; meta: string }) {
-  return (
-    <div className="mg-demo__bubble mg-demo__bubble--me">
-      <p>{text}</p>
-      <small>{meta}</small>
-    </div>
-  );
-}
-
-function Composer({ label, value, tap, send, onChange, onSend }: { label: string; value: string; tap: string; send: string; onChange: (v: string) => void; onSend: () => void }) {
-  return (
-    <div className="mg-demo__composer">
-      <textarea aria-label={label} rows={3} maxLength={160} value={value} onChange={(e) => onChange(e.target.value)} />
-      <button type="button" className="mg-demo__send" data-tap={tap} aria-label={send} disabled={!value.trim()} onClick={onSend}>
-        <Send size={18} aria-hidden="true" />
-      </button>
-    </div>
+          {children}
+        </>
+      }
+    >
+      {screens[state.screen]()}
+    </PhoneFrame>
   );
 }

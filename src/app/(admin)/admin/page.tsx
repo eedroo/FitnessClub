@@ -8,10 +8,11 @@ import { AdminStyles } from '@/components/admin/AdminStyles';
 
 /** Métricas de produto, calculadas a pedido a partir da base de dados (só totais). */
 export default async function AdminMetricsPage() {
-  const [m, requests, passwords] = await Promise.all([
+  const [m, requests, passwords, coachPlans] = await Promise.all([
     getAdminMetrics(),
     db.user.count({ where: { premiumRequestedAt: { not: null }, plan: 'FREE' } }),
     db.passwordResetRequest.count({ where: { resolvedAt: null } }),
+    db.coachProfile.count({ where: { paidRequestedAt: { not: null } } }),
   ]);
   const n = (v: number) => v.toLocaleString('pt-PT');
   return (
@@ -22,6 +23,14 @@ export default async function AdminMetricsPage() {
         <p className="mg-admin__note">
           <Link href="/admin/users">
             {requests} {requests === 1 ? 'pedido' : 'pedidos'} de Premium por tratar
+          </Link>
+        </p>
+      )}
+
+      {coachPlans > 0 && (
+        <p className="mg-admin__note">
+          <Link href="/admin/coaches">
+            {coachPlans} {coachPlans === 1 ? 'pedido' : 'pedidos'} de plano pago de coach por tratar
           </Link>
         </p>
       )}

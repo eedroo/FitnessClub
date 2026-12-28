@@ -1,23 +1,39 @@
 'use client';
 
-import { useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from '@/components/ui/Link';
-import { Avatar } from '@/components/social/Avatar';
 import { Button } from '@/components/ui/Button';
 import type { ConsentCoach } from './CoachConsent';
 import { CoachExplainer } from './CoachExplainer';
-import { VerifiedBadge } from '@/components/coach/VerifiedBadge';
+
+const Choose = createContext<(hasAccount: boolean) => void>(() => undefined);
+
+/** «Já tenho conta» / «Não tenho conta» (R35), no fim da página do convite. */
+export function InviteChoice() {
+  const t = useTranslations('coach.invitePage');
+  const choose = useContext(Choose);
+  return (
+    <div className="mg-clp__actions">
+      <Button onClick={() => choose(false)}>{t('noAccount')}</Button>
+      <Button variant="ghost" className="mg-clp__login" onClick={() => choose(true)}>
+        {t('haveAccount')}
+      </Button>
+    </div>
+  );
+}
 
 /**
- * Convite do coach para quem ainda não tem conta (`/invite/<token>`, público): primeiro o coach (foto, selo, bio,
- * galeria) e a escolha «Entrar com minha conta» / «Não tenho conta» (R35), depois a animação «o que muda com um coach» (com pausa) e no fim entrar ou criar a conta. O convite fica
- * guardado no cookie; depois do registo, o arranque com coach retoma daqui.
+ * Convite do coach para quem ainda não tem conta (`/invite/<token>`, público): primeiro a página de apresentação
+ * (`children`: `StudentLanding`, R67), que acaba na escolha «Já tenho conta» / «Não tenho conta»; depois a animação
+ * «o que muda com um coach» (com pausa) e no fim entrar ou criar a conta. O convite fica guardado no cookie; depois do
+ * registo, o arranque com coach retoma daqui.
  */
-export function CoachInviteLanding({ coach, problem }: { coach: ConsentCoach | null; problem: string | null }) {
+export function CoachInviteLanding({ coach, problem, children }: { coach: ConsentCoach | null; problem: string | null; children?: ReactNode }) {
   const t = useTranslations('coach.invitePage');
   const tc = useTranslations('coach.consent');
+  const tn = useTranslations('common');
   const router = useRouter();
   const [step, setStep] = useState<'profile' | 'explainer'>('profile');
   // R35: quem já tem conta e quem não tem escolhe logo aqui; os dois veem a animação e seguem para entrar ou criar.
@@ -25,6 +41,7 @@ export function CoachInviteLanding({ coach, problem }: { coach: ConsentCoach | n
   const choose = (has: boolean) => {
     setHasAccount(has);
     setStep('explainer');
+    window.scrollTo(0, 0);
   };
 
   if (!coach || problem) {
@@ -42,46 +59,23 @@ export function CoachInviteLanding({ coach, problem }: { coach: ConsentCoach | n
 
   if (step === 'explainer') {
     return (
-      <CoachExplainer
-        coach={coach}
-        me={{ name: t('you'), avatarUrl: null }}
-        follow={false}
-        invite
-        doneLabel={hasAccount ? t('loginDone') : t('createAccount')}
-        onDone={() => router.push(hasAccount ? '/login' : '/register')}
-      />
+      <div className="mg-body-shell" id="main">
+        <header className="mg-body-header">
+          <h1 className="mg-body-header__title">{tn('appName')}</h1>
+        </header>
+        <div className="mg-body-shell__main">
+          <CoachExplainer
+            coach={coach}
+            me={{ name: t('you'), avatarUrl: null }}
+            follow={false}
+            invite
+            doneLabel={hasAccount ? t('loginDone') : t('createAccount')}
+            onDone={() => router.push(hasAccount ? '/login' : '/register')}
+          />
+        </div>
+      </div>
     );
   }
 
-  return (
-    <section className="mg-invite">
-      <div className="mg-coach-consent__head">
-        <Avatar name={coach.name} url={coach.avatarUrl} size={96} />
-        <p className="mg-invite__kicker">{t('kicker')}</p>
-        <h2 className="mg-coach-consent__name">{coach.name}</h2>
-        {coach.verified && (
-          <VerifiedBadge label />
-        )}
-        {coach.bio && <p className="mg-coach-consent__bio">{coach.bio}</p>}
-      </div>
-      {!!coach.gallery?.length && (
-        <div className="mg-coach-profile__gallery">
-          {coach.gallery.map((url) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={url} src={url} alt="" loading="lazy" decoding="async" className="mg-coach-profile__photo" />
-          ))}
-        </div>
-      )}
-      <p className="mg-invite__lead">{t('lead', { name: coach.name })}</p>
-      <div className="mg-invite__choice">
-        <Button block onClick={() => choose(true)}>
-          {t('haveAccount')}
-        </Button>
-        <Button variant="ghost" block onClick={() => choose(false)}>
-          {t('noAccount')}
-        </Button>
-      </div>
-      <p className="mg-invite__login">{t('choiceHint')}</p>
-    </section>
-  );
+  return <Choose.Provider value={choose}>{children}</Choose.Provider>;
 }

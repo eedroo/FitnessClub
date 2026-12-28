@@ -20,7 +20,7 @@ export function BodyNav({ label, items }: { label: string; items: { href: string
     // `/x$` = só a própria página (Hoje do coach não acende nas subpáginas).
     match.some((m) => (m === '/' ? pathname === '/' : m.endsWith('$') ? pathname === m.slice(0, -1) : pathname === m || pathname.startsWith(`${m}/`)));
   return (
-    <nav className="mg-body-nav" aria-label={label}>
+    <nav className="mg-body-nav" aria-label={label} data-tour="nav">
       {items.map((item, i) => {
         const Icon = item.icon ? NAMED[item.icon] : (ICONS[i] ?? ListChecks);
         const active = isActive(item.match);

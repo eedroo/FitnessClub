@@ -12,7 +12,7 @@ export function CoachInviteSheet(props: { url: string | null; code: string | nul
   const close = () => ref.current?.close();
   return (
     <>
-      <button type="button" className="mg-body-header__icon mg-header-plus" aria-label={t('open')} onClick={() => ref.current?.showModal()}>
+      <button type="button" className="mg-body-header__icon mg-header-plus" aria-label={t('open')} data-tour="coach-invite" onClick={() => ref.current?.showModal()}>
         <UserPlus size={22} strokeWidth={2} aria-hidden="true" />
       </button>
       <dialog ref={ref} className="mg-body-sheet" aria-labelledby="invite-sheet-title" onClick={(e) => e.target === ref.current && close()}>

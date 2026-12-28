@@ -24,7 +24,7 @@ export const authConfig = {
       const { pathname } = request.nextUrl;
       const user = auth?.user;
       const isAuthPage = AUTH_PAGES.includes(pathname);
-      const isOnboarding = pathname === '/welcome' || pathname === '/coach-start';
+      const isOnboarding = pathname === '/welcome' || pathname === '/coach-start' || pathname === '/coach-setup';
       const hasInvite = !!request.cookies.get(INVITE_COOKIE)?.value;
       const isApi = pathname.startsWith('/api/');
 
@@ -41,10 +41,10 @@ export const authConfig = {
         return res;
       }
       // Convite para se tornar coach: a página é pública (criar conta ou entrar). Sem conta ou a meio das boas-vindas,
-      // guarda o convite num cookie; a página inicial volta a abri-lo depois (R37).
+      // guarda o convite num cookie: ao criar conta ou entrar a partir da página, fica aceite (R67).
       const join = /^\/coach-join\/([\w-]{20,80})$/.exec(pathname)?.[1];
       if (join && (!user || !user.onboarded)) {
-        const res = user ? NextResponse.redirect(new URL('/welcome', request.nextUrl)) : NextResponse.next();
+        const res = NextResponse.next();
         res.cookies.set(COACH_JOIN_COOKIE, join, { path: '/', maxAge: 14 * 86400, sameSite: 'lax' });
         return res;
       }

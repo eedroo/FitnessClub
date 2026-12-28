@@ -21,9 +21,9 @@ export interface CoachApplyState {
 /**
  * Definições → «Sou coach / personal trainer»: país, documento profissional (PDF ou imagem, privado) e bio curta.
  * Mostra o estado: em análise (sem convites até verificar), verificado (selo) ou recusado (com o motivo, pode reenviar).
- * `intro` troca o texto de abertura (no convite para coach, R37).
+ * `intro` troca o texto de abertura (no convite para coach, R37); `onSent` segue em frente depois de enviar (R67).
  */
-export function CoachApplyCard({ userId, initial, defaultCountry, intro }: { userId: string; initial: CoachApplyState; defaultCountry: 'PT' | 'BR'; intro?: string }) {
+export function CoachApplyCard({ userId, initial, defaultCountry, intro, onSent }: { userId: string; initial: CoachApplyState; defaultCountry: 'PT' | 'BR'; intro?: string; onSent?: () => void }) {
   const t = useTranslations('coach.apply');
   const te = useTranslations();
   const router = useRouter();
@@ -44,6 +44,7 @@ export function CoachApplyCard({ userId, initial, defaultCountry, intro }: { use
         const up = await uploadPrivate(file, 'COACH_DOC', userId, file.name);
         const res = await applyAsCoach({ country, bio, document: { ...up, name: file.name } });
         if (!res.ok) return setError(te(res.error));
+        if (onSent) return onSent();
         router.refresh();
       } catch {
         setError(t('errors.upload'));

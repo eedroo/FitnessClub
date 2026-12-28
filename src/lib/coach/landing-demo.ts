@@ -1,3 +1,5 @@
+import { scriptAtStep, type Cue } from './demo-script';
+
 /**
  * Demonstração do modo coach na página do convite (R66). Puro (testado em landing-demo.test.ts): o estado do telemóvel,
  * o que cada toque muda e o guião da reprodução automática. Não fala com o servidor; os alunos são fictícios.
@@ -85,14 +87,7 @@ export function demoStepFor(s: DemoState): number {
   return { session: 2, programs: 3, program: 3, messages: 4, question: 4, students: 5, student: 5 }[s.screen];
 }
 
-/** Uma deixa do guião: espera `wait` ms, toca em `tap` (o `data-tap` do elemento) ou escreve num campo. */
-export interface DemoCue {
-  step: number;
-  wait: number;
-  tap?: string;
-  act?: DemoAction;
-  write?: DemoField;
-}
+export type DemoCue = Cue<DemoAction>;
 
 export const DEMO_SCRIPT: DemoCue[] = [
   { step: 0, wait: 3200 },
@@ -119,10 +114,4 @@ export const DEMO_SCRIPT: DemoCue[] = [
   { step: 5, wait: 200, tap: 'tab-today', act: { type: 'go', screen: 'today' } },
 ];
 
-/** Primeira deixa de um passo e o estado do telemóvel nessa altura (para saltar para lá). */
-export function demoAtStep(step: number): { cue: number; state: DemoState } {
-  const found = DEMO_SCRIPT.findIndex((c) => c.step === step);
-  const cue = found < 0 ? 0 : found;
-  const state = DEMO_SCRIPT.slice(0, cue).reduce((s, c) => (c.act ? demoReducer(s, c.act) : s), DEMO_START);
-  return { cue, state };
-}
+export const demoAtStep = (step: number) => scriptAtStep(DEMO_SCRIPT, demoReducer, DEMO_START, step);

@@ -20,7 +20,8 @@ function SubmitButton() {
   );
 }
 
-export function RegisterForm() {
+/** `coachInvite`: veio da página do convite para coach (R67); criar a conta já o aceita. */
+export function RegisterForm({ coachInvite = false, name }: { coachInvite?: boolean; name?: string }) {
   const t = useTranslations();
   const locale = useLocale();
   const [state, action] = useFormState<AuthFormState, FormData>(register, {});
@@ -31,6 +32,7 @@ export function RegisterForm() {
 
   return (
     <form action={action} className="mg-stack" noValidate>
+      {coachInvite && <input type="hidden" name="coachInvite" value="1" />}
       {state.formError && (
         <p className="mg-form-error" role="alert">
           {t(state.formError)}
@@ -41,6 +43,7 @@ export function RegisterForm() {
           id="register-name"
           name="name"
           autoComplete="name"
+          defaultValue={name}
           placeholder={t('auth.fields.namePlaceholder')}
           invalid={!!errors.name}
           aria-describedby={describedBy('register-name', { error: errors.name })}
@@ -63,7 +66,7 @@ export function RegisterForm() {
       {errors.email === 'auth.errors.emailTaken' && (
         // R35: o email já tem conta: o caminho é entrar com ela, não criar outra.
         <p className="mg-form-error" role="alert">
-          {t('auth.register.emailTakenLogin')} <Link href="/login">{t('auth.register.loginLink')}</Link>
+          {t('auth.register.emailTakenLogin')} <Link href={coachInvite ? '/login?coach=1' : '/login'}>{t('auth.register.loginLink')}</Link>
         </p>
       )}
       <Field
@@ -119,7 +122,7 @@ export function RegisterForm() {
       </div>
       <SubmitButton />
       <p className="mg-auth__footer">
-        {t('auth.register.hasAccount')} <Link href="/login">{t('auth.register.loginLink')}</Link>
+        {t('auth.register.hasAccount')} <Link href={coachInvite ? '/login?coach=1' : '/login'}>{t('auth.register.loginLink')}</Link>
       </p>
     </form>
   );

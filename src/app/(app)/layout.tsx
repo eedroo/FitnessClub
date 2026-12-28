@@ -19,6 +19,8 @@ import { OfflineBanner } from '@/components/providers/OfflineBanner';
 import { PendingSync } from '@/components/providers/PendingSync';
 import { WeighInPrompt } from '@/components/body/WeighInPrompt';
 import { AppTour } from '@/components/body/AppTour';
+import { CoachTour } from '@/components/coach/CoachTour';
+import { getCoachContext } from '@/lib/coach/server';
 import { NotificationsNudge } from '@/components/notifications/NotificationsNudge';
 import { BadgeCelebration } from '@/components/gamification/BadgeCelebration';
 import { LeagueWinCelebration } from '@/components/gamification/LeagueWinCelebration';
@@ -62,34 +64,40 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   let release = false;
   let todayTour = false;
   let tourAi = false;
+  // Guia do modo coach (R67), um por separador: enquanto o do Hoje não for visto, mais nada abre por cima.
+  let coachTours: string[] | null = null;
   let coachComment: Awaited<ReturnType<typeof newCoachComment>> = null;
   if (user && entitlements.features.pro && !policyPending) {
-    const [prefs, last] = await Promise.all([
-      db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true, releaseSeen: true, todayTourAt: true, coachMode: true } }),
+    const [coachCtx, prefs, last] = await Promise.all([
+      getCoachContext(session.user.id),
+      db.fitnessPrefs.findUnique({ where: { userId: session.user.id }, select: { weighInFrequency: true, tourDoneAt: true, releaseSeen: true, todayTourAt: true, coachMode: true, coachToursSeen: true } }),
       user.wellbeingConsentAt
         ? db.bodyWeightEntry.findFirst({ where: { userId: session.user.id }, orderBy: { date: 'desc' }, select: { date: true, grams: true } })
         : null,
     ]);
-    showTour = !prefs?.tourDoneAt;
+    // No modo coach, o tour do atleta fica para quando mudar para o modo pessoal.
+    if (coachCtx.coachMode) coachTours = prefs?.coachToursSeen ?? [];
+    const coachTour = !!coachTours && !coachTours.includes('today');
+    showTour = !coachTours && !prefs?.tourDoneAt;
     // Quem tem coach recebe os programas dele: o tour não apresenta o programa feito pela IA.
     if (showTour && entitlements.offered.ai) tourAi = !(await db.coachLink.findFirst({ where: { studentId: session.user.id, status: 'ACTIVE' }, select: { id: true } }));
     // Novidades da versão (uma vez por conta): nessa abertura, nada mais por cima.
     // 1.2: «cara nova», para todas as contas que já existiam (as novas nascem com a versão vista).
-    release = !showTour && releasePending(prefs?.releaseSeen);
+    release = !showTour && !coachTour && releasePending(prefs?.releaseSeen);
     // Guia do Hoje (R43): quem já tinha conta e ainda não o viu; com o pop-up «cara nova», abre logo a seguir a ele.
     // No modo coach a página inicial é outra: fica para quando voltar ao modo atleta.
     todayTour = !showTour && !prefs?.todayTourAt && !prefs?.coachMode;
     // R34: comentário novo do coach num treino: o pop-up com o treino comentado e a resposta (antes das celebrações).
-    coachComment = showTour || release || todayTour ? null : await newCoachComment(session.user.id, isAppLocale(await getLocale()) ? ((await getLocale()) as Parameters<typeof newCoachComment>[1]) : 'pt-PT');
+    coachComment = showTour || coachTour || release || todayTour ? null : await newCoachComment(session.user.id, isAppLocale(await getLocale()) ? ((await getLocale()) as Parameters<typeof newCoachComment>[1]) : 'pt-PT');
     // Emblema novo: o pop-up de celebração (e, nessa abertura, sem o pedido de pesagem).
-    celebrate = showTour || release || todayTour || coachComment ? [] : await newBadges(session.user.id);
+    celebrate = showTour || coachTour || release || todayTour || coachComment ? [] : await newBadges(session.user.id);
     // Pódio no ranking da semana (uma vez): o pop-up com a medalha da liga, se não houver emblema novo a celebrar.
-    leagueWin = showTour || release || todayTour || celebrate.length ? null : await newLeagueWin(session.user.id);
+    leagueWin = showTour || coachTour || release || todayTour || celebrate.length ? null : await newLeagueWin(session.user.id);
     // Parabéns de amigos por um treino: confetes e o XP ganho (um pop-up de cada vez).
-    cheers = showTour || release || todayTour || celebrate.length || leagueWin ? null : await newCheers(session.user.id);
+    cheers = showTour || coachTour || release || todayTour || celebrate.length || leagueWin ? null : await newCheers(session.user.id);
     const freq = prefs?.weighInFrequency ?? 'OFF';
     const today = todayInTz(user.timezone);
-    const period = user.wellbeingConsentAt && !showTour && !release && !todayTour && !coachComment && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
+    const period = user.wellbeingConsentAt && !showTour && !coachTour && !release && !todayTour && !coachComment && !celebrate.length && !leagueWin && !cheers ? weighInPeriod(freq, today, last ? fromDbDate(last.date) : null) : null;
     if (period) weighIn = { period, today, weekly: freq === 'WEEKLY', lastKg: last ? formatGramsAsKg(last.grams, 'pt-PT') : '' };
   }
   // Um registo por dia em que a pessoa abre o app (métricas do admin). Sem esperar.
@@ -113,6 +121,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <PendingSync />
         {weighIn && <WeighInPrompt {...weighIn} />}
         {showTour && <AppTour ai={tourAi} />}
+        {coachTours && <CoachTour seen={coachTours} />}
         {release && <NewLookDialog />}
         {todayTour && <AppTour kind="today" afterNewLook={release} />}
         {coachComment && (
@@ -126,7 +135,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {leagueWin && <LeagueWinCelebration key={leagueWin.id} win={leagueWin} />}
         {cheers && <CheerCelebration key={cheers.key} cheers={cheers} />}
         {/* Notificações ainda não ativas neste dispositivo: só quando nada mais abre por cima nesta visita. */}
-        {!!user && entitlements.features.pro && !policyPending && !showTour && !release && !todayTour && !coachComment && !celebrate.length && !leagueWin && !cheers && !weighIn && <NotificationsNudge />}
+        {!!user && entitlements.features.pro && !policyPending && !showTour && !(coachTours && !coachTours.includes('today')) && !release && !todayTour && !coachComment && !celebrate.length && !leagueWin && !cheers && !weighIn && <NotificationsNudge />}
         {/* Só com a verificação de email ligada na configuração (precisa do envio de emails). */}
         {(await getConfig()).account.emailVerification && <VerifyEmailBanner verified={!user || user.emailVerifiedAt !== null} />}
         {children}

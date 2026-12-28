@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
-import { INVITE_COOKIE } from '@/auth.config';
+import { COACH_JOIN_COOKIE, INVITE_COOKIE } from '@/auth.config';
+import { signupInviteFor } from '@/lib/coach/signup-invite-server';
 import { inspectPublicInvite } from '@/lib/coach/links';
 import { Avatar } from '@/components/social/Avatar';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -12,15 +13,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('submit') };
 }
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: { coach?: string } }) {
   const t = await getTranslations('auth.login');
   // R35: veio de um convite de coach: lembra que, ao entrar, o convite continua (com a conta que já tem).
   const token = cookies().get(INVITE_COOKIE)?.value;
   const invite = token && /^[\w-]{10,80}$/.test(token) ? await inspectPublicInvite(token) : null;
   const coach = invite && !invite.problem ? invite.coach : null;
+  // R67: veio da página do convite para coach (`?coach=1`): esta conta fica logo com o convite aceite.
+  const join = searchParams.coach === '1' ? cookies().get(COACH_JOIN_COOKIE)?.value : undefined;
+  const signup = join ? await signupInviteFor(join, null) : null;
+  const coachInvite = signup?.view === 'login';
   return (
-    <GlassCard className="mg-auth__card" variant="accent" title={t('title')}>
-      {coach ? (
+    <GlassCard className="mg-auth__card" variant="accent" title={coachInvite ? t('coachTitle') : t('title')}>
+      {coachInvite ? (
+        <p>{t('coachText')}</p>
+      ) : coach ? (
         <div className="mg-invite-banner">
           <Avatar name={coach.name} url={coach.avatarUrl} size={40} />
           <p>{t('withCoach', { name: coach.name })}</p>
@@ -28,7 +35,7 @@ export default async function LoginPage() {
       ) : (
         <p>{t('subtitle')}</p>
       )}
-      <LoginForm />
+      <LoginForm coachInvite={coachInvite} />
     </GlassCard>
   );
 }

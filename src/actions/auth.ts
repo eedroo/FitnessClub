@@ -3,7 +3,8 @@
 import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { INVITE_COOKIE } from '@/auth.config';
+import { COACH_JOIN_COOKIE, INVITE_COOKIE } from '@/auth.config';
+import { acceptSignupInvite } from '@/lib/coach/signup-invite-server';
 import { AuthError } from 'next-auth';
 import { signIn, signOut } from '@/auth';
 import { db } from '@/lib/db';
@@ -31,6 +32,19 @@ const REGISTER_FIELD_ERRORS = {
 
 function setLocaleCookie(locale: DbLocale) {
   cookies().set(LOCALE_COOKIE, dbToAppLocale(locale), LOCALE_COOKIE_OPTIONS);
+}
+
+/**
+ * R67 — Criar conta ou entrar a partir do convite para coach já é aceitá-lo: gasta o convite e segue para o perfil de
+ * coach. `asked`: a pessoa veio do botão da página do convite. Sem isso, um convite de aluno à espera tem prioridade.
+ */
+async function joinAsCoach(uid: string, asked: boolean): Promise<boolean> {
+  const token = cookies().get(COACH_JOIN_COOKIE)?.value;
+  if (!token || (!asked && cookies().get(INVITE_COOKIE)?.value)) return false;
+  if (!(await acceptSignupInvite(token, uid))) return false;
+  cookies().delete(COACH_JOIN_COOKIE);
+  cookies().delete(INVITE_COOKIE);
+  return true;
 }
 
 export async function register(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -89,7 +103,8 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
   await track('register_done').catch(() => undefined);
   // Lança NEXT_REDIRECT → /welcome (o middleware obriga às boas-vindas de qualquer forma).
   // Com convite de coach à espera, o arranque com coach substitui as boas-vindas.
-  await signIn('credentials', { email, password, redirectTo: cookies().get(INVITE_COOKIE)?.value ? '/coach-start' : '/welcome' });
+  const coach = await joinAsCoach(userId, formData.get('coachInvite') === '1');
+  await signIn('credentials', { email, password, redirectTo: coach ? '/coach-setup' : cookies().get(INVITE_COOKIE)?.value ? '/coach-start' : '/welcome' });
   return {};
 }
 
@@ -110,9 +125,11 @@ export async function login(_prev: AuthFormState, formData: FormData): Promise<A
 
   const user = await db.user.findUnique({
     where: { email: parsed.data.email },
-    select: { locale: true, onboardedAt: true },
+    select: { id: true, locale: true, onboardedAt: true },
   });
   if (user) setLocaleCookie(user.locale);
+  // Só a partir do botão da página do convite: quem entra por outro caminho não gasta o convite sem querer.
+  if (user && formData.get('coachInvite') === '1' && (await joinAsCoach(user.id, true))) redirect('/coach-setup');
 
   redirect(user?.onboardedAt ? '/' : cookies().get(INVITE_COOKIE)?.value ? '/coach-start' : '/welcome');
 }
