@@ -3165,8 +3165,8 @@
       "empty": "Ainda não há mensagens. Escreve a {name}.",
       "hidden": "Mensagem escondida pela moderação.",
       "photo": "Foto",
-      "read": "lida",
-      "sent": "enviada",
+      "read": "Lida",
+      "sent": "Enviada",
       "report": "Denunciar",
       "reportConfirm": "Denunciar esta mensagem à equipa? Só a mensagem é enviada para revisão.",
       "addPhoto": "Enviar foto",
@@ -3182,7 +3182,18 @@
         "photo": "Esta foto não é válida ou é demasiado grande."
       },
       "quoteTitle": "Comentário no treino {workout} · {date}",
-      "freeWorkout": "Treino livre"
+      "freeWorkout": "Treino livre",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "messageMenu": "Mensagem de {name}: opções",
+      "messageMenuTitle": "Mensagem de {name}",
+      "close": "Fechar",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "openPhoto": "Ver foto",
+      "newMessages": "Mensagens novas",
+      "openFile": "Abrir a ficha de {name}",
+      "openProfile": "Ver o perfil de {name}"
     },
     "tickets": {
       "title": "Dúvidas",
@@ -3225,7 +3236,16 @@
         "too_long": "O vídeo pode ter no máximo {sec} segundos.",
         "upload": "Não foi possível enviar. Verifica a ligação e tenta outra vez.",
         "ended": "A ligação terminou: já não é possível responder."
-      }
+      },
+      "lastTime": "Última vez a {date}: {n, plural, one {# série} other {# séries}}{best}",
+      "bestKg": ", melhor {kg} kg × {reps}",
+      "bestSec": ", melhor {sec} s",
+      "bestReps": ", melhor {reps} reps",
+      "neverStudent": "{name} ainda não fez este exercício.",
+      "neverMine": "Ainda não fizeste este exercício.",
+      "studentHistory": "Histórico do aluno",
+      "myHistory": "Histórico",
+      "resolvedOn": "Resolvida a {when}"
     },
     "ai": {
       "weeklyTitle": "Resumo da semana (IA)",
@@ -3423,7 +3443,20 @@
       "conversations": "Conversas",
       "noMessages": "Ainda sem mensagens",
       "photo": "Foto",
-      "you": "Tu: {text}"
+      "you": "Tu: {text}",
+      "search": "Procurar aluno",
+      "unread": "{n, plural, one {# mensagem por ler} other {# mensagens por ler}}",
+      "noMatch": "Nenhum aluno com esse nome.",
+      "noStudents": "Ainda não tens alunos. As conversas aparecem aqui quando alguém aceitar o teu convite.",
+      "yesterday": "Ontem",
+      "questions": "Dúvidas",
+      "tabConversationsN": "Conversas, {n}",
+      "tabQuestionsN": "Dúvidas, {n}",
+      "questionsEmpty": {
+        "open": "Nenhuma dúvida à espera de resposta.",
+        "answered": "Nenhuma dúvida respondida à espera do aluno.",
+        "resolved": "Ainda não há dúvidas resolvidas."
+      }
     },
     "generate": {
       "title": "Gerar programa",

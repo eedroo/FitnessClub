@@ -913,3 +913,276 @@ button.mg-coach-chips__chip {
   padding-top: var(--space-4);
   border-top: 1px solid var(--separator);
 }
+
+/* R64: Mensagens do coach (Conversas e Dúvidas) */
+.mg-inbox {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mg-inbox__list {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  list-style: none;
+}
+
+.mg-inbox__list > li + li {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-inbox__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-inbox__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.mg-inbox__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.mg-inbox__name {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-inbox__preview {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mg-inbox__row--unread .mg-inbox__name {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-inbox__row--unread .mg-inbox__preview {
+  color: var(--text-primary);
+}
+
+.mg-inbox__side {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
+.mg-inbox__when {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-inbox__row--unread .mg-inbox__when {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-inbox__count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-inbox__chevron {
+  color: var(--text-tertiary);
+}
+
+.mg-inbox__filters .mg-coach-chips__chip {
+  min-height: 44px;
+}
+
+/* R64: conversa — separadores de dia, mensagem tocável, «Mensagens novas», campo fixo por cima do teclado */
+.mg-chat__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-chat__day {
+  display: flex;
+  justify-content: center;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.mg-chat__day span {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.mg-chat__tap {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mg-chat__tap:focus-visible,
+.mg-chat__quote:focus-visible,
+.mg-chat__who:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+a.mg-chat__quote {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-chat__receipt {
+  font-weight: var(--weight-medium);
+}
+
+.mg-chat__fresh {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 80px);
+  z-index: var(--z-content);
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--glass-shadow);
+  cursor: pointer;
+}
+
+.mg-chat .mg-chat__composer,
+.mg-ticket-dock {
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-2));
+}
+
+.mg-kb-open .mg-body-nav {
+  visibility: hidden;
+}
+
+.mg-kb-open .mg-chat .mg-chat__composer,
+.mg-kb-open .mg-ticket-dock {
+  bottom: calc(var(--kb-inset, 0px) + var(--space-2));
+}
+
+.mg-chat__who {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+}
+
+.mg-chat__menu {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.mg-chat__menu .mg-action-menu__item {
+  gap: var(--space-3);
+}
+
+/* R64: dúvida aberta — exercício e última vez no topo, campo fixo em baixo com «Marcar como resolvida» por cima */
+.mg-ticket-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-ticket-top:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mg-ticket-top__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.mg-ticket-top__name {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ticket-top__meta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-ticket-top__link {
+  flex: none;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.mg-ticket__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-ticket-dock {
+  position: sticky;
+  z-index: var(--z-content);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mg-ticket-dock .mg-chat__composer {
+  position: static;
+}
+
+.mg-ticket-dock__resolve {
+  justify-self: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-filter);
+}

@@ -13,7 +13,7 @@ export interface ChatMessageView {
   read: boolean;
   hidden: boolean;
   /** R34: resposta a um comentário do coach num treino: o comentário e o treino citados por cima da mensagem. */
-  quote: { text: string; workout: string | null; date: string } | null;
+  quote: { text: string; workout: string | null; date: string; sessionId: string } | null;
 }
 
 const linkSelect = { id: true, coachId: true, studentId: true, status: true, consentAt: true } as const;
@@ -41,7 +41,7 @@ export async function chatMessages(viewerId: string, linkId: string, opts: { aft
       createdAt: true,
       readAt: true,
       hiddenAt: true,
-      comment: { select: { text: true, session: { select: { date: true, workout: { select: { name: true } } } } } },
+      comment: { select: { text: true, sessionId: true, session: { select: { date: true, workout: { select: { name: true } } } } } },
     },
   });
   rows.reverse();
@@ -56,7 +56,7 @@ export async function chatMessages(viewerId: string, linkId: string, opts: { aft
       createdAt: r.createdAt.toISOString(),
       read: !!r.readAt || unread.includes(r.id),
       hidden: !!r.hiddenAt,
-      quote: r.comment && !r.hiddenAt ? { text: r.comment.text, workout: r.comment.session.workout?.name ?? null, date: r.comment.session.date.toISOString().slice(0, 10) } : null,
+      quote: r.comment && !r.hiddenAt ? { text: r.comment.text, workout: r.comment.session.workout?.name ?? null, date: r.comment.session.date.toISOString().slice(0, 10), sessionId: r.comment.sessionId } : null,
     })),
   );
 }
@@ -68,12 +68,7 @@ export async function unreadByLink(viewerId: string, linkIds: string[]): Promise
   return new Map(rows.map((r) => [r.linkId, r._count._all]));
 }
 
-/** Por ver na caixa do coach: mensagens dos alunos ativos ainda não lidas + dúvidas abertas (número no separador). */
+/** Número no separador Mensagens do coach (R64): só as mensagens dos alunos ativos ainda não lidas; as dúvidas abertas contam no separador Dúvidas. */
 export async function coachInboxCount(coachId: string): Promise<number> {
-  const active = { coachId, status: 'ACTIVE' as const, consentAt: { not: null } };
-  const [messages, tickets] = await Promise.all([
-    db.coachMessage.count({ where: { link: active, senderId: { not: coachId }, readAt: null, hiddenAt: null } }),
-    db.coachTicket.count({ where: { status: 'OPEN', link: active } }),
-  ]);
-  return messages + tickets;
+  return db.coachMessage.count({ where: { link: { coachId, status: 'ACTIVE', consentAt: { not: null } }, senderId: { not: coachId }, readAt: null, hiddenAt: null } });
 }

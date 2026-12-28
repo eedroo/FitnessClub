@@ -1,11 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ImagePlus, Send } from 'lucide-react';
+import { ArrowDown, Copy, Flag, ImagePlus, ImageIcon, Send, X } from 'lucide-react';
+import Link from '@/components/ui/Link';
 import { fetchChatMessages, reportChatMessage, sendChatMessage } from '@/actions/coach-chat';
 import { uploadPrivate } from '@/lib/media/upload';
 import type { ChatMessageView } from '@/lib/coach/chat';
+import { dayStarts, receiptFor } from '@/lib/coach/inbox';
+import { addDays, formatLongDate, formatWeekdayLong, todayInTz } from '@/lib/dates';
+import { useKeyboardInset } from '@/lib/use-keyboard-inset';
+import type { AppLocale } from '@/i18n/locales';
 import { Button } from '@/components/ui/Button';
 
 /**
@@ -19,6 +24,7 @@ export function CoachChat({
   canWrite: initialCanWrite,
   pollSec,
   otherName,
+  tz,
 }: {
   linkId: string;
   userId: string;
@@ -26,6 +32,8 @@ export function CoachChat({
   canWrite: boolean;
   pollSec: number;
   otherName: string;
+  /** Fuso de quem vê (separadores de dia). */
+  tz: string;
 }) {
   const t = useTranslations('coach.chat');
   const te = useTranslations();
@@ -52,9 +60,59 @@ export function CoachChat({
     ]);
   }, [linkId]);
 
+  // R64: abre nas últimas mensagens; se a pessoa estiver a ler as antigas, não a puxa para baixo: mostra «Mensagens novas».
+  const [away, setAway] = useState(false);
+  const [fresh, setFresh] = useState(false);
+  const awayRef = useRef(false);
+  const seen = useRef(initial.length);
+  const toEnd = useCallback((smooth = false) => {
+    // Até ao fundo da página: a última mensagem fica por cima do campo fixo e da barra de baixo.
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    setFresh(false);
+  }, []);
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length]);
+    const onScroll = () => {
+      const gap = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+      awayRef.current = gap > 240;
+      setAway(awayRef.current);
+      if (!awayRef.current) setFresh(false);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => {
+    const added = messages.slice(seen.current);
+    seen.current = messages.length;
+    if (!added.length && messages.length) return;
+    if (!awayRef.current || added.some((m) => m.mine)) toEnd();
+    else setFresh(true);
+  }, [messages, toEnd]);
+  useEffect(() => toEnd(), [toEnd]);
+  // Uma foto que acaba de carregar aumenta a conversa: se a pessoa estava no fim, continua no fim.
+  const keepEnd = () => {
+    if (!awayRef.current) toEnd();
+  };
+  useKeyboardInset(useCallback(() => !awayRef.current && toEnd(), [toEnd]));
+
+  const receipts = useMemo(() => receiptFor(messages), [messages]);
+  const starts = useMemo(() => dayStarts(messages, tz), [messages, tz]);
+  const today = todayInTz(tz);
+  const dayLabel = (d: string) => {
+    const day = d as typeof today;
+    if (day === today) return t('today');
+    if (day === addDays(today, -1)) return t('yesterday');
+    return day >= addDays(today, -6) ? formatWeekdayLong(day, locale as AppLocale) : formatLongDate(day, locale as AppLocale);
+  };
+
+  // Tocar numa mensagem da outra pessoa abre Copiar / Ver foto / Denunciar.
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [picked, setPicked] = useState<ChatMessageView | null>(null);
+  const [copied, setCopied] = useState(false);
+  const openMenu = (m: ChatMessageView) => {
+    setPicked(m);
+    setCopied(false);
+    sheet.current?.showModal();
+  };
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -90,53 +148,70 @@ export function CoachChat({
     }
   };
 
+  const bubble = (m: ChatMessageView) =>
+    m.hidden ? (
+      <span className="mg-chat__hidden">{t('hidden')}</span>
+    ) : (
+      <>
+        {m.photoUrl &&
+          (m.mine ? (
+            <a href={m.photoUrl} target="_blank" rel="noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element -- link privado assinado, não passa pelo otimizador */}
+              <img src={m.photoUrl} alt={t('photo')} className="mg-chat__photo" onLoad={keepEnd} />
+            </a>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- link privado assinado, não passa pelo otimizador
+            <img src={m.photoUrl} alt={t('photo')} className="mg-chat__photo" onLoad={keepEnd} />
+          ))}
+        {m.text && <p className="mg-chat__text">{m.text}</p>}
+      </>
+    );
+
   return (
     <div className="mg-chat">
       <ol className="mg-chat__list" aria-live="polite">
         {messages.length === 0 && <li className="mg-coach-hint">{t('empty', { name: otherName })}</li>}
-        {messages.map((m) => (
-          <li key={m.id} className={m.mine ? 'mg-chat__msg mg-chat__msg--mine' : 'mg-chat__msg'}>
-            {m.hidden ? (
-              <span className="mg-chat__hidden">{t('hidden')}</span>
-            ) : (
-              <>
-                {m.photoUrl && (
-                  <a href={m.photoUrl} target="_blank" rel="noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- link privado assinado, não passa pelo otimizador */}
-                    <img src={m.photoUrl} alt={t('photo')} className="mg-chat__photo" loading="lazy" />
-                  </a>
-                )}
+        {messages.map((m, i) => {
+          const day = starts.get(i);
+          const receipt = receipts.get(m.id);
+          return (
+            <li key={m.id} className="mg-chat__item">
+              {day && (
+                <p className="mg-chat__day">
+                  <span>{dayLabel(day)}</span>
+                </p>
+              )}
+              <div className={m.mine ? 'mg-chat__msg mg-chat__msg--mine' : 'mg-chat__msg'}>
                 {m.quote && (
-                  <blockquote className="mg-chat__quote">
+                  <Link href={`/sessions/${m.quote.sessionId}/conversation`} className="mg-chat__quote">
                     <span className="mg-chat__quote-title">
                       {t('quoteTitle', { workout: m.quote.workout ?? t('freeWorkout'), date: new Date(`${m.quote.date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }) })}
                     </span>
                     <span className="mg-chat__quote-text">{m.quote.text}</span>
-                  </blockquote>
+                  </Link>
                 )}
-                {m.text && <p className="mg-chat__text">{m.text}</p>}
-              </>
-            )}
-            <span className="mg-chat__meta">
-              {new Date(m.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
-              {m.mine && ` · ${m.read ? t('read') : t('sent')}`}
-              {!m.mine && !m.hidden && (
-                <button
-                  type="button"
-                  className="mg-chat__report"
-                  onClick={() => {
-                    if (!confirm(t('reportConfirm'))) return;
-                    void reportChatMessage(m.id, 'other').then((r) => setError(r.ok ? null : te(r.error)));
-                  }}
-                >
-                  {t('report')}
-                </button>
-              )}
-            </span>
-          </li>
-        ))}
+                {!m.mine && !m.hidden ? (
+                  <button type="button" className="mg-chat__tap" aria-haspopup="dialog" aria-label={t('messageMenu', { name: otherName })} onClick={() => openMenu(m)}>
+                    {bubble(m)}
+                  </button>
+                ) : (
+                  bubble(m)
+                )}
+                <span className="mg-chat__meta">
+                  <time dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: tz })}</time>
+                  {receipt && <span className="mg-chat__receipt">{receipt === 'read' ? t('read') : t('sent')}</span>}
+                </span>
+              </div>
+            </li>
+          );
+        })}
       </ol>
       <div ref={endRef} />
+      {fresh && away && (
+        <button type="button" className="mg-chat__fresh" onClick={() => toEnd(true)}>
+          <ArrowDown size={16} aria-hidden="true" /> {t('newMessages')}
+        </button>
+      )}
       {error && (
         <p className="mg-form__status mg-form__status--error" role="alert">
           {error}
@@ -154,6 +229,7 @@ export function CoachChat({
             maxLength={2000}
             value={text}
             placeholder={t('placeholder')}
+            aria-label={t('placeholder')}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && text.trim()) {
@@ -169,6 +245,46 @@ export function CoachChat({
       ) : (
         <p className="mg-coach-hint mg-chat__archived">{t('archived')}</p>
       )}
+      <dialog ref={sheet} className="mg-body-sheet" aria-label={t('messageMenu', { name: otherName })} onClose={() => setPicked(null)}>
+        <div className="mg-sheet-head">
+          <h2 className="mg-body-sheet__title">{t('messageMenuTitle', { name: otherName })}</h2>
+          <button type="button" className="mg-sheet-head__close" aria-label={t('close')} onClick={() => sheet.current?.close()}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        {picked && (
+          <div className="mg-chat__menu">
+            {picked.text && (
+              <button
+                type="button"
+                className="mg-action-menu__item"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(picked.text ?? '').then(() => setCopied(true));
+                }}
+              >
+                <Copy size={18} aria-hidden="true" /> {copied ? t('copied') : t('copy')}
+              </button>
+            )}
+            {picked.photoUrl && (
+              <a href={picked.photoUrl} target="_blank" rel="noreferrer" className="mg-action-menu__item">
+                <ImageIcon size={18} aria-hidden="true" /> {t('openPhoto')}
+              </a>
+            )}
+            <button
+              type="button"
+              className="mg-action-menu__item mg-action-menu__item--danger"
+              onClick={() => {
+                if (!confirm(t('reportConfirm'))) return;
+                const id = picked.id;
+                sheet.current?.close();
+                void reportChatMessage(id, 'other').then((r) => setError(r.ok ? null : te(r.error)));
+              }}
+            >
+              <Flag size={18} aria-hidden="true" /> {t('report')}
+            </button>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }

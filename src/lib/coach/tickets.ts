@@ -42,7 +42,7 @@ export async function ticketThread(viewerId: string, ticketId: string, locale: A
   const t = await db.coachTicket.findUnique({
     where: { id: ticketId },
     select: {
-      id: true, studentId: true, sessionId: true, text: true, mediaId: true, status: true, createdAt: true,
+      id: true, studentId: true, sessionId: true, text: true, mediaId: true, status: true, createdAt: true, resolvedAt: true,
       link: { select: { coachId: true } },
       exercise: { select: { id: true, names: true } },
       replies: { orderBy: { createdAt: 'asc' }, select: { id: true, senderId: true, text: true, mediaId: true, createdAt: true } },
@@ -62,5 +62,5 @@ export async function ticketThread(viewerId: string, ticketId: string, locale: A
       })),
     )),
   ];
-  return { id: t.id, studentId: t.studentId, status: t.status, exerciseId: t.exercise.id, exerciseName: exerciseName(t.exercise.names as Record<string, string>, locale) || '—', entries };
+  return { id: t.id, studentId: t.studentId, status: t.status, resolvedAt: t.resolvedAt, exerciseId: t.exercise.id, exerciseName: exerciseName(t.exercise.names as Record<string, string>, locale) || '—', entries };
 }

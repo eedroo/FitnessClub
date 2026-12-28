@@ -3166,8 +3166,8 @@
       "empty": "No messages yet. Say hi to {name}.",
       "hidden": "Message hidden by moderation.",
       "photo": "Photo",
-      "read": "read",
-      "sent": "sent",
+      "read": "Read",
+      "sent": "Sent",
       "report": "Report",
       "reportConfirm": "Report this message to the team? Only this message is sent for review.",
       "addPhoto": "Send photo",
@@ -3183,7 +3183,18 @@
         "photo": "This photo isn't valid or is too large."
       },
       "quoteTitle": "Comment on {workout} · {date}",
-      "freeWorkout": "Free workout"
+      "freeWorkout": "Free workout",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "messageMenu": "Message from {name}: options",
+      "messageMenuTitle": "Message from {name}",
+      "close": "Close",
+      "copy": "Copy",
+      "copied": "Copied",
+      "openPhoto": "View photo",
+      "newMessages": "New messages",
+      "openFile": "Open {name}'s file",
+      "openProfile": "View {name}'s profile"
     },
     "tickets": {
       "title": "Questions",
@@ -3226,7 +3237,16 @@
         "too_long": "Videos can be up to {sec} seconds.",
         "upload": "Couldn't send. Check your connection and try again.",
         "ended": "This connection has ended, so you can't reply anymore."
-      }
+      },
+      "lastTime": "Last time on {date}: {n, plural, one {# set} other {# sets}}{best}",
+      "bestKg": ", best {kg} kg × {reps}",
+      "bestSec": ", best {sec} s",
+      "bestReps": ", best {reps} reps",
+      "neverStudent": "{name} hasn't done this exercise yet.",
+      "neverMine": "You haven't done this exercise yet.",
+      "studentHistory": "Client's history",
+      "myHistory": "History",
+      "resolvedOn": "Resolved on {when}"
     },
     "ai": {
       "weeklyTitle": "Weekly summary (AI)",
@@ -3424,7 +3444,20 @@
       "conversations": "Conversations",
       "noMessages": "No messages yet",
       "photo": "Photo",
-      "you": "You: {text}"
+      "you": "You: {text}",
+      "search": "Search clients",
+      "unread": "{n, plural, one {# unread message} other {# unread messages}}",
+      "noMatch": "No client with that name.",
+      "noStudents": "You don't have clients yet. Conversations show up here once someone accepts your invite.",
+      "yesterday": "Yesterday",
+      "questions": "Questions",
+      "tabConversationsN": "Conversations, {n}",
+      "tabQuestionsN": "Questions, {n}",
+      "questionsEmpty": {
+        "open": "No questions waiting for an answer.",
+        "answered": "No answered questions waiting on the client.",
+        "resolved": "No resolved questions yet."
+      }
     },
     "generate": {
       "title": "Generate a program",

@@ -3,14 +3,14 @@
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Paperclip } from 'lucide-react';
+import { CheckCircle2, Paperclip, Send } from 'lucide-react';
 import { replyTicket, resolveTicket } from '@/actions/coach-tickets';
 import { ticketMediaProblem } from '@/lib/coach/ticket-rules';
 import { PRIVATE_TYPES } from '@/lib/media/private-path';
 import { Button } from '@/components/ui/Button';
 import { uploadTicketMedia, videoDuration, type PickedMedia } from './ticketMedia';
 
-/** Responder (texto e/ou foto; o aluno também pode juntar vídeo) e marcar como resolvido. */
+/** Responder (texto e/ou foto; o aluno também pode juntar vídeo) e marcar como resolvido. R64: campo fixo em baixo. */
 export function TicketReply({
   ticketId,
   userId,
@@ -44,58 +44,55 @@ export function TicketReply({
     setMedia({ file, durationSec });
   };
 
+  const errArgs = { sec: limits.videoMaxSec, mb: Math.round(limits.videoMaxBytes / 1_000_000) };
+  const reply = () =>
+    start(async () => {
+      try {
+        const up = media ? await uploadTicketMedia(media, userId) : undefined;
+        const res = await replyTicket(ticketId, { text: text || undefined, media: up });
+        if (!res.ok) return setError(te(res.error, errArgs));
+        setText('');
+        setMedia(null);
+        router.refresh();
+      } catch {
+        setError(t('errors.upload'));
+      }
+    });
+
+  // R64: campo fixo em baixo, como no chat; «Marcar como resolvida» por cima do campo.
   return (
-    <div className="mg-ticket-form">
-      <textarea className="mg-input mg-notes__input" rows={3} maxLength={1000} value={text} placeholder={t('replyPlaceholder')} onChange={(e) => setText(e.target.value)} />
-      <input ref={fileRef} type="file" accept={types.join(',')} hidden onChange={(e) => void pick(e.target.files?.[0])} />
-      <div className="mg-ticket-form__row">
-        <Button variant="ghost" onClick={() => fileRef.current?.click()}>
-          <Paperclip size={16} aria-hidden="true" /> {media ? t('changeMedia') : photoOnly ? t('addPhoto') : t('addMedia', { sec: limits.videoMaxSec })}
+    <div className="mg-ticket-dock">
+      {!resolved && (
+        <Button
+          variant="ghost"
+          className="mg-ticket-dock__resolve"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const res = await resolveTicket(ticketId);
+              if (!res.ok) return setError(te(res.error, errArgs));
+              router.refresh();
+            })
+          }
+        >
+          <CheckCircle2 size={18} aria-hidden="true" /> {t('resolve')}
         </Button>
-        {media && <span className="mg-coach-hint">{media.file.type.startsWith('video/') ? t('videoPicked', { sec: Math.round(media.durationSec ?? 0) }) : t('photoPicked')}</span>}
-      </div>
+      )}
       {error && (
         <p className="mg-form__status mg-form__status--error" role="alert">
           {error}
         </p>
       )}
-      <div className="mg-ticket-form__row">
-        <Button
-          className="mg-btn--body"
-          loading={pending}
-          disabled={!text.trim() && !media}
-          onClick={() =>
-            start(async () => {
-              try {
-                const up = media ? await uploadTicketMedia(media, userId) : undefined;
-                const res = await replyTicket(ticketId, { text: text || undefined, media: up });
-                if (!res.ok) return setError(te(res.error, { sec: limits.videoMaxSec, mb: Math.round(limits.videoMaxBytes / 1_000_000) }));
-                setText('');
-                setMedia(null);
-                router.refresh();
-              } catch {
-                setError(t('errors.upload'));
-              }
-            })
-          }
-        >
-          {t('reply')}
+      {media && <span className="mg-coach-hint">{media.file.type.startsWith('video/') ? t('videoPicked', { sec: Math.round(media.durationSec ?? 0) }) : t('photoPicked')}</span>}
+      <input ref={fileRef} type="file" accept={types.join(',')} hidden onChange={(e) => void pick(e.target.files?.[0])} />
+      <div className="mg-chat__composer">
+        <Button variant="ghost" aria-label={media ? t('changeMedia') : photoOnly ? t('addPhoto') : t('addMedia', { sec: limits.videoMaxSec })} disabled={pending} onClick={() => fileRef.current?.click()}>
+          <Paperclip size={18} aria-hidden="true" />
         </Button>
-        {!resolved && (
-          <Button
-            variant="ghost"
-            disabled={pending}
-            onClick={() =>
-              start(async () => {
-                const res = await resolveTicket(ticketId);
-                if (!res.ok) return setError(te(res.error, { sec: limits.videoMaxSec, mb: Math.round(limits.videoMaxBytes / 1_000_000) }));
-                router.refresh();
-              })
-            }
-          >
-            {t('resolve')}
-          </Button>
-        )}
+        <textarea className="mg-input mg-chat__input" rows={1} maxLength={1000} value={text} placeholder={t('replyPlaceholder')} aria-label={t('replyPlaceholder')} onChange={(e) => setText(e.target.value)} />
+        <Button className="mg-btn--body" aria-label={t('reply')} loading={pending} disabled={!text.trim() && !media} onClick={reply}>
+          <Send size={18} aria-hidden="true" />
+        </Button>
       </div>
     </div>
   );

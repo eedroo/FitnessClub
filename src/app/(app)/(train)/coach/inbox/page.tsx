@@ -2,86 +2,125 @@ import type { Metadata } from 'next';
 import Link from '@/components/ui/Link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { ChevronRight, CircleHelp } from 'lucide-react';
+import type { TicketStatus } from '@prisma/client';
 import { db } from '@/lib/db';
 import { bodyPage } from '@/lib/fitness/page';
 import { getCoachContext } from '@/lib/coach/server';
 import { coachStudents } from '@/lib/coach/area';
 import { getConfig } from '@/lib/config/server';
-import { formatInstant } from '@/lib/dates';
+import { exerciseName } from '@/lib/fitness/library';
+import { QUESTION_FILTERS, inboxTab, messageWhen, questionFilter, sortConversations, sortQuestions, type QuestionFilter, type WhenKind } from '@/lib/coach/inbox';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { AutoRefresh } from '@/components/coach/AutoRefresh';
 import { Avatar } from '@/components/social/Avatar';
+import { ConversationList } from '@/components/coach/ConversationList';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('coach.nav');
   return { title: t('inbox') };
 }
 
-/** Área do coach › Mensagens: conversas com os alunos ativos (por ler primeiro, depois as mais recentes) e as dúvidas. */
-export default async function CoachInboxPage() {
+const STATUS: Record<QuestionFilter, TicketStatus> = { open: 'OPEN', answered: 'ANSWERED', resolved: 'RESOLVED' };
+
+/**
+ * R64 — Mensagens do coach: Conversas (por ler primeiro, depois as mais recentes; quem não tem mensagens no fim) e
+ * Dúvidas (Abertas / Respondidas / Resolvidas; abertas da mais antiga). `/coach/tickets` redireciona para aqui.
+ */
+export default async function CoachInboxPage({ searchParams }: { searchParams: { tab?: string; status?: string } }) {
   const { userId, locale } = await bodyPage();
   const ctx = await getCoachContext(userId);
   if (!ctx.profile || !ctx.visible) notFound();
-  const [t, ta, rows, cfg, me, openTickets] = await Promise.all([
+  const tab = inboxTab(searchParams.tab);
+  const filter = questionFilter(searchParams.status);
+  const active = { coachId: userId, status: 'ACTIVE' as const, consentAt: { not: null } };
+  const [t, tt, cfg, me, counts] = await Promise.all([
     getTranslations('coach.inbox'),
-    getTranslations('coach.area'),
-    coachStudents(userId),
+    getTranslations('coach.tickets'),
     getConfig(),
     db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
-    db.coachTicket.count({ where: { status: 'OPEN', link: { coachId: userId, status: 'ACTIVE', consentAt: { not: null } } } }),
+    db.coachTicket.groupBy({ by: ['status'], where: { link: active }, _count: { _all: true } }),
   ]);
-  // Última mensagem visível de cada conversa.
-  const last = rows.length
-    ? await db.coachMessage.findMany({
-        where: { linkId: { in: rows.map((r) => r.linkId) }, hiddenAt: null },
-        orderBy: { createdAt: 'desc' },
-        distinct: ['linkId'],
-        select: { linkId: true, senderId: true, text: true, mediaId: true, createdAt: true },
-      })
-    : [];
-  const lastBy = new Map(last.map((m) => [m.linkId, m]));
-  const sorted = [...rows].sort((a, b) => {
-    if (!!b.unread !== !!a.unread) return b.unread ? 1 : -1;
-    return (lastBy.get(b.linkId)?.createdAt.getTime() ?? 0) - (lastBy.get(a.linkId)?.createdAt.getTime() ?? 0);
-  });
   const tz = me?.timezone ?? 'UTC';
-  const preview = (linkId: string) => {
-    const m = lastBy.get(linkId);
-    if (!m) return t('noMessages');
-    const body = m.text ? (m.text.length > 70 ? `${m.text.slice(0, 70)}…` : m.text) : t('photo');
-    return m.senderId === userId ? t('you', { text: body }) : body;
-  };
-  return (
-    <>
-      <BodyHeader title={t('title')} />
-      <AutoRefresh seconds={cfg.coach.panelPollSec} />
-      <div className="mg-body-shell__main">
-        <Link href="/coach/tickets" className="mg-workout-row mg-coach-inbox__tickets">
-          <CircleHelp size={22} aria-hidden="true" />
-          <span className="mg-workout-row__text">
-            <span className="mg-workout-row__name">{t('tickets')}</span>
-            <span className="mg-workout-row__meta">{openTickets ? t('ticketsOpen', { n: openTickets }) : t('ticketsNone')}</span>
-          </span>
-          {openTickets > 0 && <span className="mg-coach-inbox__count">{openTickets}</span>}
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-        <h2 className="mg-body-section-title">{t('conversations')}</h2>
-        {sorted.length ? (
-          <ul className="mg-coach-programs__list">
-            {sorted.map((r) => {
-              const m = lastBy.get(r.linkId);
+  const count = (f: QuestionFilter) => counts.find((c) => c.status === STATUS[f])?._count._all ?? 0;
+  const when = (w: WhenKind) => (w.kind === 'time' ? w.time : w.kind === 'yesterday' ? t('yesterday') : w.kind === 'weekday' ? w.day : w.date);
+
+  let body: React.ReactNode;
+  let unreadChats = 0;
+  if (tab === 'conversations') {
+    const students = await coachStudents(userId);
+    const last = students.length
+      ? await db.coachMessage.findMany({
+          where: { linkId: { in: students.map((r) => r.linkId) }, hiddenAt: null },
+          orderBy: { createdAt: 'desc' },
+          distinct: ['linkId'],
+          select: { linkId: true, senderId: true, text: true, mediaId: true, createdAt: true },
+        })
+      : [];
+    const lastBy = new Map(last.map((m) => [m.linkId, m]));
+    unreadChats = students.filter((s) => s.unread > 0).length;
+    const rows = sortConversations(students.map((s) => ({ ...s, lastAt: lastBy.get(s.linkId)?.createdAt ?? null })));
+    body = (
+      <ConversationList
+        rows={rows.map((r) => {
+          const m = lastBy.get(r.linkId);
+          const text = m ? (m.text ? (m.text.length > 70 ? `${m.text.slice(0, 70)}…` : m.text) : t('photo')) : t('noMessages');
+          return {
+            linkId: r.linkId,
+            name: r.name,
+            avatarUrl: r.avatarUrl,
+            unread: r.unread,
+            preview: m && m.senderId === userId ? t('you', { text }) : text,
+            when: m ? when(messageWhen(m.createdAt, tz, locale)) : null,
+          };
+        })}
+      />
+    );
+  } else {
+    unreadChats = await db.coachLink.count({ where: { ...active, messages: { some: { senderId: { not: userId }, readAt: null, hiddenAt: null } } } });
+    const rows = sortQuestions(
+      await db.coachTicket.findMany({
+        where: { link: active, status: STATUS[filter] },
+        orderBy: { updatedAt: filter === 'open' ? 'asc' : 'desc' },
+        take: 50,
+        select: {
+          id: true,
+          text: true,
+          createdAt: true,
+          updatedAt: true,
+          resolvedAt: true,
+          exercise: { select: { names: true } },
+          link: { select: { student: { select: { name: true, socialProfile: { select: { displayName: true, avatarUrl: true } } } } } },
+        },
+      }),
+      filter,
+    );
+    const chip = (f: QuestionFilter) => (
+      <Link key={f} href={`/coach/inbox?tab=questions&status=${f}`} replace className={f === filter ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'} aria-current={f === filter ? 'true' : undefined}>
+        {tt(`filter.${f}`, { n: count(f) })}
+      </Link>
+    );
+    body = (
+      <>
+        <div className="mg-coach-chips mg-inbox__filters" role="group" aria-label={t('questions')}>
+          {QUESTION_FILTERS.map(chip)}
+        </div>
+        {rows.length ? (
+          <ul className="mg-todo-group mg-inbox__list">
+            {rows.map((r) => {
+              const who = r.link.student.socialProfile?.displayName || r.link.student.name || '—';
+              const at = filter === 'open' ? r.createdAt : filter === 'resolved' ? (r.resolvedAt ?? r.updatedAt) : r.updatedAt;
               return (
-                <li key={r.linkId}>
-                  <Link href={`/chat/${r.linkId}`} className={r.unread ? 'mg-workout-row mg-coach-inbox__row mg-coach-inbox__row--unread' : 'mg-workout-row mg-coach-inbox__row'}>
-                    <Avatar name={r.name} url={r.avatarUrl} size={40} />
-                    <span className="mg-workout-row__text">
-                      <span className="mg-workout-row__name">{r.name}</span>
-                      <span className="mg-workout-row__meta">{preview(r.linkId)}</span>
+                <li key={r.id}>
+                  <Link href={`/tickets/${r.id}`} className={filter === 'open' ? 'mg-inbox__row mg-inbox__row--unread' : 'mg-inbox__row'}>
+                    <Avatar name={who} url={r.link.student.socialProfile?.avatarUrl ?? null} size={44} />
+                    <span className="mg-inbox__text">
+                      <span className="mg-inbox__name">
+                        {who} · {exerciseName(r.exercise.names as Record<string, string>, locale)}
+                      </span>
+                      <span className="mg-inbox__preview">{r.text.length > 80 ? `${r.text.slice(0, 80)}…` : r.text}</span>
                     </span>
-                    <span className="mg-coach-inbox__side">
-                      {m && <span className="mg-coach-inbox__time">{formatInstant(m.createdAt.toISOString(), tz, locale, 'date')}</span>}
-                      {r.unread > 0 && <span className="mg-coach-inbox__count">{r.unread}</span>}
+                    <span className="mg-inbox__side">
+                      <span className="mg-inbox__when">{when(messageWhen(at, tz, locale))}</span>
                     </span>
                   </Link>
                 </li>
@@ -89,8 +128,27 @@ export default async function CoachInboxPage() {
             })}
           </ul>
         ) : (
-          <p className="mg-coach-hint">{ta('noStudents')}</p>
+          <p className="mg-coach-hint">{t(`questionsEmpty.${filter}`)}</p>
         )}
+      </>
+    );
+  }
+  const open = count('open');
+  const tabLink = (k: 'conversations' | 'questions', label: string) => (
+    <Link href={k === 'conversations' ? '/coach/inbox' : '/coach/inbox?tab=questions'} replace className={tab === k ? 'mg-todo-tabs__tab mg-todo-tabs__tab--on' : 'mg-todo-tabs__tab'} aria-current={tab === k ? 'page' : undefined}>
+      {label}
+    </Link>
+  );
+  return (
+    <>
+      <BodyHeader title={t('title')} />
+      <AutoRefresh seconds={cfg.coach.panelPollSec} />
+      <div className="mg-body-shell__main mg-inbox">
+        <nav className="mg-todo-tabs" aria-label={t('title')}>
+          {tabLink('conversations', unreadChats ? t('tabConversationsN', { n: unreadChats }) : t('conversations'))}
+          {tabLink('questions', open ? t('tabQuestionsN', { n: open }) : t('questions'))}
+        </nav>
+        {body}
       </div>
     </>
   );

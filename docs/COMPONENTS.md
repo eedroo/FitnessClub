@@ -583,3 +583,9 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **MuscleVolume** — `done` opcional: coluna «Feito» (últimos 7 dias do aluno) ao lado do planeado.
 - **WorkoutItems / WorkoutItemRow** — `coachSwaps`: o pedido de troca do aluno aparece na linha do exercício com Aprovar/Recusar (`TodoSwapActions`).
 
+
+## R64 — Mensagens do coach
+- **ConversationList** (client) — separador Conversas de `/coach/inbox`: linhas já ordenadas no servidor (`sortConversations` em `src/lib/coach/inbox.ts`: por ler primeiro, depois as mais recentes, quem não tem mensagens no fim), procura sem acentos, hora no fuso de quem vê (`messageWhen`: hora hoje, «ontem», dia da semana até 6 dias, depois a data). `mg-inbox__*`.
+- **CoachChat** — separadores de dia, «Lida» só na última mensagem vista e «Enviada» na última por ler (`receiptFor`), o treino citado liga à conversa do treino (R55), tocar numa mensagem da outra pessoa (foto incluída, também com teclado e leitor de ecrã) abre a folha Copiar / Ver foto / Denunciar; abre nas últimas mensagens e mostra «Mensagens novas» a quem está a ler as antigas; o campo fica por cima do teclado do iPhone (`useKeyboardInset`, `src/lib/use-keyboard-inset.ts`). Mantém foto, limite diário, atualização automática, moderação, mensagem escondida e só leitura no fim.
+- **TicketReply** — campo fixo em baixo, como no chat, com «Marcar como resolvida» por cima (`mg-ticket-dock`). A dúvida aberta tem no topo o exercício e a última vez que o aluno o fez, com ligação ao histórico (`mg-ticket-top`).
+- **TicketList** — fica só para «As minhas dúvidas» do aluno; o coach vê as dúvidas no separador Dúvidas das Mensagens.
