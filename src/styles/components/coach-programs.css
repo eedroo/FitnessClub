@@ -308,3 +308,29 @@
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
+
+/* R76: frase do programa enviado e aviso de que o aluno está a treinar agora */
+.mg-cprogram__hint {
+  margin: calc(var(--space-1) * -1) 0 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-cprogram__live {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--highlight-soft);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
+.mg-cprogram__live svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--highlight);
+}

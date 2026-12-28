@@ -3314,7 +3314,7 @@
       "draft": "Draft",
       "sent": "Sent",
       "draftHint": "Only you can see this draft. Review the workouts and send it when it's ready.",
-      "sentHint": "Your client already has this program. Changes show up for them right away; use “Send update” to let them know.",
+      "sentHint": "Changes show up for your client right away; “Send update” lets them know.",
       "byStudent": "Client’s own",
       "studentProgramHint": "Your client’s own program (you didn’t build it). Tap “Edit” to adjust it; when you’re done, they’ll be notified if anything changed.",
       "edit": "Edit",
@@ -4634,7 +4634,10 @@
         "discard": "Delete draft",
         "archive": "Archive template"
       },
-      "ofStudent": "By {name}"
+      "ofStudent": "By {name}",
+      "live": "{name} is training right now. Changes show up for them straight away.",
+      "liveRemove": "{name} is training right now. Remove this exercise anyway? Sets already done stay saved.",
+      "liveReplace": "{name} is training right now. Swap this exercise anyway? Sets already done stay saved."
     },
     "landing": {
       "metaTitle": "Your coach invitation",

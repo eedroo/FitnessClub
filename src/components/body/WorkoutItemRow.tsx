@@ -80,6 +80,7 @@ export function WorkoutItemRow({
   reorder = false,
   today,
   onMoved,
+  confirmRemove,
 }: {
   workoutId: string;
   item: WorkoutItemView;
@@ -105,6 +106,8 @@ export function WorkoutItemRow({
   today?: DateISO;
   /** R52: depois de mover, a lista anuncia a nova posição. */
   onMoved?: (to: number) => void;
+  /** R76: o aluno está a treinar agora; retirar pede confirmação. */
+  confirmRemove?: string;
 }) {
   const t = useTranslations('fitness.workouts');
   const ts = useTranslations('coach.swap');
@@ -221,6 +224,7 @@ export function WorkoutItemRow({
                   if (a === 'editTarget') setEditing(true);
                   else if (a === 'replace') onReplace?.();
                   else if (a === 'remove')
+                    (!confirmRemove || window.confirm(confirmRemove)) &&
                     start(async () => {
                       await removeWorkoutItem(item.id);
                       router.refresh();
@@ -288,6 +292,7 @@ export function WorkoutItemRow({
             variant="ghost"
             disabled={pending}
             onClick={() =>
+              (!confirmRemove || window.confirm(confirmRemove)) &&
               start(async () => {
                 await removeWorkoutItem(item.id);
                 router.refresh();

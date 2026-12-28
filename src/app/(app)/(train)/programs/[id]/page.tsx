@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { liveTraining } from '@/lib/coach/live-server';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { bodyPage } from '@/lib/fitness/page';
@@ -34,7 +35,7 @@ import { MuscleVolume } from '@/components/body/MuscleVolume';
 import { CoachProgramMenu } from '@/components/coach/CoachProgramMenu';
 import { SendProgramSheet } from '@/components/coach/SendProgramSheet';
 import { UseModelSheet } from '@/components/coach/UseModelSheet';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { Activity, ChevronDown, ChevronRight } from 'lucide-react';
 import { upNext } from '@/lib/fitness/programs-home';
 import { programActions } from '@/lib/fitness/open-views';
 
@@ -72,7 +73,7 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
   if (coachView || library) {
     const state = coachProgramState({ library, coachAuthor: coachOwn, draft: program.coachDraft });
     const base = `/programs/${program.id}`;
-    const [tv, tw, to, student, cfgAi, items, students] = await Promise.all([
+    const [tv, tw, to, student, cfgAi, items, students, live] = await Promise.all([
       getTranslations('coach.programView'),
       getTranslations('fitness.workouts'),
       getTranslations('fitness.open'),
@@ -80,6 +81,8 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
       state === 'draft' ? coachAiQuota(userId) : Promise.resolve(null),
       program.workouts.length ? db.workoutItem.findMany({ where: { workoutId: { in: program.workouts.map((w) => w.id) } }, select: { workoutId: true, targetSets: true } }) : Promise.resolve([]),
       library ? coachStudents(userId) : Promise.resolve([]),
+      // R76: o aluno a treinar agora (programa enviado pelo coach, ou o do aluno em edição).
+      coachView && (coachOwn || editing) ? liveTraining(access.ownerId, program.workouts.map((w) => w.id)) : Promise.resolve(null),
     ]);
     const studentName = student ? student.socialProfile?.displayName || student.name || '—' : '';
     const first = studentName.split(' ')[0] || studentName;
@@ -138,6 +141,12 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
           {status && (
             <p className={due ? 'mg-cprogram__status mg-cprogram__status--due' : 'mg-cprogram__status'}>
               <strong>{status.strong}</strong> {status.rest}
+            </p>
+          )}
+          {state === 'sent' && <p className="mg-cprogram__hint">{tc('sentHint')}</p>}
+          {live && (
+            <p className="mg-cprogram__live" role="status">
+              <Activity size={16} aria-hidden="true" /> {tv('live', { name: first })}
             </p>
           )}
           {studentProgram && access.canEdit && <CoachDraftBar programId={program.id} editing={editing} />}

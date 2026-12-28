@@ -14,7 +14,9 @@ import { workoutAccess } from '@/lib/coach/programs';
 import { isEditing } from '@/lib/coach/edit-session';
 import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
 import { pendingSwapRequestsByItem, pendingSwapsByItem, swapAllowed } from '@/lib/coach/swaps';
-import { ChevronDown } from 'lucide-react';
+import { Activity, ChevronDown } from 'lucide-react';
+import { liveTraining } from '@/lib/coach/live-server';
+import { displayName } from '@/lib/coach/notify';
 import { db } from '@/lib/db';
 import { programVolume } from '@/lib/fitness/volume-program';
 import { MuscleVolume } from '@/components/body/MuscleVolume';
@@ -72,11 +74,15 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
   const actions = workoutActions({ readOnly, items: workout.items.length });
   const reorder = actions.includes('reorder') && searchParams.reorder === '1';
   const edit = actions.includes('edit') && searchParams.edit === '1';
-  const [to, recent, user] = await Promise.all([
+  const [to, recent, user, live] = await Promise.all([
     getTranslations('fitness.open'),
     recentWorkoutSessions(owner, workout.id),
     db.user.findUnique({ where: { id: owner }, select: { timezone: true } }),
+    // R76: o aluno está a treinar este treino agora (enviado pelo coach, ou o do aluno em edição).
+    coachView && (access.coachAuthor || editing) ? liveTraining(owner, [workout.id]) : Promise.resolve(null),
   ]);
+  const [tv, liveName] = live ? await Promise.all([getTranslations('coach.programView'), displayName(owner)]) : [null, ''];
+  const liveFirst = liveName.split(' ')[0] || liveName;
   const sum = workoutSummary(workout.items);
   const minutes = workoutMinutes(recent);
   return (
@@ -89,6 +95,11 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
       />
       <div className="mg-body-shell__main">
         {studentProgram && access.canEdit && <CoachDraftBar programId={workout.programId} editing={editing} />}
+        {live && tv && (
+          <p className="mg-cprogram__live" role="status">
+            <Activity size={16} aria-hidden="true" /> {tv('live', { name: liveFirst })}
+          </p>
+        )}
         {workout.items.length > 0 && <p className="mg-open__summary">{minutes != null ? to('summaryTime', { exercises: sum.exercises, sets: sum.sets, min: minutes }) : to('summary', { exercises: sum.exercises, sets: sum.sets })}</p>}
         {edit && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} startOpen closeHref={base} />}
         {!reorder && <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />}
@@ -112,6 +123,7 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
           menu
           reorder={reorder}
           today={todayInTz(user?.timezone ?? 'UTC')}
+          liveConfirm={live && tv ? { remove: tv('liveRemove', { name: liveFirst }), replace: tv('liveReplace', { name: liveFirst }) } : undefined}
         />
         {!reorder && volume && (
           <details className="mg-guide mg-guide--collapsible">

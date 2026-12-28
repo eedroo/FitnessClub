@@ -1,4 +1,5 @@
 import 'server-only';
+import { sessionExerciseOrder } from '@/lib/coach/live';
 import type { Exercise, Prisma, WeighInFrequency } from '@prisma/client';
 import { unstable_cache } from 'next/cache';
 import { db } from '@/lib/db';
@@ -288,8 +289,8 @@ export async function getActiveSession(userId: string, locale: AppLocale): Promi
 
   // Ordem: itens do treino, depois os acrescentados na sessão, depois qualquer outro com séries.
   const items = s.workout?.items ?? [];
-  const order = [...items.map((i) => i.exerciseId), ...s.extraExercises, ...s.sets.map((x) => x.exerciseId)];
-  const ids = [...new Set(order)];
+  // R76: a mesma regra garante que retirar ou trocar um exercício do treino a meio não esconde as séries feitas.
+  const ids = sessionExerciseOrder(items.map((i) => i.exerciseId), s.extraExercises, s.sets.map((x) => x.exerciseId));
   const [exercises, prefs, last, notes] = await Promise.all([
     db.exercise.findMany({ where: { id: { in: ids } }, select: { ...EXERCISE_VIEW, defaultRestSec: true } }),
     getFitnessPrefs(userId),

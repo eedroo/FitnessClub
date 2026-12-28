@@ -23,6 +23,7 @@ export function WorkoutItems({
   reorder = false,
   today,
   coachSwaps,
+  liveConfirm,
 }: {
   workoutId: string;
   items: WorkoutItemView[];
@@ -40,6 +41,8 @@ export function WorkoutItems({
   today?: DateISO;
   /** R64: o coach vê os pedidos de troca do aluno na linha do exercício, com Aprovar/Recusar. */
   coachSwaps?: Record<string, { id: string; to: string; reason: string | null }>;
+  /** R76: o aluno está a treinar este treino agora: retirar ou trocar pede confirmação (as séries feitas ficam). */
+  liveConfirm?: { remove: string; replace: string };
 }) {
   const t = useTranslations('fitness.workouts');
   const ts = useTranslations('coach.swap');
@@ -65,7 +68,8 @@ export function WorkoutItems({
               index={i}
               readOnly={readOnly}
               coachNote={coachNote}
-              onReplace={readOnly ? undefined : () => setReplacing(item.id)}
+              onReplace={readOnly ? undefined : () => (!liveConfirm || window.confirm(liveConfirm.replace)) && setReplacing(item.id)}
+              confirmRemove={liveConfirm?.remove}
               onRequestSwap={swaps ? () => setAsking(item.id) : undefined}
               pendingSwap={swaps?.[item.id] ?? null}
               coachSwap={coachSwaps?.[item.id] ?? null}

@@ -895,3 +895,9 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Sem anamnese (sem perfil de treino), as sugestões são um ponto de partida e o texto diz isso; gerar não fica bloqueado.
 - Sair com respostas por gerar (diferentes da sugestão ou com notas) pede confirmação.
 - Não muda: `briefSchema`, o que segue para a IA, a quota, as permissões, o ecrã depois de gerar e «Pedir outro» com as mesmas respostas.
+
+### R76 — Programa do coach: as mudanças aparecem logo e o aluno a treinar
+- Num programa já enviado, por baixo de «Enviado a…» volta a frase curta: o que o coach mudar aparece logo ao aluno, e «Enviar atualização» avisa-o (reaproveita `coach.programs.sentHint`, encurtada).
+- **O aluno está a treinar agora:** uma sessão por terminar com um treino desse programa, começada há menos de 4 horas. O coach vê «{nome} está a treinar agora. As mudanças aparecem-lhe já.» no programa e nesse treino. Vale para o programa enviado pelo coach e para o programa do próprio aluno em modo de edição; num rascunho não aparece (o aluno não o vê). É só um aviso.
+- Enquanto durar, retirar ou trocar um exercício desse treino pede confirmação, que lembra que as séries já feitas ficam guardadas.
+- As séries feitas nunca se perdem: `SessionSet` liga-se à sessão e ao exercício (não ao item do treino), e a sessão em curso mostra os itens do treino, os acrescentados e qualquer exercício com séries (`sessionExerciseOrder`, com teste).

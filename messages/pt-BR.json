@@ -3313,7 +3313,7 @@
       "draft": "Rascunho",
       "sent": "Enviado",
       "draftHint": "Só você vê este rascunho. Revise os treinos e envie quando estiver pronto.",
-      "sentHint": "O aluno já tem este programa. O que você mudar aparece na hora no app do aluno; use “Enviar atualização” para avisar.",
+      "sentHint": "O que você mudar já aparece para o aluno; “Enviar atualização” avisa ele.",
       "byStudent": "Do aluno",
       "studentProgramHint": "Programa do aluno (não foi você que montou). Toque em “Editar” para ajustar; ao concluir, o aluno é avisado se houver alterações.",
       "edit": "Editar",
@@ -4633,7 +4633,10 @@
         "discard": "Apagar rascunho",
         "archive": "Arquivar modelo"
       },
-      "ofStudent": "De {name}"
+      "ofStudent": "De {name}",
+      "live": "{name} está treinando agora. As mudanças já aparecem no app.",
+      "liveRemove": "{name} está treinando agora. Tirar este exercício mesmo assim? As séries já feitas continuam salvas.",
+      "liveReplace": "{name} está treinando agora. Trocar este exercício mesmo assim? As séries já feitas continuam salvas."
     },
     "landing": {
       "metaTitle": "Convite para ser coach",
