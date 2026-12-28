@@ -2770,11 +2770,6 @@
     },
     "join": {
       "invite": {
-        "title": "Convite para coach no FitnessClub",
-        "text": "Você foi convidado para acompanhar alunos no FitnessClub como personal trainer.",
-        "step1": "Crie sua conta ou entre com a que você já tem.",
-        "step2": "Envie seu documento profissional e uma bio curta.",
-        "step3": "A gente verifica o documento e te avisa. Depois você já pode convidar alunos.",
         "register": "Criar conta",
         "login": "Já tenho conta",
         "accept": "Aceitar convite",
@@ -4369,6 +4364,316 @@
         "archive": "Arquivar modelo"
       },
       "ofStudent": "De {name}"
+    },
+    "landing": {
+      "metaTitle": "Convite para ser coach",
+      "metaText": "Programas, treinos, dúvidas e relatórios dos seus alunos em um só lugar. Teste o modo coach antes de criar a conta.",
+      "nav": {
+        "try": "Demonstração",
+        "create": "Criar conta",
+        "accept": "Aceitar"
+      },
+      "hero": {
+        "kicker": "Convite pessoal para coach",
+        "line1": "Cada aluno,",
+        "line2": "sempre à vista",
+        "lead": "Programas, treinos, dúvidas e relatórios dos seus alunos em um só lugar. Antes de criar a conta, veja como vai ser o seu dia.",
+        "cta": "Testar o modo coach",
+        "login": "Já tenho conta",
+        "scroll": "Role para ver",
+        "n1": {
+          "t": "Carolina treinou Pernas",
+          "s": "18 séries, 1 recorde"
+        },
+        "n2": {
+          "t": "Dúvida do Tiago",
+          "s": "Remada curvada, com vídeo"
+        },
+        "n3": {
+          "t": "Beatriz aceitou seu convite",
+          "s": "Agora mesmo"
+        }
+      },
+      "mess": {
+        "before": "Seu trabalho anda espalhado",
+        "after": "Aqui, fica em um só lugar",
+        "c1": "programa_final_v3.pdf",
+        "c2": "Planilha",
+        "c3": "Áudio, 2:41",
+        "c4": "Fotos na galeria",
+        "c5": "\"Quanto eu levanto hoje?\"",
+        "c6": "Anotações soltas",
+        "c7": "Falar com o Rui!",
+        "c8": "Vídeo sem contexto",
+        "r1": "Programas",
+        "r2": "Treinos",
+        "r3": "Dúvidas",
+        "r4": "Relatórios"
+      },
+      "demo": {
+        "title": "Um dia no modo coach",
+        "lead": "Assista à demonstração ou toque no celular e faça você. Os alunos são fictícios, os passos são os do app.",
+        "phone": "Demonstração do modo coach",
+        "steps": "Passos da demonstração",
+        "play": "Reproduzir",
+        "pause": "Pausar",
+        "restart": "Recomeçar",
+        "light": "Tema claro",
+        "dark": "Tema escuro",
+        "yours": "Sua vez. Pode tocar à vontade.",
+        "s": {
+          "today": {
+            "t": "Você abre e já sabe",
+            "x": "Quem treina hoje, quem já treinou e o que está esperando você."
+          },
+          "swap": {
+            "t": "Decida com um toque",
+            "x": "Inês pede para trocar um exercício. Você aprova e o programa dela muda."
+          },
+          "comment": {
+            "t": "Comente o treino certo",
+            "x": "Você vê cada série ao lado da última vez. A IA pode sugerir o comentário; quem envia é você."
+          },
+          "program": {
+            "t": "Envie o programa",
+            "x": "Com IA, a partir de um modelo seu ou do zero. Você escolhe quando quer revisar."
+          },
+          "question": {
+            "t": "Responda com contexto",
+            "x": "A dúvida chega ligada ao exercício, com foto ou vídeo."
+          },
+          "student": {
+            "t": "Veja a evolução",
+            "x": "Semana, volume por músculo e recordes na ficha de cada aluno."
+          }
+        },
+        "doneTitle": "Dia resolvido",
+        "doneText": "Um programa enviado, uma troca decidida e uma dúvida respondida, sem sair do app."
+      },
+      "phone": {
+        "day": "Terça, 22 de dezembro",
+        "headline": "3 alunos treinam hoje",
+        "todo": "Pendências",
+        "allDone": "Tudo em dia.",
+        "swapTitle": "Inês quer trocar um exercício",
+        "swapSub": "Agachamento por leg press",
+        "approve": "Aprovar",
+        "reject": "Recusar",
+        "draftTitle": "Programa da Beatriz",
+        "draftSub": "Rascunho pronto para enviar",
+        "open": "Abrir",
+        "questionTitle": "Dúvida do Tiago",
+        "questionSub": "Remada curvada",
+        "reply": "Responder",
+        "todayTitle": "Treinos de hoje",
+        "todayDone": "2 de 3 feitos",
+        "w1": "Pernas, 52 min",
+        "w2": "Peito e tríceps, 48 min",
+        "w3": "Costas e bíceps",
+        "toComment": "Para comentar",
+        "commented": "Comentado",
+        "done": "Feito",
+        "later": "Às 19h",
+        "tabs": {
+          "students": "Alunos",
+          "programs": "Programas",
+          "today": "Hoje",
+          "messages": "Mensagens"
+        },
+        "back": "Voltar",
+        "legs": "Pernas",
+        "byCarolina": "Carolina, hoje",
+        "sets": "Séries",
+        "volume": "Volume",
+        "volumeValue": "12.480",
+        "setsUp": "1 a mais",
+        "volumeUp": "620 kg",
+        "vsLast": "Em relação à última vez",
+        "e1": "Agachamento",
+        "e1s": "8 · 8 · 8 × 100 kg",
+        "e1d": "+2,5 kg",
+        "e2": "Leg press",
+        "e2s": "12 · 11 · 11 × 160 kg",
+        "e2d": "+1 rep",
+        "commentLabel": "Comentário",
+        "commentText": "Boa, Carolina! Na próxima, mais 2,5 kg.",
+        "send": "Enviar",
+        "sentNow": "Enviado agora",
+        "preparing": "Em preparo",
+        "withStudents": "Com os alunos",
+        "pName": "Corpo inteiro, 3 dias",
+        "pDraft": "Beatriz. Rascunho, 3 treinos",
+        "pSent": "Beatriz. Enviado agora",
+        "p2": "Força, 3 dias",
+        "p2s": "Carolina. Revisar em 5 de janeiro",
+        "p3": "Superior e inferior",
+        "p3s": "Tiago. Revisar em 12 de janeiro",
+        "for": "Para Beatriz",
+        "draftHint": "Rascunho. Beatriz só vê quando você enviar.",
+        "sentHint": "Enviado. Beatriz já está com o programa.",
+        "wa": "Treino A, inferior",
+        "wb": "Treino B, superior",
+        "wc": "Treino C, corpo inteiro",
+        "wMeta": "6 exercícios, 18 séries",
+        "sendTo": "Enviar para Beatriz",
+        "reviewIn": "Revisar o programa daqui a",
+        "weeks": "{n} semanas",
+        "close": "Fechar",
+        "questions": "Dúvidas",
+        "conversations": "Conversas",
+        "qText": "Sinto a lombar na remada. É normal?",
+        "qLast": "Última vez: 10 · 10 · 9 × 50 kg",
+        "answered": "Respondida",
+        "video": "Vídeo, 12 s",
+        "qReply": "Baixe para 40 kg e trave o abdômen. Na próxima, me mande outro vídeo.",
+        "m1": "Obrigada! Até quinta.",
+        "m2": "Já marquei os dias da semana.",
+        "st1": "Treinou hoje",
+        "st2": "Treina hoje",
+        "st3": "Último treino em 14 de dezembro",
+        "stChip": "8 dias",
+        "since": "Sua aluna há 4 meses",
+        "week": "Esta semana",
+        "weekN": "2 de 4 treinos",
+        "days": "DSTQQSS",
+        "muscle": "Volume por músculo",
+        "mu1": "Costas",
+        "mu2": "Quadríceps",
+        "mu3": "Peito",
+        "mu4": "Posteriores da coxa",
+        "nSets": "{n} séries",
+        "record": "Recorde no agachamento",
+        "recordS": "100 kg, 2,5 kg a mais que o anterior"
+      },
+      "flow": {
+        "title": "O que você faz, seu aluno sente",
+        "lead": "Do convite ao relatório, os dois lados no mesmo app.",
+        "you": "Você",
+        "them": "Seu aluno",
+        "s1": {
+          "t": "Convide",
+          "x": "Um link ou um código. Mande por onde vocês já conversam.",
+          "yt": "Seu link de coach",
+          "ys": "Serve para vários alunos",
+          "tt": "Aceitar e conectar",
+          "ts": "Sabe o que você vai ver antes de aceitar"
+        },
+        "s2": {
+          "t": "Conheça",
+          "x": "A anamnese chega preenchida, com os pontos de saúde em destaque.",
+          "yt": "Anamnese preenchida",
+          "ys": "Ombro direito: atenção",
+          "tt": "Objetivos, lesões e rotina",
+          "ts": "Responde uma vez, no celular"
+        },
+        "s3": {
+          "t": "Programe",
+          "x": "Peça um rascunho à IA, use um modelo seu ou monte do zero. Nada é enviado sem você.",
+          "yt": "Rascunho pronto",
+          "ys": "Você revisa, ajusta e envia",
+          "tt": "Programa novo do seu coach",
+          "ts": "Aparece em Treinos, pronto para usar"
+        },
+        "s4": {
+          "t": "Acompanhe",
+          "x": "O aluno treina, mesmo sem internet. Quando termina, você fica sabendo.",
+          "yt": "Carolina treinou 💪",
+          "ys": "Pernas, 18 séries",
+          "tt": "Hoje: 100 kg, 3 × 8",
+          "ts": "Cada série já vem com a carga sugerida"
+        },
+        "s5": {
+          "t": "Comente",
+          "x": "O comentário fica no treino e o aluno responde ali mesmo.",
+          "yt": "Mais fundo na próxima. Boa!",
+          "ys": "Enviado",
+          "tt": "Senti a diferença, obrigada!",
+          "ts": "Responde na conversa do treino"
+        },
+        "s6": {
+          "t": "Feche a semana",
+          "x": "No domingo, a IA prepara o relatório de cada aluno. Você revisa e envia.",
+          "yt": "Relatório da semana",
+          "ys": "Rascunho da IA para revisar",
+          "tt": "Um relatório escrito por você",
+          "ts": "Com os números da semana"
+        }
+      },
+      "more": {
+        "title": "O resto do trabalho também está aqui",
+        "alert": {
+          "t": "Veja quem está parando",
+          "x": "Quem falta ou treina menos aparece separado. Com um toque você envia um lembrete."
+        },
+        "ai": {
+          "t": "A IA escreve, você decide",
+          "x": "Rascunhos de programas, comentários e relatórios.",
+          "typed": "Semana forte: 4 treinos e um recorde no agachamento. Na próxima, mantenha a carga e busque mais uma rep.",
+          "badge": "Rascunho, só você vê"
+        },
+        "review": {
+          "t": "Programas com prazo",
+          "x": "No dia da revisão, o app avisa você."
+        },
+        "library": {
+          "t": "Mais de 900 exercícios",
+          "x": "E os seus, quando faltar algum."
+        },
+        "forms": {
+          "t": "Formulários seus",
+          "x": "Check-ins e avaliações com as perguntas que você faz."
+        },
+        "photos": {
+          "t": "Peso e fotos, com respeito",
+          "x": "O peso só aparece com o consentimento do aluno. As fotos ficam entre vocês."
+        },
+        "days": {
+          "t": "A semana combinada",
+          "x": "O aluno confirma quando treina e você vê os próximos 7 dias."
+        }
+      },
+      "start": {
+        "title": "Três passos até o primeiro aluno",
+        "s1": {
+          "t": "Crie a conta",
+          "x": "Ou entre com a que você já tem."
+        },
+        "s2": {
+          "t": "Envie o documento",
+          "x": "Seu registro profissional e uma bio curta."
+        },
+        "s3": {
+          "t": "Convide",
+          "x": "A gente verifica, avisa você e você já pode chamar seus alunos."
+        },
+        "faqTitle": "Antes de decidir",
+        "faq": {
+          "cost": {
+            "q": "Quanto custa?",
+            "a": "Durante o beta é grátis."
+          },
+          "doc": {
+            "q": "Que documento preciso enviar?",
+            "a": "No Brasil, a cédula do CREF. Em Portugal, o título profissional de técnico de exercício físico. Fica privado: só você e a equipe que verifica podem abrir."
+          },
+          "student": {
+            "q": "Meus alunos precisam instalar alguma coisa?",
+            "a": "Não precisam de loja. Eles abrem seu convite, criam a conta e podem salvar o app na tela de início."
+          },
+          "train": {
+            "q": "E os meus próprios treinos?",
+            "a": "A mesma conta serve para os dois. Você alterna entre o modo pessoal e o modo coach nas Configurações."
+          }
+        }
+      },
+      "final": {
+        "title": "O convite é seu. Falta a conta.",
+        "text": "Este link só funciona uma vez. Crie a conta, aceite e envie seu documento.",
+        "acceptTitle": "O convite é seu. Falta aceitar.",
+        "acceptText": "Este link só funciona uma vez. Aceite e envie seu documento.",
+        "terms": "Termos e condições",
+        "privacy": "Privacidade"
+      }
     }
   },
   "requests": {

@@ -1,0 +1,340 @@
+/* CoachFlowScene (R66): «tu e o teu aluno», seis passos presos ao scroll */
+
+.mg-clp__flow {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--radius-xl) * -1.4);
+  border-radius: calc(var(--radius-xl) * 1.4) calc(var(--radius-xl) * 1.4) 0 0;
+  background: var(--system-bg);
+}
+
+.mg-flow {
+  height: 620svh;
+}
+
+.mg-flow__pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+  width: min(100% - var(--space-6), 1080px);
+  height: 100svh;
+  margin: 0 auto;
+  padding: var(--clp-nav) 0 var(--space-5);
+}
+
+.mg-flow__head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mg-flow__head .mg-clp__h2 {
+  font-size: clamp(1.75rem, 4.4vw, 3.25rem);
+}
+
+.mg-flow__rail {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-1);
+}
+
+.mg-flow__rail i {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.mg-flow__rail i::after {
+  display: block;
+  height: 100%;
+  background: var(--highlight);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 500ms var(--ease);
+}
+
+.mg-flow__rail i[data-on]::after {
+  transform: none;
+}
+
+.mg-flow__steps {
+  position: relative;
+  flex: 0 1 440px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-flow__step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(70px) scale(0.96);
+  transition: opacity 380ms var(--ease), transform 620ms var(--ease);
+}
+
+.mg-flow__step[data-state='past'] {
+  transform: translateY(-70px) scale(0.96);
+}
+
+.mg-flow__step[data-state='on'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.mg-flow__text h3 {
+  font-size: var(--text-2xl);
+}
+
+.mg-flow__text p {
+  max-width: 30em;
+  color: var(--text-secondary);
+}
+
+.mg-flow__duo {
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-flow__card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.mg-flow__card--you {
+  background: var(--steel-700);
+}
+
+.mg-flow__card small {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+.mg-flow__card > span:last-child {
+  grid-column: 2;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-flow__card strong {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-flow__icon,
+.mg-flow__sets {
+  grid-row: span 2;
+}
+
+.mg-flow__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+}
+
+.mg-flow__sets {
+  display: flex;
+  gap: 3px;
+}
+
+.mg-flow__sets i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+
+/* Linha entre os dois cartões: o ponto anda de quem envia para quem recebe */
+.mg-flow__beam {
+  position: relative;
+  align-self: center;
+  width: 2px;
+  height: 36px;
+  background: var(--steel-500);
+}
+
+.mg-flow__beam i {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--highlight);
+  offset-path: path('M5 0 V36');
+}
+
+.mg-flow__step[data-state='on'] .mg-flow__beam i {
+  animation: mg-flow-send 1.6s 300ms var(--ease) infinite both;
+}
+
+.mg-flow__duo[data-dir='in'] .mg-flow__beam i {
+  animation-direction: reverse !important;
+}
+
+.mg-flow__step[data-state='on'] .mg-flow__duo[data-dir='out'] .mg-flow__card--them,
+.mg-flow__step[data-state='on'] .mg-flow__duo[data-dir='in'] .mg-flow__card--you {
+  animation: mg-flow-land 620ms 380ms var(--ease-spring) both;
+}
+
+.mg-flow__step[data-state='on'] .mg-flow__sets i {
+  animation: mg-demo-pop 420ms var(--ease-spring) both;
+}
+
+.mg-flow__sets i:nth-child(2) { animation-delay: 250ms !important; }
+.mg-flow__sets i:nth-child(3) { animation-delay: 500ms !important; }
+
+@keyframes mg-flow-send {
+  from { offset-distance: 0%; opacity: 0; }
+  20%, 80% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes mg-flow-land {
+  from { opacity: 0; scale: 0.92; }
+}
+
+@media (min-width: 860px) {
+  .mg-flow__pin {
+    gap: var(--space-6);
+  }
+
+  .mg-flow__steps {
+    flex-basis: 400px;
+  }
+
+  .mg-flow__step {
+    gap: var(--space-6);
+  }
+
+  .mg-flow__text {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+
+  .mg-flow__text h3 {
+    font-size: var(--text-3xl);
+  }
+
+  .mg-flow__text p {
+    font-size: var(--text-lg);
+  }
+
+  .mg-flow__duo {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .mg-flow__card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 270px;
+    padding: var(--space-6);
+  }
+
+  .mg-flow__card strong {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .mg-flow__icon,
+  .mg-flow__sets {
+    margin: var(--space-2) 0 auto;
+  }
+
+  .mg-flow__icon {
+    width: 72px;
+    height: 72px;
+  }
+
+  .mg-flow__icon svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mg-flow__sets i {
+    width: 48px;
+    height: 48px;
+  }
+
+  .mg-flow__card > span:last-child {
+    margin-top: var(--space-1);
+    font-size: var(--text-md);
+  }
+
+  .mg-flow__beam {
+    width: 96px;
+    height: 2px;
+  }
+
+  .mg-flow__beam i {
+    top: -4px;
+    left: 0;
+    offset-path: path('M0 5 H96');
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-flow {
+    height: auto;
+  }
+
+  .mg-flow__pin,
+  .mg-flow__step {
+    position: static;
+    height: auto;
+  }
+
+  .mg-flow__pin {
+    padding: calc(var(--space-8) * 1.5) 0;
+  }
+
+  .mg-flow__rail {
+    display: none;
+  }
+
+  .mg-flow__steps {
+    display: grid;
+    flex: none;
+    gap: var(--space-8);
+  }
+
+  .mg-flow__step,
+  .mg-flow__step[data-state='past'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mg-flow__beam i {
+    display: none;
+  }
+}

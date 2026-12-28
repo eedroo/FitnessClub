@@ -2770,11 +2770,6 @@
     },
     "join": {
       "invite": {
-        "title": "Coach invitation to FitnessClub",
-        "text": "You’ve been invited to coach clients on FitnessClub as a personal trainer.",
-        "step1": "Create your account, or log in with the one you already have.",
-        "step2": "Send your professional certification and a short bio.",
-        "step3": "We check your certification and let you know. Then you can start inviting clients.",
         "register": "Create account",
         "login": "I already have an account",
         "accept": "Accept invitation",
@@ -4370,6 +4365,316 @@
         "archive": "Archive template"
       },
       "ofStudent": "By {name}"
+    },
+    "landing": {
+      "metaTitle": "Your coach invitation",
+      "metaText": "Programs, workouts, questions and reports for all your clients in one place. Try coach mode before you sign up.",
+      "nav": {
+        "try": "Live demo",
+        "create": "Create account",
+        "accept": "Accept"
+      },
+      "hero": {
+        "kicker": "Personal coach invitation",
+        "line1": "Every client,",
+        "line2": "always in view",
+        "lead": "Programs, workouts, questions and reports for all your clients in one place. See what your day looks like before you sign up.",
+        "cta": "Try coach mode",
+        "login": "I already have an account",
+        "scroll": "Scroll to explore",
+        "n1": {
+          "t": "Carolina finished Legs",
+          "s": "18 sets, 1 record"
+        },
+        "n2": {
+          "t": "Question from Tiago",
+          "s": "Bent-over row, with video"
+        },
+        "n3": {
+          "t": "Beatriz accepted your invite",
+          "s": "Just now"
+        }
+      },
+      "mess": {
+        "before": "Your work is all over the place",
+        "after": "Here, it’s in one place",
+        "c1": "program_final_v3.pdf",
+        "c2": "Spreadsheet",
+        "c3": "Voice note, 2:41",
+        "c4": "Photos in your gallery",
+        "c5": "“How much do I lift today?”",
+        "c6": "Loose notes",
+        "c7": "Check in with Rui!",
+        "c8": "Video with no context",
+        "r1": "Programs",
+        "r2": "Workouts",
+        "r3": "Questions",
+        "r4": "Reports"
+      },
+      "demo": {
+        "title": "A day in coach mode",
+        "lead": "Watch the demo, or tap the phone and take over. The clients are made up; the steps are the real ones.",
+        "phone": "Coach mode demo",
+        "steps": "Demo steps",
+        "play": "Play",
+        "pause": "Pause",
+        "restart": "Restart",
+        "light": "Light theme",
+        "dark": "Dark theme",
+        "yours": "Your turn. Tap away.",
+        "s": {
+          "today": {
+            "t": "Open it and you know",
+            "x": "Who trains today, who’s done and what’s waiting on you."
+          },
+          "swap": {
+            "t": "Decide with one tap",
+            "x": "Inês asks to swap an exercise. Approve it and her program updates."
+          },
+          "comment": {
+            "t": "Comment on the right workout",
+            "x": "See every set next to last time. AI can suggest a comment; you’re the one who sends it."
+          },
+          "program": {
+            "t": "Send the program",
+            "x": "With AI, from your own template or from scratch. You choose when to review it."
+          },
+          "question": {
+            "t": "Answer with context",
+            "x": "Questions arrive attached to the exercise, with a photo or video."
+          },
+          "student": {
+            "t": "See the progress",
+            "x": "The week, volume per muscle and records on every client’s profile."
+          }
+        },
+        "doneTitle": "That’s your day done",
+        "doneText": "A program sent, a swap decided and a question answered, all in one app."
+      },
+      "phone": {
+        "day": "Tuesday 22 December",
+        "headline": "3 clients train today",
+        "todo": "To do",
+        "allDone": "You’re all caught up.",
+        "swapTitle": "Inês wants to swap an exercise",
+        "swapSub": "Squat for leg press",
+        "approve": "Approve",
+        "reject": "Decline",
+        "draftTitle": "Beatriz’s program",
+        "draftSub": "Draft ready to send",
+        "open": "Open",
+        "questionTitle": "Question from Tiago",
+        "questionSub": "Bent-over row",
+        "reply": "Reply",
+        "todayTitle": "Today’s workouts",
+        "todayDone": "2 of 3 done",
+        "w1": "Legs, 52 min",
+        "w2": "Chest and triceps, 48 min",
+        "w3": "Back and biceps",
+        "toComment": "To comment",
+        "commented": "Commented",
+        "done": "Done",
+        "later": "At 7 pm",
+        "tabs": {
+          "students": "Clients",
+          "programs": "Programs",
+          "today": "Today",
+          "messages": "Messages"
+        },
+        "back": "Back",
+        "legs": "Legs",
+        "byCarolina": "Carolina, today",
+        "sets": "Sets",
+        "volume": "Volume",
+        "volumeValue": "12,480",
+        "setsUp": "1 more",
+        "volumeUp": "620 kg",
+        "vsLast": "Compared with last time",
+        "e1": "Squat",
+        "e1s": "8 · 8 · 8 × 100 kg",
+        "e1d": "+2.5 kg",
+        "e2": "Leg press",
+        "e2s": "12 · 11 · 11 × 160 kg",
+        "e2d": "+1 rep",
+        "commentLabel": "Comment",
+        "commentText": "Great work, Carolina! Add another 2.5 kg next time.",
+        "send": "Send",
+        "sentNow": "Sent just now",
+        "preparing": "In progress",
+        "withStudents": "With your clients",
+        "pName": "Full body, 3 days",
+        "pDraft": "Beatriz. Draft, 3 workouts",
+        "pSent": "Beatriz. Sent just now",
+        "p2": "Strength, 3 days",
+        "p2s": "Carolina. Review on 5 January",
+        "p3": "Upper and lower",
+        "p3s": "Tiago. Review on 12 January",
+        "for": "For Beatriz",
+        "draftHint": "Draft. Beatriz sees it once you send it.",
+        "sentHint": "Sent. Beatriz has the program.",
+        "wa": "Workout A, lower",
+        "wb": "Workout B, upper",
+        "wc": "Workout C, full body",
+        "wMeta": "6 exercises, 18 sets",
+        "sendTo": "Send to Beatriz",
+        "reviewIn": "Review the program in",
+        "weeks": "{n} weeks",
+        "close": "Close",
+        "questions": "Questions",
+        "conversations": "Conversations",
+        "qText": "I feel my lower back on rows. Is that normal?",
+        "qLast": "Last time: 10 · 10 · 9 × 50 kg",
+        "answered": "Answered",
+        "video": "Video, 12 s",
+        "qReply": "Drop to 40 kg and brace your core. Send me another video next time.",
+        "m1": "Thanks! See you Thursday.",
+        "m2": "I’ve set my days for the week.",
+        "st1": "Trained today",
+        "st2": "Training today",
+        "st3": "Last workout on 14 December",
+        "stChip": "8 days",
+        "since": "Your client for 4 months",
+        "week": "This week",
+        "weekN": "2 of 4 workouts",
+        "days": "SMTWTFS",
+        "muscle": "Volume per muscle",
+        "mu1": "Back",
+        "mu2": "Quads",
+        "mu3": "Chest",
+        "mu4": "Hamstrings",
+        "nSets": "{n} sets",
+        "record": "Squat record",
+        "recordS": "100 kg, 2.5 kg more than before"
+      },
+      "flow": {
+        "title": "What you do, your client feels",
+        "lead": "From invite to report, both sides in the same app.",
+        "you": "You",
+        "them": "Your client",
+        "s1": {
+          "t": "Invite",
+          "x": "A link or a code. Send it wherever you already talk.",
+          "yt": "Your coach link",
+          "ys": "Works for several clients",
+          "tt": "Accept and connect",
+          "ts": "Knows what you’ll see before accepting"
+        },
+        "s2": {
+          "t": "Get to know them",
+          "x": "The health questionnaire arrives filled in, with anything to watch highlighted.",
+          "yt": "Questionnaire filled in",
+          "ys": "Right shoulder: take care",
+          "tt": "Goals, injuries and routine",
+          "ts": "Answers once, on their phone"
+        },
+        "s3": {
+          "t": "Plan",
+          "x": "Ask AI for a draft, use your own template or build from scratch. Nothing goes out without you.",
+          "yt": "Draft ready",
+          "ys": "Review, adjust and send",
+          "tt": "New program from your coach",
+          "ts": "Shows up in Workouts, ready to go"
+        },
+        "s4": {
+          "t": "Follow",
+          "x": "Your client trains, even offline. When they finish, you know.",
+          "yt": "Carolina trained 💪",
+          "ys": "Legs, 18 sets",
+          "tt": "Today: 100 kg, 3 × 8",
+          "ts": "Every set comes with a suggested weight"
+        },
+        "s5": {
+          "t": "Comment",
+          "x": "Your comment stays on the workout and your client replies right there.",
+          "yt": "Go deeper next time. Nice!",
+          "ys": "Sent",
+          "tt": "I felt the difference, thanks!",
+          "ts": "Replies in the workout thread"
+        },
+        "s6": {
+          "t": "Wrap up the week",
+          "x": "On Sundays, AI drafts a report for each client. You review and send.",
+          "yt": "Weekly report",
+          "ys": "AI draft to review",
+          "tt": "A report from you",
+          "ts": "With the week’s numbers"
+        }
+      },
+      "more": {
+        "title": "The rest of the job is here too",
+        "alert": {
+          "t": "Spot who’s slipping",
+          "x": "Clients who miss days or train less stand out. One tap sends a nudge."
+        },
+        "ai": {
+          "t": "AI drafts, you decide",
+          "x": "Drafts for programs, comments and reports.",
+          "typed": "Strong week: 4 workouts and a squat record. Next week, keep the weight and go for one more rep.",
+          "badge": "Draft, only you see it"
+        },
+        "review": {
+          "t": "Programs with a review date",
+          "x": "On review day, the app lets you know."
+        },
+        "library": {
+          "t": "Over 900 exercises",
+          "x": "Plus your own, if one’s missing."
+        },
+        "forms": {
+          "t": "Your own forms",
+          "x": "Check-ins and assessments with the questions you ask."
+        },
+        "photos": {
+          "t": "Weight and photos, with care",
+          "x": "Weight shows only with your client’s consent. Photos stay between the two of you."
+        },
+        "days": {
+          "t": "The week, agreed",
+          "x": "Clients confirm when they train and you see the next 7 days."
+        }
+      },
+      "start": {
+        "title": "Three steps to your first client",
+        "s1": {
+          "t": "Create your account",
+          "x": "Or log in with the one you have."
+        },
+        "s2": {
+          "t": "Send your certification",
+          "x": "Your professional certification and a short bio."
+        },
+        "s3": {
+          "t": "Invite",
+          "x": "We check it, let you know, and you can bring in your clients."
+        },
+        "faqTitle": "Before you decide",
+        "faq": {
+          "cost": {
+            "q": "How much does it cost?",
+            "a": "It’s free during the beta."
+          },
+          "doc": {
+            "q": "What do I need to send?",
+            "a": "In Portugal, the professional title for exercise technicians. In Brazil, your CREF card. It stays private: only you and the team checking it can open it."
+          },
+          "student": {
+            "q": "Do my clients need to install anything?",
+            "a": "No app store needed. They open your invite, sign up and can add the app to their home screen."
+          },
+          "train": {
+            "q": "What about my own training?",
+            "a": "One account does both. Switch between personal and coach mode in Settings."
+          }
+        }
+      },
+      "final": {
+        "title": "The invite is yours. All that’s left is the account.",
+        "text": "This link works only once. Create your account, accept and send your certification.",
+        "acceptTitle": "The invite is yours. All that’s left is to accept.",
+        "acceptText": "This link works only once. Accept it and send your certification.",
+        "terms": "Terms and conditions",
+        "privacy": "Privacy"
+      }
     }
   },
   "requests": {

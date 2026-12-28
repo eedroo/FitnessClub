@@ -8,18 +8,22 @@ import { AmbientBackground } from '@/components/shell/AmbientBackground';
 import { ThemeSync } from '@/components/providers/ThemeSync';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { CoachApplyCard } from '@/components/coach/CoachApplyCard';
-import { CoachJoinAccept } from '@/components/coach/CoachJoinAccept';
+import { CoachLanding } from '@/components/coach/landing/CoachLanding';
 import { signupInviteFor } from '@/lib/coach/signup-invite-server';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('coach.join.invite');
-  return { title: t('title') };
+  const t = await getTranslations('coach.landing');
+  const title = t('metaTitle');
+  const description = t('metaText');
+  // O link é pessoal: fora dos motores de busca; o título e o texto são os que aparecem ao partilhá-lo numa conversa.
+  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description } };
 }
 
 /**
- * Convite para se tornar coach (R37), fora do layout do app e aberto sem sessão: explica os passos; sem conta, «Criar
- * conta» ou «Já tenho conta» (o middleware guarda o convite num cookie e a página inicial volta aqui); com conta,
- * «Aceitar convite» e, a seguir, o pedido de verificação com o documento profissional (o admin aprova na fila).
+ * Convite para se tornar coach (R37), fora do layout do app e aberto sem sessão. Por aceitar: a página de apresentação
+ * (`CoachLanding`, R66), que acaba em «Criar conta» ou «Já tenho conta» sem conta (o middleware guarda o convite num
+ * cookie e a página inicial volta aqui) e em «Aceitar convite» com conta. A seguir, o pedido de verificação
+ * com o documento profissional (o admin aprova na fila).
  */
 export default async function CoachJoinPage({ params }: { params: { token: string } }) {
   const session = await auth();
@@ -30,13 +34,14 @@ export default async function CoachJoinPage({ params }: { params: { token: strin
     view === 'apply' && uid
       ? await db.coachProfile.findUnique({ where: { userId: uid }, select: { status: true, documentId: true, country: true, bio: true, rejectReason: true, seats: true } })
       : null;
-  const steps = (
-    <ol className="mg-coach-join__steps">
-      <li>{t('step1')}</li>
-      <li>{t('step2')}</li>
-      <li>{t('step3')}</li>
-    </ol>
-  );
+  if (view === 'login' || view === 'accept') {
+    return (
+      <>
+        {session?.user && <ThemeSync theme={session.user.theme} />}
+        <CoachLanding view={view} token={token} />
+      </>
+    );
+  }
   return (
     <>
       <AmbientBackground />
@@ -63,25 +68,6 @@ export default async function CoachJoinPage({ params }: { params: { token: strin
               <Link href="/settings#coach" className="mg-btn mg-btn--primary">
                 {t('openCoach')}
               </Link>
-            </>
-          )}
-          {(view === 'login' || view === 'accept') && (
-            <>
-              <h1 className="mg-coach-join__title">{t('title')}</h1>
-              <p className="mg-coach-join__text">{t('text')}</p>
-              {steps}
-              {view === 'login' ? (
-                <div className="mg-coach-join__actions">
-                  <Link href="/register" className="mg-btn mg-btn--primary">
-                    {t('register')}
-                  </Link>
-                  <Link href="/login" className="mg-btn mg-btn--ghost">
-                    {t('login')}
-                  </Link>
-                </div>
-              ) : (
-                <CoachJoinAccept token={token} />
-              )}
             </>
           )}
           {view === 'apply' && uid && (
