@@ -117,7 +117,7 @@ export async function FeedCommunity({ userId, board, locale }: { userId: string;
               <span className="mg-community-row__text">
                 <span className="mg-community-row__name">{g.name}</span>
                 <span className="mg-community-row__meta">
-                  {tg('goalLine', { target: g.goalTarget, kind: tg(`goal.${g.goalKind}`) })} · {tg('members', { n: g._count.members })}
+                  {tg(`goalCount.${g.goalKind}`, { n: g.goalTarget })} · {tg('members', { n: g._count.members })}
                 </span>
               </span>
               <ChevronRight size={18} aria-hidden="true" />
