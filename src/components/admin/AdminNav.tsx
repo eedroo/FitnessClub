@@ -2,6 +2,7 @@
 
 import Link from '@/components/ui/Link';
 import { usePathname } from 'next/navigation';
+import { AdminSwitchLink } from './AdminSwitchLink';
 
 const LINKS = [
   { href: '/admin', label: 'Métricas' },
@@ -35,9 +36,9 @@ export function AdminNav() {
           </Link>
         );
       })}
-      <Link href="/" className="mg-admin-nav__link">
+      <AdminSwitchLink to="app" className="mg-admin-nav__link">
         Voltar à app
-      </Link>
+      </AdminSwitchLink>
     </nav>
   );
 }

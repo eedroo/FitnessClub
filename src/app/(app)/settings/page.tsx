@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/ui/Link';
+import { AdminSwitchLink } from '@/components/admin/AdminSwitchLink';
 import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ChevronLeft } from 'lucide-react';
@@ -122,9 +123,9 @@ export default async function SettingsPage() {
             <GlassCard id="admin" className="mg-settings__section" title={t('admin.title')}>
               <div className="mg-form">
                 <p className="mg-form__status">{t('admin.text')}</p>
-                <Link href="/admin" className="mg-btn mg-btn--primary mg-btn--block">
+                <AdminSwitchLink to="admin" className="mg-btn mg-btn--primary mg-btn--block">
                   {t('admin.open')}
-                </Link>
+                </AdminSwitchLink>
               </div>
             </GlassCard>
           )}

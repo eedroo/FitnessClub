@@ -571,3 +571,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 
 ## R59 — Voltar inteligente
 - **BackButton** passou a ser o ‹ de todas as páginas de dentro (`BodyHeader`); aceita `children` (seta + texto nas Definições). Ajudas em `src/lib/go-back.ts`: `goBack`, `finishFlow`, `leaveDeleted`, `markReplace`, `resetNavStack`; registo em `src/lib/nav-history.ts` (`NavTracker`).
+
+## R62 — Entrar e sair da administração
+- **AdminSwitchLink** (client, sem CSS próprio) — link para o admin (`to="admin"`, Definições) ou para a app (`to="app"`, `AdminNav`) coberto pelo `ModeTransition`, que ganhou os modos `admin` e `app`.

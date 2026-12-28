@@ -787,3 +787,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - O rascunho do coach falhava com «schema: workouts.0.name String must contain at most 40 character(s)»: o prompt pede o dia e o foco no nome do treino («Segunda-feira — Inferior A (agachamento/quadríceps)» tem 51 letras) e o validador recusava o programa inteiro por causa de um nome.
 - Agora os nomes da IA têm os **mesmos limites de quem cria à mão** (treino até 80 letras; programa até 60) e, se passarem, **encurtam-se** no fim de uma palavra, com «…» (`clipText`), em vez de recusar. Vale para o programa do coach e para o da pessoa.
 - O prompt deixou de pôr o dia da semana no nome: por omissão, letra e foco («Treino A — Inferior (quadríceps)»); números («Treino 1») ou dias da semana só se o coach o pedir no pedido (os dias de treino mudam).
+
+### R62 — Animação ao entrar e sair da administração
+- «Abrir a administração» (Definições) e «Voltar à app» (navegação do admin) mostram o mesmo ecrã da marca da troca pessoal ↔ coach (`ModeTransition`), com «Administração» ou «De volta à app»: pelo menos 1,2 s (0,4 s e sem animação com movimento reduzido) e até a página de destino abrir. «Voltar à app» continua a ir para `/` (no modo coach, o Hoje do coach).
+- Abrir `/admin/…` por uma notificação ou endereço direto, e o voltar do browser, não têm animação.
