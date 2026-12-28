@@ -108,12 +108,16 @@ describe('nomes longos da IA (R61)', () => {
     expect(out.endsWith('…')).toBe(true);
     expect(clipText('Treino A', 40)).toBe('Treino A');
   });
-  it('um treino com nome de mais de 40 letras já não faz falhar o programa', () => {
+  it('aceita nomes de treino até 80 letras, como à mão, e encurta os maiores em vez de falhar', () => {
+    const ok = 'Segunda-feira — Inferior A (agachamento/quadríceps)';
+    const long = `${ok} com ênfase em glúteos, posterior e estabilidade do core`;
     const r = checkAiProgram(
-      { name: 'P', kind: 'STRENGTH', workouts: [{ name: 'Segunda-feira — Inferior A (agachamento/quadríceps)', items: [{ exerciseId: 'Leg_Press', sets: 3, restSec: 90 }] }] },
+      { name: 'P', kind: 'STRENGTH', workouts: [{ name: ok, items: [{ exerciseId: 'Leg_Press', sets: 3, restSec: 90 }] }, { name: long, items: [{ exerciseId: 'Pushups', sets: 3, restSec: 90 }] }] },
       lib,
     );
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.program.workouts[0]!.name.length).toBeLessThanOrEqual(40);
+    if (!r.ok) return;
+    expect(r.program.workouts[0]!.name).toBe(ok);
+    expect(r.program.workouts[1]!.name.length).toBeLessThanOrEqual(80);
   });
 });

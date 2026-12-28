@@ -785,4 +785,5 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 
 ### R61 — nome comprido de um treino já não faz falhar o programa da IA
 - O rascunho do coach falhava com «schema: workouts.0.name String must contain at most 40 character(s)»: o prompt pede o dia e o foco no nome do treino («Segunda-feira — Inferior A (agachamento/quadríceps)» tem 51 letras) e o validador recusava o programa inteiro por causa de um nome.
-- Agora os nomes da IA (programa até 60, treino até 40) **encurtam-se** no fim de uma palavra, com «…» (`clipText`), em vez de recusar; e o prompt pede nomes de treino com 40 letras no máximo (com o dia abreviado se for preciso). Vale para o programa do coach e para o da pessoa.
+- Agora os nomes da IA têm os **mesmos limites de quem cria à mão** (treino até 80 letras; programa até 60) e, se passarem, **encurtam-se** no fim de uma palavra, com «…» (`clipText`), em vez de recusar. Vale para o programa do coach e para o da pessoa.
+- O prompt deixou de pôr o dia da semana no nome: por omissão, letra e foco («Treino A — Inferior (quadríceps)»); números («Treino 1») ou dias da semana só se o coach o pedir no pedido (os dias de treino mudam).
