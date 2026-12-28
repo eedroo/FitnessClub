@@ -477,7 +477,10 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - R19: `SessionExerciseCard` mostra `mg-session-ex__load` (nota da carga com halteres); `StrengthProgress` recebe `load` ('pair' | 'single' | null) em vez de `dumbbells`.
   - R18: `SetLine`, `SetRow`/`SetInputRow` e `ExerciseHistory` aceitam `unit` (`'min'` no cardio, `'sec'` por defeito); `useTargetText` aceita a unidade como terceiro argumento.
   - R11: conta por grupo (ombros e abdominais como um grupo só) e escala quando há mais treinos do que dias. Só aparece ao coach. O `ProgramGuide` ganhou `collapsible` (`<details>` `mg-guide--collapsible`, fechado para o aluno). O `WorkoutItemRow` em `readOnly` ganhou «Pedir troca» (`mg-workout-item__swap`) e a linha de pedido pendente.
-- **CoachLibrary** (client) — biblioteca do coach por nível: criar, atribuir a um aluno. `mg-library__*`.
+- **LibraryRows** (client, R62) — Programas › Modelos: modelos por nível (`mg-todo-group`) com «N treinos, N exercícios», «Usar» (folha com `StudentPicker`, cria o rascunho), «…» (editar, mudar o nível numa folha, arquivar com confirmação), «Usados X de Y» no grátis e o aviso no limite em vez de «Novo modelo» (folha com nome e nível). Substitui o antigo CoachLibrary. `mg-cprog__*`, `mg-cprog-sheet__*`.
+- **NewProgramSheet** (client, R62) — folha «Novo programa»: aluno primeiro (já escolhido quando vem do «Criar»), depois Preparar com IA (abre o briefing; desligada com o motivo sem quota, sem IA ou com um pedido em curso), Usar um modelo (os teus e os modelos base) e Começar do zero. Botão «+» do topo ou «Criar» numa linha. `mg-cprog-sheet__*`.
+- **StudentPicker** (client, R62) — escolher um aluno numa folha: procura sem acentos (a partir de 7 alunos) e linhas de 52 px. `mg-cprog-picker__*`.
+- **NewFormSheet** (client, R62) — o «+» de Formulários: começar do modelo base ou em branco. Substitui o antigo CoachFormsNew.
 - **LibraryTools** (client) — `LibraryLevelSelect` (nível do programa da biblioteca) e `SaveToLibrary` (guardar cópia de um programa do aluno).
 - **PlanNotice** + **PlanNoticeDismiss** (client) — aviso do plano grátis/premium e do plano de coach, até «Entendido». `mg-plan-notice__*`.
 - **Avatar** (`level`) — com o nível, envolve o avatar na moldura da faixa (`mg-avatar-frame--<faixa>`, `__level`, `__art`).
@@ -524,8 +527,7 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
   - `WeightEntrySheet` ganhou a foto opcional (`mg-weight-entry__photo`, `__preview`) e `userId`/`photoHint`; `ProfileTabs` ganhou o separador `photos` («Evolução») e `initial`; `ProfileOverview` ganhou `photos` e `initialTab`. `story.ts` exporta `loadImage` e `token`.
 
 - **R14** (`coach-forms.css`):
-  - **CoachFormBuilder** (client) — editor de um modelo: nome, descrição, perguntas (tipo, texto, ajuda, opções, obrigatória, subir/descer/apagar), guardar, duplicar e arquivar. `mg-form-builder`, `__field`, `__list`, `__q`, `__q-head`, `__n`, `__type`, `__options`, `__option`, `__req`, `__actions`.
-  - **CoachFormsNew** (client) — «Novo a partir do modelo base» / «Novo em branco».
+  - **CoachFormBuilder** (client) — editor de um modelo: nome, descrição, perguntas (tipo, texto, ajuda, opções, obrigatória, subir/descer/apagar no «…» de cada pergunta desde a R62), guardar (fixo em baixo quando há alterações; sair com alterações pede confirmação via `useLeaveGuard`), duplicar e arquivar. `mg-form-builder`, `__field`, `__list`, `__q`, `__q-head`, `__n`, `__type`, `__options`, `__option`, `__req`, `__actions`.
   - **SendFormPicker** (client) — ficha › Resumo: escolhe um modelo e envia ao aluno. `mg-form-send`.
   - **CoachFormFill** (client) — o aluno responde; obrigatórias por responder ficam marcadas. `mg-form-fill`, `__q` (`--error`), `__label`, `__req`, `__choices`, `__choice` (`--on`).
   - **FormAnswers** (server) — respostas de um formulário, pergunta a pergunta. `mg-form-answers`, `__item`, `__q`, `__a` (`--empty`).

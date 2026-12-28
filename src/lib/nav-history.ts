@@ -48,7 +48,7 @@ export function purgePrefix(stack: string[], prefix: string): string[] {
 }
 
 /** R59: endereços que só redirecionam (abrir um aviso, o último relatório): não são páginas para onde voltar. */
-const REDIRECT_ONLY = [/^\/coach\/notices\/[^/]+$/, /^\/coach-report$/, /^\/day$/];
+const REDIRECT_ONLY = [/^\/coach\/notices\/[^/]+$/, /^\/coach\/forms$/, /^\/coach-report$/, /^\/day$/];
 export function isRedirectOnly(path: string): boolean {
   return REDIRECT_ONLY.some((r) => r.test(path));
 }

@@ -34,6 +34,8 @@ Separadores: Alunos, Programas, **Hoje**, Mensagens, Eu.
 - **Por tratar** pede uma ação e só sai quando fica feito. **Avisos** contam o que aconteceu. Nunca se misturam.
 - A **ficha** tem quatro partes: Resumo, Treinos, Corpo e Registos.
 - O comentário a um treino e as respostas vivem na **conversa do treino**, igual para o coach e para o aluno.
+- **Programas** tem três partes: Dos alunos, Modelos e Formulários. O prazo de revisão escolhe-se ao enviar.
+- **Mensagens** junta Conversas e Dúvidas.
 
 ## Feed
 
@@ -64,4 +66,4 @@ O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e p
 
 ## Por desenhar
 
-Do atleta: páginas de ranking, amigos, treinos marcados, grupos, exercícios e criação de programas. Do coach: Programas e Mensagens.
+Do atleta: páginas de ranking, amigos, treinos marcados, grupos, exercícios e criação de programas.

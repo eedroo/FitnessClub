@@ -4,11 +4,13 @@ import { leaveDeleted } from '@/lib/go-back';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { archiveCoachForm, duplicateCoachForm, saveCoachForm } from '@/actions/coach-forms';
 import { FORM_LIMITS, QUESTION_TYPES, newQuestionId, type FormQuestion, type QuestionType } from '@/lib/coach/forms';
 import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
+import { ActionMenu } from '@/components/ui/ActionMenu';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
 
 type Draft = { name: string; description: string; questions: FormQuestion[] };
 
@@ -17,6 +19,8 @@ const withOptions = (t: QuestionType) => t === 'single' || t === 'multi';
 /**
  * Editor de um formulário do coach: nome, descrição e perguntas (tipo, texto, ajuda, obrigatória, opções), com subir,
  * descer, apagar e acrescentar. Guarda tudo de uma vez; duplicar e arquivar ficam no fim.
+ * R62: um cartão por pergunta, com subir, descer e apagar no «…» de cada uma; «Guardar» fixo em baixo quando há
+ * alterações; sair com alterações por guardar pede confirmação.
  */
 export function CoachFormBuilder({ id, initial }: { id: string; initial: Draft }) {
   const t = useTranslations('coach.forms');
@@ -26,6 +30,7 @@ export function CoachFormBuilder({ id, initial }: { id: string; initial: Draft }
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  useLeaveGuard(dirty, t('leaveConfirm'));
 
   const update = (fn: (d: Draft) => Draft) => {
     setDraft(fn);
@@ -78,17 +83,15 @@ export function CoachFormBuilder({ id, initial }: { id: string; initial: Draft }
                   </option>
                 ))}
               </select>
-              <span className="mg-reorder">
-                <button type="button" className="mg-icon-btn" aria-label={te('fitness.moveUp')} disabled={i === 0} onClick={() => move(i, i - 1)}>
-                  <ArrowUp size={18} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-                <button type="button" className="mg-icon-btn" aria-label={te('fitness.moveDown')} disabled={i === draft.questions.length - 1} onClick={() => move(i, i + 1)}>
-                  <ArrowDown size={18} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-                <button type="button" className="mg-icon-btn" aria-label={t('removeQuestion')} disabled={draft.questions.length === 1} onClick={() => update((d) => ({ ...d, questions: d.questions.filter((_, k) => k !== i) }))}>
-                  <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              </span>
+              <ActionMenu
+                variant="row"
+                label={t('questionMenu', { n: i + 1 })}
+                items={[
+                  ...(i > 0 ? [{ key: 'up', label: te('fitness.moveUp'), onSelect: () => move(i, i - 1) }] : []),
+                  ...(i < draft.questions.length - 1 ? [{ key: 'down', label: te('fitness.moveDown'), onSelect: () => move(i, i + 1) }] : []),
+                  ...(draft.questions.length > 1 ? [{ key: 'remove', label: t('removeQuestion'), danger: true, onSelect: () => update((d) => ({ ...d, questions: d.questions.filter((_, k) => k !== i) })) }] : []),
+                ]}
+              />
             </div>
             <TextInput value={q.label} maxLength={FORM_LIMITS.label} placeholder={t('label')} aria-label={t('label')} onChange={(e) => setQ(i, { label: e.target.value })} />
             <TextInput value={q.help ?? ''} maxLength={FORM_LIMITS.help} placeholder={t('help')} aria-label={t('help')} onChange={(e) => setQ(i, { help: e.target.value })} />
@@ -128,10 +131,14 @@ export function CoachFormBuilder({ id, initial }: { id: string; initial: Draft }
           {msg.text}
         </p>
       )}
+      {dirty && (
+        <div className="mg-body-cta mg-form-builder__save">
+          <Button className="mg-btn--body" loading={pending} onClick={save}>
+            {t('save')}
+          </Button>
+        </div>
+      )}
       <div className="mg-form-builder__actions">
-        <Button className="mg-btn--body" loading={pending} disabled={!dirty} onClick={save}>
-          {t('save')}
-        </Button>
         <Button
           variant="ghost"
           disabled={pending || dirty}
@@ -152,7 +159,7 @@ export function CoachFormBuilder({ id, initial }: { id: string; initial: Draft }
             start(async () => {
               if (!window.confirm(t('archiveConfirm'))) return;
               const res = await archiveCoachForm(id);
-              if (res.ok) leaveDeleted(router, `/coach/forms/${id}`, '/coach/forms');
+              if (res.ok) leaveDeleted(router, `/coach/forms/${id}`, '/coach/programs?view=forms');
               else setMsg({ ok: false, text: te(res.error) });
             })
           }

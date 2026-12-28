@@ -24,7 +24,7 @@ export default async function CoachFormPage({ params }: { params: { id: string }
   const t = await getTranslations('coach.forms');
   return (
     <>
-      <BodyHeader title={t('edit')} backHref="/coach/forms" backLabel={t('title')} />
+      <BodyHeader title={t('edit')} backHref="/coach/programs?view=forms" backLabel={t('title')} />
       <div className="mg-body-shell__main">
         <CoachFormBuilder id={form.id} initial={{ name: form.name, description: form.description ?? '', questions: form.questions as FormQuestion[] }} />
       </div>

@@ -53,7 +53,7 @@ export async function createCoachForm(mode: 'base' | 'blank'): Promise<Result<{ 
   const form = await db.coachForm.create({
     data: { coachId: uid, name: mode === 'base' ? t('baseName') : t('blankName'), description: mode === 'base' ? t('baseDescription') : null, questions: questions as Prisma.InputJsonValue },
   });
-  revalidatePath('/coach/forms');
+  revalidatePath('/coach/programs');
   return { ok: true, data: { id: form.id } };
 }
 
@@ -64,7 +64,7 @@ export async function saveCoachForm(id: string, draft: FormDraft): Promise<Resul
   if (!idSchema.safeParse(id).success || !p.success) return fail('coach.forms.errors.invalid');
   if (!(await ownForm(uid, id))) return fail();
   await db.coachForm.update({ where: { id }, data: { name: p.data.name, description: p.data.description ?? null, questions: p.data.questions as Prisma.InputJsonValue } });
-  revalidatePath('/coach/forms');
+  revalidatePath('/coach/programs');
   revalidatePath(`/coach/forms/${id}`);
   return { ok: true };
 }
@@ -79,7 +79,7 @@ export async function duplicateCoachForm(id: string): Promise<Result<{ id: strin
   const copy = await db.coachForm.create({
     data: { coachId: uid, name: t('copyName', { name: f.name }).slice(0, 80), description: f.description, questions: f.questions as Prisma.InputJsonValue },
   });
-  revalidatePath('/coach/forms');
+  revalidatePath('/coach/programs');
   return { ok: true, data: { id: copy.id } };
 }
 
@@ -89,7 +89,7 @@ export async function archiveCoachForm(id: string): Promise<Result> {
   if (!idSchema.safeParse(id).success) return fail();
   const n = await db.coachForm.updateMany({ where: { id, coachId: uid }, data: { archivedAt: new Date() } });
   if (!n.count) return fail();
-  revalidatePath('/coach/forms');
+  revalidatePath('/coach/programs');
   return { ok: true };
 }
 

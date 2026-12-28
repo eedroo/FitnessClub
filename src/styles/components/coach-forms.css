@@ -184,3 +184,8 @@
 .mg-form-answers__a--empty {
   color: var(--text-muted);
 }
+
+/* R62: «Guardar» fixo em baixo quando há alterações */
+.mg-form-builder__save .mg-btn {
+  width: 100%;
+}

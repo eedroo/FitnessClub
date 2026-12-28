@@ -468,7 +468,7 @@ export default async function CoachStudentPage({ params, searchParams }: { param
           myForms.length ? (
             <SendFormPicker studentId={studentId} forms={myForms} />
           ) : (
-            <Link href="/coach/forms" className="mg-btn mg-btn--ghost">
+            <Link href="/coach/programs?view=forms" className="mg-btn mg-btn--ghost">
               {tfm('createFirst')}
             </Link>
           )
