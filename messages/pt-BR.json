@@ -2479,7 +2479,18 @@
       "who": "Quem pode ver",
       "inviteFriends": "Convidar amigos",
       "description": "Detalhes (opcional)",
-      "create": "Marcar treino"
+      "create": "Marcar treino",
+      "when": "Quando",
+      "placeChoose": "Escolher",
+      "nobody": "Ninguém",
+      "invited": "{n, plural, one {# convidado} other {# convidados}}",
+      "more": "Mais opções",
+      "done": "Pronto",
+      "usePlace": "Usar este lugar",
+      "searchFriends": "Buscar amigos",
+      "inviteN": "Convidar {n, plural, one {# amigo} other {# amigos}}",
+      "noFriendsFound": "Nenhum amigo com esse nome.",
+      "needGuest": "Com \"Só convidados\", convide pelo menos um amigo."
     },
     "actions": {
       "ask": "Quero ir",
@@ -2490,7 +2501,10 @@
       "cancel": "Cancelar o treino",
       "cancelConfirm": "Cancelar este treino para todo mundo?",
       "approve": "Aceitar",
-      "reject": "Recusar"
+      "reject": "Recusar",
+      "acceptAria": "Vou em {title}",
+      "declineAria": "Não posso ir em {title}",
+      "menu": "Mais ações do treino"
     },
     "errors": {
       "invalid": "Confira o título, o dia e o local.",
@@ -2498,6 +2512,34 @@
       "place": "Escolha o local.",
       "search": "A busca de locais falhou. Tente de novo.",
       "full": "Este treino já está cheio."
+    },
+    "groups": {
+      "invited": "Você foi convidado",
+      "going": "Você vai",
+      "open": "De amigos e abertos a todos",
+      "gone": "Cancelados e recusados"
+    },
+    "tag": {
+      "canceled": "Cancelado",
+      "declined": "Você não vai",
+      "started": "Já começou",
+      "requested": "Pedido enviado",
+      "full": "Lotado"
+    },
+    "by": "Marcado por {name}",
+    "hostingYou": "Você é o anfitrião",
+    "hostingRequests": "Você é o anfitrião · {n, plural, one {# pedido} other {# pedidos}}",
+    "countOf": "{n} de {max}",
+    "mapHint": "Toque em um pino para ver o treino.",
+    "mapEmpty": "Nenhum treino no mapa nos próximos dias.",
+    "mapAll": "Todos os treinos do mapa",
+    "mapPicked": "{n, plural, one {Treino neste lugar} other {# treinos neste lugar}}",
+    "whenLabel": "Quando",
+    "fullHost": "O treino está lotado: para aceitar alguém, aumente o máximo ou espere alguém sair.",
+    "block": {
+      "canceled": "Este treino foi cancelado.",
+      "past": "Este treino já começou.",
+      "full": "Este treino está lotado."
     }
   },
   "tour": {

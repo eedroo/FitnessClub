@@ -612,3 +612,12 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - Página `/ranking` (server, `ranking.css`): ligas `mg-rank__leagues`, `__league`, `--on`; cartão `mg-rank__card`, `__card-head`, `__mine`, `__me`; pódio `mg-rank__podium`, `__step`, `--first`, `--side`, `--me`, `__step-badge`; lista `mg-rank__list`, `__row`, `--me`, `__pos`, `__xp`. Lógica em `src/lib/social/ranking-view.ts` (`podiumSplit`, `myStanding`, `repeatedNames`).
 - **FriendSearch** (client, `social.css`) — pesquisa de Amigos ao vivo com `?q=` sem JavaScript; com pesquisa, os resultados tomam o lugar do resto da página. `mg-friends__search`, `--hi`, `__clear`, `__list`, `__row`, `__who`, `__name`, `__handle`.
 - **FriendStateButton** (client, `social.css`) — Adicionar / Responder / Pedido enviado / Amigos (`friendStateOf` em `src/lib/social/friend-state.ts`). `mg-friends__btn`, `__answer`, `__state`.
+
+## R70 — Treinos marcados
+- **BottomSheet** (client, `bottom-sheet.css`) — folha genérica (`dialog.mg-body-sheet` com `showModal()`): título, fechar, Escape, página por trás inerte, `footer` fixo em baixo (`mg-bottom-sheet__footer`). Controlada por `open`/`onClose`.
+- **InviteRow** (server, `social.css`) — linha de treino marcado: dia, título com o ícone do tipo, hora, local, quem marcou, quantos vão e o estado; `actions` por baixo. `mg-invites__*`.
+- **InviteAnswer** (client) — «Vou» e «Não posso» (lista e treino aberto).
+- **InvitesMapView** (client) — mapa com pinos por tipo; o pino tocado mostra as linhas por baixo; lista completa fechada para teclado.
+- **InviteActions** — passou a ser só o botão principal (`inviteAction` em `src/lib/social/invite-view.ts`) ou o motivo (`mg-invite-block`). **InviteMenu** (client) — «…» com «Cancelar o treino» (anfitrião). **RequestButtons** ganhou `full`.
+- **InviteMap** — pinos com `type` (ícone do treino, `mg-map-pin__icon`) e `onPick` (em vez de abrir o treino).
+- **InviteForm** — linhas Quando / Onde / Convidar amigos (`mg-invite-form__row`) que abrem folhas, «Mais opções» fechado, motivo junto do botão (`mg-invite-form__why`).

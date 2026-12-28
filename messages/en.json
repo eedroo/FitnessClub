@@ -2479,7 +2479,18 @@
       "who": "Who can see it",
       "inviteFriends": "Invite friends",
       "description": "Details (optional)",
-      "create": "Plan workout"
+      "create": "Plan workout",
+      "when": "When",
+      "placeChoose": "Choose",
+      "nobody": "No one",
+      "invited": "{n, plural, one {# invited} other {# invited}}",
+      "more": "More options",
+      "done": "Done",
+      "usePlace": "Use this place",
+      "searchFriends": "Search friends",
+      "inviteN": "Invite {n, plural, one {# friend} other {# friends}}",
+      "noFriendsFound": "No friends with that name.",
+      "needGuest": "With \"Invite only\", invite at least one friend."
     },
     "actions": {
       "ask": "I want to go",
@@ -2490,13 +2501,44 @@
       "cancel": "Cancel workout",
       "cancelConfirm": "Cancel this workout for everyone?",
       "approve": "Accept",
-      "reject": "Decline"
+      "reject": "Decline",
+      "acceptAria": "I'm going to {title}",
+      "declineAria": "Can't make {title}",
+      "menu": "More workout actions"
     },
     "errors": {
       "invalid": "Check the title, date and place.",
       "date": "Pick a date between today and 60 days from now.",
       "place": "Choose the place.",
       "search": "Place search failed. Please try again.",
+      "full": "This workout is full."
+    },
+    "groups": {
+      "invited": "You're invited",
+      "going": "You're going",
+      "open": "From friends and open to all",
+      "gone": "Canceled and declined"
+    },
+    "tag": {
+      "canceled": "Canceled",
+      "declined": "Not going",
+      "started": "Started",
+      "requested": "Request sent",
+      "full": "Full"
+    },
+    "by": "Set up by {name}",
+    "hostingYou": "You're hosting",
+    "hostingRequests": "You're hosting · {n, plural, one {# request} other {# requests}}",
+    "countOf": "{n} of {max}",
+    "mapHint": "Tap a pin to see the workout.",
+    "mapEmpty": "No workouts on the map in the coming days.",
+    "mapAll": "All workouts on the map",
+    "mapPicked": "{n, plural, one {Workout at this spot} other {# workouts at this spot}}",
+    "whenLabel": "When",
+    "fullHost": "This workout is full: to accept someone, raise the limit or wait for someone to leave.",
+    "block": {
+      "canceled": "This workout was canceled.",
+      "past": "This workout has already started.",
       "full": "This workout is full."
     }
   },

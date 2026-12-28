@@ -22,6 +22,8 @@ export interface InviteView {
   canceled: boolean;
   host: { id: string; handle: string; displayName: string; avatarUrl: string | null };
   going: number; // inclui o anfitrião
+  /** R70: pedidos por responder (só conta para o anfitrião). */
+  requests: number;
   mine: boolean;
   myStatus: 'INVITED' | 'REQUESTED' | 'GOING' | 'DECLINED' | null;
 }
@@ -44,6 +46,7 @@ function toView(r: Row, viewerId: string): InviteView | null {
     canceled: !!r.canceledAt,
     host: { id: r.host.id, ...h },
     going: 1 + r.guests.filter((g) => g.status === 'GOING').length,
+    requests: r.hostId === viewerId ? r.guests.filter((g) => g.status === 'REQUESTED').length : 0,
     mine: r.hostId === viewerId,
     myStatus: r.guests.find((g) => g.userId === viewerId)?.status ?? null,
   };

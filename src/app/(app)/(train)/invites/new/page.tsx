@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
 import { bodyPage } from '@/lib/fitness/page';
-import { todayInTz } from '@/lib/dates';
+import { addDays, todayInTz } from '@/lib/dates';
 import { ensureProfile, getFriendsPage } from '@/lib/social/server';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { InviteForm } from '@/components/invites/InviteForm';
@@ -20,7 +20,7 @@ export default async function NewInvitePage() {
     <>
       <BodyHeader title={t('new')} backHref="/invites" backLabel={t('title')} historyBack />
       <div className="mg-body-shell__main">
-        <InviteForm today={todayInTz(user?.timezone ?? 'Europe/Lisbon')} friends={friends.friends.map((f) => ({ userId: f.userId, handle: f.handle, displayName: f.displayName }))} />
+        <InviteForm today={todayInTz(user?.timezone ?? 'Europe/Lisbon')} maxDay={addDays(todayInTz(user?.timezone ?? 'Europe/Lisbon'), 60)} friends={friends.friends.map((f) => ({ userId: f.userId, handle: f.handle, displayName: f.displayName }))} />
       </div>
     </>
   );

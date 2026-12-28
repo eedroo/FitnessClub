@@ -1,0 +1,15 @@
+/* R70: folha genérica (BottomSheet) — botão de confirmar fixo em baixo */
+.mg-bottom-sheet__footer {
+  position: sticky;
+  bottom: calc(var(--space-5) * -1 - env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) calc(var(--space-4) * -1) calc(var(--space-5) * -1 - env(safe-area-inset-bottom));
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--system-bg);
+  border-top: 1px solid var(--separator);
+}
+
+.mg-bottom-sheet__footer .mg-btn {
+  min-height: 50px;
+}
