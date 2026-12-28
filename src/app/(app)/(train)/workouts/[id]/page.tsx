@@ -13,7 +13,8 @@ import { strengthLevel } from '@/lib/gamification/strength';
 import { workoutAccess } from '@/lib/coach/programs';
 import { isEditing } from '@/lib/coach/edit-session';
 import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
-import { pendingSwapsByItem, swapAllowed } from '@/lib/coach/swaps';
+import { pendingSwapRequestsByItem, pendingSwapsByItem, swapAllowed } from '@/lib/coach/swaps';
+import { ChevronDown } from 'lucide-react';
 import { db } from '@/lib/db';
 import { programVolume } from '@/lib/fitness/volume-program';
 import { MuscleVolume } from '@/components/body/MuscleVolume';
@@ -58,29 +59,11 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
   // Séries semanais por músculo do programa todo (só a tabela): só para o coach, a rever o do aluno ou na biblioteca.
   const library = coachView ? false : !!(await db.fitnessProgram.findUnique({ where: { id: workout.programId }, select: { library: true } }))?.library;
   const volume = coachView || library ? await programVolume(workout.programId, coachView ? owner : null) : null;
-  // Vista do coach (aluno ou biblioteca): igual à de sempre (o redesenho do coach vem depois).
-  if (coachView || library) return (
-    <>
-      <BodyHeader title={workout.name} backHref={`/programs/${workout.programId}`} backLabel={workout.programName} />
-      <div className="mg-body-shell__main">
-        {studentProgram && access.canEdit && <CoachDraftBar programId={workout.programId} studentId={owner} draft={false} byStudent editing={editing} />}
-        <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />
-        <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} coachNote={coachView} swaps={canSwap ? pendingSwaps : undefined} />
-        {volume && (
-          <section className="mg-guide__card">
-            <h2 className="mg-guide__title">{t('guide.sections.volume')}</h2>
-            <MuscleVolume volume={volume} tableOnly caption={t('volume.programCaption')} />
-          </section>
-        )}
-        {!readOnly && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} />}
-        {!coachView && workout.items.length > 0 && (
-          <div className="mg-body-cta">
-            <StartSessionButton workoutId={workout.id} label={t('workouts.start')} />
-          </div>
-        )}
-      </div>
-    </>
-  );
+  // R63: o coach (programa do aluno ou modelo) vê o mesmo desenho do atleta, sem «Começar treino», com as
+  // ferramentas de sempre (alvos, adicionar, trocar, remover, reordenar, dica, porquê, notas, volume) e os pedidos de
+  // troca do aluno na linha do exercício, com Aprovar/Recusar.
+  const coachSide = coachView || library;
+  const coachSwaps = coachView && access.coachAuthor ? await pendingSwapRequestsByItem(workout.items.map((i) => i.id), userId) : undefined;
 
   // ── R52: vista do atleta ─────────────────────────────────────────────────────────────────────────
   // Resumo (exercícios, séries, tempo = mediana das últimas três sessões), nota, exercícios com alvo, última vez, medalha
@@ -91,8 +74,8 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
   const edit = actions.includes('edit') && searchParams.edit === '1';
   const [to, recent, user] = await Promise.all([
     getTranslations('fitness.open'),
-    recentWorkoutSessions(userId, workout.id),
-    db.user.findUnique({ where: { id: userId }, select: { timezone: true } }),
+    recentWorkoutSessions(owner, workout.id),
+    db.user.findUnique({ where: { id: owner }, select: { timezone: true } }),
   ]);
   const sum = workoutSummary(workout.items);
   const minutes = workoutMinutes(recent);
@@ -105,6 +88,7 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
         actions={reorder ? undefined : <WorkoutMenu workoutId={workout.id} programId={workout.programId} name={workout.name} actions={actions} base={base} />}
       />
       <div className="mg-body-shell__main">
+        {studentProgram && access.canEdit && <CoachDraftBar programId={workout.programId} editing={editing} />}
         {workout.items.length > 0 && <p className="mg-open__summary">{minutes != null ? to('summaryTime', { exercises: sum.exercises, sets: sum.sets, min: minutes }) : to('summary', { exercises: sum.exercises, sets: sum.sets })}</p>}
         {edit && <WorkoutForm programId={workout.programId} workout={{ id: workout.id, name: workout.name, notes: workout.notes }} startOpen closeHref={base} />}
         {!reorder && <NotesCard kind="workout" targetId={workout.id} initial={workout.notes} byAi={workout.notesByAi} readOnly={readOnly} />}
@@ -117,8 +101,28 @@ export default async function WorkoutRoute({ params, searchParams = {} }: { para
           </div>
         )}
         {reorder && <p className="mg-open__hint">{to('reorderHint')}</p>}
-        <WorkoutItems workoutId={workout.id} items={items} exercises={exercises} readOnly={readOnly} swaps={canSwap ? pendingSwaps : undefined} menu reorder={reorder} today={todayInTz(user?.timezone ?? 'UTC')} />
-        {!reorder && workout.items.length > 0 && (
+        <WorkoutItems
+          workoutId={workout.id}
+          items={items}
+          exercises={exercises}
+          readOnly={readOnly}
+          coachNote={coachSide}
+          swaps={canSwap ? pendingSwaps : undefined}
+          coachSwaps={coachSwaps}
+          menu
+          reorder={reorder}
+          today={todayInTz(user?.timezone ?? 'UTC')}
+        />
+        {!reorder && volume && (
+          <details className="mg-guide mg-guide--collapsible">
+            <summary className="mg-guide__summary">
+              <span>{t('guide.sections.volume')}</span>
+              <ChevronDown className="mg-guide__chevron" size={18} aria-hidden="true" />
+            </summary>
+            <MuscleVolume volume={volume} tableOnly caption={t('volume.programCaption')} />
+          </details>
+        )}
+        {!reorder && !coachSide && workout.items.length > 0 && (
           <div className="mg-body-cta">
             <StartSessionButton workoutId={workout.id} label={t('workouts.start')} />
           </div>

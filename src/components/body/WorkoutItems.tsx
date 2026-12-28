@@ -22,6 +22,7 @@ export function WorkoutItems({
   menu = false,
   reorder = false,
   today,
+  coachSwaps,
 }: {
   workoutId: string;
   items: WorkoutItemView[];
@@ -37,6 +38,8 @@ export function WorkoutItems({
   /** R52: modo reordenar. */
   reorder?: boolean;
   today?: DateISO;
+  /** R63: o coach vê os pedidos de troca do aluno na linha do exercício, com Aprovar/Recusar. */
+  coachSwaps?: Record<string, { id: string; to: string; reason: string | null }>;
 }) {
   const t = useTranslations('fitness.workouts');
   const ts = useTranslations('coach.swap');
@@ -65,6 +68,7 @@ export function WorkoutItems({
               onReplace={readOnly ? undefined : () => setReplacing(item.id)}
               onRequestSwap={swaps ? () => setAsking(item.id) : undefined}
               pendingSwap={swaps?.[item.id] ?? null}
+              coachSwap={coachSwaps?.[item.id] ?? null}
               menu={menu}
               reorder={reorder}
               today={today}

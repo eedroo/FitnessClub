@@ -1440,7 +1440,8 @@
         "front-delts": "Deltoide anterior",
         "side-delts": "Deltoide lateral",
         "rear-delts": "Deltoide posterior"
-      }
+      },
+      "doneWeek": "Feito"
     },
     "charts": {
       "freeLimit": "No plano grátis vês os últimos {n} meses."
@@ -3532,7 +3533,7 @@
       "level": "Nível",
       "create": "Criar",
       "full": "Chegaste ao limite da biblioteca no plano grátis.",
-      "programHint": "Programa da tua biblioteca: só tu o vês. Atribui-o a um aluno em Programas.",
+      "programHint": "Modelo teu: só tu o vês. Toca em «Usar com um aluno» para criar um rascunho.",
       "save": "Guardar na biblioteca",
       "saveButton": "Guardar cópia",
       "saved": "Guardado na biblioteca.",
@@ -3558,7 +3559,9 @@
         "same": "Esse já é o exercício deste treino.",
         "notAllowed": "Não é possível pedir trocas neste treino.",
         "gone": "Este pedido já não está pendente."
-      }
+      },
+      "asked": "Pediu para trocar por {name}.",
+      "askLabel": "Pedido de troca em {name}"
     },
     "weekPlan": {
       "ask": "Perguntar os dias da próxima semana",
@@ -4274,6 +4277,64 @@
       "creating": "A criar…",
       "back": "Voltar",
       "close": "Fechar"
+    },
+    "programView": {
+      "forStudent": "Para {name}",
+      "draft": "Rascunho.",
+      "draftHint": "{name} só o vê quando enviares.",
+      "sent": "Enviado.",
+      "sentOn": "Enviado a {date}.",
+      "noReview": "Sem prazo de revisão.",
+      "reviewToday": "Rever hoje.",
+      "reviewOn": "Rever a {date}.",
+      "reviewLate": "Revisão em atraso desde {date}.",
+      "rotation": "Rodam por esta ordem",
+      "workoutMeta": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}",
+      "workoutEmpty": "Ainda sem exercícios",
+      "volume": "Volume por músculo",
+      "volumeMeta": "{n, plural, one {# série por semana} other {# séries por semana}}",
+      "volumeCaption": "Séries por semana: planeado no programa e feito pelo aluno nos últimos 7 dias",
+      "notes": "Notas",
+      "hasNote": "1 nota",
+      "noNote": "Sem notas",
+      "sendTo": "Enviar a {name}",
+      "sendUpdate": "Enviar atualização",
+      "sendProgram": "Enviar programa",
+      "sentOk": "Enviado. {name} já tem o programa.",
+      "updatedOk": "Atualização enviada a {name}.",
+      "cantSend": "Acrescenta pelo menos um treino com exercícios para poderes enviar.",
+      "reviewIn": "Rever o programa daqui a",
+      "reviewInHint": "Avisamos-te no dia. {name} vê a data.",
+      "weeks": "{n} semanas",
+      "noDeadline": "Sem prazo",
+      "noDeadlineShort": "Sem prazo de revisão.",
+      "reviewOnNotify": "Revisão a {date}. {name} recebe uma notificação.",
+      "noDeadlineNotify": "Sem prazo de revisão. {name} recebe uma notificação.",
+      "updateNotify": "{name} recebe uma notificação com a atualização. O prazo mantém-se: {deadline}",
+      "close": "Fechar",
+      "aiNoQuota": "Já usaste os {limit} pedidos à IA deste mês.",
+      "regenerateConfirm": "Pedir outro rascunho à IA? Este rascunho é apagado.",
+      "discardConfirm": "Apagar este rascunho? Não dá para desfazer.",
+      "archiveConfirm": "Arquivar «{name}»? Os programas que já criaste a partir dele não mudam.",
+      "deadlineHint": "Conta a partir de hoje, no dia do aluno.",
+      "saveDeadline": "Guardar prazo",
+      "saveLibraryHint": "Fica uma cópia nos teus modelos. Este programa não muda.",
+      "level": "Nível",
+      "saveLibraryButton": "Guardar cópia",
+      "savedLibrary": "Guardado nos modelos.",
+      "useWithStudent": "Usar com um aluno",
+      "cantUse": "Acrescenta pelo menos um treino com exercícios para usares este modelo.",
+      "menu": {
+        "label": "Mais opções do programa",
+        "edit": "Editar nome e descrição",
+        "reorder": "Reordenar treinos",
+        "deadline": "Mudar o prazo",
+        "saveLibrary": "Guardar nos modelos",
+        "regenerate": "Pedir outro à IA",
+        "discard": "Apagar rascunho",
+        "archive": "Arquivar modelo"
+      },
+      "ofStudent": "De {name}"
     }
   },
   "requests": {

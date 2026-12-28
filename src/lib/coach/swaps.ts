@@ -95,6 +95,14 @@ export async function pendingSwapsByItem(itemIds: string[], viewerId: string): P
   return Object.fromEntries(rows.map((r) => [r.itemId, names.get(r.toExercise) ?? '']));
 }
 
+/** R63 — Pedidos pendentes dos itens de um treino, para o coach no treino aberto: item → pedido (para aprovar ou recusar). */
+export async function pendingSwapRequestsByItem(itemIds: string[], coachId: string): Promise<Record<string, { id: string; to: string; reason: string | null }>> {
+  if (!itemIds.length) return {};
+  const rows = await db.coachSwapRequest.findMany({ where: { itemId: { in: itemIds }, status: 'PENDING', link: { coachId } }, select: { id: true, itemId: true, toExercise: true, reason: true } });
+  const names = await namesOf(rows.map((r) => r.toExercise), coachId);
+  return Object.fromEntries(rows.map((r) => [r.itemId, { id: r.id, to: names.get(r.toExercise) ?? '', reason: r.reason }]));
+}
+
 /** Pedidos pendentes de um vínculo (ficha do aluno, para o coach). */
 export async function pendingSwapsForLink(linkId: string, coachId: string) {
   const rows = await db.coachSwapRequest.findMany({

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
 import { ExerciseThumb } from './ExerciseThumb';
 import { ReorderButtons } from './ReorderButtons';
+import { TodoSwapActions } from '@/components/coach/TodoSwapActions';
 import { ActionMenu } from '@/components/ui/ActionMenu';
 import { itemActions } from '@/lib/fitness/open-views';
 import { lastDoneLabel } from '@/lib/fitness/programs-home';
@@ -72,6 +73,7 @@ export function WorkoutItemRow({
   onReplace,
   onRequestSwap,
   pendingSwap = null,
+  coachSwap = null,
   readOnly = false,
   coachNote = false,
   menu = false,
@@ -89,6 +91,8 @@ export function WorkoutItemRow({
   onRequestSwap?: () => void;
   /** Exercício já pedido para este item (à espera do coach). */
   pendingSwap?: string | null;
+  /** R63: pedido de troca do aluno, visto pelo coach (aprovar ou recusar aqui). */
+  coachSwap?: { id: string; to: string; reason: string | null } | null;
   /** Programa prescrito pelo coach: o aluno vê o alvo e a dica, sem editar. */
   readOnly?: boolean;
   /** O coach a editar: mostra o campo da dica para o aluno. */
@@ -227,6 +231,15 @@ export function WorkoutItemRow({
             />
           )}
         </div>
+        {coachSwap && (
+          <div className="mg-workout-item__swap-ask" role="group" aria-label={ts('askLabel', { name: item.exercise.name })}>
+            <p className="mg-workout-item__swap-text">
+              <strong>{ts('asked', { name: coachSwap.to })}</strong>
+              {coachSwap.reason && <span> {coachSwap.reason}</span>}
+            </p>
+            <TodoSwapActions requestId={coachSwap.id} />
+          </div>
+        )}
         {editing && !readOnly && editForm}
       </li>
     );

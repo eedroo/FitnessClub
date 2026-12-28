@@ -10,22 +10,31 @@ import { WorkoutList } from '@/components/body/WorkoutList';
 import { NotesCard } from '@/components/body/NotesCard';
 import { programAccess } from '@/lib/coach/programs';
 import { isEditing } from '@/lib/coach/edit-session';
-import { displayName } from '@/lib/coach/notify';
 import { CoachDraftBar } from '@/components/coach/CoachDraftBar';
 import { ProgramGuide } from '@/components/body/ProgramGuide';
 import { ProgramGuideForm } from '@/components/coach/ProgramGuideForm';
-import { LibraryLevelSelect, SaveToLibrary } from '@/components/coach/LibraryTools';
+import { LibraryLevelSelect } from '@/components/coach/LibraryTools';
 import { programGuideSchema } from '@/lib/ai/program';
 import { programVolume } from '@/lib/fitness/volume-program';
 import Link from '@/components/ui/Link';
 import { db } from '@/lib/db';
-import { formatDayMonth, fromDbDate, todayInTz } from '@/lib/dates';
+import { addDays, formatDayMonth, fromDbDate, todayInTz } from '@/lib/dates';
 import { studentReviewDate } from '@/lib/coach/review';
 import { Avatar } from '@/components/social/Avatar';
 import { CurrentProgramCard } from '@/components/programs/CurrentProgramCard';
 import { ProgramMenu } from '@/components/programs/OpenMenus';
 import { getCurrentPlan } from '@/lib/fitness/today-server';
-import { reviewDue } from '@/lib/coach/review';
+import { REVIEW_WEEKS, reviewDate, reviewDue } from '@/lib/coach/review';
+import { canSendProgram, coachProgramActions, coachProgramState, sendAsksDeadline } from '@/lib/coach/program-view';
+import { canUseTemplate } from '@/lib/coach/programs-home';
+import { coachAiAvailable, coachAiQuota } from '@/lib/coach/ai';
+import { coachStudents } from '@/lib/coach/area';
+import { doneVolume } from '@/lib/fitness/volume-done';
+import { MuscleVolume } from '@/components/body/MuscleVolume';
+import { CoachProgramMenu } from '@/components/coach/CoachProgramMenu';
+import { SendProgramSheet } from '@/components/coach/SendProgramSheet';
+import { UseModelSheet } from '@/components/coach/UseModelSheet';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { upNext } from '@/lib/fitness/programs-home';
 import { programActions } from '@/lib/fitness/open-views';
 
@@ -59,43 +68,173 @@ export default async function ProgramRoute({ params, searchParams = {} }: { para
   // Séries semanais por músculo: só para o coach (a planear o do aluno ou na biblioteca), não para o aluno.
   const library = program.library;
   const volume = coachView || library ? await programVolume(program.id, coachView ? access.ownerId : null) : null;
-  // Vista do coach (aluno ou biblioteca): igual à de sempre (o redesenho do coach vem depois).
+  // ── R63: vista do coach (programa do aluno ou modelo) com o desenho da R52 ──────────────────────────
   if (coachView || library) {
-    const author = access.prescribed && !coachView && program.authorId ? await displayName(program.authorId) : null;
+    const state = coachProgramState({ library, coachAuthor: coachOwn, draft: program.coachDraft });
+    const base = `/programs/${program.id}`;
+    const [tv, tw, to, student, cfgAi, items, students] = await Promise.all([
+      getTranslations('coach.programView'),
+      getTranslations('fitness.workouts'),
+      getTranslations('fitness.open'),
+      coachView ? db.user.findUnique({ where: { id: access.ownerId }, select: { name: true, timezone: true, socialProfile: { select: { displayName: true, avatarUrl: true } } } }) : Promise.resolve(null),
+      state === 'draft' ? coachAiQuota(userId) : Promise.resolve(null),
+      program.workouts.length ? db.workoutItem.findMany({ where: { workoutId: { in: program.workouts.map((w) => w.id) } }, select: { workoutId: true, targetSets: true } }) : Promise.resolve([]),
+      library ? coachStudents(userId) : Promise.resolve([]),
+    ]);
+    const studentName = student ? student.socialProfile?.displayName || student.name || '—' : '';
+    const first = studentName.split(' ')[0] || studentName;
+    const studentToday = todayInTz(student?.timezone ?? 'UTC');
+    const due = state === 'sent' && reviewDue(program.reviewAt, studentToday);
+    const actions = coachProgramActions({ state, workouts: program.workouts.length, editing, ai: coachAiAvailable() });
+    const reorder = actions.includes('reorder') && searchParams.reorder === '1';
+    const edit = actions.includes('edit') && searchParams.edit === '1';
+    const perWorkout = new Map<string, { exercises: number; sets: number }>();
+    for (const it of items) {
+      const c = perWorkout.get(it.workoutId) ?? { exercises: 0, sets: 0 };
+      perWorkout.set(it.workoutId, { exercises: c.exercises + 1, sets: c.sets + (it.targetSets ?? 1) });
+    }
+    const withItems = program.workouts.filter((w) => (perWorkout.get(w.id)?.exercises ?? 0) > 0).length;
+    const dates = REVIEW_WEEKS.map((w) => ({ weeks: w, label: formatDayMonth(reviewDate(studentToday, w)!, locale) }));
+    const sentDay = program.sentAt ? formatDayMonth(todayInTz(student?.timezone ?? 'UTC', program.sentAt), locale) : null;
+    const reviewLabel = program.reviewAt ? formatDayMonth(program.reviewAt, locale) : null;
+    const done = coachView && volume ? await doneVolume(access.ownerId, addDays(studentToday, -6), studentToday) : null;
+    const totalSets = volume ? Math.round(Object.values(volume.sets).reduce((n, v) => n + v, 0)) : 0;
+    const status =
+      state === 'draft'
+        ? { strong: tv('draft'), rest: tv('draftHint', { name: first }) }
+        : state === 'sent'
+          ? {
+              strong: sentDay ? tv('sentOn', { date: sentDay }) : tv('sent'),
+              rest: !program.reviewAt ? tv('noReview') : program.reviewAt === studentToday ? tv('reviewToday') : due ? tv('reviewLate', { date: reviewLabel! }) : tv('reviewOn', { date: reviewLabel! }),
+            }
+          : null;
     return (
-    <>
-      <BodyHeader
-        title={program.name}
-        backHref={coachView ? `/coach/students/${access.ownerId}` : library ? '/coach/programs' : '/programs'}
-        backLabel={coachView ? tc('backToStudent') : library ? tc('backToLibrary') : t('nav.workouts')}
-      />
-      <div className="mg-body-shell__main">
-        {coachOwn && (
-          <CoachDraftBar
-            programId={program.id}
-            studentId={access.ownerId}
-            draft={program.coachDraft}
-            review={{
-              label: program.reviewAt ? (await getTranslations('coach.programReview'))('at', { date: formatDayMonth(program.reviewAt, locale) }) : null,
-              // R56: prazo vencido — enviar a atualização pede o prazo novo.
-              due: !!program.reviewAt && reviewDue(program.reviewAt, todayInTz((await db.user.findUnique({ where: { id: access.ownerId }, select: { timezone: true } }))?.timezone ?? 'UTC')),
-            }}
-          />
-        )}
-        {studentProgram && access.canEdit && <CoachDraftBar programId={program.id} studentId={access.ownerId} draft={false} byStudent editing={editing} />}
-        {author && <p className="mg-coach-hint">{tc('byCoach', { name: author })}</p>}
-        {program.description && <p className="mg-workout-row__meta">{program.description}</p>}
-        {library && <LibraryLevelSelect programId={program.id} level={program.level} />}
-        <ProgramGuide guide={guideData} volume={volume} byAi={coachOwn && !!guideData} collapsible={!coachView && !library} />
-        {(coachView || library) && !readOnly && <ProgramGuideForm programId={program.id} initial={guideData} />}
-        <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
-        <WorkoutList programId={program.id} workouts={program.workouts} readOnly={readOnly} />
-        {!readOnly && <WorkoutForm programId={program.id} />}
-        {coachOwn && !readOnly && <SaveToLibrary programId={program.id} defaultLevel="BEGINNER" />}
-        {!readOnly && <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} canArchive={!coachView} />}
-      </div>
-    </>
-  );
+      <>
+        <BodyHeader
+          title={program.name}
+          backHref={coachView ? `/coach/students/${access.ownerId}` : '/coach/programs?view=library'}
+          backLabel={coachView ? tc('backToStudent') : tc('backToLibrary')}
+          actions={
+            reorder ? undefined : (
+              <CoachProgramMenu
+                programId={program.id}
+                studentId={coachView ? access.ownerId : null}
+                name={program.name}
+                actions={actions}
+                base={base}
+                aiBlocked={cfgAi && !cfgAi.allowed ? tv('aiNoQuota', { limit: cfgAi.limit }) : null}
+                dates={dates}
+              />
+            )
+          }
+        />
+        <div className="mg-body-shell__main">
+          {coachView && (
+            <p className="mg-cprogram__for">
+              <Avatar name={studentName} url={student?.socialProfile?.avatarUrl ?? null} size={24} />
+              {tv(state === 'student' ? 'ofStudent' : 'forStudent', { name: studentName })}
+            </p>
+          )}
+          {status && (
+            <p className={due ? 'mg-cprogram__status mg-cprogram__status--due' : 'mg-cprogram__status'}>
+              <strong>{status.strong}</strong> {status.rest}
+            </p>
+          )}
+          {studentProgram && access.canEdit && <CoachDraftBar programId={program.id} editing={editing} />}
+          {library && <LibraryLevelSelect programId={program.id} level={program.level} />}
+          {edit && <ProgramForm program={{ id: program.id, name: program.name, description: program.description, kind: program.kind }} startOpen closeHref={base} canArchive={false} />}
+          {program.description && !edit && <p className="mg-open__desc">{program.description}</p>}
+          {reorder ? (
+            <section className="mg-open__reorder" aria-labelledby="reorder-title">
+              <div className="mg-open__reorder-head">
+                <h2 id="reorder-title" className="mg-open__reorder-title">
+                  {to('reorderWorkouts')}
+                </h2>
+                <Link href={base} className="mg-btn mg-btn--primary mg-open__done" scroll={false}>
+                  {to('done')}
+                </Link>
+              </div>
+              <p className="mg-open__hint">{to('reorderHint')}</p>
+              <WorkoutList programId={program.id} workouts={program.workouts} />
+            </section>
+          ) : (
+            <section className="mg-todo-group" aria-labelledby="workouts-title">
+              <div className="mg-cprog__head">
+                <h2 id="workouts-title" className="mg-todo-group__title">
+                  {to('workoutsTitle')}
+                </h2>
+                {program.workouts.length > 1 && <span className="mg-coach-hint">{tv('rotation')}</span>}
+              </div>
+              {program.workouts.length ? (
+                <ol className="mg-cprog__list mg-cprogram__workouts">
+                  {program.workouts.map((w, i) => {
+                    const c = perWorkout.get(w.id) ?? { exercises: 0, sets: 0 };
+                    return (
+                      <li key={w.id}>
+                        <Link href={`/workouts/${w.id}`} className="mg-cprog__row mg-cprog__link">
+                          <span className="mg-cprogram__n">{i + 1}</span>
+                          <span className="mg-cprog__text">
+                            <span className="mg-cprog__name">{w.name}</span>
+                            <span className="mg-cprog__meta">{c.exercises ? tv('workoutMeta', { exercises: c.exercises, sets: c.sets }) : tv('workoutEmpty')}</span>
+                          </span>
+                          <ChevronRight size={18} aria-hidden="true" className="mg-cprog__chevron" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <p className="mg-coach-hint">{tw('empty')}</p>
+              )}
+              {!readOnly && <WorkoutForm programId={program.id} />}
+            </section>
+          )}
+          {!reorder && (
+            <>
+              {volume && (
+                <details className="mg-guide mg-guide--collapsible">
+                  <summary className="mg-guide__summary">
+                    <span>{tv('volume')}</span>
+                    <span className="mg-guide__summary-meta">{tv('volumeMeta', { n: totalSets })}</span>
+                    <ChevronDown className="mg-guide__chevron" size={18} aria-hidden="true" />
+                  </summary>
+                  <MuscleVolume volume={volume} done={done?.sets} caption={done ? tv('volumeCaption') : undefined} />
+                </details>
+              )}
+              <ProgramGuide guide={guideData} volume={null} byAi={false} collapsible />
+              {!readOnly && <ProgramGuideForm programId={program.id} initial={guideData} />}
+              <details className="mg-guide mg-guide--collapsible">
+                <summary className="mg-guide__summary">
+                  <span>{tv('notes')}</span>
+                  <span className="mg-guide__summary-meta">{program.notes ? tv('hasNote') : tv('noNote')}</span>
+                  <ChevronDown className="mg-guide__chevron" size={18} aria-hidden="true" />
+                </summary>
+                <NotesCard kind="program" targetId={program.id} initial={program.notes} byAi={program.notesByAi} readOnly={readOnly} />
+              </details>
+            </>
+          )}
+          {!reorder && !edit && (state === 'draft' || state === 'sent') && (
+            <SendProgramSheet
+              programId={program.id}
+              draft={state === 'draft'}
+              asksDeadline={sendAsksDeadline({ draft: state === 'draft', due })}
+              name={first}
+              dates={dates}
+              currentLabel={reviewLabel ? tv('reviewOn', { date: reviewLabel }) : null}
+              disabledReason={canSendProgram(withItems) ? null : tv('cantSend')}
+            />
+          )}
+          {!reorder && !edit && library && (
+            <UseModelSheet
+              programId={program.id}
+              name={program.name}
+              students={students.map((r) => ({ id: r.studentId, name: r.name, avatarUrl: r.avatarUrl }))}
+              disabledReason={canUseTemplate({ workouts: program.workouts.length, exercises: items.length }) ? null : tv('cantUse')}
+            />
+          )}
+        </div>
+      </>
+    );
   }
 
   // ── R52: vista do atleta ─────────────────────────────────────────────────────────────────────────

@@ -573,3 +573,13 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 
 ## R59 — Voltar inteligente
 - **BackButton** passou a ser o ‹ de todas as páginas de dentro (`BodyHeader`); aceita `children` (seta + texto nas Definições). Ajudas em `src/lib/go-back.ts`: `goBack`, `finishFlow`, `leaveDeleted`, `markReplace`, `resetNavStack`; registo em `src/lib/nav-history.ts` (`NavTracker`).
+
+## R63 — programa e treino abertos do lado do coach
+- **CoachProgramMenu** (client) — «…» do programa aberto pelo coach: só as ações possíveis no estado (`coachProgramActions` em `src/lib/coach/program-view.ts`): editar nome e descrição, reordenar treinos, mudar o prazo (folha), guardar nos modelos (folha), pedir outro à IA (confirmação; desligado com o motivo sem quota), apagar o rascunho (confirmação), arquivar o modelo.
+- **SendProgramSheet** (client) — botão fixo «Enviar a {aluno}» / «Enviar atualização» e a folha Enviar com 2/4/6/8/12 semanas ou sem prazo (4 escolhidas) e a data no fuso do aluno; uma atualização só pede o prazo se o anterior já chegou. Desligado com o motivo sem treinos com exercícios. `mg-cprogram__*`.
+- **UseModelSheet** (client) — «Usar com um aluno» no modelo aberto (folha com `StudentPicker`).
+- **CoachDraftBar** — agora só para o programa do próprio aluno («Editar» / «Concluir edição» com o aviso ao aluno); enviar, prazo, pedir outro e apagar passaram para os dois acima.
+- **ActionMenu** — itens podem ficar `disabled` com um `hint` (o motivo).
+- **MuscleVolume** — `done` opcional: coluna «Feito» (últimos 7 dias do aluno) ao lado do planeado.
+- **WorkoutItems / WorkoutItemRow** — `coachSwaps`: o pedido de troca do aluno aparece na linha do exercício com Aprovar/Recusar (`TodoSwapActions`).
+

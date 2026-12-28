@@ -11,6 +11,9 @@ export interface ActionMenuItem {
   href?: string;
   onSelect?: () => void;
   danger?: boolean;
+  /** R63: visível mas sem efeito, com o motivo por baixo (ex.: sem quota de IA). */
+  disabled?: boolean;
+  hint?: string;
 }
 
 /**
@@ -105,13 +108,16 @@ export function ActionMenu({ label, items, variant = 'header', icon }: { label: 
                   type="button"
                   role="menuitem"
                   tabIndex={-1}
-                  className={`mg-action-menu__item${it.danger ? ' mg-action-menu__item--danger' : ''}`}
+                  aria-disabled={it.disabled || undefined}
+                  className={`mg-action-menu__item${it.danger ? ' mg-action-menu__item--danger' : ''}${it.disabled ? ' mg-action-menu__item--disabled' : ''}`}
                   onClick={() => {
+                    if (it.disabled) return;
                     close();
                     it.onSelect?.();
                   }}
                 >
                   {it.label}
+                  {it.hint && <span className="mg-action-menu__hint">{it.hint}</span>}
                 </button>
               )}
             </li>

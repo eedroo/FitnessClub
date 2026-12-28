@@ -19,19 +19,22 @@ export function MuscleVolume({
   emptyText,
   caption,
   tableOnly,
+  done,
 }: {
   volume: WeeklyVolume;
   emptyText?: string;
   caption?: string;
   /** Só a tabela, sem o mapa nem a legenda (dentro de um treino). */
   tableOnly?: boolean;
+  /** R63: séries feitas pelo aluno (últimos 7 dias), numa coluna ao lado do planeado. */
+  done?: Record<VolumeGroup, number>;
 }) {
   const t = useTranslations('fitness.volume');
   const tm = useTranslations('body.map');
   const locale = useLocale();
   const volume = weekly.sets;
   const [selected, setSelected] = useState<VolumeGroup | null>(null);
-  const rows = VOLUME_GROUPS.filter((g) => volume[g] > 0).sort((a, b) => volume[b] - volume[a]);
+  const rows = VOLUME_GROUPS.filter((g) => volume[g] > 0 || (done?.[g] ?? 0) > 0).sort((a, b) => volume[b] - volume[a]);
   const max = Math.max(1, ...rows.map((g) => volume[g]));
   const fmt = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
   const label = (g: VolumeGroup) => (g === 'front-delts' || g === 'side-delts' || g === 'rear-delts' ? t(`delts.${g}`) : tm(`muscles.${g}`));
@@ -77,6 +80,7 @@ export function MuscleVolume({
           <tr>
             <th scope="col">{t('muscle')}</th>
             <th scope="col">{t('perWeek')}</th>
+            {done && <th scope="col">{t('doneWeek')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -91,6 +95,7 @@ export function MuscleVolume({
                   </span>
                   <span className="mg-volume__value">{fmt(volume[g])}</span>
                 </td>
+                {done && <td className="mg-volume__done">{fmt(done[g] ?? 0)}</td>}
               </tr>
             );
           })}

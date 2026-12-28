@@ -1440,7 +1440,8 @@
         "front-delts": "Deltoide anterior",
         "side-delts": "Deltoide lateral",
         "rear-delts": "Deltoide posterior"
-      }
+      },
+      "doneWeek": "Feito"
     },
     "charts": {
       "freeLimit": "No plano grátis você vê os últimos {n} meses."
@@ -3532,7 +3533,7 @@
       "level": "Nível",
       "create": "Criar",
       "full": "Você chegou ao limite da biblioteca no plano grátis.",
-      "programHint": "Programa da sua biblioteca: só você vê. Atribua a um aluno em Programas.",
+      "programHint": "Modelo seu: só você vê. Toque em \"Usar com um aluno\" para criar um rascunho.",
       "save": "Salvar na biblioteca",
       "saveButton": "Salvar cópia",
       "saved": "Salvo na biblioteca.",
@@ -3558,7 +3559,9 @@
         "same": "Esse já é o exercício deste treino.",
         "notAllowed": "Não dá para pedir trocas neste treino.",
         "gone": "Este pedido não está mais pendente."
-      }
+      },
+      "asked": "Pediu para trocar por {name}.",
+      "askLabel": "Pedido de troca em {name}"
     },
     "weekPlan": {
       "ask": "Perguntar os dias da próxima semana",
@@ -4274,6 +4277,64 @@
       "creating": "Criando…",
       "back": "Voltar",
       "close": "Fechar"
+    },
+    "programView": {
+      "forStudent": "Para {name}",
+      "draft": "Rascunho.",
+      "draftHint": "{name} só vê quando você enviar.",
+      "sent": "Enviado.",
+      "sentOn": "Enviado em {date}.",
+      "noReview": "Sem prazo de revisão.",
+      "reviewToday": "Revisar hoje.",
+      "reviewOn": "Revisar em {date}.",
+      "reviewLate": "Revisão atrasada desde {date}.",
+      "rotation": "Seguem nesta ordem",
+      "workoutMeta": "{exercises, plural, one {# exercício} other {# exercícios}}, {sets, plural, one {# série} other {# séries}}",
+      "workoutEmpty": "Ainda sem exercícios",
+      "volume": "Volume por músculo",
+      "volumeMeta": "{n, plural, one {# série por semana} other {# séries por semana}}",
+      "volumeCaption": "Séries por semana: planejado no programa e feito pelo aluno nos últimos 7 dias",
+      "notes": "Notas",
+      "hasNote": "1 nota",
+      "noNote": "Sem notas",
+      "sendTo": "Enviar para {name}",
+      "sendUpdate": "Enviar atualização",
+      "sendProgram": "Enviar programa",
+      "sentOk": "Enviado. {name} já tem o programa.",
+      "updatedOk": "Atualização enviada para {name}.",
+      "cantSend": "Adicione pelo menos um treino com exercícios para poder enviar.",
+      "reviewIn": "Revisar o programa daqui a",
+      "reviewInHint": "Avisamos você no dia. {name} vê a data.",
+      "weeks": "{n} semanas",
+      "noDeadline": "Sem prazo",
+      "noDeadlineShort": "Sem prazo de revisão.",
+      "reviewOnNotify": "Revisão em {date}. {name} recebe uma notificação.",
+      "noDeadlineNotify": "Sem prazo de revisão. {name} recebe uma notificação.",
+      "updateNotify": "{name} recebe uma notificação com a atualização. O prazo continua: {deadline}",
+      "close": "Fechar",
+      "aiNoQuota": "Você já usou os {limit} pedidos à IA deste mês.",
+      "regenerateConfirm": "Pedir outro rascunho à IA? Este rascunho será apagado.",
+      "discardConfirm": "Apagar este rascunho? Não dá para desfazer.",
+      "archiveConfirm": "Arquivar \"{name}\"? Os programas que você já criou a partir dele não mudam.",
+      "deadlineHint": "Conta a partir de hoje, no dia do aluno.",
+      "saveDeadline": "Salvar prazo",
+      "saveLibraryHint": "Fica uma cópia nos seus modelos. Este programa não muda.",
+      "level": "Nível",
+      "saveLibraryButton": "Salvar cópia",
+      "savedLibrary": "Salvo nos modelos.",
+      "useWithStudent": "Usar com um aluno",
+      "cantUse": "Adicione pelo menos um treino com exercícios para usar este modelo.",
+      "menu": {
+        "label": "Mais opções do programa",
+        "edit": "Editar nome e descrição",
+        "reorder": "Reordenar treinos",
+        "deadline": "Mudar o prazo",
+        "saveLibrary": "Salvar nos modelos",
+        "regenerate": "Pedir outro à IA",
+        "discard": "Apagar rascunho",
+        "archive": "Arquivar modelo"
+      },
+      "ofStudent": "De {name}"
     }
   },
   "requests": {

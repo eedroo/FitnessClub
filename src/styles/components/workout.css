@@ -133,3 +133,27 @@
 .mg-workout-item-form__note {
   grid-column: 1 / -1;
 }
+
+/* R63: pedido de troca do aluno, visto pelo coach na linha do exercício */
+.mg-workout-item__swap-ask {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+}
+
+.mg-workout-item__swap-text {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.mg-volume__row td.mg-volume__done {
+  display: table-cell;
+  width: 56px;
+  padding-left: var(--space-2);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

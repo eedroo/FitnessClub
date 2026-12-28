@@ -1440,7 +1440,8 @@
         "front-delts": "Front delts",
         "side-delts": "Side delts",
         "rear-delts": "Rear delts"
-      }
+      },
+      "doneWeek": "Done"
     },
     "charts": {
       "freeLimit": "On the free plan you see the last {n} months."
@@ -3533,7 +3534,7 @@
       "level": "Level",
       "create": "Create",
       "full": "You've reached the library limit on the free plan.",
-      "programHint": "A program from your library: only you can see it. Assign it to a client from Programs.",
+      "programHint": "Your template: only you can see it. Tap \"Use with a client\" to create a draft.",
       "save": "Save to library",
       "saveButton": "Save a copy",
       "saved": "Saved to your library.",
@@ -3559,7 +3560,9 @@
         "same": "That's already the exercise in this workout.",
         "notAllowed": "You can't request swaps in this workout.",
         "gone": "This request is no longer pending."
-      }
+      },
+      "asked": "Asked to swap it for {name}.",
+      "askLabel": "Swap request on {name}"
     },
     "weekPlan": {
       "ask": "Ask for next week's days",
@@ -4275,6 +4278,64 @@
       "creating": "Creating…",
       "back": "Back",
       "close": "Close"
+    },
+    "programView": {
+      "forStudent": "For {name}",
+      "draft": "Draft.",
+      "draftHint": "{name} only sees it once you send it.",
+      "sent": "Sent.",
+      "sentOn": "Sent on {date}.",
+      "noReview": "No review date.",
+      "reviewToday": "Review today.",
+      "reviewOn": "Review on {date}.",
+      "reviewLate": "Review overdue since {date}.",
+      "rotation": "They rotate in this order",
+      "workoutMeta": "{exercises, plural, one {# exercise} other {# exercises}}, {sets, plural, one {# set} other {# sets}}",
+      "workoutEmpty": "No exercises yet",
+      "volume": "Volume by muscle",
+      "volumeMeta": "{n, plural, one {# set per week} other {# sets per week}}",
+      "volumeCaption": "Sets per week: planned in the program and done by your client in the last 7 days",
+      "notes": "Notes",
+      "hasNote": "1 note",
+      "noNote": "No notes",
+      "sendTo": "Send to {name}",
+      "sendUpdate": "Send update",
+      "sendProgram": "Send program",
+      "sentOk": "Sent. {name} has the program now.",
+      "updatedOk": "Update sent to {name}.",
+      "cantSend": "Add at least one workout with exercises before sending.",
+      "reviewIn": "Review the program in",
+      "reviewInHint": "We'll remind you on the day. {name} sees the date.",
+      "weeks": "{n} weeks",
+      "noDeadline": "No review",
+      "noDeadlineShort": "No review date.",
+      "reviewOnNotify": "Review on {date}. {name} gets a notification.",
+      "noDeadlineNotify": "No review date. {name} gets a notification.",
+      "updateNotify": "{name} gets a notification about the update. The review date stays: {deadline}",
+      "close": "Close",
+      "aiNoQuota": "You've used all {limit} AI requests this month.",
+      "regenerateConfirm": "Ask the AI for another draft? This draft will be deleted.",
+      "discardConfirm": "Delete this draft? This can't be undone.",
+      "archiveConfirm": "Archive \"{name}\"? Programs you already created from it won't change.",
+      "deadlineHint": "Counted from today, in your client's time zone.",
+      "saveDeadline": "Save review date",
+      "saveLibraryHint": "A copy goes to your templates. This program stays as it is.",
+      "level": "Level",
+      "saveLibraryButton": "Save copy",
+      "savedLibrary": "Saved to your templates.",
+      "useWithStudent": "Use with a client",
+      "cantUse": "Add at least one workout with exercises to use this template.",
+      "menu": {
+        "label": "More program options",
+        "edit": "Edit name and description",
+        "reorder": "Reorder workouts",
+        "deadline": "Change review date",
+        "saveLibrary": "Save as template",
+        "regenerate": "Ask the AI for another",
+        "discard": "Delete draft",
+        "archive": "Archive template"
+      },
+      "ofStudent": "By {name}"
     }
   },
   "requests": {
