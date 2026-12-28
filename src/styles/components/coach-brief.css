@@ -75,15 +75,6 @@
   color: var(--text-secondary);
 }
 
-.mg-brief__badge {
-  flex-shrink: 0;
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--body-accent);
-  color: var(--body-on-accent);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
 
 .mg-brief__chips {
   display: flex;
@@ -138,17 +129,12 @@
   font-weight: var(--weight-semibold);
 }
 
-.mg-brief__hint,
-.mg-brief__chosen {
+.mg-brief__hint {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
-.mg-brief__chosen {
-  text-align: center;
-  color: var(--text-primary);
-}
 
 .mg-brief__map {
   max-width: 320px;
@@ -580,4 +566,241 @@
 
 .mg-plan-notice__list {
   padding-left: var(--space-5);
+}
+
+/* ─── R75: Perguntas antes da IA (ScreenPedidoIA) ─── */
+.mg-brief-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-brief-pending__link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: flex-end;
+  margin-left: auto;
+  color: var(--highlight);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.mg-brief__rows {
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-brief__rows > li + li {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-brief__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 84px;
+  padding: var(--space-3) 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mg-brief__row:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-brief__row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-brief__row-label {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-brief__row-value {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.mg-brief__row-why {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.mg-brief__row-why--changed {
+  color: var(--highlight);
+}
+
+.mg-brief__row-chevron {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.mg-brief__tag {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--highlight);
+}
+
+.mg-brief__radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  border: 2px solid var(--text-tertiary);
+  border-radius: 50%;
+  color: var(--on-highlight);
+}
+
+.mg-brief__option--on .mg-brief__radio {
+  border-color: var(--highlight);
+  background: var(--highlight);
+}
+
+.mg-brief__options--sheet .mg-brief__option {
+  min-height: 56px;
+  background: transparent;
+}
+
+.mg-brief__options--sheet .mg-brief__option--on {
+  border-color: transparent;
+  background: var(--highlight-soft);
+}
+
+.mg-brief__sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+
+.mg-brief__chips--days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.mg-brief__chips--days .mg-brief__chip {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 0;
+}
+
+.mg-brief__why--info svg {
+  color: var(--text-secondary);
+}
+
+.mg-brief__count-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.mg-brief__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-brief__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-brief__tagbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--fill-3);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mg-brief__tagbtn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-brief__max {
+  min-height: 1lh;
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--warning);
+}
+
+.mg-brief__max:empty {
+  min-height: 0;
+}
+
+.mg-brief__sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-brief__bar {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-3));
+  z-index: var(--z-content);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg-solid);
+  box-shadow: var(--shadow-menu), 0 0 0 var(--hairline) var(--separator);
+}
+
+.mg-brief__bar .mg-btn {
+  width: 100%;
+  gap: var(--space-2);
+}
+
+.mg-brief__note,
+.mg-brief__foot {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.mg-brief__foot:empty {
+  display: none;
+}
+
+.mg-brief-pending .mg-workout-row__name,
+.mg-brief-pending .mg-workout-row__meta {
+  white-space: normal;
 }

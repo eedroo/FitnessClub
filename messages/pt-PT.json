@@ -3709,7 +3709,6 @@
     },
     "generate": {
       "title": "Gerar programa",
-      "intro": "Responde a estas perguntas antes de a IA preparar o rascunho para {name}. Cada uma traz uma sugestão a partir da anamnese; a decisão é tua.",
       "anamnesis": "Anamnese",
       "anamnesisState": {
         "missing": "Ainda não preenchida",
@@ -3720,7 +3719,6 @@
       "quota": "{used} de {limit} gerações usadas este mês.",
       "quotaOut": "Chegaste ao limite de gerações deste mês.",
       "noAi": "A IA não está disponível de momento.",
-      "pending": "Já há um rascunho a ser preparado para esta pessoa.",
       "suggested": "Sugestão",
       "split": {
         "title": "Divisão",
@@ -3739,7 +3737,10 @@
       },
       "days": {
         "title": "Treinos por semana",
-        "aria": "{n, plural, one {# treino} other {# treinos}} por semana"
+        "aria": "{n, plural, one {# treino} other {# treinos}} por semana",
+        "value": "{n, plural, one {# treino} other {# treinos}}",
+        "follows": "Com {n, plural, one {# treino} other {# treinos}}, a divisão passa a {split}.",
+        "kept": "Com {n, plural, one {# treino} other {# treinos}}, a divisão sugerida passa a {split}. A tua escolha ({chosen}) fica."
       },
       "minutes": {
         "title": "Minutos por treino",
@@ -3762,10 +3763,13 @@
       },
       "focus": {
         "title": "Músculos em foco",
-        "hint": "Toca no mapa para escolher até 5. Recebem mais séries por semana.",
+        "hint": "Toca no mapa. Recebem mais séries.",
         "on": "em foco",
         "off": "sem foco",
-        "none": "Equilibrado, sem foco especial"
+        "none": "Equilibrado, sem foco especial",
+        "count": "{n} de {max}",
+        "remove": "Tirar {muscle}",
+        "max": "Já tens {max}, o máximo. Tira um para escolher outro."
       },
       "notes": {
         "label": "Notas para a IA",
@@ -3801,7 +3805,22 @@
       "errors": {
         "pending": "Já há um rascunho a ser preparado para esta pessoa."
       },
-      "lastFailed": "O último pedido falhou e não gastou nenhuma geração."
+      "lastFailed": "O último pedido falhou e não gastou nenhuma geração.",
+      "titleFor": "Programa para {name}",
+      "sub": "Sugestões a partir da anamnese. Muda o que quiseres.",
+      "subNoProfile": "Ainda sem anamnese: as sugestões são um ponto de partida. Muda o que quiseres.",
+      "pendingTitle": "Já há um rascunho a ser preparado",
+      "pendingSub": "Avisamos-te quando estiver pronto",
+      "pendingSee": "Ver",
+      "pendingSeeAria": "Ver em Programas",
+      "suggestedColon": "Sugestão:",
+      "changed": "Mudado por ti. Sugestão: {value}",
+      "backToSuggestion": "Voltar à sugestão",
+      "save": "Guardar",
+      "leave": "Tens respostas por gerar. Sair na mesma?",
+      "blocked": {
+        "pending": "Só depois de este estar pronto"
+      }
     },
     "library": {
       "hintFree": "Programas-modelo para atribuir por nível. No plano grátis: {used} de {max}.",

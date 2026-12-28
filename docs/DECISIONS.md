@@ -885,3 +885,13 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - Com uma só forma (sem modelos nem IA), a folha abre logo «Começar do zero».
 - As frases de Treinos (no «+» e no estado vazio) só falam do que a pessoa pode usar: do zero; do zero ou modelo; do zero ou IA; ou as três.
 - Editar um programa (`?edit=1`) continua no `ProgramForm`, com as regras atuais.
+
+### R75 — Perguntas antes da IA (coach)
+- A página de gerar programa passa a um resumo (`ScreenPedidoIA`): «Programa para {nome}», anamnese com o estado, o aviso de saúde, as cinco respostas já preenchidas com `suggestBrief` e o porquê de cada uma (`why.*`), as notas para a IA e «Gerar rascunho» fixo em baixo. Se estiver tudo bem, o coach só gera.
+- Cada resposta muda-se numa folha (opções, descrições, sugestão marcada, porquê, «Guardar»); fechar sem guardar não muda nada. Diferente da sugestão: «Mudado por ti. Sugestão: …» e «Voltar à sugestão» na folha.
+- **A divisão acompanha os treinos por semana:** ao mudar os treinos, a sugestão de divisão recalcula-se com `suggestSplit`. Se o coach ainda não escolheu a divisão (está igual à sugestão do momento), ela muda também; se já a escolheu, fica a dele. A folha dos treinos avisa antes de guardar. A divisão conta como «mudada» quando difere da sugestão para os treinos escolhidos.
+- Minutos: as opções de sempre mais o valor da anamnese. Músculos: até 5, no mapa (teclado e leitor de ecrã) e nas etiquetas; ao 6.º diz que é o máximo.
+- Botão desligado com um só motivo, por esta ordem: pedido em curso (cartão em cima com «Ver», que abre Programas), IA indisponível, sem gerações. O último pedido falhado diz que não gastou geração e o botão funciona. «N de N gerações usadas este mês» por baixo do botão. Dois toques nunca fazem dois pedidos; com erro, as respostas ficam.
+- Sem anamnese (sem perfil de treino), as sugestões são um ponto de partida e o texto diz isso; gerar não fica bloqueado.
+- Sair com respostas por gerar (diferentes da sugestão ou com notas) pede confirmação.
+- Não muda: `briefSchema`, o que segue para a IA, a quota, as permissões, o ecrã depois de gerar e «Pedir outro» com as mesmas respostas.

@@ -463,6 +463,17 @@ li + li > .mg-ses { border-top: 1px solid var(--separator); }
 .mg-pit .mg-between { align-items: baseline; }
 .mg-pit .subhead { flex: none; }
 
+/* Perguntas do coach antes da IA */
+.mg-ds .mg-bq { min-height: 84px; padding-block: 12px; }
+.mg-bq .footnote { margin-top: 2px; }
+.mg-ds .mg-anm { display: flex; align-items: center; gap: var(--space-3); color: inherit; text-decoration: none; }
+.mg-anm > svg, .mg-anm > .mg-link { flex: none; margin-left: auto; }
+.mg-ds textarea.mg-input { padding-block: var(--space-3); resize: none; }
+.mg-link-t { color: var(--highlight); }
+.mg-ds .mg-note--warn svg { color: var(--warning); }
+.mg-opl { margin-inline: -8px; }
+.mg-maps--sm { max-width: 290px; margin-inline: auto; }
+
 /* Rascunho da IA (só coach) */
 .mg-draft { padding: var(--space-4); border: 1.5px dashed var(--border-control); border-radius: var(--radius-lg); background: transparent; }
 

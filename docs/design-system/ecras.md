@@ -79,6 +79,11 @@ O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e p
 - **Novo programa** abre uma folha: do zero ou de um modelo. Só aparece o que a pessoa pode usar.
 - Só o coach cria programas com IA. Os desenhos da IA para o atleta estão guardados e não são para fazer agora.
 
+## Preparar um programa com IA (coach)
+
+- Uma só página, com as respostas já sugeridas a partir da anamnese. O coach muda o que quiser, em folhas, e gera.
+- Cada sugestão diz porquê. O que o coach mudou fica marcado.
+
 ## Por desenhar
 
-Do atleta: registo de atividade, conquistas e definições. Do coach: as perguntas antes de a IA preparar o programa.
+Do atleta: registo de atividade, conquistas e definições.

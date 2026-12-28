@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from '@/components/ui/Link';
 import { getTranslations } from 'next-intl/server';
-import { ChevronRight, ClipboardList, TriangleAlert } from 'lucide-react';
+import { ChevronRight, ClipboardList, Sparkles, TriangleAlert } from 'lucide-react';
 import { db } from '@/lib/db';
 import { bodyPage } from '@/lib/fitness/page';
 import { requireStudentAccess } from '@/lib/coach/server';
@@ -11,6 +11,7 @@ import { AI_PENDING_STALE_MS } from '@/lib/entitlements/limits';
 import { pendingAliveWhere } from '@/lib/ai/queue';
 import { anamnesisState, healthFlags } from '@/lib/coach/anamnesis';
 import { suggestBrief } from '@/lib/coach/brief';
+import { generateBlock } from '@/lib/coach/brief-edit';
 import { toProfileData } from '@/lib/fitness/profile';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { CoachBriefForm } from '@/components/coach/CoachBriefForm';
@@ -37,18 +38,33 @@ export default async function CoachGeneratePage({ params }: { params: { id: stri
     db.aiRequest.count({ where: { coachId: userId, userId: studentId, kind: 'COACH_PROGRAM', ...pendingAliveWhere(new Date(), AI_PENDING_STALE_MS) } }),
   ]);
   const available = coachAiAvailable();
-  const suggestion = suggestBrief(toProfileData(profileRow));
-  const blocked = !available || !quota.allowed || pending > 0;
+  const profile = toProfileData(profileRow);
+  const suggestion = suggestBrief(profile);
+  // R75: um só motivo para o botão desligado (pedido em curso, IA indisponível, sem gerações).
+  const block = generateBlock({ available, quotaAllowed: quota.allowed, pending });
+  const state = anamnesisState(health);
   return (
     <>
-      <BodyHeader title={t('title')} backHref={`/coach/students/${studentId}`} backLabel={name} />
-      <div className="mg-body-shell__main">
-        <p className="mg-coach-hint">{t('intro', { name })}</p>
+      <BodyHeader title={t('titleFor', { name })} backHref={`/coach/students/${studentId}`} backLabel={name} />
+      <div className="mg-body-shell__main mg-brief-page">
+        <p className="mg-coach-hint">{t(profileRow ? 'sub' : 'subNoProfile')}</p>
+        {pending > 0 && (
+          <div className="mg-workout-row mg-coach-anamnesis-card mg-brief-pending" role="status">
+            <Sparkles size={22} aria-hidden="true" />
+            <span className="mg-workout-row__text">
+              <span className="mg-workout-row__name">{t('pendingTitle')}</span>
+              <span className="mg-workout-row__meta">{t('pendingSub')}</span>
+            </span>
+            <Link href="/coach/programs" className="mg-brief-pending__link" aria-label={t('pendingSeeAria')}>
+              {t('pendingSee')}
+            </Link>
+          </div>
+        )}
         <Link href={`/coach/students/${studentId}/anamnesis`} className="mg-workout-row mg-coach-anamnesis-card">
           <ClipboardList size={22} aria-hidden="true" />
           <span className="mg-workout-row__text">
             <span className="mg-workout-row__name">{t('anamnesis')}</span>
-            <span className="mg-workout-row__meta">{t(`anamnesisState.${anamnesisState(health)}`)}</span>
+            <span className="mg-workout-row__meta">{t(`anamnesisState.${state}`)}</span>
           </span>
           <ChevronRight size={18} aria-hidden="true" />
         </Link>
@@ -57,11 +73,14 @@ export default async function CoachGeneratePage({ params }: { params: { id: stri
             <TriangleAlert size={16} aria-hidden="true" /> {t('healthWarn')}
           </p>
         )}
-        <p className="mg-coach-hint">{available ? t('quota', { used: quota.used, limit: quota.limit }) : t('noAi')}</p>
-        {pending > 0 && <p className="mg-coach-status mg-coach-status--pending">{t('pending')}</p>}
-        {pending === 0 && quota.lastFailed && <p className="mg-coach-hint">{t('lastFailed')}</p>}
-        {available && !quota.allowed && <p className="mg-coach-status mg-coach-status--rejected">{t('quotaOut')}</p>}
-        <CoachBriefForm studentId={studentId} suggestion={suggestion} disabled={blocked} />
+        <CoachBriefForm
+          studentId={studentId}
+          suggestion={suggestion}
+          level={profile.level}
+          block={block}
+          quota={available ? { used: quota.used, limit: quota.limit } : null}
+          lastFailed={pending === 0 && !!quota.lastFailed}
+        />
       </div>
     </>
   );

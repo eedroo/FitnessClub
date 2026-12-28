@@ -3710,7 +3710,6 @@
     },
     "generate": {
       "title": "Generate a program",
-      "intro": "Answer these questions before the AI drafts a program for {name}. Each one comes with a suggestion based on the intake form; the call is yours.",
       "anamnesis": "Intake form",
       "anamnesisState": {
         "missing": "Not filled in yet",
@@ -3721,7 +3720,6 @@
       "quota": "{used} of {limit} generations used this month.",
       "quotaOut": "You've reached this month's generation limit.",
       "noAi": "AI isn't available right now.",
-      "pending": "A draft is already being prepared for this client.",
       "suggested": "Suggested",
       "split": {
         "title": "Split",
@@ -3740,7 +3738,10 @@
       },
       "days": {
         "title": "Workouts per week",
-        "aria": "{n, plural, one {# workout} other {# workouts}} per week"
+        "aria": "{n, plural, one {# workout} other {# workouts}} per week",
+        "value": "{n, plural, one {# workout} other {# workouts}}",
+        "follows": "With {n, plural, one {# workout} other {# workouts}}, the split becomes {split}.",
+        "kept": "With {n, plural, one {# workout} other {# workouts}}, the suggested split becomes {split}. Your choice ({chosen}) stays."
       },
       "minutes": {
         "title": "Minutes per workout",
@@ -3763,10 +3764,13 @@
       },
       "focus": {
         "title": "Focus muscles",
-        "hint": "Tap the map to pick up to 5. They get more weekly sets.",
+        "hint": "Tap the map. They get more sets.",
         "on": "focus",
         "off": "no focus",
-        "none": "Balanced, no particular focus"
+        "none": "Balanced, no particular focus",
+        "count": "{n} of {max}",
+        "remove": "Remove {muscle}",
+        "max": "You already have {max}, the maximum. Remove one to pick another."
       },
       "notes": {
         "label": "Notes for the AI",
@@ -3802,7 +3806,22 @@
       "errors": {
         "pending": "A draft is already being prepared for this client."
       },
-      "lastFailed": "The last request failed and didn't use up a generation."
+      "lastFailed": "The last request failed and didn't use up a generation.",
+      "titleFor": "Program for {name}",
+      "sub": "Suggestions from the intake form. Change anything you like.",
+      "subNoProfile": "No intake form yet: these suggestions are a starting point. Change anything you like.",
+      "pendingTitle": "A draft is already being prepared",
+      "pendingSub": "We'll let you know when it's ready",
+      "pendingSee": "View",
+      "pendingSeeAria": "View in Programs",
+      "suggestedColon": "Suggested:",
+      "changed": "Changed by you. Suggested: {value}",
+      "backToSuggestion": "Back to suggestion",
+      "save": "Save",
+      "leave": "You have answers you haven't generated yet. Leave anyway?",
+      "blocked": {
+        "pending": "Only once this one is ready"
+      }
     },
     "library": {
       "hintFree": "Template programs to assign by level. On the free plan: {used} of {max}.",
