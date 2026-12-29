@@ -2904,67 +2904,8 @@
     "listLabel": "Standings"
   },
   "landing": {
-    "beta": "Private beta",
-    "heroTitle": "Your training, from the first warm-up to the next record",
-    "heroLead": "Programmes, sessions with timed rest, personal records, an AI-built programme and a community with a fair ranking. It works like an app on your phone, even offline.",
-    "cta": "Join the beta",
+    "cta": "Join the club",
     "login": "I already have an account",
-    "free": "Free during the beta. No ads.",
-    "featuresTitle": "Everything you need to train",
-    "featuresLead": "From planning to sharing, no spreadsheets.",
-    "features": {
-      "programs": {
-        "title": "Programmes and templates",
-        "body": "Build your own or start from a template: Push · Pull · Legs, full body, upper/lower, stretching and mobility."
-      },
-      "ai": {
-        "title": "AI-built programme",
-        "body": "Answer a few questions and get a programme just for you, with sets, rest times and notes for every exercise. Premium."
-      },
-      "sessions": {
-        "title": "Sessions with rest timer",
-        "body": "A timer, a rest-over alert and every set pre-filled with what you did last time. It works offline too."
-      },
-      "progress": {
-        "title": "Records and progression",
-        "body": "Trophies when you set a record, estimated 1RM, charts for every exercise and a nudge when it's time to add weight."
-      },
-      "library": {
-        "title": "Exercise library",
-        "body": "Over 900 exercises with step-by-step instructions, including mobility, gymnastics and stretches."
-      },
-      "activities": {
-        "title": "Runs and other activities",
-        "body": "Log runs, walks, rides, swims and dozens more, just like in the Health app."
-      },
-      "game": {
-        "title": "Levels, badges and medals",
-        "body": "XP for every workout, consistency badges and strength medals per exercise, from bronze to diamond."
-      },
-      "community": {
-        "title": "Community and ranking",
-        "body": "A feed with friends, groups with goals, workout invites and a weekly ranking in leagues for your level."
-      },
-      "body": {
-        "title": "Weight and body",
-        "body": "Daily or weekly weigh-ins, average and trend, a goal at your pace and a map of the muscles you've trained. Only you see it."
-      }
-    },
-    "howTitle": "How it works",
-    "how": {
-      "one": {
-        "title": "Create your account",
-        "body": "Pick your @, your rest time between sets and your alerts."
-      },
-      "two": {
-        "title": "Choose where to start",
-        "body": "A ready-made template, an AI-built programme or from scratch."
-      },
-      "three": {
-        "title": "Train and share",
-        "body": "Log your sets, set records, climb the ranking and share with friends."
-      }
-    },
     "installTitle": "Install it on your phone",
     "installLead": "FitnessClub is a web app: it installs in seconds, with no app store, and opens full screen.",
     "install": {
@@ -2981,7 +2922,7 @@
     "faq": {
       "free": {
         "q": "How much does it cost?",
-        "a": "It's free during the beta. AI (a programme built for you and a weekly review) is Premium: request access in the app and I'll switch it on for you."
+        "a": "It’s free during the beta, with no ads. There’s a Premium plan without limits, but no payments in the app yet."
       },
       "store": {
         "q": "Do I need the App Store or Google Play?",
@@ -3009,18 +2950,264 @@
       },
       "beta": {
         "q": "What does beta mean?",
-        "a": "The app is still being fine-tuned with a small group. You may hit bugs: tell me what you find and what you'd like to see."
+        "a": "The app is still being fine-tuned. You may hit bugs: tell us what you find and what you’d like to see."
       }
     },
     "blogTitle": "From the blog",
     "blogMore": "See all articles",
-    "finalTitle": "Ready to train?",
-    "finalLead": "Create your account in under a minute and invite the people you train with.",
     "footer": {
       "terms": "Terms and conditions",
       "privacy": "Privacy",
       "blog": "Blog",
-      "contact": "Contact"
+      "contact": "Contact",
+      "line": "More than training. A community.",
+      "club": "The club",
+      "more": "More",
+      "language": "Language"
+    },
+    "metaDescription": "Log your workouts, see your progress and train with friends: groups, planned workouts and a fair weekly league. Free during the beta, no app store needed.",
+    "enter": "Log in",
+    "nav": {
+      "label": "Page sections",
+      "community": "Community",
+      "leagues": "Leagues",
+      "progress": "Progress",
+      "plans": "Plans"
+    },
+    "hero": {
+      "kicker": "Open beta for people who’d rather not train alone",
+      "line1": "More than training.",
+      "line2": "A community.",
+      "lead": "Log your workouts, see your progress and train with people who push you.",
+      "see": "See how it works",
+      "scroll": "Scroll to step inside",
+      "n1": {
+        "t": "You moved up to 3rd",
+        "s": "Gold League"
+      },
+      "n2": {
+        "t": "Cheers from Tiago",
+        "s": "For your chest workout"
+      },
+      "n3": {
+        "t": "Weekly goal met",
+        "s": "Morning Strength group"
+      }
+    },
+    "mess": {
+      "before": "Training alone gets old",
+      "after": "Your training. Your people. Your club.",
+      "c1": "“I’ll go Monday”",
+      "c2": "Notes on my phone",
+      "c3": "What did I lift last time?",
+      "c4": "A silent group chat",
+      "c5": "“Not feeling it today”",
+      "c6": "Nobody noticed",
+      "c7": "Same weight for months",
+      "c8": "Headphones and silence",
+      "r1": "Workouts",
+      "r2": "Friends and groups",
+      "r3": "Leagues",
+      "r4": "Progress"
+    },
+    "demo": {
+      "title": "One workout moves the whole club",
+      "lead": "Watch the demo, or tap the phone and try it. The people are made up; the steps are the app’s own.",
+      "phone": "App demo",
+      "s": {
+        "train": {
+          "t": "Train set by set",
+          "x": "Your suggested weight and what you did last time, always in view."
+        },
+        "reward": {
+          "t": "Effort counts",
+          "x": "Every workout earns XP, and your records are saved."
+        },
+        "share": {
+          "t": "Friends see it",
+          "x": "Share it if you like. Cheers earn you XP too."
+        },
+        "league": {
+          "t": "Climb your league",
+          "x": "That workout just took you to 3rd this week."
+        },
+        "meet": {
+          "t": "Plan the next one",
+          "x": "Pick a planned workout, say you’re in and show up."
+        }
+      },
+      "doneTitle": "You’re already in",
+      "doneText": "One workout, two places up and company for Saturday."
+    },
+    "phone": {
+      "league": "Gold League",
+      "standing": "You’re number {rank} of {total}, with {xp} XP",
+      "weekEnds": "This week’s ranking, ends Saturday",
+      "fair": "What counts is this week’s effort, not how much you lift.",
+      "you": "You",
+      "now": "just now, friends only",
+      "ago": "2 h ago, friends only",
+      "xpGain": "+{n} XP",
+      "share": "Share",
+      "seePost": "See post",
+      "time": "Time",
+      "sets": "Sets",
+      "records": "Records",
+      "cheers": "Carolina and {n} more cheered you on: +{xp} XP",
+      "meets": "Planned workouts",
+      "meetTitle": "Run in the park",
+      "meetWhen": "Saturday at 10:00, {n} going",
+      "meetHost": "Planned by Tiago Neves",
+      "meetWhere": "City park",
+      "meetDay": "Saturday at 10:00",
+      "meetCount": "{n} of {max} people",
+      "meetJoin": "I’m in",
+      "meetGoing": "You’re going"
+    },
+    "climb": {
+      "title": "Your place in the club",
+      "lead": "Every week the league starts from zero, with people at your level. Showing up counts, not strength.",
+      "standing": "You’re number {rank} of {total}",
+      "m": {
+        "workout": "You finish a workout of {sets} sets",
+        "record": "You set a record",
+        "week": "You complete your week",
+        "cheers": "{n} friends cheer you on"
+      }
+    },
+    "community": {
+      "title": "Find your people",
+      "lead": "Old friends, or new ones from your neighbourhood.",
+      "feed": {
+        "t": "A feed that’s all training",
+        "x": "See what your friends trained. You choose who sees each post.",
+        "ago": "2 h ago, friends only",
+        "stats": "52 min, 18 sets, 1 record"
+      },
+      "groups": {
+        "t": "Groups with a goal",
+        "x": "Set a weekly goal and everyone does their share.",
+        "name": "Morning Strength",
+        "goal": "3 workouts a week, 2 of 3 done"
+      },
+      "meet": {
+        "t": "Planned workouts",
+        "x": "Set a day, time and place on the map, or join someone else’s.",
+        "name": "Run in the park",
+        "when": "Saturday at 10:00, 3 people going"
+      },
+      "cheers": {
+        "t": "Cheers that count",
+        "x": "Friends celebrate your workouts, and that earns XP too.",
+        "from": "Tiago Neves",
+        "said": "Cheered you on: +5 XP"
+      },
+      "friends": {
+        "t": "Friends by @",
+        "x": "Search by @ or name and send a request.",
+        "p1": "Gold League",
+        "p2": "Trained today",
+        "p3": "Knows Carolina"
+      },
+      "coach": {
+        "t": "A coach, if you want one",
+        "x": "If your coach uses FitnessClub, they follow you in the same app. The invite comes from them.",
+        "role": "Your coach",
+        "said": "Good week! Next time, one more rep on the bench."
+      }
+    },
+    "growth": {
+      "title": "Every workout counts",
+      "lead": "The app keeps every set and tells you when it’s time to go up.",
+      "a": {
+        "v": "40 kg",
+        "t": "First workout"
+      },
+      "b": {
+        "v": "+1 rep",
+        "t": "One more than last time"
+      },
+      "c": {
+        "v": "42.5 kg",
+        "t": "Time to add weight"
+      },
+      "d": {
+        "v": "45 kg",
+        "t": "Bench press record"
+      }
+    },
+    "more": {
+      "title": "Built for real gyms",
+      "week": {
+        "t": "Week after week",
+        "x": "Complete your week and your streak grows. Miss one? Pick it up the next."
+      },
+      "next": {
+        "badge": "Suggestion for today",
+        "typed": "Last time you did 8, 8 and 7 with 42.5 kg. Today, go for one more rep on your last set.",
+        "t": "Always know what’s next",
+        "x": "Suggestions come from your own history, exercise by exercise."
+      },
+      "offline": {
+        "t": "Works offline",
+        "x": "Your sets are saved and sync when you’re back online."
+      },
+      "programs": {
+        "t": "Programmes and templates",
+        "x": "Build your own or start from a template."
+      },
+      "library": {
+        "t": "Over 900 exercises",
+        "x": "With step-by-step instructions, from weights to mobility."
+      },
+      "activities": {
+        "t": "Not just the gym",
+        "x": "Runs, swims, rides and dozens more earn XP too."
+      },
+      "privacy": {
+        "t": "Your body is your business",
+        "x": "Only you see your weight. You always choose who sees your posts. Export or delete everything whenever you like."
+      }
+    },
+    "plans": {
+      "title": "Start free, grow when you need to",
+      "lead": "We’re in beta and there are no payments in the app yet.",
+      "free": {
+        "name": "Free",
+        "text": "Your training and the whole club.",
+        "log": "Workout logging, rest timer, records and activities",
+        "club": "Feed, friends, groups, planned workouts and leagues",
+        "limits": "Up to {programs} programmes of your own, with {workouts} workouts each",
+        "exercises": "Up to {n} exercises of your own",
+        "charts": "Charts for the last {n} months"
+      },
+      "premium": {
+        "name": "Premium",
+        "text": "For when you outgrow the limits. During the beta, we switch it on for you.",
+        "all": "Everything in Free",
+        "limits": "Unlimited programmes, workouts and exercises",
+        "charts": "Charts with your full history",
+        "ai": "AI-built programme and weekly review"
+      }
+    },
+    "start": {
+      "title": "Three steps and you’re in",
+      "s1": {
+        "t": "Create your account",
+        "x": "Pick your @ and the days you train."
+      },
+      "s2": {
+        "t": "Do your first workout",
+        "x": "Start from a template or build your programme."
+      },
+      "s3": {
+        "t": "Bring your people",
+        "x": "Add friends, join a group and climb the league."
+      }
+    },
+    "final": {
+      "title": "Your next workout could be the start",
+      "text": "Create your account in under a minute and bring the people you train with."
     }
   },
   "blog": {

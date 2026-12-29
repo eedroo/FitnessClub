@@ -2904,67 +2904,8 @@
     "listLabel": "Classificação"
   },
   "landing": {
-    "beta": "Beta privado",
-    "heroTitle": "O teu treino, do primeiro aquecimento ao recorde",
-    "heroLead": "Programas, sessões com descanso cronometrado, recordes, um programa feito pela IA e uma comunidade com ranking justo. Funciona como uma app no teu telemóvel, mesmo sem rede.",
-    "cta": "Entrar no beta",
+    "cta": "Juntar-me ao clube",
     "login": "Já tenho conta",
-    "free": "Grátis durante o beta. Sem anúncios.",
-    "featuresTitle": "Tudo o que precisas para treinar",
-    "featuresLead": "Do plano à partilha, sem folhas de cálculo.",
-    "features": {
-      "programs": {
-        "title": "Programas e modelos",
-        "body": "Cria os teus ou começa por um modelo: Push · Pull · Legs, corpo inteiro, superior e inferior, alongamento e mobilidade."
-      },
-      "ai": {
-        "title": "Programa feito pela IA",
-        "body": "Respondes a umas perguntas e recebes um programa só para ti, com séries, descansos e notas de cada exercício. Premium."
-      },
-      "sessions": {
-        "title": "Sessões com descanso",
-        "body": "Cronómetro, aviso de fim de descanso e cada série já preenchida com o que fizeste da última vez. Sem rede também funciona."
-      },
-      "progress": {
-        "title": "Recordes e progressão",
-        "body": "Troféus quando bates um recorde, 1RM estimado, gráficos por exercício e o aviso de quando subir a carga."
-      },
-      "library": {
-        "title": "Biblioteca de exercícios",
-        "body": "Mais de 900 exercícios com instruções passo a passo, incluindo mobilidade, ginástica e alongamentos."
-      },
-      "activities": {
-        "title": "Corridas e outras atividades",
-        "body": "Regista corrida, caminhada, bicicleta, natação e dezenas de outras, como no app Saúde."
-      },
-      "game": {
-        "title": "Níveis, emblemas e medalhas",
-        "body": "XP por cada treino, emblemas de consistência e medalhas de força por exercício, de bronze a diamante."
-      },
-      "community": {
-        "title": "Comunidade e ranking",
-        "body": "Feed com amigos, grupos com metas, convites para treinar e um ranking semanal por ligas do teu nível."
-      },
-      "body": {
-        "title": "Peso e corpo",
-        "body": "Pesagem diária ou semanal, média e tendência, meta ao teu ritmo e o mapa dos músculos que treinaste. Só tu vês."
-      }
-    },
-    "howTitle": "Como funciona",
-    "how": {
-      "one": {
-        "title": "Cria a conta",
-        "body": "Escolhe o teu @, o descanso entre séries e os avisos."
-      },
-      "two": {
-        "title": "Escolhe por onde começar",
-        "body": "Um modelo pronto, um programa feito pela IA ou do zero."
-      },
-      "three": {
-        "title": "Treina e partilha",
-        "body": "Regista as séries, bate recordes, sobe no ranking e partilha com os amigos."
-      }
-    },
     "installTitle": "Instala no telemóvel",
     "installLead": "O FitnessClub é uma app web: instala-se em segundos, sem loja, e abre em ecrã inteiro.",
     "install": {
@@ -2981,7 +2922,7 @@
     "faq": {
       "free": {
         "q": "Quanto custa?",
-        "a": "Durante o beta é grátis. A IA (programa feito para ti e retrospectiva da semana) é Premium: pede acesso dentro do app e liberto-o à mão."
+        "a": "Durante o beta é grátis e sem anúncios. Existe um plano Premium, sem limites, mas ainda não há pagamentos na app."
       },
       "store": {
         "q": "Tenho de instalar pela App Store ou pelo Google Play?",
@@ -3009,18 +2950,264 @@
       },
       "beta": {
         "q": "O que quer dizer beta?",
-        "a": "Que o app ainda está a ser afinado com um grupo pequeno. Pode haver erros: diz-me o que encontrares e o que gostavas de ver."
+        "a": "Que a app ainda está a ser afinada. Pode haver erros: diz-nos o que encontrares e o que gostavas de ver."
       }
     },
     "blogTitle": "Do blog",
     "blogMore": "Ver todos os artigos",
-    "finalTitle": "Bora treinar?",
-    "finalLead": "Cria a conta em menos de um minuto e convida quem treina contigo.",
     "footer": {
       "terms": "Termos e condições",
       "privacy": "Privacidade",
       "blog": "Blog",
-      "contact": "Contacto"
+      "contact": "Contacto",
+      "line": "Mais do que treino. Uma comunidade.",
+      "club": "O clube",
+      "more": "Mais",
+      "language": "Língua"
+    },
+    "metaDescription": "Regista os teus treinos, vê a tua evolução e treina com amigos: grupos, treinos marcados e uma liga semanal justa. Grátis durante o beta, sem loja.",
+    "enter": "Entrar",
+    "nav": {
+      "label": "Secções da página",
+      "community": "Comunidade",
+      "leagues": "Ligas",
+      "progress": "Evolução",
+      "plans": "Planos"
+    },
+    "hero": {
+      "kicker": "Beta aberto a quem quer treinar acompanhado",
+      "line1": "Mais do que treino.",
+      "line2": "Uma comunidade.",
+      "lead": "Regista os treinos, vê a tua evolução e treina com quem puxa por ti.",
+      "see": "Ver como é",
+      "scroll": "Desliza para entrar",
+      "n1": {
+        "t": "Subiste ao 3.º lugar",
+        "s": "Liga Ouro"
+      },
+      "n2": {
+        "t": "Parabéns do Tiago",
+        "s": "Pelo treino de peito"
+      },
+      "n3": {
+        "t": "Meta da semana cumprida",
+        "s": "Grupo Manhãs de força"
+      }
+    },
+    "mess": {
+      "before": "Treinar sozinho cansa depressa",
+      "after": "O teu treino. As tuas pessoas. O teu clube.",
+      "c1": "«Vou na segunda»",
+      "c2": "Notas no telemóvel",
+      "c3": "Quanto pus da última vez?",
+      "c4": "Grupo sem mensagens",
+      "c5": "«Hoje não me apetece»",
+      "c6": "Ninguém reparou",
+      "c7": "O mesmo peso há meses",
+      "c8": "Fones e silêncio",
+      "r1": "Treinos",
+      "r2": "Amigos e grupos",
+      "r3": "Ligas",
+      "r4": "Evolução"
+    },
+    "demo": {
+      "title": "Um treino mexe com o clube todo",
+      "lead": "Vê a demonstração ou toca no telemóvel e faz tu. As pessoas são inventadas, os passos são os da app.",
+      "phone": "Demonstração da app",
+      "s": {
+        "train": {
+          "t": "Treinas série a série",
+          "x": "A carga sugerida e o que fizeste da última vez, sempre à vista."
+        },
+        "reward": {
+          "t": "O esforço conta",
+          "x": "Cada treino dá XP e os recordes ficam marcados."
+        },
+        "share": {
+          "t": "Os amigos veem",
+          "x": "Partilhas se quiseres, e os parabéns também dão XP."
+        },
+        "league": {
+          "t": "Sobes na liga",
+          "x": "O treino acabou de te levar ao 3.º lugar da semana."
+        },
+        "meet": {
+          "t": "Combinas o próximo",
+          "x": "Escolhes um treino marcado, dizes que vais e apareces."
+        }
+      },
+      "doneTitle": "Já fazes parte",
+      "doneText": "Um treino, dois lugares acima e companhia para sábado."
+    },
+    "phone": {
+      "league": "Liga Ouro",
+      "standing": "Estás em {rank}.º de {total}, com {xp} XP",
+      "weekEnds": "Ranking da semana, termina no sábado",
+      "fair": "Conta o esforço da semana, não a carga que levantas.",
+      "you": "Tu",
+      "now": "agora mesmo, só amigos",
+      "ago": "há 2 h, só amigos",
+      "xpGain": "+{n} XP",
+      "share": "Partilhar",
+      "seePost": "Ver publicação",
+      "time": "Tempo",
+      "sets": "Séries",
+      "records": "Recordes",
+      "cheers": "Carolina e mais {n} deram-te os parabéns: +{xp} XP",
+      "meets": "Treinos marcados",
+      "meetTitle": "Corrida no parque",
+      "meetWhen": "Sábado às 10:00, vão {n}",
+      "meetHost": "Marcado por Tiago Neves",
+      "meetWhere": "Parque da cidade",
+      "meetDay": "Sábado às 10:00",
+      "meetCount": "{n} de {max} pessoas",
+      "meetJoin": "Vou",
+      "meetGoing": "Vais"
+    },
+    "climb": {
+      "title": "O teu lugar no clube",
+      "lead": "Todas as semanas a liga começa do zero, com pessoas do teu nível. Conta aparecer, não a força.",
+      "standing": "Estás em {rank}.º de {total}",
+      "m": {
+        "workout": "Terminas um treino de {sets} séries",
+        "record": "Bates um recorde",
+        "week": "Cumpres a tua semana",
+        "cheers": "{n} amigos dão-te os parabéns"
+      }
+    },
+    "community": {
+      "title": "Encontra as tuas pessoas",
+      "lead": "Amigos de sempre ou gente nova do teu bairro.",
+      "feed": {
+        "t": "Um feed só de treino",
+        "x": "Vês o que os teus amigos treinaram. Em cada publicação, escolhes quem vê.",
+        "ago": "há 2 h, só amigos",
+        "stats": "52 min, 18 séries, 1 recorde"
+      },
+      "groups": {
+        "t": "Grupos com uma meta",
+        "x": "Escolhem a meta da semana e cada um faz a sua parte.",
+        "name": "Manhãs de força",
+        "goal": "3 treinos por semana, 2 de 3 já cumpriram"
+      },
+      "meet": {
+        "t": "Treinos marcados",
+        "x": "Marca dia, hora e sítio no mapa, ou junta-te a quem já marcou.",
+        "name": "Corrida no parque",
+        "when": "Sábado às 10:00, vão 3 pessoas"
+      },
+      "cheers": {
+        "t": "Parabéns que contam",
+        "x": "Os amigos celebram os teus treinos, e isso também dá XP.",
+        "from": "Tiago Neves",
+        "said": "Deu-te os parabéns: +5 XP"
+      },
+      "friends": {
+        "t": "Amigos pelo @",
+        "x": "Procura pelo @ ou pelo nome e envia o pedido.",
+        "p1": "Liga Ouro",
+        "p2": "Treinou hoje",
+        "p3": "Conhece a Carolina"
+      },
+      "coach": {
+        "t": "Um coach, se quiseres",
+        "x": "Se o teu treinador usa o FitnessClub, acompanha-te na mesma app. O convite vem dele.",
+        "role": "O teu coach",
+        "said": "Boa semana! Na próxima, mais uma rep no supino."
+      }
+    },
+    "growth": {
+      "title": "Cada treino conta",
+      "lead": "A app guarda cada série e diz-te quando é altura de subir.",
+      "a": {
+        "v": "40 kg",
+        "t": "Primeiro treino"
+      },
+      "b": {
+        "v": "+1 rep",
+        "t": "Mais uma do que da última vez"
+      },
+      "c": {
+        "v": "42,5 kg",
+        "t": "Hora de subir a carga"
+      },
+      "d": {
+        "v": "45 kg",
+        "t": "Recorde no supino"
+      }
+    },
+    "more": {
+      "title": "Feito para o ginásio a sério",
+      "week": {
+        "t": "Semanas seguidas",
+        "x": "Cumpres a semana e a sequência cresce. Se falhares uma, retomas na seguinte."
+      },
+      "next": {
+        "badge": "Sugestão para hoje",
+        "typed": "Da última vez fizeste 8, 8 e 7 com 42,5 kg. Hoje tenta mais uma rep na última série.",
+        "t": "Sabes sempre o que fazer a seguir",
+        "x": "A sugestão vem do teu histórico, exercício a exercício."
+      },
+      "offline": {
+        "t": "Funciona sem rede",
+        "x": "As séries ficam guardadas e seguem quando a rede voltar."
+      },
+      "programs": {
+        "t": "Programas e modelos",
+        "x": "Cria os teus ou começa por um modelo pronto."
+      },
+      "library": {
+        "t": "Mais de 900 exercícios",
+        "x": "Com instruções passo a passo, da musculação à mobilidade."
+      },
+      "activities": {
+        "t": "Não é só ginásio",
+        "x": "Corrida, natação, bicicleta e dezenas de outras também dão XP."
+      },
+      "privacy": {
+        "t": "O teu corpo é só teu",
+        "x": "O peso só tu vês. Nas publicações, escolhes sempre quem vê. Podes exportar ou apagar tudo quando quiseres."
+      }
+    },
+    "plans": {
+      "title": "Entra grátis, cresce quando precisares",
+      "lead": "Estamos em beta e ainda não há pagamentos na app.",
+      "free": {
+        "name": "Grátis",
+        "text": "O treino e o clube completos.",
+        "log": "Registo de treinos, descanso, recordes e atividades",
+        "club": "Feed, amigos, grupos, treinos marcados e ligas",
+        "limits": "Até {programs} programas teus, com {workouts} treinos cada",
+        "exercises": "Até {n} exercícios criados por ti",
+        "charts": "Gráficos dos últimos {n} meses"
+      },
+      "premium": {
+        "name": "Premium",
+        "text": "Para quem já não cabe nos limites. No beta, somos nós que o ativamos.",
+        "all": "Tudo o que está no Grátis",
+        "limits": "Programas, treinos e exercícios sem limite",
+        "charts": "Gráficos com o histórico completo",
+        "ai": "Programa feito pela IA e retrospectiva da semana"
+      }
+    },
+    "start": {
+      "title": "Três passos e estás dentro",
+      "s1": {
+        "t": "Cria a conta",
+        "x": "Escolhe o teu @ e os dias em que treinas."
+      },
+      "s2": {
+        "t": "Faz o primeiro treino",
+        "x": "Começa por um modelo ou cria o teu programa."
+      },
+      "s3": {
+        "t": "Chama os teus",
+        "x": "Junta amigos, entra num grupo e sobe na liga."
+      }
+    },
+    "final": {
+      "title": "O teu próximo treino pode ser o começo",
+      "text": "Cria a conta em menos de um minuto e traz quem treina contigo."
     }
   },
   "blog": {

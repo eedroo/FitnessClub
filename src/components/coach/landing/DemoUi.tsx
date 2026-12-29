@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode, Ref } from 'react';
+import Image from 'next/image';
 import { Check, ChevronLeft, ChevronRight, Dumbbell, Send, type LucideIcon } from 'lucide-react';
 
 /** Peças dos telemóveis de demonstração (`DemoPhone` e `StudentDemoPhone`): só desenho, com dados fictícios. */
@@ -78,6 +79,8 @@ export function Lines({ title, sub }: { title: string; sub: string }) {
 export function Row({
   initials,
   icon,
+  lead,
+  art,
   title,
   sub,
   action,
@@ -90,6 +93,10 @@ export function Row({
 }: {
   initials?: string;
   icon?: boolean;
+  /** Outro ícone no quadrado, em vez do haltere. */
+  lead?: ReactNode;
+  /** Imagem de uma medalha (`public/game`). */
+  art?: string;
   title: string;
   sub: string;
   action?: string;
@@ -107,11 +114,12 @@ export function Row({
           {initials}
         </span>
       )}
-      {icon && (
+      {(icon || lead) && (
         <span className="mg-demo__tile" aria-hidden="true">
-          <Dumbbell size={18} strokeWidth={1.75} />
+          {lead ?? <Dumbbell size={18} strokeWidth={1.75} />}
         </span>
       )}
+      {art && <Image src={art} width={40} height={40} alt="" />}
       <Lines title={title} sub={sub} />
       {dots && (
         <span className="mg-demo__dots" aria-hidden="true">
@@ -139,9 +147,9 @@ export function Row({
   );
 }
 
-export function Back({ label, onClick }: { label: string; onClick: () => void }) {
+export function Back({ label, tap, onClick }: { label: string; tap?: string; onClick: () => void }) {
   return (
-    <button type="button" className="mg-demo__round" aria-label={label} onClick={onClick}>
+    <button type="button" className="mg-demo__round" data-tap={tap} aria-label={label} onClick={onClick}>
       <ChevronLeft size={20} aria-hidden="true" />
     </button>
   );

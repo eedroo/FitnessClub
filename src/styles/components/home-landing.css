@@ -1,0 +1,994 @@
+/* HomeLanding (/start, R80): o que a home acrescenta às cenas de coach-landing.css. LandingMotion escreve --p e --enter;
+ * as cenas só ficam presas com data-live (sem JavaScript ou com movimento reduzido, a página corre normalmente). */
+
+/* ---------- Barra de topo ---------- */
+
+.mg-home-nav {
+  display: none;
+}
+
+.mg-home-nav a,
+.mg-home-nav__login {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.mg-home-nav__login {
+  padding: 0 var(--space-2);
+  color: var(--text-primary);
+}
+
+.mg-clp__nav .mg-home-nav__cta {
+  display: none;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* No telemóvel, «Entrar» dá lugar à ação principal depois da abertura (onde ela já está à vista) */
+.mg-clp[data-scrolled] .mg-home-nav__cta {
+  display: inline-flex;
+  animation: mg-clp-rise 320ms var(--ease) both;
+}
+
+.mg-clp[data-scrolled] .mg-home-nav__login {
+  display: none;
+}
+
+/* ---------- Abertura: três ecrãs que se abrem em leque ---------- */
+
+.mg-home .mg-clp__hero {
+  height: 230svh;
+}
+
+.mg-home .mg-clp__hero .mg-clp__h1 {
+  font-size: clamp(2rem, 9.4vw, 5rem);
+}
+
+.mg-home__fan {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.mg-home__fan > .mg-demo__phone {
+  z-index: 1;
+}
+
+.mg-home__fan > .mg-demo__phone:first-child,
+.mg-home__fan > .mg-demo__phone:last-child {
+  --out: calc(0.24 + var(--p) * 0.82);
+  position: absolute;
+  top: 0;
+  z-index: 0;
+  transform: translate(calc(var(--side) * var(--out) * 100%), calc(20px + var(--p) * 10px)) rotate(calc(var(--side) * (9deg - var(--p) * 5deg))) scale(0.9);
+}
+
+.mg-home__fan > .mg-demo__phone:first-child { --side: -1; }
+.mg-home__fan > .mg-demo__phone:last-child { --side: 1; }
+
+/* ---------- Peças novas do telemóvel de demonstração ---------- */
+
+.mg-demo__muted--after {
+  margin-top: 0;
+}
+
+.mg-demo__prize {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+  background: radial-gradient(80% 100% at 50% 0, var(--steel-700), var(--surface));
+}
+
+[data-theme='light'] > .mg-demo__screen .mg-demo__prize {
+  background: radial-gradient(80% 100% at 50% 0, var(--glow-1), var(--surface));
+}
+
+.mg-demo__prize img {
+  animation: mg-demo-pop 700ms 200ms var(--ease-spring) both;
+}
+
+.mg-demo__prize strong {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.1;
+}
+
+.mg-demo__prize span {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+.mg-demo__post {
+  display: grid;
+  gap: var(--space-2);
+  animation: mg-demo-pop 520ms var(--ease-spring);
+}
+
+.mg-demo__post > .mg-demo__row {
+  min-height: 0;
+  padding: 0;
+}
+
+.mg-demo__post-data {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, var(--steel-500), var(--steel-700));
+  color: var(--photo-text);
+}
+
+.mg-demo__post-data > strong {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.1;
+}
+
+.mg-demo__post-data > span {
+  display: flex;
+  font-size: var(--text-sm);
+}
+
+.mg-demo__post-data small {
+  color: inherit;
+}
+
+.mg-demo__cheers {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-footnote);
+  animation: mg-demo-pop 420ms 1300ms var(--ease-spring) both;
+}
+
+.mg-demo__cheers svg {
+  flex: none;
+  color: var(--highlight);
+  fill: currentColor;
+}
+
+.mg-demo__league {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-demo__league small {
+  display: block;
+  line-height: 1.3;
+  padding: 0 var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+/* ---------- Classificação: cada linha desliza para o seu lugar ---------- */
+
+.mg-league-board {
+  --h: 56px;
+  position: relative;
+  height: calc(var(--h) * 5 + var(--space-2) * 2);
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  list-style: none;
+}
+
+.mg-league-board li {
+  position: absolute;
+  inset: var(--space-2) var(--space-2) auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--h);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  transform: translateY(calc(var(--row) * var(--h)));
+  transition: transform 700ms var(--ease);
+}
+
+.mg-league-board li[data-me] {
+  z-index: 1;
+  background: color-mix(in srgb, var(--highlight) 24%, var(--surface));
+}
+
+.mg-league-board b {
+  width: 1.2em;
+  font-weight: var(--weight-semibold);
+}
+
+.mg-league-board__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mg-league-board li[data-me] .mg-league-board__xp {
+  animation: mg-demo-pop 500ms var(--ease-spring);
+}
+
+/* ---------- O teu lugar no clube ---------- */
+
+.mg-climb {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--radius-xl) * -1.4);
+  border-radius: calc(var(--radius-xl) * 1.4) calc(var(--radius-xl) * 1.4) 0 0;
+  background: var(--system-bg);
+}
+
+.mg-climb__pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  width: min(100% - var(--space-6), 1080px);
+  margin: 0 auto;
+  padding: calc(var(--clp-nav) + var(--space-3)) 0 var(--space-4);
+}
+
+.mg-clp[data-live] .mg-climb {
+  height: 520svh;
+}
+
+.mg-clp[data-live] .mg-climb__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.mg-climb__copy,
+.mg-climb__board {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mg-climb__copy .mg-clp__h2 {
+  font-size: clamp(1.875rem, 5vw, 3.75rem);
+}
+
+.mg-climb__copy .mg-clp__lead {
+  font-size: var(--text-md);
+}
+
+.mg-climb__moments {
+  display: grid;
+}
+
+.mg-climb__moments li {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--duration) linear, transform 480ms var(--ease), color var(--duration) linear;
+}
+
+.mg-climb__moments li[data-state='now'] {
+  color: var(--text-primary);
+  opacity: 1;
+  transform: none;
+}
+
+.mg-climb__moments span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: transparent;
+}
+
+.mg-climb__moments [data-state] span {
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+
+.mg-climb__moments b {
+  margin-left: auto;
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.mg-climb__medals {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.mg-climb__medals span {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.mg-climb__medals img {
+  width: clamp(36px, 11vw, 60px);
+  height: auto;
+}
+
+.mg-climb__medals [data-on] {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.mg-climb__medals [data-on] img {
+  width: clamp(60px, 18svh, 128px);
+  mask-image: linear-gradient(transparent 7%, #000 20%); /* a fita vem cortada a direito na imagem */
+  transition: scale 700ms var(--ease-spring);
+}
+
+.mg-climb[data-top] .mg-climb__medals [data-on] img {
+  scale: 1.16;
+}
+
+.mg-climb__medals small {
+  font-size: var(--text-xs);
+}
+
+.mg-climb__standing {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-title);
+  text-align: center;
+  animation: mg-clp-rise 420ms var(--ease) both;
+}
+
+/* ---------- Encontra as tuas pessoas: uma faixa que anda para o lado ---------- */
+
+.mg-people {
+  --p: 0;
+  background: radial-gradient(90% 60% at 50% 50%, var(--glow-2), transparent);
+}
+
+.mg-people__pin {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: calc(var(--space-8) * 1.5) 0;
+}
+
+.mg-people__head {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100% - var(--space-6), 1080px);
+  margin: 0 auto;
+}
+
+.mg-people__track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  width: min(100% - var(--space-6), 1080px);
+  margin: 0 auto;
+}
+
+.mg-people__card {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  border-radius: calc(var(--radius-xl) * 1.2);
+  background: var(--surface);
+}
+
+.mg-clp[data-live] .mg-people {
+  height: 420svh;
+}
+
+.mg-clp[data-live] .mg-people__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: var(--clp-nav) 0 var(--space-4);
+  overflow: hidden;
+}
+
+.mg-clp[data-live] .mg-people__track {
+  --x: clamp(0, calc((var(--p) - 0.05) / 0.85), 1);
+  flex-wrap: nowrap;
+  width: max-content;
+  margin: 0;
+  padding: 0 max(var(--space-3), calc((100vw - 1080px) / 2));
+  transform: translateX(calc(var(--x) * (100vw - 100%)));
+}
+
+.mg-clp[data-live] .mg-people__card {
+  flex: none;
+  width: min(82vw, 380px);
+}
+
+.mg-people__art {
+  position: relative;
+  display: grid;
+  grid-template-rows: 100%;
+  place-items: center;
+  height: clamp(210px, 40svh, 320px);
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(120% 100% at 70% 0, var(--glow-1), var(--glow-2) 60%, var(--surface-2));
+}
+
+.mg-people__card h3 {
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-title);
+}
+
+.mg-people__card > p {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+}
+
+.mg-people__ui {
+  display: grid;
+  gap: var(--space-2);
+  width: calc(100% - var(--space-6));
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--system-elevated);
+  box-shadow: var(--shadow-float);
+}
+
+.mg-people__ui--over {
+  position: absolute;
+  bottom: var(--space-3);
+  gap: 0;
+}
+
+.mg-people__ui small {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+.mg-people__title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-display);
+}
+
+.mg-people__who,
+.mg-people__goal,
+.mg-people__friend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 44px;
+}
+
+.mg-people__who {
+  flex: 1;
+}
+
+.mg-people__goal {
+  font-size: var(--text-sm);
+}
+
+.mg-people__goal > span:nth-child(2) {
+  flex: 1;
+}
+
+.mg-people__goal > svg {
+  color: var(--highlight);
+}
+
+.mg-people__goal i {
+  display: block;
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+}
+
+.mg-people__goal i b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--highlight);
+}
+
+.mg-people__acts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.mg-people__acts svg:not(:first-child) {
+  margin-left: var(--space-2);
+}
+
+.mg-people__acts [data-on] {
+  color: var(--highlight);
+  fill: currentColor;
+}
+
+.mg-people__card--cheers img {
+  width: auto;
+  height: min(62%, calc(100% - 84px));
+  margin-bottom: 68px;
+}
+
+/* Mapa desenhado */
+.mg-map-sketch {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 170px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.mg-people__art .mg-map-sketch {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: 0;
+}
+
+.mg-map-sketch svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mg-map-sketch__water { fill: color-mix(in srgb, var(--highlight) 22%, transparent); }
+.mg-map-sketch__park { fill: var(--fill-2); }
+
+.mg-map-sketch__road,
+.mg-map-sketch__path {
+  fill: none;
+  stroke: var(--fill);
+  stroke-width: 7;
+}
+
+.mg-map-sketch__path {
+  stroke: var(--highlight);
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.mg-map-sketch__pin {
+  position: absolute;
+  top: 29%;
+  left: 70%;
+  width: 22px;
+  height: 22px;
+  border: 5px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--highlight);
+  transform: translate(-50%, -50%);
+}
+
+.mg-map-sketch__pin::after {
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 2px solid var(--highlight);
+  content: '';
+  animation: mg-home-ping 2.4s var(--ease) infinite;
+}
+
+/* ---------- Cada treino conta: a linha desenha-se ---------- */
+
+.mg-growth {
+  --p: 1;
+  position: relative;
+}
+
+.mg-growth__pin {
+  --g: clamp(0, calc((var(--p) - 0.02) / 0.78), 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: calc(var(--space-8) * 1.5) 0;
+}
+
+.mg-clp[data-live] .mg-growth {
+  height: 300svh;
+}
+
+.mg-clp[data-live] .mg-growth__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: var(--clp-nav) 0 var(--space-5);
+  overflow: hidden;
+}
+
+.mg-growth__head {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100% - var(--space-6), 1080px);
+  margin: 0 auto;
+}
+
+.mg-growth__head .mg-clp__h2 {
+  font-size: clamp(2.25rem, 7vw, 5rem);
+}
+
+.mg-growth__chart {
+  position: relative;
+  height: clamp(260px, 50svh, 460px);
+}
+
+.mg-growth__chart svg {
+  width: 100%;
+  height: 100%;
+  clip-path: inset(-20px calc((1 - var(--g)) * 100%) -20px 0);
+}
+
+.mg-growth__line {
+  fill: none;
+  stroke: var(--highlight);
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.mg-growth__area {
+  fill: var(--highlight-soft);
+}
+
+.mg-growth__mark {
+  position: absolute;
+  opacity: calc((var(--g) - var(--at)) * 14);
+}
+
+.mg-growth__mark::before {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--highlight);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.mg-growth__mark > span {
+  position: absolute;
+  bottom: var(--space-5);
+  left: -14px;
+  display: grid;
+  width: max-content;
+  max-width: 25vw;
+}
+
+.mg-growth__mark--b > span {
+  bottom: var(--space-8);
+}
+
+.mg-growth__mark--d > span {
+  right: -14px;
+  left: auto;
+  grid-template-columns: auto auto;
+  column-gap: var(--space-2);
+  max-width: none;
+}
+
+.mg-growth__mark--d img {
+  grid-row: 1 / 3;
+  width: 56px;
+  height: 56px;
+}
+
+.mg-growth__mark--d strong {
+  align-self: end;
+}
+
+.mg-growth__mark strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3.4vw, 2.5rem);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.1;
+}
+
+.mg-growth__mark small {
+  color: var(--text-secondary);
+  font-size: clamp(0.75rem, 1.4vw, 1rem);
+}
+
+/* ---------- Planos ---------- */
+
+.mg-plans {
+  padding: 0 0 calc(var(--space-8) * 1.5);
+}
+
+.mg-plans__grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mg-plans__plan {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.mg-plans__plan--strong {
+  background: linear-gradient(160deg, var(--steel-500), var(--steel-700) 60%);
+}
+
+.mg-plans__plan h3 {
+  font-size: var(--text-3xl);
+  letter-spacing: var(--tracking-title);
+}
+
+.mg-plans__plan > p {
+  color: var(--text-secondary);
+}
+
+.mg-plans__plan--strong > p {
+  color: var(--text-primary);
+}
+
+.mg-plans__plan ul {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.mg-plans__plan li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.mg-plans__plan li svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* ---------- Instalar, blog e rodapé ---------- */
+
+.mg-home__install {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: calc(var(--space-8) * 1.5);
+}
+
+.mg-home__blog {
+  padding-bottom: calc(var(--space-8) * 1.5);
+}
+
+.mg-home__blog .mg-clp__wrap {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mg-home__blog .mg-blog-card {
+  background: var(--surface);
+}
+
+.mg-home__more {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--control-height);
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.mg-site-footer {
+  position: relative;
+  padding: var(--space-8) 0 calc(env(safe-area-inset-bottom) + var(--space-6));
+  border-top: 1px solid var(--separator);
+  background: var(--steel-900);
+}
+
+.mg-site-footer__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6) var(--space-4);
+}
+
+.mg-site-footer__brand {
+  grid-column: 1 / -1;
+}
+
+.mg-site-footer__brand p {
+  margin-top: var(--space-2);
+}
+
+.mg-site-footer h2 {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.mg-site-footer nav a,
+.mg-site-footer button {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  text-align: left;
+  text-decoration: none;
+}
+
+.mg-site-footer nav a,
+.mg-site-footer button,
+.mg-site-footer p {
+  color: var(--text-secondary);
+}
+
+.mg-site-footer button[aria-pressed='true'] {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-site-footer__legal {
+  margin-top: var(--space-6);
+  font-size: var(--text-footnote);
+}
+
+@keyframes mg-home-ping {
+  to { opacity: 0; scale: 2.6; }
+}
+
+@media (max-width: 719px) {
+  .mg-growth__mark--a > span {
+    bottom: var(--space-8);
+  }
+
+  .mg-growth__mark--b > span,
+  .mg-growth__mark--c > span {
+    left: auto;
+    right: -14px;
+    text-align: right;
+    justify-items: end;
+  }
+
+  /* Ecrãs baixos: a classificação cabe por baixo do texto */
+  .mg-climb .mg-league-board {
+    --h: clamp(42px, 6.4svh, 56px);
+  }
+}
+
+/* Telemóveis baixos (e com as barras do browser): cada cena cabe inteira */
+@media (max-width: 719px) and (max-height: 719px) {
+  .mg-people__art {
+    height: 27svh;
+    min-height: 170px;
+  }
+
+  .mg-people__head .mg-clp__h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .mg-clp[data-live] .mg-people__pin {
+    gap: var(--space-3);
+  }
+
+  .mg-climb__medals {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .mg-plans__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mg-home__install {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mg-home__install > .mg-clp__h3,
+  .mg-home__install > .mg-clp__lead {
+    grid-column: 1 / -1;
+  }
+
+  .mg-site-footer__grid {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+
+  .mg-site-footer__brand {
+    grid-column: auto;
+  }
+
+  .mg-clp__nav .mg-home-nav__cta {
+    display: inline-flex;
+  }
+
+  .mg-clp[data-scrolled] .mg-home-nav__login {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 960px) {
+  /* Uma frase por linha ao lado dos telemóveis */
+  .mg-home .mg-clp__hero .mg-clp__h1 {
+    font-size: clamp(2.75rem, 4.5vw, 4.25rem);
+  }
+
+  /* Alinhada com a barra de topo, que aqui tem ligações */
+  .mg-home .mg-clp__hero-pin {
+    padding-inline: max(var(--space-6), calc((100% - 1080px) / 2));
+  }
+
+  .mg-home-nav {
+    display: flex;
+    gap: var(--space-5);
+  }
+
+  .mg-climb__pin {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .mg-climb__copy {
+    gap: var(--space-5);
+  }
+
+  .mg-climb__copy .mg-clp__lead {
+    font-size: var(--text-lg);
+  }
+
+  .mg-climb__moments li {
+    grid-area: auto;
+    min-height: 56px;
+    border-bottom: 1px solid var(--separator);
+    font-size: var(--text-lg);
+    opacity: 0.5;
+    transform: none;
+  }
+
+  .mg-climb__moments li[data-state='done'] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-home .mg-clp__hero {
+    height: auto;
+  }
+
+  .mg-climb__moments li,
+  .mg-climb__moments li[data-state] {
+    grid-area: auto;
+    opacity: 1;
+    transform: none;
+  }
+
+  .mg-map-sketch__pin::after {
+    display: none;
+  }
+}

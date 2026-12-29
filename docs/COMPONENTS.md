@@ -320,7 +320,15 @@ Quem abre o app sem sessão em `/` vai para `/start` (middleware); com sessão, 
 
 | Componente | Tipo | CSS | Classes | Conteúdo |
 |---|---|---|---|---|
-| `LandingPage` | server | `landing.css` | `mg-landing`, `__bar`, `__hero`, `__beta`, `__features`, `__feature--ai`, `__steps`, `__install`, `__faq`, `__qa`, `__final`, `__footer` | página de entrada pública do beta (`/start`): cabeçalho com Blog e Entrar, hero com "Entrar no beta", 9 funcionalidades (a IA em azul), como funciona em 3 passos, como instalar (iPhone e Android), perguntas frequentes, os últimos artigos do blog, convite final e rodapé (termos, privacidade, blog, contacto) |
+| `HomeLanding` | server | `coach-landing.css` + `home-landing.css` | `mg-clp`, `mg-home`, `mg-home-nav` | home pública (`/start`, R80), com as cenas de `LandingParts`: abertura com três ecrãs em leque, a confusão que se arruma, demonstração, ligas, comunidade, evolução, mais funcionalidades, planos, três passos, instalar, perguntas, blog, portal final e rodapé |
+| `ClubLiveDemo` + `ClubDemoPhone` | client | `coach-live-demo.css` + `home-landing.css` | `mg-demo__*`, `mg-league-board` | demonstração de um treino e do que ele move no clube; estado e guião em `src/lib/home/club-demo.ts` |
+| `LeagueClimbScene` | client | `home-landing.css` | `mg-climb__*` | uma semana na liga presa ao scroll; XP e posições das regras verdadeiras (`src/lib/home/league-climb.ts`) |
+| `CommunityScene` | server | `home-landing.css` | `mg-people__*` | cartões do clube numa faixa que anda para o lado; o de coach só com o módulo ligado |
+| `GrowthScene` | server | `home-landing.css` | `mg-growth__*` | a linha de um exercício que se desenha com o scroll |
+| `HomePlans` | server | `home-landing.css` | `mg-plans__*` | Grátis e Premium com os limites da configuração, sem preços |
+| `MapSketch` | server | `home-landing.css` | `mg-map-sketch__*` | mapa desenhado, sem carregar um mapa verdadeiro |
+| `SiteFooter` + `SiteLanguage` (client) | server | `home-landing.css` | `mg-site-footer__*` | rodapé do site público, com secções, páginas e língua; páginas novas entram aqui e em `src/lib/home/site.ts` |
+| `HomeJsonLd` | server | – | – | dados estruturados (marca, site, app, perguntas) |
 | Blog (`/blog`, `/blog/[slug]`) | server | `landing.css` | `mg-blog-list`, `mg-blog-card`, `mg-blog-post__meta`, `mg-blog-cta` | artigos em `content/blog/<slug>/<língua>.md` no layout público (`mg-legal`); o artigo acaba com o convite para criar conta |
 
 ### Perfil de treino (`src/components/profile/`, lógica em `src/lib/fitness/profile.ts`, rota `/training-profile`)
@@ -513,7 +521,8 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **CoachLanding** (server) — `src/components/coach/landing/`; página de apresentação do convite para coach (`/coach-join/[token]`, R66), mostrada a quem ainda não aceitou (com ou sem sessão). Sempre no tema escuro (`data-theme="dark"`), com a secção da demonstração em claro. Cenas por ordem: abertura, tudo espalhado → tudo junto, demonstração, tu e o teu aluno, funcionalidades, começar e perguntas, conta. `mg-clp__*` em `coach-landing.css`.
 - **LandingMotion** (client) — invólucro da página: escreve em cada `[data-scene]` o progresso do scroll (`--enter` ao entrar, `--p` enquanto está presa ao ecrã) e marca `[data-reveal]` com `data-in` quando aparece. Com movimento reduzido, tudo fica visível e parado.
 - **LandingCta** (server) — a ação da página: «Criar conta» e «Já tenho conta» sem sessão; com sessão, `CoachJoinAccept`.
-- **LandingParts** (server) — cenas comuns às duas páginas de convite (R67): `LandingHeader` (só marca e progresso, sem ligações), `LandingHero`, `LandingMess`, `LandingDemo`, `LandingBento`, `LandingStart`, `LandingFinal` (o único sítio com ações). Recebem texto já traduzido. `mg-clp__*`.
+- **LandingParts** (server) — cenas comuns às páginas de convite (R67) e à home (R80): `LandingHeader` (só marca e progresso; a home passa as ligações em `children`), `LandingHero`, `LandingMess`, `LandingDemo`, `LandingBento`, `LandingStart`, `LandingFinal` (nos convites, o único sítio com ações). Recebem texto já traduzido. `mg-clp__*`.
+- **AthleteScreens** (client) — os ecrãs do atleta (hoje, série a série, treinos, sessões, Eu) comuns às demonstrações do convite do aluno e da home (R80). `useSceneStep`: o passo de uma cena presa ao scroll.
 - **StudentLanding** (server) — página do convite do coach para o aluno (`/invite/[token]`, R67): as mesmas cenas, com o nome, a foto, a bio e a galeria do coach; acaba em `InviteChoice`. `mg-clp__*`.
 - **LiveDemo** (client) — motor das demonstrações: reproduz um guião (`src/lib/coach/demo-script.ts`), o dedo, os passos, a pausa e a troca de tema. Usado por `CoachLiveDemo` e **StudentLiveDemo** (um treino com coach, `src/lib/coach/student-demo.ts`). `mg-demo__*`.
 - **DemoUi** / **StudentDemoPhone** (client) — peças dos telemóveis de demonstração (moldura, cartões, linhas, campo de escrita) e o telemóvel do lado do aluno.

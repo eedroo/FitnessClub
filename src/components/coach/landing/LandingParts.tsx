@@ -2,19 +2,20 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { ChevronDown, type LucideIcon } from 'lucide-react';
 
-/** Cenas comuns às duas páginas de convite, para coach (R66) e para aluno (R67). Só recebem texto já traduzido. */
+/** Cenas comuns às páginas de convite, para coach (R66) e para aluno (R67), e à home (R80). Só recebem texto já traduzido. */
 
 /**
- * Barra de topo: só a marca e o progresso. De propósito sem ligações nem botões (R67): criar conta e entrar só
- * aparecem no fim da página.
+ * Barra de topo: a marca e o progresso. Nos convites, de propósito sem ligações nem botões (R67): criar conta e entrar
+ * só aparecem no fim da página. A home (R80) passa as suas em `children`.
  */
-export function LandingHeader({ appName }: { appName: string }) {
+export function LandingHeader({ appName, children }: { appName: string; children?: ReactNode }) {
   return (
     <header className="mg-clp__nav">
       <span className="mg-clp__brand">
         <Image src="/icons/icon-192.png" width={32} height={32} alt="" priority />
         <span>{appName}</span>
       </span>
+      {children}
       <span className="mg-clp__progress" aria-hidden="true" />
     </header>
   );
@@ -27,6 +28,7 @@ export function LandingHero({
   scroll,
   phone,
   notes,
+  actions,
 }: {
   kicker: ReactNode;
   lines: [string, string];
@@ -34,6 +36,7 @@ export function LandingHero({
   scroll: string;
   phone: ReactNode;
   notes: { icon: LucideIcon; title: string; sub: string }[];
+  actions?: ReactNode;
 }) {
   return (
     <section className="mg-clp__hero" data-scene="hero">
@@ -49,6 +52,7 @@ export function LandingHero({
             </span>
           </h1>
           <p className="mg-clp__lead">{lead}</p>
+          {actions}
         </div>
         <div className="mg-clp__hero-art">
           <div className="mg-clp__tilt">{phone}</div>
@@ -189,7 +193,8 @@ export function LandingBento({
   );
 }
 
-export function LandingStart({ title, steps, faqTitle, faq }: { title: string; steps: { title: string; text: string }[]; faqTitle: string; faq: { q: string; a: string }[] }) {
+/** Os passos para começar e as perguntas. `children` fica entre os dois. */
+export function LandingStart({ title, steps, faqTitle, faq, children }: { children?: ReactNode; title: string; steps: { title: string; text: string }[]; faqTitle: string; faq: { q: string; a: string }[] }) {
   return (
     <section className="mg-clp__start">
       <div className="mg-clp__wrap">
@@ -207,6 +212,7 @@ export function LandingStart({ title, steps, faqTitle, faq }: { title: string; s
             </li>
           ))}
         </ol>
+        {children}
         <div className="mg-clp__faq" data-reveal>
           <h2 className="mg-clp__h3">{faqTitle}</h2>
           <div>
@@ -226,8 +232,8 @@ export function LandingStart({ title, steps, faqTitle, faq }: { title: string; s
   );
 }
 
-/** Última cena: o portal abre-se e só aqui estão as ações. */
-export function LandingFinal({ image, title, text, children, footer }: { image: ReactNode; title: string; text: string; children: ReactNode; footer: ReactNode }) {
+/** Última cena: o portal abre-se com as ações (nos convites, só aqui). */
+export function LandingFinal({ image, title, text, children, footer }: { image: ReactNode; title: string; text: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <section className="mg-clp__final" data-scene="final">
       <div className="mg-clp__final-pin">
@@ -238,7 +244,7 @@ export function LandingFinal({ image, title, text, children, footer }: { image: 
           <p className="mg-clp__lead">{text}</p>
           {children}
         </div>
-        <footer className="mg-clp__footer">{footer}</footer>
+        {footer && <footer className="mg-clp__footer">{footer}</footer>}
       </div>
     </section>
   );

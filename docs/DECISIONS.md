@@ -922,3 +922,10 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Celebrações.** Emblema novo, vitória no ranking e parabéns recebidos usam o mesmo ecrã inteiro (`CelebrationScreen`): arte grande, nome, como se ganhou, «Partilhar»; vários emblemas passam um a um com «Seguinte, mais N». Confetes prata e azul só na faixa de cima, nunca por cima do texto; com movimento reduzido ficam parados. Sem emojis (saiu `celebrate.text`; o 🎉 dos parabéns deu lugar ao `MagicIcon` coração). As regras de quando aparecem não mudam.
 - Sem mudanças nas regras de XP, nível, emblemas, força e ligas, nem nas imagens.
 
+### R80 — Home pública imersiva
+- **O modelo dos convites passa a ser a home.** `/start` usa as cenas de `LandingParts` (R66, R67); a `LandingPage` e o CSS `mg-landing` saíram. O blog, as perguntas e o «instalar» ficam. Nos convites nada muda: a barra continua sem ligações.
+- **O clube primeiro.** «Mais do que treino. Uma comunidade.»: demonstração (treinar, resumo, partilhar, liga, treino marcado), subida na liga, comunidade, evolução, resto da app, planos, passos.
+- **Só o que existe.** O XP e as posições da subida saem de `xp.ts` e `rankLeague` (testado). Os limites dos planos vêm da configuração; sem preços, porque não há pagamentos. A IA (texto e pergunta) só aparece com `ai.usersEnabled`; o cartão do coach só com o módulo ligado (cache de 10 min). Pessoas inventadas, dito na página; sem testemunhos, números de utilizadores nem corpos.
+- **Língua.** Escolhe-se no rodapé, com o cookie de sempre.
+- **SEO.** Canónico `/start`, imagem de partilha por língua (`public/icons/og-home-<língua>.jpg`), dados estruturados, e o `robots.txt` deixa ler a raiz, os estilos e as imagens. A mesma morada serve as três línguas: o Google indexa sobretudo uma; moradas por língua ficam para quando houver mais páginas.
+- **Movimento reduzido ou sem JavaScript:** as cenas correm como secções normais, já no estado final.

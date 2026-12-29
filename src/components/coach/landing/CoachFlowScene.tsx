@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Bell, Check, Dumbbell, FileText, HeartPulse, Link2, MessageCircle, Send, Sparkles, TrendingUp, type LucideIcon } from 'lucide-react';
+import { useSceneStep } from './useSceneStep';
 
 const COUNT = 6;
 /** Em cada passo, quem envia: o coach ao aluno (`out`) ou o aluno ao coach (`in`). */
@@ -33,25 +33,7 @@ export function CoachFlowScene({ side = 'coach', you, coach = '' }: { side?: 'co
   const tr = useTranslations(side === 'coach' ? 'coach.landing.flow' : 'coach.studentLanding.flow');
   const t = (key: string) => tr(key, { name: coach });
   const STEPS = side === 'coach' ? COACH : STUDENT;
-  const ref = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const el = ref.current;
-      if (!el) return;
-      const { top, height } = el.getBoundingClientRect();
-      const p = -top / Math.max(1, height - window.innerHeight);
-      setActive(Math.max(0, Math.min(COUNT - 1, Math.floor(p * COUNT))));
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
+  const { ref, active } = useSceneStep(COUNT);
 
   return (
     <div className="mg-flow" ref={ref} data-scene="flow">
