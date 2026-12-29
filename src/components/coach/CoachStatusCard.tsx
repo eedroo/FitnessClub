@@ -17,7 +17,7 @@ export async function CoachStatusCard({ userId }: { userId: string }) {
       <p className="mg-plan-notice__text">{t(`${key}.text`)}</p>
       {key === 'rejected' && p.rejectReason && <p className="mg-plan-notice__text">{t('reason', { reason: p.rejectReason })}</p>}
       {key !== 'review' && (
-        <Link href={key === 'missing' ? '/coach-setup' : '/settings#coach'} className="mg-btn mg-btn--primary">
+        <Link href={key === 'missing' ? '/coach-setup' : '/settings/coach'} className="mg-btn mg-btn--primary">
           {t(`${key}.cta`)}
         </Link>
       )}

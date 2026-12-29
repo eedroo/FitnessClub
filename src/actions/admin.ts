@@ -430,7 +430,7 @@ export async function reviewCoach(id: string, decision: 'VERIFIED' | 'REJECTED',
     data: { status: p.data.decision, rejectReason: p.data.decision === 'REJECTED' ? p.data.reason : null, reviewedAt: new Date() },
   });
   if (!count) return { ok: false, error: 'Perfil de coach não encontrado.' };
-  await notifyCoach(p.data.userId, p.data.decision === 'VERIFIED' ? 'verified' : 'rejected', '/settings#coach', { reason: p.data.reason ?? '' });
+  await notifyCoach(p.data.userId, p.data.decision === 'VERIFIED' ? 'verified' : 'rejected', '/settings/coach', { reason: p.data.reason ?? '' });
   revalidatePath('/admin/coaches');
   return { ok: true };
 }

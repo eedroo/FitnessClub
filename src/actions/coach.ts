@@ -87,7 +87,7 @@ export async function applyAsCoach(input: z.input<typeof applySchema>): Promise<
   // Os admins ficam a saber que há um pedido para verificar (área interna: texto em PT-PT no código).
   const [admins, name] = await Promise.all([db.user.findMany({ where: { email: { in: adminEmails() } }, select: { id: true } }), displayName(uid)]);
   await Promise.all(admins.map((a) => pushToUser(a.id, { title: 'Pedido de coach', body: `${name} enviou o documento para ser coach.`, url: '/admin/coaches', tag: 'coach-apply' }).catch(() => 0)));
-  revalidatePath('/settings');
+  revalidatePath('/settings', 'layout');
   return ok();
 }
 
@@ -98,7 +98,7 @@ export async function saveCoachBio(bio: string): Promise<Result> {
   const p = z.string().trim().max(400).safeParse(bio);
   if (!p.success) return fail();
   await db.coachProfile.updateMany({ where: { userId: uid }, data: { bio: p.data || null } });
-  revalidatePath('/settings');
+  revalidatePath('/settings', 'layout');
   return ok();
 }
 
@@ -111,7 +111,7 @@ export async function saveCoachGallery(urls: string[]): Promise<Result> {
   const prof = await db.coachProfile.findUnique({ where: { userId: uid }, select: { paid: true } });
   if (!prof || !galleryAllowed(prof.paid, p.data, MAX_POST_IMAGES)) return fail('coach.gallery.errors.plan');
   await db.coachProfile.update({ where: { userId: uid }, data: { gallery: p.data } });
-  revalidatePath('/settings');
+  revalidatePath('/settings', 'layout');
   revalidatePath(`/coaches/${uid}`);
   return ok();
 }

@@ -929,3 +929,12 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Língua.** Escolhe-se no rodapé, com o cookie de sempre.
 - **SEO.** Canónico `/start`, imagem de partilha por língua (`public/icons/og-home-<língua>.jpg`), dados estruturados, e o `robots.txt` deixa ler a raiz, os estilos e as imagens. A mesma morada serve as três línguas: o Google indexa sobretudo uma; moradas por língua ficam para quando houver mais páginas.
 - **Movimento reduzido ou sem JavaScript:** as cenas correm como secções normais, já no estado final.
+
+### R81 — Definições: lista curta e uma página por assunto
+- **Lista** em `/settings`: a pessoa (abre Conta), Administração em primeiro para o admin (a transição de sempre), o grupo Coach para quem é ou tem coach, depois Treino, App, Privacidade e Ajuda, cada linha com o valor atual; no fim «Terminar sessão» e a versão (`CURRENT_RELEASE`). Sem `pro` abre na mesma, só com o Perfil de treino no grupo Treino.
+- **Uma página por endereço:** `/settings/account`, `appearance`, `language`, `training`, `notifications`, `data`, `coach`, `request`. A lista fica no layout; no computador vê-se à esquerda e `/settings` mostra Conta à direita. O ‹ segue a R59 (sem histórico, volta à lista; a lista volta ao Eu). «Pedir o peso» abre «Durante o treino».
+- **Âncoras antigas** (`/settings#coach` em avisos já enviados e links de fora) vão para a página nova no cliente, porque o `#` não chega ao servidor. Os links do código passaram a usar os endereços novos.
+- **Guardar:** interruptores e escolhas guardam logo; se falhar voltam ao valor anterior e dizem porquê (sem rede: «Sem rede. Não ficou guardado»). Nome, email e palavra-passe têm «Guardar». Mudar a língua troca os textos sem recarregar.
+- **Notificações** juntam os avisos que estavam espalhados, com os campos de sempre: fim do descanso, lembretes do coach (só com coach; ligado = não silenciado), amigos, ranking (`inRanking`; desligar também tira do ranking) e retrospetiva (só com a IA; sem o consentimento, a linha leva a ele). Em cima, o estado deste dispositivo; a linha da lista mostra o mesmo.
+- **Durante o treino:** um descanso guardado fora dos quatro valores aparece como quinta opção; sem o consentimento de saúde explica porque não se pede o peso e liga ao consentimento.
+- Privacidade, IA, Coach, Pedir uma funcionalidade e Apagar conta passaram já para as suas páginas com os cartões de antes; a R82 redesenha-os.

@@ -58,6 +58,21 @@
   line-height: var(--leading-tight);
 }
 
+/* R81: texto com nota por baixo (Definições) */
+.mg-check-chip__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-check-chip__hint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  color: var(--text-muted);
+}
+
 .mg-check-chip__box {
   position: relative;
   flex: none;

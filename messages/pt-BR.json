@@ -69,9 +69,6 @@
   },
   "settings": {
     "title": "Configurações",
-    "subtitle": "Deixe o FitnessClub do seu jeito.",
-    "profileSection": "Perfil",
-    "preferencesSection": "Preferências",
     "name": "Nome",
     "language": "Idioma",
     "theme": "Tema",
@@ -87,43 +84,124 @@
       "DARK": "Escuro",
       "SYSTEM": "Sistema"
     },
-    "accountSection": "Conta",
     "email": "E-mail",
     "sections": {
-      "label": "Seções das configurações",
-      "profile": "Perfil",
       "account": "Conta",
-      "preferences": "Preferências",
-      "notifications": "Notificações",
-      "privacy": "Privacidade",
       "sessions": "Sessões",
-      "danger": "Zona de perigo",
-      "training": "Treino",
-      "trainingProfile": "Perfil de treino",
-      "coach": "Coach",
-      "requests": "Pedir funcionalidade"
+      "coach": "Coach"
     },
     "training": {
       "rest": "Descanso padrão",
-      "restCustom": "Agora: {n} s. Escolha um dos valores para mudar.",
-      "keepAwake": "Tela acesa durante a sessão",
       "weighIn": "Pedir o peso ao abrir o app",
       "weighInOptions": {
         "OFF": "Nunca",
         "DAILY": "Diário",
         "WEEKLY": "Semanal"
-      },
-      "weighInConsent": "Para o pedido aparecer, dê o consentimento de dados de saúde mais abaixo."
+      }
     },
-    "notificationsHint": "Avisos que podem chegar: fim do descanso (com o app em segundo plano), amigos que treinaram, o ranking da semana e a sua retrospectiva.",
     "admin": {
       "title": "Administração",
       "text": "Métricas, usuários, pedidos de Premium, bots, notificações e IA.",
-      "open": "Abrir a administração",
       "toApp": "De volta ao app"
     },
-    "friendWorkouts": "Avisar quando um amigo treinar",
-    "coachProfileLink": "Perfil do meu coach"
+    "coachProfileLink": "Perfil do meu coach",
+    "list": {
+      "toFill": "A preencher",
+      "days": "{n, plural, one {# dia} other {# dias}}",
+      "coachHint": "Modo coach, perfil e galeria",
+      "studentHint": "Seu coach e os lembretes",
+      "coachStatus": {
+        "PENDING": "Em análise",
+        "VERIFIED": "Verificado",
+        "REJECTED": "Recusado"
+      },
+      "groups": {
+        "coach": "Coach",
+        "training": "Treino",
+        "app": "App",
+        "privacy": "Privacidade",
+        "help": "Ajuda"
+      },
+      "rows": {
+        "coach": "Coach",
+        "trainingProfile": "Perfil de treino",
+        "training": "Durante o treino",
+        "weighIn": "Pedir o peso",
+        "notifications": "Notificações",
+        "appearance": "Aparência",
+        "language": "Idioma e fuso",
+        "privacy": "O que os outros veem",
+        "data": "Dados e consentimentos",
+        "request": "Sugerir um recurso",
+        "legal": "Termos e privacidade"
+      },
+      "version": "FitnessClub {version}",
+      "themeIphone": "Igual ao iPhone",
+      "themeSystem": "Igual ao sistema",
+      "themeIphoneShort": "iPhone",
+      "themeSystemShort": "Sistema",
+      "savedNow": "As mudanças são salvas na hora.",
+      "tzSearch": "Buscar cidade ou fuso",
+      "tzNone": "Nenhum fuso com esse nome.",
+      "access": "Acesso",
+      "change": "Alterar",
+      "password": "Senha",
+      "plan": "Plano",
+      "planPremium": "Premium",
+      "planFree": "Grátis",
+      "sessionsHint": "Se você usou o app em um aparelho que não é seu",
+      "deleteTitle": "Excluir conta",
+      "restHint": "Quando o treino não diz outro.",
+      "restAlertHint": "Com o app em segundo plano",
+      "keepAwakeHint": "Durante a sessão",
+      "weighInNoConsent": "Para pedir seu peso, precisamos do seu consentimento de dados de saúde: sem ele, o peso não pode ser salvo.",
+      "weighInConsentLink": "Ver o consentimento",
+      "consents": "Consentimentos",
+      "myCoach": "Meu coach",
+      "n": {
+        "rest": "Fim do descanso",
+        "restHint": "Com o app em segundo plano",
+        "coach": "O coach te lembra de treinar",
+        "coachHint": "Quando seu coach manda um lembrete",
+        "friends": "Amigos",
+        "friend": "Quando um amigo treina",
+        "friendHint": "No máximo um aviso por amigo, por dia",
+        "week": "Semana",
+        "ranking": "Ranking da semana",
+        "rankingHint": "No domingo. Desligar também tira você do ranking",
+        "weekly": "Retrospectiva",
+        "weeklyHint": "No domingo, com IA",
+        "weeklyNoConsent": "Precisa do seu consentimento para a IA"
+      },
+      "saveOffline": "Sem internet. Não foi salvo: tente de novo quando estiver conectado.",
+      "keepAwake": "Tela sempre acesa"
+    },
+    "device": {
+      "short": {
+        "on": "Ligadas",
+        "off": "Desligadas",
+        "denied": "Bloqueadas",
+        "ios": "Instalar o app",
+        "unsupported": "Sem avisos"
+      },
+      "iphone": "neste iPhone",
+      "this": "neste aparelho",
+      "checking": "Verificando os avisos deste aparelho…",
+      "onTitle": "Ligadas {device}",
+      "onText": "Você pode desligar nas configurações do navegador.",
+      "onTextIos": "Você pode desligar nos Ajustes do iPhone.",
+      "offTitle": "Desligadas {device}",
+      "offText": "Ligue para saber quando o descanso acaba, mesmo com o app em segundo plano.",
+      "enable": "Ligar",
+      "enabling": "Ligando…",
+      "error": "Não deu para ligar. Tente de novo daqui a pouco.",
+      "deniedTitle": "Bloqueadas neste aparelho",
+      "deniedText": "Você bloqueou os avisos do FitnessClub. Para voltar a receber, permita nas configurações do navegador para este site.",
+      "deniedIos": "Você bloqueou os avisos do FitnessClub. Para voltar a receber, abra Ajustes › Notificações › FitnessClub no iPhone.",
+      "iosTitle": "No iPhone, os avisos chegam com o app instalado",
+      "unsupportedTitle": "Este navegador não recebe avisos",
+      "unsupportedText": "Abra o FitnessClub em outro navegador ou instale o app para receber os avisos."
+    }
   },
   "validation": {
     "required": "Campo obrigatório.",

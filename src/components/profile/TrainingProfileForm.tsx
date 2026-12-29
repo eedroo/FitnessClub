@@ -32,7 +32,7 @@ export function TrainingProfileForm({ initial, weightAllowed }: { initial: Train
       setStatus(null);
       setSaved(true);
       setTimeout(() => {
-        goBack(router, '/settings#trainingProfile');
+        goBack(router, '/settings');
         router.refresh();
       }, 1200);
     });

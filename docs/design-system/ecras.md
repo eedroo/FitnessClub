@@ -91,6 +91,19 @@ O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e p
 - **Conquistas** tem o nível em cima e três partes: Emblemas, Força e Ranking. Os números dizem sempre o que falta.
 - Um emblema novo aparece em ecrã inteiro, uma vez, nunca a meio de um treino.
 
+## Definições
+
+- Uma lista curta, com o valor atual à vista. Cada linha abre a sua página.
+- Interruptores e escolhas guardam-se logo. Só o que se escreve tem "Guardar".
+- Todos os avisos estão em Notificações e tudo o que os outros veem está em Privacidade.
+
+## Administração
+
+- Só em pt-PT e só para o admin. Cinco separadores: Início, Pessoas, Coaches, Avisos e Mais.
+- O Início começa pelo que está por tratar. Depois, os números da semana, comparados.
+- O que muda a app para toda a gente, ou não se pode desfazer, pede confirmação e fica no histórico.
+- O admin nunca vê peso, treinos em detalhe nem mensagens. Exceção: o conteúdo denunciado.
+
 ## Por desenhar
 
-Do atleta: definições.
+Entrada na app (entrar, criar conta, recuperar, boas-vindas, convites, sem ligação), peso, retrospetiva, perfil de treino, editar perfil, avisos, plano e relatórios do coach, anamnese e responder a formulários.

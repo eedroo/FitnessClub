@@ -69,9 +69,6 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Make FitnessClub your own.",
-    "profileSection": "Profile",
-    "preferencesSection": "Preferences",
     "name": "Name",
     "language": "Language",
     "theme": "Theme",
@@ -87,43 +84,124 @@
       "DARK": "Dark",
       "SYSTEM": "System"
     },
-    "accountSection": "Account",
     "email": "Email",
     "sections": {
-      "label": "Settings sections",
-      "profile": "Profile",
       "account": "Account",
-      "preferences": "Preferences",
-      "notifications": "Notifications",
-      "privacy": "Privacy",
       "sessions": "Sessions",
-      "danger": "Danger zone",
-      "training": "Training",
-      "trainingProfile": "Training profile",
-      "coach": "Coach",
-      "requests": "Request a feature"
+      "coach": "Coach"
     },
     "training": {
       "rest": "Default rest",
-      "restCustom": "Currently {n} s. Pick one of the values to change it.",
-      "keepAwake": "Keep the screen on during a session",
       "weighIn": "Ask for my weight when I open the app",
       "weighInOptions": {
         "OFF": "Never",
         "DAILY": "Daily",
         "WEEKLY": "Weekly"
-      },
-      "weighInConsent": "To see the prompt, give your health data consent further down."
+      }
     },
-    "notificationsHint": "Notifications you may get: rest over (with the app in the background), friends who trained, the weekly ranking and your weekly review.",
     "admin": {
       "title": "Admin",
       "text": "Metrics, users, Premium requests, bots, notifications and AI.",
-      "open": "Open admin",
       "toApp": "Back to the app"
     },
-    "friendWorkouts": "Notify me when a friend trains",
-    "coachProfileLink": "My coach's profile"
+    "coachProfileLink": "My coach's profile",
+    "list": {
+      "toFill": "Not set",
+      "days": "{n, plural, one {# day} other {# days}}",
+      "coachHint": "Coach mode, profile and gallery",
+      "studentHint": "Your coach and reminders",
+      "coachStatus": {
+        "PENDING": "In review",
+        "VERIFIED": "Verified",
+        "REJECTED": "Declined"
+      },
+      "groups": {
+        "coach": "Coach",
+        "training": "Training",
+        "app": "App",
+        "privacy": "Privacy",
+        "help": "Help"
+      },
+      "rows": {
+        "coach": "Coach",
+        "trainingProfile": "Training profile",
+        "training": "During workouts",
+        "weighIn": "Weigh-in reminder",
+        "notifications": "Notifications",
+        "appearance": "Appearance",
+        "language": "Language and time zone",
+        "privacy": "What others see",
+        "data": "Data and consent",
+        "request": "Request a feature",
+        "legal": "Terms and privacy"
+      },
+      "version": "FitnessClub {version}",
+      "themeIphone": "Match iPhone",
+      "themeSystem": "Match system",
+      "themeIphoneShort": "iPhone",
+      "themeSystemShort": "System",
+      "savedNow": "Changes save right away.",
+      "tzSearch": "Search city or time zone",
+      "tzNone": "No time zone by that name.",
+      "access": "Sign-in",
+      "change": "Change",
+      "password": "Password",
+      "plan": "Plan",
+      "planPremium": "Premium",
+      "planFree": "Free",
+      "sessionsHint": "If you used the app on a device that isn't yours",
+      "deleteTitle": "Delete account",
+      "restHint": "When the workout doesn't set one.",
+      "restAlertHint": "With the app in the background",
+      "keepAwakeHint": "During the session",
+      "weighInNoConsent": "To ask for your weight, we need your health data consent: without it, weight can't be saved.",
+      "weighInConsentLink": "See the consent",
+      "consents": "Consent",
+      "myCoach": "My coach",
+      "n": {
+        "rest": "Rest finished",
+        "restHint": "With the app in the background",
+        "coach": "Coach reminders to train",
+        "coachHint": "When your coach sends you a nudge",
+        "friends": "Friends",
+        "friend": "When a friend trains",
+        "friendHint": "At most one alert per friend, per day",
+        "week": "Week",
+        "ranking": "Weekly ranking",
+        "rankingHint": "On Sundays. Turning this off also takes you out of the ranking",
+        "weekly": "Weekly recap",
+        "weeklyHint": "On Sundays, with AI",
+        "weeklyNoConsent": "Needs your AI consent"
+      },
+      "saveOffline": "You're offline. Not saved: try again once you're connected.",
+      "keepAwake": "Keep screen on"
+    },
+    "device": {
+      "short": {
+        "on": "On",
+        "off": "Off",
+        "denied": "Blocked",
+        "ios": "Install the app",
+        "unsupported": "Not available"
+      },
+      "iphone": "on this iPhone",
+      "this": "on this device",
+      "checking": "Checking this device…",
+      "onTitle": "On {device}",
+      "onText": "You can turn them off in your browser settings.",
+      "onTextIos": "You can turn them off in iPhone Settings.",
+      "offTitle": "Off {device}",
+      "offText": "Turn them on to know when your rest is over, even with the app in the background.",
+      "enable": "Turn on",
+      "enabling": "Turning on…",
+      "error": "Couldn't turn them on. Try again in a moment.",
+      "deniedTitle": "Blocked on this device",
+      "deniedText": "You blocked FitnessClub notifications. To get them again, allow them for this site in your browser settings.",
+      "deniedIos": "You blocked FitnessClub notifications. To get them again, open Settings › Notifications › FitnessClub on your iPhone.",
+      "iosTitle": "On iPhone, notifications need the app installed",
+      "unsupportedTitle": "This browser can't get notifications",
+      "unsupportedText": "Open FitnessClub in another browser or install the app to get notifications."
+    }
   },
   "validation": {
     "required": "This field is required.",

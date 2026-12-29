@@ -679,3 +679,15 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **StrengthRow** ganhou `href` e `title` (nome do exercício por cima, nas Conquistas; ali leva ao exercício). **ShareLevelsToggle** passa a trazer a frase por baixo («Só tu vês» quando desligado), igual no Eu e nas Conquistas.
 - Página `/achievements`: `mg-ach`, `mg-ach-xp` (De onde vem o XP, fechado com o total), `mg-ach-card`, `mg-ach-strength`, `mg-ach-wins`, `mg-ach-share` (CSS em `achievements.css`).
 
+
+## R81 — Definições em lista
+- **SettingsFrame** (client) — enquadra as Definições: no telemóvel, a lista em `/settings` e cada página sozinha; no computador (≥ 960 px), a lista à esquerda e a página à direita. Em `/settings` passa as âncoras antigas (`#coach`…) para a página nova (`settingsAnchorTarget`). `mg-settings-frame`.
+- **SettingsList** — a pessoa em cima (foto, nome, email, Premium; abre Conta), Administração (admin, com `AdminSwitchLink`), Coach, Treino, App, Privacidade, Ajuda, «Terminar sessão» e a versão. Linhas por conta em `settingsGroups`. `mg-set-list`, `mg-set-person`.
+- **SettingsRow / SettingsRowBody / SettingsGroup** — linha que abre uma página (ícone, nome, nota, valor atual, ›); o miolo serve também dentro de outros links e botões; grupo com título pequeno. O valor passa para baixo com texto grande. `mg-set-row`, `mg-set-group`.
+- **SettingsPage** — cabeçalho ‹ Definições (R59) e corpo de cada página. `mg-set-page`.
+- **SettingsSwitch** (client) — interruptor que guarda logo nos campos que já existiam (descanso, ecrã, amigos, lembretes do coach, ranking, força no perfil, retrospetiva); se falhar, volta e diz porquê (`saveOptimistic`). Usa `CheckChip`, que ganhou `hint`.
+- **ChoiceList** (client) — escolha única com ✓ que guarda logo; **AppearanceChoice** (Igual ao iPhone / ao sistema), **LanguageChoice** (textos mudam sem recarregar). `mg-set-choice`.
+- **TimezonePicker** (client) — linha do fuso (cidade e GMT) que abre uma folha com pesquisa. `mg-set-tz`.
+- **DevicePushCard** (client) — estado dos avisos deste dispositivo (ligadas, «Ligar», bloqueadas com explicação, guia do iPhone, sem suporte) e «Instalar a app». **PushStatusValue** dá o mesmo estado à linha da lista; ambos com `usePushState`. `mg-set-device`.
+- **AccountPanel** — Conta: nome (Guardar), email e palavra-passe em linhas que abrem, plano (o pedido de Premium), terminar em todos os dispositivos, apagar.
+- **TrainingPrefsForm** passa a guardar cada escolha logo e mostra o descanso guardado fora dos quatro valores como quinta opção. Saíram **SettingsNav** e **FriendWorkoutsToggle** (o interruptor vive agora em Notificações).

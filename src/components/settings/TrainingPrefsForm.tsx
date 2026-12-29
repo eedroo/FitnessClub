@@ -4,12 +4,13 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { updateFitnessPrefs } from '@/actions/fitness';
-import { Button } from '@/components/ui/Button';
-import { CheckChip } from '@/components/ui/CheckChip';
+import Link from '@/components/ui/Link';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { saveOptimistic } from '@/lib/settings/optimistic';
+import { SettingsGroup } from './SettingsRow';
+import { SettingsSwitch } from './SettingsSwitch';
 
 const RESTS = ['60', '90', '120', '180'] as const;
-type Rest = (typeof RESTS)[number];
 const WEIGH_INS = ['OFF', 'DAILY', 'WEEKLY'] as const;
 type WeighIn = (typeof WEIGH_INS)[number];
 
@@ -19,57 +20,75 @@ interface TrainingPrefsFormProps {
   hasConsent: boolean;
 }
 
-/** Definições → Treino: descanso por defeito, avisos, ecrã aceso durante a sessão e lembrete de pesagem. */
+/** Definições › Durante o treino (R81): descanso por defeito, aviso no fim, ecrã aceso e pedir o peso; tudo guarda logo. */
 export function TrainingPrefsForm({ initial, hasConsent }: TrainingPrefsFormProps) {
   const t = useTranslations();
   const router = useRouter();
-  const known = (RESTS as readonly string[]).includes(String(initial.defaultRestSec));
-  const [rest, setRest] = useState<Rest | null>(known ? (String(initial.defaultRestSec) as Rest) : null);
-  const [restAlert, setRestAlert] = useState(initial.restAlert);
-  const [keepAwake, setKeepAwake] = useState(initial.keepAwake);
+  // R81: o descanso guardado que não é um dos quatro aparece também, como quinta opção.
+  const custom = (RESTS as readonly string[]).includes(String(initial.defaultRestSec)) ? null : String(initial.defaultRestSec);
+  const [rest, setRest] = useState<string>(String(initial.defaultRestSec));
   const [weighIn, setWeighIn] = useState<WeighIn>(initial.weighInFrequency);
-  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
-  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [, start] = useTransition();
 
-  const save = () =>
+  // R81: cada escolha guarda logo; se falhar, volta à anterior e diz porquê.
+  const save = <T,>(next: T, prev: T, apply: (v: T) => void, patch: (v: T) => Parameters<typeof updateFitnessPrefs>[0]) =>
     start(async () => {
-      const res = await updateFitnessPrefs({ ...(rest && { defaultRestSec: Number(rest) }), restAlert, keepAwake, weighInFrequency: weighIn });
-      setStatus(res.ok ? { ok: true, text: t('common.saved') } : { ok: false, text: t(res.error) });
-      if (res.ok) router.refresh();
+      setError(null);
+      const err = await saveOptimistic(next, prev, apply, (v) => updateFitnessPrefs(patch(v)));
+      if (err) setError(t(err));
+      else router.refresh();
     });
 
+  const restOptions = [...RESTS, ...(custom ? [custom] : [])].sort((a, b) => Number(a) - Number(b));
   return (
-    <div className="mg-form">
-      <SegmentedControl<Rest>
-        name="default-rest"
-        legend={t('settings.training.rest')}
-        value={rest ?? undefined}
-        onChange={setRest}
-        options={RESTS.map((value) => ({ value, label: t('fitness.welcome.seconds', { n: Number(value) }) }))}
-      />
-      {!known && <p className="mg-form__status">{t('settings.training.restCustom', { n: initial.defaultRestSec })}</p>}
-      <div className="mg-form__row">
-        <CheckChip icon="bell" label={t('fitness.welcome.alertToggle')} checked={restAlert} onCheckedChange={setRestAlert} />
-        <CheckChip icon="sparkles" label={t('settings.training.keepAwake')} checked={keepAwake} onCheckedChange={setKeepAwake} />
-      </div>
-      <SegmentedControl<WeighIn>
-        name="weigh-in"
-        legend={t('settings.training.weighIn')}
-        value={weighIn}
-        onChange={setWeighIn}
-        options={WEIGH_INS.map((value) => ({ value, label: t(`settings.training.weighInOptions.${value}`) }))}
-      />
-      {weighIn !== 'OFF' && !hasConsent && <p className="mg-form__status">{t('settings.training.weighInConsent')}</p>}
-      <div className="mg-form__row">
-        <Button onClick={save} loading={pending} loadingLabel={t('common.saving')}>
-          {t('common.save')}
-        </Button>
-        {status && (
-          <p className={status.ok ? 'mg-form__status mg-form__status--ok' : 'mg-form__status mg-form__status--error'} role="status">
-            {status.text}
-          </p>
-        )}
-      </div>
+    <div className="mg-set-sections">
+      <SettingsGroup id="settings-rest" title={t('settings.training.rest')}>
+        <div className="mg-set-group__pad">
+          <p className="mg-set-group__hint">{t('settings.list.restHint')}</p>
+          <SegmentedControl<string>
+            name="default-rest"
+            hideLegend
+            legend={t('settings.training.rest')}
+            value={rest}
+            onChange={(v) => save(v, rest, setRest, (x) => ({ defaultRestSec: Number(x) }))}
+            options={restOptions.map((value) => ({ value, label: formatRest(Number(value)) }))}
+          />
+        </div>
+      </SettingsGroup>
+      <SettingsGroup id="settings-during">
+        <SettingsSwitch kind="restAlert" icon="bell" label={t('fitness.welcome.alertToggle')} hint={t('settings.list.restAlertHint')} initial={initial.restAlert} />
+        <SettingsSwitch kind="keepAwake" icon="sparkles" label={t('settings.list.keepAwake')} hint={t('settings.list.keepAwakeHint')} initial={initial.keepAwake} />
+      </SettingsGroup>
+      <SettingsGroup id="settings-weigh" title={t('settings.training.weighIn')}>
+        <div className="mg-set-group__pad">
+          <SegmentedControl<WeighIn>
+            name="weigh-in"
+            hideLegend
+            legend={t('settings.training.weighIn')}
+            value={weighIn}
+            onChange={(v) => save(v, weighIn, setWeighIn, (x) => ({ weighInFrequency: x }))}
+            options={WEIGH_INS.map((value) => ({ value, label: t(`settings.training.weighInOptions.${value}`) }))}
+          />
+          {!hasConsent && (
+            <p className="mg-set-group__hint">
+              {t('settings.list.weighInNoConsent')}{' '}
+              <Link href="/settings/data#health">{t('settings.list.weighInConsentLink')}</Link>
+            </p>
+          )}
+        </div>
+      </SettingsGroup>
+      {error && (
+        <p className="mg-form__status mg-form__status--error" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="mg-set-page__note">{t('settings.list.savedNow')}</p>
     </div>
   );
+}
+
+/** 90 → «1:30». */
+function formatRest(sec: number): string {
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }

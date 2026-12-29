@@ -68,7 +68,7 @@ export default async function CoachJoinPage({ params }: { params: { token: strin
             <>
               <h1 className="mg-coach-join__title">{t('alreadyTitle')}</h1>
               <p className="mg-coach-join__text">{t('alreadyText')}</p>
-              <Link href="/settings#coach" className="mg-btn mg-btn--primary">
+              <Link href="/settings/coach" className="mg-btn mg-btn--primary">
                 {t('openCoach')}
               </Link>
             </>

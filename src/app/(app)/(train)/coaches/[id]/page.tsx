@@ -40,14 +40,14 @@ export default async function CoachProfilePage({ params }: { params: { id: strin
   const self = userId === coachId;
   return (
     <>
-      <BodyHeader title={t('title')} backHref={self ? '/settings#coach' : '/corpo'} backLabel={t('back')} />
+      <BodyHeader title={t('title')} backHref={self ? '/settings/coach' : '/corpo'} backLabel={t('back')} />
       <div className="mg-body-shell__main">
         <CoachProfileView
           coach={{ name, avatarUrl: coach.socialProfile?.avatarUrl ?? null, verified: coach.coachProfile.status === 'VERIFIED', bio: coach.coachProfile.bio, gallery: coach.coachProfile.gallery }}
         />
         {self && coach.coachProfile.status === 'VERIFIED' && <p className="mg-coach-hint">{t('previewNote')}</p>}
         {self && (
-          <Link href="/settings#coach" className="mg-btn mg-btn--ghost">
+          <Link href="/settings/coach" className="mg-btn mg-btn--ghost">
             {t('edit')}
           </Link>
         )}

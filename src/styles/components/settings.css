@@ -1,0 +1,502 @@
+/* R81 — Definições em lista: a pessoa, grupos de linhas com o valor atual, páginas próprias e duas colunas no computador */
+
+.mg-settings-shell {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-7));
+}
+
+/* ---------- Enquadramento: telemóvel = uma coisa de cada vez; computador = lista | página ---------- */
+
+.mg-settings-frame__page {
+  display: block;
+}
+
+.mg-settings-frame__list {
+  display: none;
+}
+
+.mg-settings-frame--home .mg-settings-frame__list {
+  display: block;
+}
+
+.mg-settings-frame--home .mg-settings-frame__page {
+  display: none;
+}
+
+.mg-settings-frame__desktop-only {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .mg-settings-frame {
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: var(--space-6);
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+    align-items: start;
+  }
+
+  .mg-settings-frame__list,
+  .mg-settings-frame--home .mg-settings-frame__list {
+    display: block;
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .mg-settings-frame__page,
+  .mg-settings-frame--home .mg-settings-frame__page,
+  .mg-settings-frame__desktop-only {
+    display: block;
+  }
+
+  /* A lista tem scroll próprio: o cabeçalho não sai para fora dela */
+  .mg-settings-frame__list .mg-set-list > .mg-body-header {
+    margin: 0;
+  }
+
+  /* Com a lista sempre à vista, o ‹ da página aberta não faz falta */
+  .mg-settings-frame__page .mg-body-header__back {
+    display: none;
+  }
+
+  .mg-settings-frame__page .mg-body-header,
+  .mg-settings-frame__list .mg-body-header {
+    position: static;
+    padding-left: 0;
+    padding-right: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .mg-settings-frame__list .mg-set-list,
+  .mg-settings-frame__page .mg-set-page__body {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* ---------- Lista ---------- */
+
+.mg-set-list,
+.mg-set-page__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.mg-set-list > .mg-body-header {
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) 0;
+}
+
+.mg-set-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 76px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.mg-set-person:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-set-person__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-set-person__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.mg-set-person__email {
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-set-person .mg-set-row__text {
+  display: none;
+}
+
+.mg-set-list__version {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* ---------- Grupo e linha ---------- */
+
+.mg-set-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-set-group__title {
+  margin: 0;
+  padding: 0 var(--space-4);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.mg-set-group__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-set-group__card > * + * {
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.mg-set-group__pad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.mg-set-group__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.mg-set-group__hint a {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+}
+
+.mg-set-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-md);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mg-set-row:active {
+  background: var(--fill-2);
+}
+
+.mg-set-row:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+
+.mg-set-row--static {
+  cursor: default;
+}
+
+.mg-set-row--static:active {
+  background: transparent;
+}
+
+.mg-set-row--action .mg-set-row__label {
+  color: var(--accent);
+}
+
+.mg-set-row--danger .mg-set-row__label,
+.mg-set-row--danger .mg-set-row__icon {
+  color: var(--danger);
+}
+
+.mg-set-row__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  border-radius: var(--radius-sm);
+  background: var(--fill-2);
+  color: var(--text-primary);
+}
+
+.mg-set-row__text {
+  display: flex;
+  /* Com o texto do iPhone maior, o valor passa para baixo em vez de cortar o nome */
+  flex: 1 1 8em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-set-row__label {
+  line-height: var(--leading-tight);
+}
+
+.mg-set-row__hint {
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  color: var(--text-muted);
+}
+
+/* O valor encolhe e passa à linha seguinte se o texto do iPhone estiver maior, sem cortar */
+.mg-set-row__value {
+  flex: 0 1 auto;
+  margin-left: auto;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-set-row__chevron {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.mg-set-ok {
+  color: var(--success);
+}
+
+/* Linha que abre por baixo (email, palavra-passe) */
+.mg-set-disclosure > summary {
+  list-style: none;
+}
+
+.mg-set-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-set-disclosure[open] > summary .mg-set-row__chevron {
+  transform: rotate(90deg);
+}
+
+/* Os interruptores dentro de um grupo: sem cartão próprio */
+.mg-set-group__card .mg-check-chip {
+  border-radius: 0;
+  background: transparent;
+}
+
+.mg-set-switch__error {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+/* ---------- Páginas ---------- */
+
+.mg-set-page__intro,
+.mg-set-page__note {
+  margin: 0;
+  padding: 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.mg-set-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Escolha única com ✓ (Aparência, Língua) */
+.mg-set-choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.mg-set-choice__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.mg-set-choice__option + .mg-set-choice__option {
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.mg-set-choice__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mg-set-choice__option:has(.mg-set-choice__input:focus-visible) {
+  box-shadow: inset var(--focus-ring);
+}
+
+.mg-set-choice__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-set-choice__hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.mg-set-choice__check {
+  flex: none;
+  color: var(--highlight);
+  visibility: hidden;
+}
+
+.mg-set-choice__option:has(.mg-set-choice__input:checked) .mg-set-choice__check {
+  visibility: visible;
+}
+
+/* Estado dos avisos deste dispositivo */
+.mg-set-device {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mg-set-device__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
+  color: var(--text-secondary);
+}
+
+.mg-set-device__icon--on {
+  background: var(--highlight-soft);
+  color: var(--highlight);
+}
+
+.mg-set-device__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mg-set-device__title {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.mg-set-device__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-set-device__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Fuso: folha com pesquisa */
+.mg-set-tz__search {
+  margin: 0 var(--space-4) var(--space-3);
+  width: calc(100% - 2 * var(--space-4));
+}
+
+.mg-set-tz__list {
+  max-height: 60dvh;
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mg-set-tz__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "city check" "zone check";
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-top: var(--hairline) solid var(--separator);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mg-set-tz__option:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+
+.mg-set-tz__city {
+  grid-area: city;
+  font-size: var(--text-md);
+}
+
+.mg-set-tz__zone {
+  grid-area: zone;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.mg-set-tz__check {
+  grid-area: check;
+  color: var(--highlight);
+}
+
+.mg-set-tz__empty {
+  padding: var(--space-4);
+  color: var(--text-muted);
+}
