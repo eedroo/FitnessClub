@@ -3,25 +3,22 @@ import { FEATURES, FEATURE_KEYS } from '@/lib/entitlements/features';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { FeatureRolloutRow } from '@/components/admin/FeatureRolloutRow';
 import { COACH_FLAG } from '@/lib/coach/flag';
-import { CONFIG_KEY } from '@/lib/config/server';
-import { DEFAULT_CONFIG, mergeConfig } from '@/lib/config/config';
-import { CONFIG_GROUPS, formValues } from '@/lib/config/fields';
-import { AdminConfigForm } from '@/components/admin/AdminConfigForm';
+import { BodyHeader } from '@/components/body/BodyHeader';
+import { SettingsGroup, SettingsRow } from '@/components/settings/SettingsRow';
+import { SlidersHorizontal } from 'lucide-react';
 
-/** Interruptores globais (efeito imediato, sem novo deploy) e nº de excepções por funcionalidade. */
+/** Interruptores globais (efeito imediato, sem novo deploy) e nº de exceções por funcionalidade. R83: mudar pede confirmação; a configuração passou para Limites e configuração (uma página por grupo). */
 export default async function AdminFeaturesPage() {
-  const [flags, overrides, config] = await Promise.all([
+  const [flags, overrides] = await Promise.all([
     db.featureFlag.findMany({ select: { key: true, rollout: true } }),
     db.featureOverride.groupBy({ by: ['key'], _count: { _all: true } }),
-    db.appSetting.findUnique({ where: { key: CONFIG_KEY } }),
   ]);
-  const stored = config?.value ?? null;
   const rollout = new Map(flags.map((f) => [f.key, f.rollout]));
   const count = new Map(overrides.map((o) => [o.key, o._count._all]));
   return (
     <>
-      <h1 className="mg-admin__title">Funcionalidades</h1>
-      <p className="mg-admin__note">Escondida: ninguém (só excepções). Premium: quem é premium. Todos: toda a gente.</p>
+      <BodyHeader title="Funcionalidades" backHref="/admin/more" backLabel="Mais" />
+      <p className="mg-admin__note">Escondida: ninguém (só exceções). Premium: quem é premium. Todos: toda a gente. Mudar vale logo para toda a gente e pede confirmação.</p>
       <GlassCard>
         {FEATURE_KEYS.map((key) => (
           <FeatureRolloutRow
@@ -37,11 +34,9 @@ export default async function AdminFeaturesPage() {
       <GlassCard>
         <FeatureRolloutRow featureKey={COACH_FLAG} rollout={rollout.get(COACH_FLAG) ?? 'HIDDEN'} overrides={0} premiumLabel="Beta" />
       </GlassCard>
-      <h2 className="mg-admin__title">Configuração</h2>
-      <p className="mg-admin__note">Muda um valor e guarda: vale logo para toda a gente. Precisas de mudar outra coisa? Pede e acrescenta-se aqui.</p>
-      <GlassCard>
-        <AdminConfigForm groups={CONFIG_GROUPS} initial={formValues(mergeConfig(stored))} defaults={formValues(DEFAULT_CONFIG)} />
-      </GlassCard>
+      <SettingsGroup id="features-limits" title="Limites">
+        <SettingsRow href="/admin/config" icon={SlidersHorizontal} label="Limites e configuração" hint="Um grupo por página, com o que difere da origem marcado" />
+      </SettingsGroup>
     </>
   );
 }

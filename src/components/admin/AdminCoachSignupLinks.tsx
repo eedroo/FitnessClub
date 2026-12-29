@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createCoachSignupLink, revokeCoachSignupLink } from '@/actions/admin';
 import { Button } from '@/components/ui/Button';
+import { useAdminConfirm } from './AdminConfirm';
 
 export interface AdminSignupInvite {
   id: string;
@@ -15,16 +16,19 @@ export interface AdminSignupInvite {
 }
 
 /** Admin › Coaches › «Convidar coach»: criar um link por pessoa (com o nome, que aparece na página, e uma nota), copiar e revogar. Área interna, só PT-PT. */
-export function AdminCoachSignupLinks({ invites }: { invites: AdminSignupInvite[] }) {
+/** R83: `mode` separa o formulário (no «+» dos coaches) das listas (por usar; usados e revogados). Por omissão, tudo. */
+export function AdminCoachSignupLinks({ invites, mode = 'all' }: { invites: AdminSignupInvite[]; mode?: 'all' | 'create' | 'list' }) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [ask, askSheet] = useAdminConfirm();
   const copy = (url: string) => navigator.clipboard?.writeText(url).then(() => setMsg('Link copiado.')).catch(() => setMsg(url));
   return (
     <div className="mg-admin-form">
-      <form
+      {mode !== 'list' && (
+        <form
         className="mg-admin-form__actions"
         onSubmit={(e) => {
           e.preventDefault();
@@ -43,9 +47,11 @@ export function AdminCoachSignupLinks({ invites }: { invites: AdminSignupInvite[
         <Button type="submit" loading={pending}>
           Criar link
         </Button>
-      </form>
+        </form>
+      )}
       {msg && <p className="mg-admin-form__status">{msg}</p>}
-      {invites.length > 0 && (
+      {mode !== 'create' && invites.length === 0 && <p className="mg-admin__note">Nenhum convite aqui.</p>}
+      {mode !== 'create' && invites.length > 0 && (
         <div>
           {invites.map((i) => (
             <div key={i.id} className="mg-admin-row">
@@ -61,8 +67,8 @@ export function AdminCoachSignupLinks({ invites }: { invites: AdminSignupInvite[
                     variant="ghost"
                     disabled={pending}
                     onClick={() =>
-                      window.confirm('Revogar este convite? O link deixa de funcionar.') &&
                       start(async () => {
+                        if (!(await ask({ title: 'Revogar este convite?', text: 'O link deixa de funcionar.', action: 'Revogar', danger: true }))) return;
                         const r = await revokeCoachSignupLink(i.id);
                         setMsg(r.ok ? 'Convite revogado.' : r.error);
                         router.refresh();
@@ -77,6 +83,7 @@ export function AdminCoachSignupLinks({ invites }: { invites: AdminSignupInvite[
           ))}
         </div>
       )}
+      {askSheet}
     </div>
   );
 }

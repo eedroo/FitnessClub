@@ -4,6 +4,7 @@ import { PROGRAM_LIMIT_DAY, PROGRAM_LIMIT_MONTH } from '@/lib/ai/server';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { AiModelTest } from '@/components/admin/AiModelTest';
 import { getConfig } from '@/lib/config/server';
+import { BodyHeader } from '@/components/body/BodyHeader';
 
 /** IA: estado, custo deste mês e dos últimos 30 dias, por tipo e por pessoa (só email e totais; nunca o conteúdo). */
 const usd = (micro: number) => `US$ ${(micro / 1_000_000).toFixed(micro < 10_000 ? 4 : 2)}`;
@@ -69,12 +70,12 @@ export default async function AdminAiPage() {
 
   return (
     <>
-      <h1 className="mg-admin__title">IA</h1>
+      <BodyHeader title="IA e custos" backHref="/admin/more" backLabel="Mais" />
       <GlassCard title="Estado">
         <p className="mg-admin__note">Chave do Gemini: {hasAi() ? 'configurada ✓' : 'em falta (GEMINI_API_KEY)'}</p>
         <p className="mg-admin__note">Modelo: {GEMINI_MODEL}. Recurso «ai» em Funcionalidades (por defeito só Premium).</p>
         <p className="mg-admin__note">
-          Limites por pessoa: {PROGRAM_LIMIT_DAY} programas por dia, {PROGRAM_LIMIT_MONTH} por mês; uma retrospectiva por semana.
+          Limites por pessoa: {PROGRAM_LIMIT_DAY} programas por dia, {PROGRAM_LIMIT_MONTH} por mês; uma retrospetiva por semana.
         </p>
       </GlassCard>
       <GlassCard title="Testar um modelo">

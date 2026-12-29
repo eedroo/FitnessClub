@@ -361,3 +361,528 @@
   white-space: pre-wrap;
   color: var(--text-primary);
 }
+
+/* ───────────── R83: a casa nova (cinco separadores; barra ao lado no computador) ───────────── */
+
+.mg-admin-shell {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-7));
+}
+
+.mg-admin-nav__brand,
+.mg-admin-nav__back {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .mg-admin-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-6);
+    padding-bottom: var(--space-7);
+  }
+
+  .mg-admin-nav.mg-body-nav {
+    position: sticky;
+    top: var(--space-4);
+    right: auto;
+    bottom: auto;
+    left: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    height: auto;
+    max-width: none;
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+  }
+
+  .mg-admin-nav__brand {
+    display: block;
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-display);
+    color: var(--text-primary);
+  }
+
+  .mg-admin-nav .mg-admin-nav__item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .mg-admin-nav .mg-body-nav__badge {
+    position: static;
+    order: 3;
+    margin-left: auto;
+  }
+
+  .mg-admin-nav__back {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    margin-top: var(--space-3);
+    padding: 0 var(--space-3);
+    border-top: var(--hairline) solid var(--separator);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .mg-admin {
+    max-width: 860px;
+  }
+}
+
+/* Botão redondo do cabeçalho (sair, «+», «…») */
+.mg-admin-round {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mg-admin-sub {
+  margin: calc(-1 * var(--space-4)) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Contador azul à direita de uma linha */
+.mg-admin-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--highlight);
+  color: var(--on-highlight);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-admin-done .mg-set-row__icon {
+  color: var(--success);
+}
+
+/* Últimos 7 dias */
+.mg-admin-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-admin-week__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mg-admin-week__title,
+.mg-admin-card__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-admin-week__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--highlight);
+  text-decoration: none;
+}
+
+.mg-admin-week__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (min-width: 960px) {
+  .mg-admin-week__tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .mg-admin-ficha .mg-admin-week__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mg-admin-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--system-elevated);
+}
+
+.mg-admin-tile__label,
+.mg-admin-tile__foot {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.mg-admin-tile__value {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+}
+
+.mg-admin-tile__value small {
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+}
+
+.mg-admin-tile__delta {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.mg-admin-tile__delta--up {
+  color: var(--highlight);
+}
+
+.mg-admin-tile__delta--down {
+  color: var(--danger);
+}
+
+.mg-admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--system-elevated);
+}
+
+/* Pessoas */
+.mg-admin-find {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.mg-admin-find__icon {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.mg-admin-find__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.mg-admin-find__input:focus {
+  outline: none;
+}
+
+.mg-admin-find:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mg-admin-chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mg-admin-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--separator-opaque);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.mg-admin-chip--on {
+  border-color: transparent;
+  background: var(--text-primary);
+  color: var(--system-bg);
+}
+
+.mg-admin-person {
+  gap: var(--space-3);
+}
+
+.mg-admin-person .mg-avatar,
+.mg-admin-person > :first-child {
+  flex: none;
+}
+
+.mg-admin-badge {
+  flex: none;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--separator-opaque);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.mg-admin-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.mg-admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mg-admin-pager .mg-btn {
+  min-height: 44px;
+}
+
+/* Ficha */
+.mg-admin-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.mg-admin-ficha .mg-body-header__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mg-admin-ficha .mg-body-header__actions {
+  margin-left: auto;
+}
+
+.mg-admin-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mg-admin-who__text {
+  min-width: 0;
+}
+
+.mg-admin-who__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  overflow-wrap: anywhere;
+}
+
+.mg-admin-who__meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.mg-admin-privacy {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Folhas do admin */
+.mg-admin-sheet__body,
+.mg-admin-sheet__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-admin-sheet__body {
+  gap: var(--space-5);
+}
+
+.mg-admin-sheet__section + .mg-admin-sheet__section {
+  padding-top: var(--space-4);
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.mg-admin-sheet__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-admin-sheet .mg-btn,
+.mg-admin-confirm .mg-btn {
+  min-height: 44px;
+}
+
+.mg-admin-confirm__text {
+  color: var(--text-secondary);
+}
+
+.mg-admin-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Coaches por verificar */
+.mg-admin-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-admin-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--system-elevated);
+}
+
+.mg-admin-review__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-admin-review__bio {
+  margin: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.mg-admin-review__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.mg-admin-review__actions .mg-btn,
+.mg-admin-review .mg-btn--block {
+  min-height: 44px;
+}
+
+.mg-admin-review__more {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 44px;
+  color: var(--highlight);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.mg-admin-coach {
+  margin: 0;
+  list-style: none;
+}
+
+/* Configuração: o que difere da origem */
+.mg-admin-config__row--changed {
+  box-shadow: inset 3px 0 0 var(--highlight);
+  padding-left: var(--space-3);
+}
+
+.mg-admin-config__changed {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  vertical-align: middle;
+}
+
+/* No admin o cabeçalho é só a linha do título: sem a barra de vidro das páginas da app */
+.mg-admin > .mg-body-header,
+.mg-admin-ficha > .mg-body-header {
+  position: static;
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.mg-admin-sub {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+/* Alvos de 44 px no admin */
+.mg-admin .mg-body-header .mg-body-header__back,
+.mg-admin .mg-body-header button.mg-admin-round,
+.mg-admin .mg-body-header a.mg-admin-round {
+  width: 44px;
+  height: 44px;
+}
+
+.mg-admin__request a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.mg-admin-sheet .mg-admin-form__field,
+.mg-admin-sheet .mg-admin-form__field .mg-input,
+.mg-admin-sheet textarea.mg-input,
+.mg-admin-sheet input.mg-input {
+  width: 100%;
+}
+
+.mg-admin-review textarea.mg-input,
+dialog .mg-admin-review__reason textarea.mg-input,
+dialog textarea.mg-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+dialog .mg-admin-form__field {
+  max-width: none;
+}

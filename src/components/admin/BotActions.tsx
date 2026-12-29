@@ -3,14 +3,16 @@
 import { useState, useTransition } from 'react';
 import { botAction, type BotAction } from '@/actions/admin';
 import { Button } from '@/components/ui/Button';
+import { useAdminConfirm } from './AdminConfirm';
 
 /** Botões dos bots (criar, rodar o dia, ocultar/mostrar, apagar). Área interna, só PT-PT. */
 export function BotActions({ count, visible }: { count: number; visible: boolean }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [ask, askSheet] = useAdminConfirm();
   const run = (a: BotAction, confirm?: string) =>
     start(async () => {
-      if (confirm && !window.confirm(confirm)) return;
+      if (confirm && !(await ask({ title: 'Tens a certeza?', text: confirm, action: a === 'delete' ? 'Apagar' : 'Ocultar', danger: a === 'delete' }))) return;
       const r = await botAction(a);
       setMsg(r.ok ? r.message : r.error);
     });
@@ -42,6 +44,7 @@ export function BotActions({ count, visible }: { count: number; visible: boolean
         )}
       </div>
       {msg && <p className="mg-admin__note">{msg}</p>}
+      {askSheet}
     </div>
   );
 }

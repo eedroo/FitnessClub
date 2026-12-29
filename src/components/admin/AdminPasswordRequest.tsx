@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { createManualResetLink, dismissManualReset, pushManualResetLink } from '@/actions/admin';
 import { Button } from '@/components/ui/Button';
+import { useAdminConfirm } from './AdminConfirm';
 
 type Link = { url: string; message: string; email: string; contact: string | null; push: boolean };
 
@@ -14,6 +15,7 @@ export function AdminPasswordRequest({ id, open }: { id: string; open: boolean }
   const [link, setLink] = useState<Link | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [ask, askSheet] = useAdminConfirm();
 
   const generate = () =>
     start(async () => {
@@ -34,7 +36,7 @@ export function AdminPasswordRequest({ id, open }: { id: string; open: boolean }
             variant="ghost"
             onClick={() =>
               start(async () => {
-                if (!window.confirm('Ignorar este pedido? A pessoa não recebe nada.')) return;
+                if (!(await ask({ title: 'Ignorar este pedido?', text: 'A pessoa não recebe nada.', action: 'Ignorar', danger: true }))) return;
                 const r = await dismissManualReset(id);
                 if (!r.ok) setMsg(r.error);
               })
@@ -44,6 +46,7 @@ export function AdminPasswordRequest({ id, open }: { id: string; open: boolean }
           </Button>
         )}
         {msg && <p className="mg-admin__note">{msg}</p>}
+        {askSheet}
       </div>
     );
   }

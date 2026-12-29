@@ -18,7 +18,7 @@ export function PushTestButton() {
             const r = await sendTestNotification();
             if (!r.ok) return setMsg('Não foi possível enviar (limite de 3 por hora ou sessão expirada).');
             if (!r.configured) return setMsg('As chaves VAPID ainda não estão na Vercel (ou falta um novo deploy).');
-            if (!r.devices) return setMsg('Este utilizador não tem dispositivos com notificações activas. Activa-as nas definições do app.');
+            if (!r.devices) return setMsg('Este utilizador não tem dispositivos com notificações ativas. Ativa-as nas definições do app.');
             setMsg(`Enviada para ${r.sent} de ${r.devices} dispositivo(s).`);
           })
         }

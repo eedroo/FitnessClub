@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin';
 import { friendIds } from '@/lib/social/server';
 import { GlassCard } from '@/components/ui/GlassCard';
+import { BodyHeader } from '@/components/body/BodyHeader';
 
 const HOURS = 48;
 
@@ -34,7 +35,7 @@ export default async function AdminTrainedPage() {
 
   return (
     <>
-      <h1 className="mg-admin__title">Quem treinou</h1>
+      <BodyHeader title="Quem treinou" backHref="/admin/users" backLabel="Pessoas" />
       <GlassCard title={`Últimas ${HOURS} horas`}>
         <p className="mg-admin__note">
           Treinos terminados com séries (sem bots). «Parabéns» abre a mesma página do aviso: confetes e +5 XP ao amigo. Só para amigos teus.

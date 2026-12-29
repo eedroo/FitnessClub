@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { ReportActions } from '@/components/admin/ReportActions';
+import { BodyHeader } from '@/components/body/BodyHeader';
 
 const REASON: Record<string, string> = {
   spam: 'Spam',
@@ -33,7 +34,7 @@ export default async function AdminReportsPage() {
   const U = new Map(users.map((u) => [u.userId, u]));
   return (
     <>
-      <h1 className="mg-admin__title">Denúncias</h1>
+      <BodyHeader title="Denúncias" backHref="/admin/more" backLabel="Mais" />
       {!reports.length && <p className="mg-admin__note">Sem denúncias por ver.</p>}
       {reports.map((r) => {
         const item = r.target === 'POST' ? P.get(r.targetId) : r.target === 'COMMENT' ? C.get(r.targetId) : null;

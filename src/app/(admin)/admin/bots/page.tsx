@@ -5,6 +5,7 @@ import { AutoTrainForm } from '@/components/admin/AutoTrainForm';
 import { BOTS } from '@/lib/bots/roster';
 import { levelsFor } from '@/lib/gamification/server';
 import { leagueOf } from '@/lib/social/leagues';
+import { BodyHeader } from '@/components/body/BodyHeader';
 
 /** Bots (contas de demonstração): estado, nível e liga de cada um, e os botões. No fim, as contas de teste que treinam sozinhas. */
 export default async function AdminBotsPage() {
@@ -13,7 +14,7 @@ export default async function AdminBotsPage() {
   const league = { bronze: 'Bronze', silver: 'Prata', gold: 'Ouro', platinum: 'Platina', diamond: 'Diamante' } as const;
   return (
     <>
-      <h1 className="mg-admin__title">Bots</h1>
+      <BodyHeader title="Bots e contas de teste" backHref="/admin/more" backLabel="Mais" />
       <GlassCard title="Estado">
         <p className="mg-admin__note">
           {bots.length ? `${bots.length} bots · ${settings.visible ? 'visíveis' : 'ocultos'}` : `Ainda sem bots (${BOTS.length} prontos a criar: 5 no Bronze, nível 1, e 4 na Prata, nível 7).`}

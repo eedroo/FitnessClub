@@ -412,7 +412,7 @@ export async function saveAppConfig(input: Record<string, number | boolean>): Pr
   const value = res.value as Prisma.InputJsonValue;
   await db.appSetting.upsert({ where: { key: CONFIG_KEY }, create: { key: CONFIG_KEY, value }, update: { value } });
   revalidateTag(CONFIG_TAG);
-  revalidatePath('/admin/features');
+  revalidatePath('/admin', 'layout');
   return { ok: true };
 }
 

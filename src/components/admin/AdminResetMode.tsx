@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { sendTestEmail, setResetMode } from '@/actions/admin';
 import { Button } from '@/components/ui/Button';
+import { useAdminConfirm } from './AdminConfirm';
 
 /**
  * Como chega a recuperação de palavra-passe (R45): pedido no admin (manual) ou email (Resend). O teste manda um email
@@ -11,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 export function AdminResetMode({ mode, configured }: { mode: 'manual' | 'email'; configured: boolean }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [ask, askSheet] = useAdminConfirm();
   return (
     <div className="mg-admin-form">
       <p className="mg-admin__note">
@@ -37,7 +39,7 @@ export function AdminResetMode({ mode, configured }: { mode: 'manual' | 'email';
             disabled={!configured || pending}
             onClick={() =>
               start(async () => {
-                if (!window.confirm('Passar a recuperação para email? Só faz sentido se o email de teste chegou.')) return;
+                if (!(await ask({ title: 'Passar a recuperação para email?', text: 'Só faz sentido se o email de teste chegou. Vale logo para toda a gente que pedir uma nova palavra-passe.', action: 'Usar email' }))) return;
                 const r = await setResetMode('email');
                 if (!r.ok) setMsg(r.error);
               })
@@ -61,6 +63,7 @@ export function AdminResetMode({ mode, configured }: { mode: 'manual' | 'email';
         )}
       </div>
       {msg && <p className="mg-admin__note">{msg}</p>}
+      {askSheet}
     </div>
   );
 }

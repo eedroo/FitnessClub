@@ -4,18 +4,29 @@ import { useState, useTransition } from 'react';
 import { saveAppConfig } from '@/actions/admin';
 import { Button } from '@/components/ui/Button';
 import type { ConfigGroup } from '@/lib/config/fields';
+import { useAdminConfirm } from './AdminConfirm';
 
 /** Configuração do app em formulário (números e interruptores por grupo, sem JSON). Área interna, PT-PT. */
 export function AdminConfigForm({ groups, initial, defaults }: { groups: ConfigGroup[]; initial: Record<string, number | boolean>; defaults: Record<string, number | boolean> }) {
   const [values, setValues] = useState<Record<string, number | boolean | string>>(initial);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [ask, askSheet] = useAdminConfirm();
+  // R83: o que difere do valor de origem fica marcado (como está guardado ou como está escrito).
+  const changed = (path: string) => {
+    const v = values[path];
+    const def = defaults[path];
+    const n = typeof v === 'string' ? Number(v.replace(',', '.')) : v;
+    return n !== def;
+  };
   const set = (path: string, v: number | boolean | string) => {
     setValues((s) => ({ ...s, [path]: v }));
     setMsg(null);
   };
   const save = () =>
     start(async () => {
+      // R83: vale logo para toda a gente; pede sempre confirmação.
+      if (!(await ask({ title: 'Guardar a configuração?', text: 'Os valores novos valem logo para toda a gente.', action: 'Guardar para todos' }))) return;
       const out: Record<string, number | boolean> = {};
       for (const [k, v] of Object.entries(values)) {
         const n = typeof v === 'string' ? Number(v.replace(',', '.')) : v;
@@ -36,9 +47,10 @@ export function AdminConfigForm({ groups, initial, defaults }: { groups: ConfigG
             const def = defaults[f.path];
             const id = `cfg-${f.path}`;
             return (
-              <div key={f.path} className="mg-admin-config__row">
+              <div key={f.path} className={changed(f.path) ? 'mg-admin-config__row mg-admin-config__row--changed' : 'mg-admin-config__row'}>
                 <label htmlFor={id} className="mg-admin-config__label">
                   {f.label}
+                  {changed(f.path) && <span className="mg-admin-config__changed">Alterado</span>}
                   <span className="mg-admin-config__hint">
                     {f.hint ? `${f.hint} ` : ''}Por omissão: {typeof def === 'boolean' ? (def ? 'ligado' : 'desligado') : `${def}${f.unit ? ` ${f.unit}` : ''}`}
                   </span>
@@ -76,6 +88,7 @@ export function AdminConfigForm({ groups, initial, defaults }: { groups: ConfigG
           {msg}
         </p>
       )}
+      {askSheet}
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { VapidGenerator } from '@/components/admin/VapidGenerator';
 import { PushTestButton } from '@/components/admin/PushTestButton';
 import { RankingAnnounceButton, RankingCatchUpButton } from '@/components/admin/RankingAnnounceButton';
 import { AppBackButton, NewLookButton } from '@/components/admin/AppBackButton';
+import { BodyHeader } from '@/components/body/BodyHeader';
 
-/** Notificações push: estado, gerar as chaves VAPID neste dispositivo e enviar um teste. */
+/** Avisos (antes «Notificações»): as chaves (estado e gerar as VAPID neste dispositivo), o teste e os quatro avisos de sempre. R83: separador Avisos. */
 export default function AdminPushPage() {
   const configured = hasPush();
   const eventKey = Boolean(process.env.INNGEST_EVENT_KEY);
@@ -13,10 +14,10 @@ export default function AdminPushPage() {
   const inngest = eventKey && signingKey;
   return (
     <>
-      <h1 className="mg-admin__title">Notificações</h1>
-      <GlassCard title="Estado">
-        <p className="mg-admin__note">Chaves VAPID (push): {configured ? 'configuradas ✓' : 'em falta'}</p>
-        <p className="mg-admin__note">Inngest (aviso de fim de descanso e IA): {inngest ? 'configurado ✓' : 'em falta'}</p>
+      <BodyHeader title="Avisos" settings={false} />
+      <GlassCard title="Chaves">
+        <p className="mg-admin__note">Chaves VAPID (push): {configured ? 'configuradas' : 'em falta'}</p>
+        <p className="mg-admin__note">Inngest (aviso de fim de descanso e IA): {inngest ? 'configurado' : 'em falta'}</p>
         {!inngest && (
           <p className="mg-admin__note">
             INNGEST_EVENT_KEY: {eventKey ? 'ok ✓' : 'em falta'} · INNGEST_SIGNING_KEY: {signingKey ? 'ok ✓' : 'em falta'} (ambiente:{' '}
@@ -29,12 +30,12 @@ export default function AdminPushPage() {
           <p className="mg-admin__note">
             As chaves são geradas neste dispositivo e não passam pelo servidor. Copia cada uma para a Vercel (Settings → Environment
             Variables, tipo Secret) e acrescenta VAPID_SUBJECT = mailto:o-teu-email. Depois faz Redeploy. Gera só uma vez: mudar as chaves
-            obriga a reactivar as notificações em todos os dispositivos.
+            obriga a reativar as notificações em todos os dispositivos.
           </p>
           <VapidGenerator />
         </GlassCard>
       )}
-      <GlassCard title={configured ? 'Testar' : '2. Testar (depois do Redeploy)'}>
+      <GlassCard title={configured ? 'Teste para mim' : '2. Testar (depois do Redeploy)'}>
         <PushTestButton />
       </GlassCard>
       {configured && (
@@ -47,7 +48,7 @@ export default function AdminPushPage() {
         </GlassCard>
       )}
       {configured && (
-        <GlassCard title="Aviso geral">
+        <GlassCard title="A app voltou">
           <p className="mg-admin__note">
             «Voltámos»: push a todas as pessoas com notificações ligadas, na língua de cada uma, a dizer que o app voltou a funcionar. Abre o
             app ao tocar.
@@ -56,7 +57,7 @@ export default function AdminPushPage() {
         </GlassCard>
       )}
       {configured && (
-        <GlassCard title="Anúncios">
+        <GlassCard title="Ranking semanal">
           <p className="mg-admin__note">
             Ranking semanal: os avisos de domingo (vitórias e nova semana) são automáticos (Inngest, domingo às 12h UTC). O anúncio de
             lançamento é só uma vez, daqui.

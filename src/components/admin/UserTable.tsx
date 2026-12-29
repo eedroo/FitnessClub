@@ -31,7 +31,7 @@ export function UserTable({ users }: { users: AdminUserRow[] }) {
         { key: 'email', label: 'Email' },
         { key: 'name', label: 'Nome' },
         { key: 'created', label: 'Criado' },
-        { key: 'active', label: 'Última actividade' },
+        { key: 'active', label: 'Última atividade' },
         { key: 'plan', label: 'Plano' },
         { key: 'onboarded', label: 'Boas-vindas' },
       ]}

@@ -697,3 +697,11 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **ConsentRow** (client) — consentimento na lista («Dado» / «Não dado») que abre numa folha o cartão de sempre (data, «Retirar», apagar as pesagens) e o texto completo; `#health` e `#ai` abrem a folha certa. `mg-set-consent`.
 - **DeleteAccountDialog** passa a ser uma linha vermelha que abre uma folha (`BottomSheet`): o que se perde, exportar, palavra-passe e a palavra; o botão só acende com tudo certo (`deleteReady`). `#delete` abre-a logo.
 - **CoachApplyCard** conta as letras da bio («74 de 400 letras») e, já verificado, deixa de convidar a pedir a verificação; **CoachGalleryForm** mostra «3 de 4». Saiu **CoachReminderMute** (agora `SettingsSwitch` «O coach lembra-te de treinar», em Coach e em Notificações).
+
+## R83 — Administração: a casa nova (só pt-PT)
+- **AdminNav** (reescrito) — cinco separadores (Início, Pessoas, Coaches, Avisos, Mais) com as classes da `BodyNav` (cápsula em baixo); no computador (≥960 px) passa para uma coluna à esquerda com «Administração» e «Voltar à app». Os endereços antigos acendem o seu separador (`adminTabFor` em `src/lib/admin/home.ts`). Contador de «Por tratar» no Início.
+- **AdminSheetRow / AdminSheetButton** (client) — linha das Definições (`mg-set-row`) ou botão redondo do cabeçalho que abre uma `BottomSheet` com o formulário de sempre. O ícone vem já desenhado do servidor. `mg-admin-sheet`.
+- **useAdminConfirm** (client) — confirmação em folha (foco preso, Esc = Cancelar) para o que muda a app para toda a gente ou não se desfaz; substitui todos os `window.confirm` do admin e acrescenta-se a Funcionalidades e à Configuração. `mg-admin-confirm`.
+- **AdminCoachReview** (client) — coach por verificar: país e há quantos dias espera, documento por link privado, «Recusar» (folha com o motivo) e «Aprovar». `mg-admin-review`.
+- **AdminCoachSignupLinks** ganha `mode` (`create` no «+», `list` nas folhas de convites). **AdminConfigForm** marca «Alterado» o que difere da origem.
+- Linhas, grupos e cabeçalhos reutilizam `SettingsRow`/`SettingsGroup` e `BodyHeader`. CSS novo no fim de `admin.css` (`mg-admin-tile`, `mg-admin-week`, `mg-admin-find`, `mg-admin-chip`, `mg-admin-person`, `mg-admin-badge`, `mg-admin-who`, `mg-admin-count`).

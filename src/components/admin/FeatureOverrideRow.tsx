@@ -6,7 +6,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 
 type Choice = 'rule' | 'on' | 'off';
 
-/** Excepção por pessoa: seguir a regra global, forçar ligado ou forçar desligado. */
+/** Exceção por pessoa: seguir a regra global, forçar ligado ou forçar desligado. */
 export function FeatureOverrideRow({ userId, featureKey, override, effective }: { userId: string; featureKey: string; override: boolean | null; effective: boolean }) {
   const [value, setValue] = useState<Choice>(override === null ? 'rule' : override ? 'on' : 'off');
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +18,7 @@ export function FeatureOverrideRow({ userId, featureKey, override, effective }: 
       </span>
       <SegmentedControl
         name={`override-${featureKey}`}
-        legend={`Excepção para ${featureKey}`}
+        legend={`Exceção para ${featureKey}`}
         hideLegend
         value={value}
         onChange={(v) => {

@@ -4,6 +4,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { AdminPasswordRequest } from '@/components/admin/AdminPasswordRequest';
 import { AdminResetMode } from '@/components/admin/AdminResetMode';
 import { getResetMode } from '@/lib/account/reset-mode';
+import { BodyHeader } from '@/components/body/BodyHeader';
 
 const when = (d: Date) => d.toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' });
 
@@ -29,7 +30,7 @@ export default async function AdminPasswordsPage() {
   ]);
   return (
     <>
-      <h1 className="mg-admin__title">Palavras-passe</h1>
+      <BodyHeader title="Palavras-passe" backHref="/admin/more" backLabel="Mais" />
       <GlassCard title="Como chega a recuperação">
         <AdminResetMode mode={mode} configured={hasEmail()} />
         <p className="mg-admin__note">

@@ -3,6 +3,7 @@ import type { FeatureRequestStatus } from '@prisma/client';
 import { db } from '@/lib/db';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { AdminRequestStatus } from '@/components/admin/AdminRequestStatus';
+import { BodyHeader } from '@/components/body/BodyHeader';
 
 const CATEGORY: Record<string, string> = { TRAINING: 'Treino', COACH: 'Coach', COMMUNITY: 'Comunidade', OTHER: 'Outro' };
 const STATUS: Record<FeatureRequestStatus, string> = { NEW: 'Novos', PLANNED: 'Planeados', DONE: 'Feitos', DECLINED: 'Recusados' };
@@ -22,7 +23,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
   const count = (s: FeatureRequestStatus) => counts.find((c) => c.status === s)?._count._all ?? 0;
   return (
     <>
-      <h1 className="mg-admin__title">Pedidos de funcionalidade</h1>
+      <BodyHeader title="Ideias das pessoas" backHref="/admin/more" backLabel="Mais" />
       <div className="mg-form__row">
         {(Object.keys(STATUS) as FeatureRequestStatus[]).map((s) => (
           <Link key={s} href={`/admin/requests?status=${s}`} replace className={s === status ? 'mg-coach-chips__chip mg-coach-chips__chip--on' : 'mg-coach-chips__chip'}>
