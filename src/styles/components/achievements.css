@@ -1,0 +1,349 @@
+/* R79 — Conquistas (ScreenConquistas): topo do nível, «De onde vem o XP», partes, emblemas, força, ranking e folha do emblema */
+
+.mg-ach {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-level-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.mg-level-hero__seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+}
+
+.mg-level-hero__frame {
+  width: 100%;
+  height: auto;
+}
+
+.mg-level-hero__num {
+  position: absolute;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  text-shadow: 0 1px 2px var(--scrim);
+}
+
+.mg-level-hero__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-level-hero__bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
+  overflow: hidden;
+}
+
+.mg-level-hero__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--highlight);
+}
+
+.mg-level-hero__meta,
+.mg-level-hero__streak {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.mg-level-hero__streak {
+  font-size: var(--text-footnote);
+}
+
+.mg-ach-xp {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-ach-xp__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mg-ach-xp__summary::-webkit-details-marker {
+  display: none;
+}
+
+.mg-ach-xp__summary:focus-visible {
+  outline: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-ach-xp__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ach-xp__total {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-ach-xp__chevron {
+  flex: none;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.mg-ach-xp[open] .mg-ach-xp__chevron {
+  transform: rotate(180deg);
+}
+
+.mg-ach-xp__list {
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+}
+
+.mg-ach-xp__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--separator);
+}
+
+.mg-ach-xp__xp {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-ach-xp__fair {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-ach-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-ach-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-ach-card__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ach-card__count,
+.mg-ach-card__note {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-ach-badges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-ach-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mg-ach-badge:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-ach-badge__art {
+  width: 76px;
+  height: 76px;
+  margin-bottom: var(--space-1);
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.mg-ach-badge--earned .mg-ach-badge__art {
+  filter: none;
+  opacity: 1;
+}
+
+.mg-ach-badge__name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.mg-ach-badge__meta {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-ach-strength {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-ach-strength__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--separator);
+}
+
+.mg-ach-strength__item .mg-strength-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.mg-strength-row__title {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.mg-ach-share {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+}
+
+.mg-ach-share:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-ach-wins {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-ach-wins__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.mg-ach-wins__row + .mg-ach-wins__row {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-ach-wins__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-ach-wins__name {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-ach-wins__meta {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-share-levels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mg-badge-sheet__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.mg-badge-sheet__art {
+  width: 180px;
+  height: 180px;
+}
+
+.mg-badge-sheet__art--locked {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.mg-badge-sheet__how,
+.mg-badge-sheet__date {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.mg-badge-sheet__value {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-badge-sheet__value small {
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.mg-badge-sheet__bar {
+  width: 100%;
+}

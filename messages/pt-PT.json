@@ -1978,9 +1978,7 @@
       "title": "Nível de força",
       "private": "Só tu vês. Compara o teu 1RM estimado com o teu peso do corpo (ou as repetições, nos exercícios com o peso do corpo), com o mesmo padrão para toda a gente.",
       "needsWeight": "Regista o teu peso para veres o nível nos exercícios com carga.",
-      "ratio": "{v}× o teu peso",
       "reps": "{n, plural, one {# repetição} other {# repetições}}",
-      "next": "próximo: {v}",
       "belowBronze": "Quase bronze",
       "empty": "Faz supino, agachamento, terra, desenvolvimento, remada, barra fixa ou flexões para veres o teu nível.",
       "sec": "{n} s",
@@ -1997,13 +1995,29 @@
       "rowBestTop": "Melhor: {v}, nível máximo"
     },
     "celebrate": {
-      "kicker": "Emblema novo!",
-      "text": "Mais um passo. Continua assim! 🎉",
+      "kicker": "Emblema novo",
       "share": "Partilhar",
       "close": "Fechar",
-      "next": "Seguinte ({n})"
+      "next": "Seguinte, mais {n}"
     },
-    "xpOf": "{into} de {span} XP"
+    "xpOf": "{into} de {span} XP",
+    "ach": {
+      "toNext": "{into} de {span} XP. Faltam {left} para o nível {next}",
+      "xpFrom": "De onde vem o XP",
+      "xpTotal": "{n} no total",
+      "parts": "Partes das conquistas",
+      "badges": "Emblemas",
+      "strength": "Força",
+      "ranking": "Ranking",
+      "earned": "Ganhos",
+      "next": "A seguir",
+      "of": "{value} de {target}",
+      "ofTarget": "de {target}",
+      "noneEarned": "Ainda nenhum. O primeiro treino dá o primeiro.",
+      "earnedOn": "Ganho a {date}.",
+      "howLeft": "{how} Faltam {left}.",
+      "strengthTitle": "Força por exercício"
+    }
   },
   "activities": {
     "new": "Registar atividade",
@@ -2216,10 +2230,11 @@
     },
     "edit": {
       "title": "Perfil público",
-      "shareLevels": "Mostrar a aba Força no meu perfil",
+      "shareLevels": "Mostrar a força no meu perfil",
       "blocked": "Pessoas bloqueadas",
       "noBlocked": "Não bloqueaste ninguém.",
-      "shareLevelsHint": "Quem visita o teu perfil vê as tuas medalhas de força por exercício (nunca o teu peso)."
+      "shareLevelsHint": "Quem visita o teu perfil vê as tuas medalhas de força por exercício (nunca o teu peso).",
+      "shareLevelsOff": "Só tu vês."
     },
     "workout": {
       "free": "Treino livre",

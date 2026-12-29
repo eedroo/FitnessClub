@@ -1978,9 +1978,7 @@
       "title": "Strength level",
       "private": "Only you see this. It compares your estimated 1RM with your body weight (or reps, for bodyweight exercises), with the same standard for everyone.",
       "needsWeight": "Log your weight to see your level in loaded exercises.",
-      "ratio": "{v}× your body weight",
       "reps": "{n, plural, one {# rep} other {# reps}}",
-      "next": "next: {v}",
       "belowBronze": "Almost bronze",
       "empty": "Do bench press, squats, deadlifts, overhead press, rows, pull-ups or push-ups to see your level.",
       "sec": "{n} s",
@@ -1997,13 +1995,29 @@
       "rowBestTop": "Best: {v}, top level"
     },
     "celebrate": {
-      "kicker": "New badge!",
-      "text": "One more step. Keep it up! 🎉",
+      "kicker": "New badge",
       "share": "Share",
       "close": "Close",
-      "next": "Next ({n})"
+      "next": "Next, {n} more"
     },
-    "xpOf": "{into} of {span} XP"
+    "xpOf": "{into} of {span} XP",
+    "ach": {
+      "toNext": "{into} of {span} XP. {left} to level {next}",
+      "xpFrom": "Where your XP comes from",
+      "xpTotal": "{n} in total",
+      "parts": "Achievement sections",
+      "badges": "Badges",
+      "strength": "Strength",
+      "ranking": "Ranking",
+      "earned": "Earned",
+      "next": "Up next",
+      "of": "{value} of {target}",
+      "ofTarget": "of {target}",
+      "noneEarned": "None yet. Your first workout earns the first one.",
+      "earnedOn": "Earned on {date}.",
+      "howLeft": "{how} {left} to go.",
+      "strengthTitle": "Strength by exercise"
+    }
   },
   "activities": {
     "new": "Log activity",
@@ -2216,10 +2230,11 @@
     },
     "edit": {
       "title": "Public profile",
-      "shareLevels": "Show the Strength tab on my profile",
+      "shareLevels": "Show my strength on my profile",
       "blocked": "Blocked people",
       "noBlocked": "You haven't blocked anyone.",
-      "shareLevelsHint": "People who visit your profile see your strength medals per exercise (never your weight)."
+      "shareLevelsHint": "People who visit your profile see your strength medals per exercise (never your weight).",
+      "shareLevelsOff": "Only you can see this."
     },
     "workout": {
       "free": "Free workout",

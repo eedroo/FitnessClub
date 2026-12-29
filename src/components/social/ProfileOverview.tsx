@@ -59,10 +59,9 @@ export async function ProfileOverview({
   /** Coach verificado: Sobre e Equipa (cada um nulo para quem não os pode ver). */
   coach?: CoachPublic | null;
 }) {
-  const [t, tg, te, tps, tpt, tcp] = await Promise.all([
+  const [t, tg, tps, tpt, tcp] = await Promise.all([
     getTranslations('social'),
     getTranslations('game'),
-    getTranslations('social.edit'),
     getTranslations('social.profileStats'),
     getTranslations('social.profileTabs'),
     getTranslations('coach.profile'),
@@ -107,7 +106,7 @@ export async function ProfileOverview({
         <div className="mg-profile-card__head">
           <h2 className="mg-profile-card__title">{tg('badgesTitle')}</h2>
           {self && (
-            <Link href="/achievements" className="mg-profile-card__link">
+            <Link href="/achievements?view=badges" className="mg-profile-card__link">
               {t('seeAllBadges')}
             </Link>
           )}
@@ -123,6 +122,11 @@ export async function ProfileOverview({
         <section className="mg-profile-card">
           <div className="mg-profile-card__head">
             <h2 className="mg-profile-card__title">{tpt('strength')}</h2>
+            {self && (
+              <Link href="/achievements?view=strength" className="mg-profile-card__link">
+                {t('seeAllBadges')}
+              </Link>
+            )}
           </div>
           {tiers.length ? (
             <ul className="mg-program-list">
@@ -148,7 +152,6 @@ export async function ProfileOverview({
           {self && (
             <>
               <ShareLevelsToggle initial={profile.shareLevels} />
-              <p className="mg-notes__empty">{te('shareLevelsHint')}</p>
             </>
           )}
         </section>
@@ -158,6 +161,11 @@ export async function ProfileOverview({
         <section className="mg-profile-card">
           <div className="mg-profile-card__head">
             <h2 className="mg-profile-card__title">{tr('wins')}</h2>
+            {self && (
+              <Link href="/achievements?view=ranking" className="mg-profile-card__link">
+                {t('seeAllBadges')}
+              </Link>
+            )}
           </div>
           <ul className="mg-program-list">
             {wins.map((w) => {

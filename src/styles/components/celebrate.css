@@ -1,51 +1,71 @@
 /* BadgeCelebration: pop-up de emblema novo, com confetes */
 
 .mg-celebrate {
-  width: min(calc(100% - var(--space-6)), 400px);
-  padding: var(--space-6) var(--space-5) var(--space-5);
+  /* R79: ecrã inteiro (emblema novo, vitória no ranking, parabéns recebidos). */
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-5) calc(env(safe-area-inset-bottom) + var(--space-5));
   border: 0;
-  border-radius: var(--radius-lg);
   background: var(--system-bg);
-  box-shadow: var(--shadow-menu);
   color: var(--text-primary);
   text-align: center;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .mg-celebrate[open] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-4);
   animation: mg-celebrate-in 420ms var(--ease);
 }
 
 .mg-celebrate::backdrop {
-  background: var(--scrim);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--system-bg);
+}
+
+.mg-celebrate__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 420px;
+  padding-top: var(--space-8);
 }
 
 .mg-celebrate__kicker {
   margin: 0;
-  color: var(--highlight);
-  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .mg-celebrate__art {
-  width: 180px;
-  height: 180px;
+  display: grid;
+  place-items: center;
   margin: var(--space-2) 0;
   animation: mg-celebrate-pop 700ms var(--ease) both;
 }
 
+.mg-celebrate__art img {
+  width: min(220px, 56vw);
+  height: auto;
+}
+
 .mg-celebrate__title {
   margin: 0;
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
 }
 
 .mg-celebrate__text {
@@ -54,23 +74,46 @@
 }
 
 .mg-celebrate__actions {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  width: 100%;
+  max-width: 420px;
 }
 
+.mg-celebrate__more {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.mg-celebrate__more:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+/* Confetes só na faixa de cima, por trás do texto: caem até antes do título. */
 .mg-celebrate__confetti {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  /* Só a margem de cima (até onde o conteúdo começa): o texto nunca fica por baixo. */
+  height: calc(env(safe-area-inset-top) + var(--space-6) + var(--space-8));
+  overflow: hidden;
   pointer-events: none;
 }
 
 .mg-celebrate__bit {
   position: absolute;
   top: -12px;
-  width: 8px;
+  width: 4px;
   height: 14px;
   border-radius: 2px;
   opacity: 0;
@@ -78,33 +121,36 @@
 }
 
 .mg-celebrate__bit--0 { background: var(--highlight); }
-.mg-celebrate__bit--1 { background: var(--tier-gold); }
-.mg-celebrate__bit--2 { background: var(--tier-silver); }
-.mg-celebrate__bit--3 { background: var(--text-primary); }
+.mg-celebrate__bit--1 { background: var(--tier-silver); }
+.mg-celebrate__bit--2 { background: var(--text-secondary); }
 
 @keyframes mg-celebrate-in {
-  from { opacity: 0; transform: scale(0.92); }
+  from { opacity: 0; }
 }
 
 @keyframes mg-celebrate-pop {
-  0% { opacity: 0; transform: scale(0.4) rotate(-12deg); }
-  60% { opacity: 1; transform: scale(1.08) rotate(3deg); }
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.04); }
   100% { transform: none; }
 }
 
 @keyframes mg-celebrate-fall {
   0% { opacity: 1; transform: translateY(0) rotate(0); }
-  100% { opacity: 0; transform: translateY(520px) rotate(540deg); }
+  80% { opacity: 1; }
+  100% { opacity: 0.85; transform: translateY(var(--fall, 200px)) rotate(400deg); }
 }
 
+/* Com movimento reduzido: sem animações, os confetes ficam parados no sítio. */
 @media (prefers-reduced-motion: reduce) {
   .mg-celebrate[open],
   .mg-celebrate__art {
     animation: none;
   }
 
-  .mg-celebrate__confetti {
-    display: none;
+  .mg-celebrate__bit {
+    animation: none;
+    opacity: 0.85;
+    transform: translateY(calc(var(--rest, 60px))) rotate(30deg);
   }
 }
 

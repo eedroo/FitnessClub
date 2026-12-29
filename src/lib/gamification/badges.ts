@@ -27,6 +27,9 @@ export interface BadgeState {
   earnedOn: DateISO | null;
   /** Progresso para o limiar (0–1). */
   progress: number;
+  /** R79: o número de agora (treinos, recordes, séries ou a melhor sequência) e o limiar. Os guardados antes não os têm. */
+  value?: number;
+  target?: number;
 }
 
 /**
@@ -64,6 +67,25 @@ export function badgeStates(sessions: XpSession[], doneWeeks: DateISO[], weekEnd
   return BADGES.map((b) => {
     const value = b.kind === 'streak' ? best : totals[b.kind];
     const earnedOn = b.kind === 'streak' ? (streakAt.get(b.n) ?? null) : (firstAt[b.kind].get(b.n) ?? null);
-    return { id: b.id, earnedOn, progress: Math.min(1, value / b.n) };
+    return { id: b.id, earnedOn, progress: Math.min(1, value / b.n), value, target: b.n };
   });
+}
+
+/** R79: valor e limiar de um emblema; nos guardados antes de R79, o valor sai do progresso (exato abaixo do limiar). */
+export function badgeNumbers(b: BadgeState): { value: number; target: number } {
+  const target = b.target ?? BADGES.find((x) => x.id === b.id)?.n ?? 1;
+  return { value: b.value ?? Math.round(b.progress * target), target };
+}
+
+/**
+ * R79: emblemas em duas listas. Ganhos do mais recente para o mais antigo (no mesmo dia, o maior primeiro);
+ * «A seguir» do mais perto para o mais longe (progresso maior primeiro; empate, o limiar menor).
+ */
+export function badgeSections(badges: BadgeState[]): { earned: BadgeState[]; next: BadgeState[] } {
+  const idx = (b: BadgeState) => BADGES.findIndex((x) => x.id === b.id);
+  const earned = badges.filter((b) => b.earnedOn).sort((a, b) => (a.earnedOn! < b.earnedOn! ? 1 : a.earnedOn! > b.earnedOn! ? -1 : idx(b) - idx(a)));
+  const next = badges
+    .filter((b) => !b.earnedOn)
+    .sort((a, b) => b.progress - a.progress || badgeNumbers(a).target - badgeNumbers(b).target || idx(a) - idx(b));
+  return { earned, next };
 }

@@ -11,7 +11,23 @@ import { tierArt } from '@/lib/gamification/art';
  * aos 245 kg» (ou reps, ou segundos). Junta o selo e o bloco de «Detalhes e ações»; tocar abre as conquistas. A
  * explicação dos halteres fica por baixo. Só a própria pessoa vê (quem chama decide).
  */
-export async function StrengthRow({ level, e1rmGrams, bodyGrams, load }: { level: StrengthLevel; e1rmGrams: number | null; bodyGrams: number | null; load: 'pair' | 'single' | null }) {
+export async function StrengthRow({
+  level,
+  e1rmGrams,
+  bodyGrams,
+  load,
+  href = '/achievements?view=strength',
+  title,
+}: {
+  level: StrengthLevel;
+  e1rmGrams: number | null;
+  bodyGrams: number | null;
+  load: 'pair' | 'single' | null;
+  /** R79: nas Conquistas leva ao exercício; no exercício, às Conquistas (parte Força). */
+  href?: string;
+  /** R79: nome do exercício por cima (lista das Conquistas). */
+  title?: string;
+}) {
   const [t, raw] = await Promise.all([getTranslations('game'), getLocale()]);
   const locale = intlLocale(isAppLocale(raw) ? raw : 'pt-PT');
   const kg = (g: number) => `${formatGramsAsKg(Math.round(g / 500) * 500, locale)} kg`;
@@ -41,14 +57,15 @@ export async function StrengthRow({ level, e1rmGrams, bodyGrams, load }: { level
       ? t(level.by === 'ratio' ? 'strength.rowRatio' : 'strength.rowBest', { v: now, tier: t(`tiers.${nextTier}`), target })
       : t(level.by === 'ratio' ? 'strength.rowRatioTop' : 'strength.rowBestTop', { v: now });
   return (
-    <section className="mg-strength-row" aria-label={t('strength.title')}>
-      <Link href="/achievements" className="mg-strength-row__link">
+    <section className="mg-strength-row" aria-label={title ?? t('strength.title')}>
+      <Link href={href} className="mg-strength-row__link">
         {level.tier ? (
           <Image className="mg-strength-row__medal" src={tierArt(level.tier)} alt="" width={44} height={44} />
         ) : (
           <span className="mg-strength-row__medal mg-strength-row__medal--none" aria-hidden="true" />
         )}
         <span className="mg-strength-row__body">
+          {title && <span className="mg-strength-row__title">{title}</span>}
           <span className="mg-strength-row__top">
             <span className="mg-strength-row__name">
               <span className="mg-visually-hidden">{t('strength.title')}: </span>

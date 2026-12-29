@@ -661,3 +661,12 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 ## R76 — Programa do coach: mudanças logo e aluno a treinar
 - Programa aberto do coach (`programs/[id]`): por baixo de «Enviado a…», a frase `coach.programs.sentHint` (`mg-cprogram__hint`). Aviso `mg-cprogram__live` («{nome} está a treinar agora…») no programa e no treino quando há uma sessão por terminar desse programa/treino há menos de 4 horas (programa enviado pelo coach ou o do aluno em modo de edição).
 - **WorkoutItems** / **WorkoutItemRow** — prop `liveConfirm` / `confirmRemove`: com o aluno a treinar, retirar ou trocar um exercício pede confirmação. Lógica pura em `src/lib/coach/live.ts` (`liveSession`, `sessionExerciseOrder`); consulta em `src/lib/coach/live-server.ts` (`liveTraining`).
+
+## R79 — Conquistas
+- **LevelHero** — topo das Conquistas: emblema do nível em grande (número só por cima da arte que não o traz), barra, «374 de 600 XP. Faltam 226 para o nível 7», semanas seguidas. `mg-level-hero`.
+- **AchievementsTabs** (client) — Emblemas, Força e Ranking (`?view=`), trocados com `router.replace` (fora do histórico do ‹). Usa `SegmentedControl`. `mg-ach-tabs`.
+- **BadgeSections** (client) — «Ganhos» (do mais recente, com a data, «4 de 12») e «A seguir» (do mais perto, «758 de 1000»); tocar abre a folha do emblema (`BottomSheet`): arte grande, como se ganha, data e «Partilhar» ou progresso e o que falta. `mg-ach-badges`, `mg-ach-badge`, `mg-badge-sheet`.
+- **CelebrationScreen** (client) — ecrã inteiro de celebração partilhado por `BadgeCelebration` (um a um, «Seguinte, mais N»), `LeagueWinCelebration` e `CheerCelebration`: confetes prata e azul só na faixa de cima, parados com movimento reduzido; sem emojis. `mg-celebrate`.
+- **StrengthRow** ganhou `href` e `title` (nome do exercício por cima, nas Conquistas; ali leva ao exercício). **ShareLevelsToggle** passa a trazer a frase por baixo («Só tu vês» quando desligado), igual no Eu e nas Conquistas.
+- Página `/achievements`: `mg-ach`, `mg-ach-xp` (De onde vem o XP, fechado com o total), `mg-ach-card`, `mg-ach-strength`, `mg-ach-wins`, `mg-ach-share` (CSS em `achievements.css`).
+

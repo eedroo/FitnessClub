@@ -141,7 +141,7 @@ export async function getStrengthBests(userId: string, only?: string[]): Promise
 }
 
 /** Níveis de força (só a pessoa vê). `needsWeight`: há exercícios com carga à espera do peso do corpo. */
-export async function getStrengthLevels(userId: string): Promise<{ levels: StrengthLevel[]; needsWeight: boolean }> {
+export async function getStrengthLevels(userId: string): Promise<{ levels: StrengthLevel[]; needsWeight: boolean; bodyGrams: number | null; best: Record<string, StrengthBest> }> {
   const { bodyGrams, best } = await getStrengthBests(userId);
   const levels: StrengthLevel[] = [];
   let needsWeight = false;
@@ -150,7 +150,8 @@ export async function getStrengthLevels(userId: string): Promise<{ levels: Stren
     if (lvl) levels.push(lvl);
     else if (STRENGTH_STANDARDS[id]?.by === 'ratio' && b.e1rmGrams && !bodyGrams) needsWeight = true;
   }
-  return { levels, needsWeight };
+  // R79: o peso e as melhores marcas também, para a linha de cada exercício nas Conquistas.
+  return { levels, needsWeight, bodyGrams, best };
 }
 
 /** Números de uma semana (domingo `weekStart`) para várias pessoas: treinos, minutos e XP (para os grupos). */

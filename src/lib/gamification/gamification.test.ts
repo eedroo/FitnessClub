@@ -65,7 +65,7 @@ describe('emblemas', () => {
     const b = Object.fromEntries(badgeStates(list, [], end, consecutive).map((x) => [x.id, x]));
     expect(b.first_workout!.earnedOn).toBe('2026-11-01');
     expect(b.first_pr!.earnedOn).toBe('2026-11-08');
-    expect(b.workouts_10).toEqual({ id: 'workouts_10', earnedOn: null, progress: 0.2 });
+    expect(b.workouts_10).toEqual({ id: 'workouts_10', earnedOn: null, progress: 0.2, value: 2, target: 10 });
   });
 
   it('4 semanas seguidas: ganho no sábado da 4.ª', () => {
