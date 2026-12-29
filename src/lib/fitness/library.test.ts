@@ -119,6 +119,19 @@ describe('tradução dos nomes (pt-BR)', () => {
     expect(Object.keys(ptBR).sort()).toEqual(items.map((i) => i.id).sort());
     expect(Object.entries(ptBR).filter(([, v]) => !v.name.trim() || v.name !== v.name.trim())).toEqual([]);
   });
+  it('instruções traduzidas: tantos passos como no original, nenhum vazio', () => {
+    const wrong = items.filter((i) => {
+      const steps = ptBR[i.id]!.instructions;
+      return steps.length > 0 && (steps.length !== i.instructions.length || steps.some((x) => !x.trim()));
+    });
+    expect(wrong.map((i) => i.id)).toEqual([]);
+  });
+  it('os exercícios dos programas modelo têm instruções', () => {
+    const templates = fs.readFileSync(path.join(process.cwd(), 'content', 'fitness', 'templates.json'), 'utf8');
+    const used = items.filter((i) => templates.includes(`"${i.id}"`));
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter((i) => !ptBR[i.id]!.instructions.length).map((i) => i.id)).toEqual([]);
+  });
   it('nenhum nome repetido, contando com os exercícios da casa', () => {
     const names = [...Object.values(ptBR).map((v) => v.name), ...extra.map((e) => e.names['pt-BR'])].map((n) => n.toLowerCase());
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);

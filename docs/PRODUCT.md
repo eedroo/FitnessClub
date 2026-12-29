@@ -246,7 +246,7 @@ No iPhone, o push só funciona com o app instalado na tela de início (iOS 16.4+
 
 ### Pendências conhecidas
 - **Termos e Política:** revisão jurídica antes de abrir além dos amigos.
-- **Exercícios por traduzir:** os nomes já estão em pt-BR (o pt-PT usa-os enquanto não tem os seus). Faltam os nomes em pt-PT e as instruções nas duas línguas.
+- **Exercícios por traduzir:** os nomes já estão em pt-BR (o pt-PT usa-os enquanto não tem os seus). As instruções em pt-BR estão feitas nos 134 exercícios dos programas modelo e dos programas das pessoas. Faltam as restantes em pt-BR e, em pt-PT, os nomes e as instruções.
 - **Imagens dos exercícios:** ainda apontam para o armazenamento do MYGLOW. Falta copiar para o Blob próprio antes de apagar o do MYGLOW.
 - **Neon:** acompanhar a transferência mensal; decidir sobre o plano pago.
 - **Bots:** decidir quando ocultar ou etiquetar, quando houver usuários reais suficientes.

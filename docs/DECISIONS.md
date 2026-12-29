@@ -901,3 +901,8 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **O aluno está a treinar agora:** uma sessão por terminar com um treino desse programa, começada há menos de 4 horas. O coach vê «{nome} está a treinar agora. As mudanças aparecem-lhe já.» no programa e nesse treino. Vale para o programa enviado pelo coach e para o programa do próprio aluno em modo de edição; num rascunho não aparece (o aluno não o vê). É só um aviso.
 - Enquanto durar, retirar ou trocar um exercício desse treino pede confirmação, que lembra que as séries já feitas ficam guardadas.
 - As séries feitas nunca se perdem: `SessionSet` liga-se à sessão e ao exercício (não ao item do treino), e a sessão em curso mostra os itens do treino, os acrescentados e qualquer exercício com séries (`sessionExerciseOrder`, com teste).
+
+### R77 — instruções em pt-BR dos exercícios em uso
+- Traduzidas as instruções de **134 exercícios**, em `content/exercises/i18n/pt-BR.json`: os 51 de `content/fitness/templates.json` e mais 83 dos programas ativos das pessoas (contagem de 29/12/2026). As dos outros ficam em inglês até serem traduzidas; o pt-PT mostra as pt-BR até ter as suas.
+- **Estilo dos exercícios da casa:** imperativo com «você», um passo por cada passo do original (um teste confirma), medidas em cm. Saíram só as frases que remetiam para capítulos do texto de origem (posições dos pés) que não existem no app.
+- **Corrigido face ao original:** a respiração do stiff no Smith (estava trocada: inspira-se a descer) e a direção das palmas na remada alta com halteres.
