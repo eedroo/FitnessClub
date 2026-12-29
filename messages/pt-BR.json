@@ -150,7 +150,6 @@
       "planPremium": "Premium",
       "planFree": "Grátis",
       "sessionsHint": "Se você usou o app em um aparelho que não é seu",
-      "deleteTitle": "Excluir conta",
       "restHint": "Quando o treino não diz outro.",
       "restAlertHint": "Com o app em segundo plano",
       "keepAwakeHint": "Durante a sessão",
@@ -174,7 +173,8 @@
         "weeklyNoConsent": "Precisa do seu consentimento para a IA"
       },
       "saveOffline": "Sem internet. Não foi salvo: tente de novo quando estiver conectado.",
-      "keepAwake": "Tela sempre acesa"
+      "keepAwake": "Tela sempre acesa",
+      "deleteHint": "Apaga tudo de vez. Antes, você pode exportar seus dados."
     },
     "device": {
       "short": {
@@ -201,6 +201,33 @@
       "iosTitle": "No iPhone, os avisos chegam com o app instalado",
       "unsupportedTitle": "Este navegador não recebe avisos",
       "unsupportedText": "Abra o FitnessClub em outro navegador ou instale o app para receber os avisos."
+    },
+    "privacy": {
+      "profile": "No seu perfil",
+      "shareLevels": "Força no perfil",
+      "shareLevelsHint": "Seus níveis de força ficam visíveis para quem visita seu perfil. Desligado, só você vê",
+      "inRanking": "Aparecer no ranking",
+      "inRankingHint": "Na liga da semana. Desligado, você também não recebe os avisos do ranking",
+      "blocked": "Pessoas bloqueadas ({n})",
+      "blockedNone": "Você não bloqueou ninguém.",
+      "blockedNote": "Quem você bloqueia não vê seu perfil nem suas publicações, e não pode te mandar pedidos. A pessoa não é avisada.",
+      "unblock": "Desbloquear",
+      "unblockName": "Desbloquear {name}"
+    },
+    "data": {
+      "given": "Dado",
+      "notGiven": "Não dado",
+      "ai": "Inteligência artificial",
+      "yours": "Seus dados",
+      "healthWhat": "O que guardamos: as pesagens que você registra e a meta de peso. Mais nada sobre o seu corpo.",
+      "healthWho": "Quem vê: só você. O peso nunca aparece no perfil, no feed, no ranking nem para o seu coach, e não vai para a IA.",
+      "healthWithdraw": "Você pode retirar quando quiser: o peso e a meta deixam de ser registrados e você pode apagar também o que já foi salvo. Os treinos continuam iguais.",
+      "aiWithdraw": "Você pode retirar quando quiser, aqui. A partir daí, nada mais vai para a IA."
+    },
+    "coach": {
+      "profile": "Perfil de coach",
+      "students": "Alunos",
+      "seats": "{n} de {max}"
     }
   },
   "validation": {
@@ -576,7 +603,7 @@
       "preview": "Sua conta e seus dados foram apagados.",
       "title": "Conta apagada",
       "body": "Sua conta e todos os seus dados foram apagados, como você pediu.",
-      "thanks": "Obrigado por ter treinado com a gente. Se um dia quiser voltar, a porta está aberta."
+      "thanks": "Foi bom treinar com você. Se um dia quiser voltar, a porta está aberta."
     }
   },
   "account": {
@@ -619,7 +646,7 @@
     "verify": {
       "pageTitle": "Confirmar e-mail",
       "okTitle": "E-mail confirmado",
-      "okText": "Obrigada! Seu e-mail está confirmado e você sempre poderá recuperar a conta.",
+      "okText": "Pronto! Seu e-mail está confirmado e você sempre poderá recuperar a conta.",
       "errorTitle": "Link inválido",
       "errorText": "Este link é inválido, já foi usado ou expirou. Você pode pedir outro no app.",
       "goToApp": "Ir para o FitnessClub",
@@ -702,7 +729,7 @@
     },
     "goodbye": {
       "title": "Conta apagada",
-      "text": "Sua conta foi apagada. Obrigado por ter treinado com a gente.",
+      "text": "Sua conta foi apagada. Foi bom treinar com você.",
       "home": "Página inicial"
     },
     "errors": {
@@ -1890,7 +1917,7 @@
       "text": "Para criar programas e analisar a sua semana, o FitnessClub envia dados de treino ao Gemini, o modelo de IA do Google.",
       "sends": "Vai: o perfil de treino (objetivos, nível, equipamento, dias, pedidos) e os números dos treinos (séries, repetições, cargas, recordes).",
       "never": "Nunca vai: nome, e-mail, peso corporal nem fotos. Na versão gratuita do Gemini, o Google pode usar o que recebe para melhorar os produtos dele.",
-      "withdraw": "Você pode retirar o consentimento quando quiser em Configurações › Privacidade.",
+      "withdraw": "Você pode retirar o consentimento quando quiser em Configurações › Dados e consentimentos.",
       "policy": "Ler a Política de Privacidade",
       "cancel": "Agora não",
       "accept": "Concordo e continuar"
@@ -2342,7 +2369,7 @@
     },
     "report": {
       "title": "Por que você está denunciando?",
-      "thanks": "Obrigado. A moderação vai analisar.",
+      "thanks": "Recebido. A moderação vai analisar.",
       "close": "Fechar",
       "cancel": "Cancelar",
       "send": "Denunciar",
@@ -3322,7 +3349,8 @@
         "document": "O documento precisa ser PDF ou imagem e não pode passar do tamanho máximo.",
         "upload": "Não foi possível enviar o documento. Tente de novo com internet."
       },
-      "bioPublic": "Com o perfil verificado, a bio fica visível para toda a comunidade."
+      "bioPublic": "Com o perfil verificado, a bio fica visível para toda a comunidade.",
+      "bioCount": "{n} de {max} caracteres"
     },
     "consent": {
       "title": "Convite do coach",
@@ -3707,7 +3735,6 @@
     },
     "remind": {
       "button": "Lembrar de treinar",
-      "mute": "Silenciar os lembretes do coach",
       "state": {
         "ready": "",
         "sent": "Lembrete enviado hoje",
@@ -3901,7 +3928,8 @@
       "errors": {
         "invalid": "Não foi possível salvar estas fotos.",
         "plan": "A galeria só está disponível no plano pago de coach."
-      }
+      },
+      "count": "{n} de {max}"
     },
     "start": {
       "title": "Começar com seu coach",
@@ -4322,7 +4350,7 @@
       "stateAnswered": "Respondido",
       "stateWaiting": "Esperando a resposta",
       "from": "Enviado por {name}.",
-      "answered": "Você já respondeu. Obrigado!",
+      "answered": "Você já respondeu. Valeu!",
       "closed": "Este formulário não aceita mais respostas.",
       "yes": "Sim",
       "no": "Não",

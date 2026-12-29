@@ -43,7 +43,7 @@ export const SETTINGS_HREF: Record<SettingsRowKey, string> = {
   legal: '/settings/data#legal',
 };
 
-/** Grupos pela ordem da lista; só os que têm linhas. «O que os outros veem» chega na fase B (R82). */
+/** Grupos pela ordem da lista; só os que têm linhas. «O que os outros veem» só com perfil na comunidade (R82). */
 export function settingsGroups(a: SettingsAccount, opts: { privacyPage?: boolean } = {}): { key: SettingsGroupKey; rows: SettingsRowKey[] }[] {
   const groups: { key: SettingsGroupKey; rows: SettingsRowKey[] }[] = [
     { key: 'admin', rows: a.admin ? ['admin'] : [] },

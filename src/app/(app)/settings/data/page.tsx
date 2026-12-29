@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from '@/components/ui/Link';
 import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Download, FileText, ScrollText } from 'lucide-react';
 import { settingsSession } from '@/lib/settings/server';
 import { intlLocale, isAppLocale } from '@/i18n/locales';
 import { SettingsPage } from '@/components/settings/SettingsPage';
-import { SettingsGroup } from '@/components/settings/SettingsRow';
+import { SettingsGroup, SettingsRow, SettingsRowBody } from '@/components/settings/SettingsRow';
+import { ConsentRow } from '@/components/settings/ConsentRow';
 import { WellbeingConsentCard } from '@/components/account/WellbeingConsentCard';
 import { AiSettingsCard } from '@/components/ai/AiSettingsCard';
 
@@ -14,45 +16,50 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('data') };
 }
 
-/** R81 — Dados e consentimentos: saúde, IA (só a quem a vê hoje), exportar, Política e Termos. */
+/**
+ * R82 — Dados e consentimentos: saúde e IA (a IA só a quem a vê hoje), cada um com o texto completo numa folha, a
+ * data e «Retirar» (na saúde, com a opção de apagar as pesagens); exportar; Política e Termos.
+ */
 export default async function SettingsDataPage() {
   const s = await settingsSession();
   if (!s?.data.user) redirect('/login');
-  const [t, ta, locale] = await Promise.all([getTranslations('settings'), getTranslations('account'), getLocale()]);
+  const [t, ta, tai, locale] = await Promise.all([getTranslations('settings'), getTranslations('account'), getTranslations('ai.consent'), getLocale()]);
   const { user, entitlements, prefs } = s.data;
   const intl = intlLocale(isAppLocale(locale) ? locale : 'pt-PT');
   const fmt = (d: Date | null) => (d ? new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: user.timezone }).format(d) : null);
+  const given = (d: Date | null) => (d ? t('data.given') : t('data.notGiven'));
   return (
     <SettingsPage title={t('list.rows.data')}>
-      <SettingsGroup id="health" title={t('list.consents')}>
-        <div className="mg-set-group__pad">
+      <SettingsGroup id="settings-consents" title={t('list.consents')}>
+        <ConsentRow id="health" label={ta('wellbeing.title')} value={given(user.wellbeingConsentAt)} title={ta('wellbeing.title')}>
           <WellbeingConsentCard consentedOn={fmt(user.wellbeingConsentAt)} />
-        </div>
-      </SettingsGroup>
-      {entitlements.offered.ai && (
-        <SettingsGroup id="ai">
-          <div className="mg-set-group__pad">
+          <div className="mg-set-consent__legal">
+            <p>{t('data.healthWhat')}</p>
+            <p>{t('data.healthWho')}</p>
+            <p>{t('data.healthWithdraw')}</p>
+            <Link href="/privacy">{tai('policy')}</Link>
+          </div>
+        </ConsentRow>
+        {entitlements.offered.ai && (
+          <ConsentRow id="ai" label={t('data.ai')} value={given(user.aiConsentAt)} title={t('data.ai')}>
             <AiSettingsCard consentedOn={fmt(user.aiConsentAt)} feature={entitlements.features.ai} weekly={prefs.aiWeeklyInsights} />
-          </div>
-        </SettingsGroup>
-      )}
-      <SettingsGroup id="export" title={ta('export.title')}>
-        <div className="mg-set-group__pad mg-form">
-          <p className="mg-form__status">{ta('export.text')}</p>
-          <div className="mg-form__row">
-            <a href="/api/account/export" download className="mg-btn mg-btn--ghost">
-              {ta('export.button')}
-            </a>
-          </div>
-        </div>
+            <div className="mg-set-consent__legal">
+              <p>{tai('sends')}</p>
+              <p>{tai('never')}</p>
+              <p>{t('data.aiWithdraw')}</p>
+              <Link href="/privacy">{tai('policy')}</Link>
+            </div>
+          </ConsentRow>
+        )}
+      </SettingsGroup>
+      <SettingsGroup id="export" title={t('data.yours')}>
+        <a href="/api/account/export" download className="mg-set-row">
+          <SettingsRowBody icon={Download} label={ta('export.button')} hint={ta('export.text')} chevron={false} />
+        </a>
       </SettingsGroup>
       <SettingsGroup id="legal" title={t('list.rows.legal')}>
-        <div className="mg-set-group__pad">
-          <p className="mg-form__row">
-            <Link href="/privacy">{ta('links.privacy')}</Link>
-            <Link href="/terms">{ta('links.terms')}</Link>
-          </p>
-        </div>
+        <SettingsRow href="/privacy" icon={ScrollText} label={ta('links.privacy')} />
+        <SettingsRow href="/terms" icon={FileText} label={ta('links.terms')} />
       </SettingsGroup>
     </SettingsPage>
   );

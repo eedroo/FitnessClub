@@ -86,10 +86,8 @@ export async function AccountPanel({ data }: { data: Data }) {
         </form>
       </SettingsGroup>
 
-      <SettingsGroup id="delete" title={t('list.deleteTitle')}>
-        <div className="mg-set-group__pad">
-          <DeleteAccountDialog confirmWord={DELETE_CONFIRM_WORD[user.locale]} />
-        </div>
+      <SettingsGroup id="delete">
+        <DeleteAccountDialog confirmWord={DELETE_CONFIRM_WORD[user.locale]} />
       </SettingsGroup>
     </div>
   );

@@ -62,7 +62,7 @@
       "locale": "Língua"
     },
     "errors": {
-      "invalidCredentials": "Email ou palavra-passe incorrectos.",
+      "invalidCredentials": "Email ou palavra-passe incorretos.",
       "emailTaken": "Já existe uma conta com este email."
     },
     "logout": "Terminar sessão"
@@ -150,7 +150,6 @@
       "planPremium": "Premium",
       "planFree": "Grátis",
       "sessionsHint": "Se usaste a app num dispositivo que não é teu",
-      "deleteTitle": "Apagar conta",
       "restHint": "Quando o treino não diz outro.",
       "restAlertHint": "Com a app em segundo plano",
       "keepAwakeHint": "Durante a sessão",
@@ -174,7 +173,8 @@
         "weeklyNoConsent": "Precisa do teu consentimento para a IA"
       },
       "saveOffline": "Sem rede. Não ficou guardado: tenta de novo quando tiveres ligação.",
-      "keepAwake": "Ecrã sempre aceso"
+      "keepAwake": "Ecrã sempre aceso",
+      "deleteHint": "Apaga tudo de vez. Antes, podes exportar os teus dados."
     },
     "device": {
       "short": {
@@ -201,6 +201,33 @@
       "iosTitle": "No iPhone, os avisos chegam com a app instalada",
       "unsupportedTitle": "Este browser não recebe avisos",
       "unsupportedText": "Abre o FitnessClub noutro browser ou instala a app para receberes os avisos."
+    },
+    "privacy": {
+      "profile": "No teu perfil",
+      "shareLevels": "Força no perfil",
+      "shareLevelsHint": "Os teus níveis de força ficam visíveis a quem te visita. Desligado, só tu vês",
+      "inRanking": "Aparecer no ranking",
+      "inRankingHint": "Na liga da semana. Desligado, também não recebes os avisos do ranking",
+      "blocked": "Pessoas bloqueadas ({n})",
+      "blockedNone": "Não bloqueaste ninguém.",
+      "blockedNote": "Quem bloqueias não vê o teu perfil nem as tuas publicações, e não te pode mandar pedidos. Não é avisado.",
+      "unblock": "Desbloquear",
+      "unblockName": "Desbloquear {name}"
+    },
+    "data": {
+      "given": "Dado",
+      "notGiven": "Não dado",
+      "ai": "Inteligência artificial",
+      "yours": "Os teus dados",
+      "healthWhat": "O que guardamos: as pesagens que registas e a meta de peso. Mais nada sobre o teu corpo.",
+      "healthWho": "Quem vê: só tu. O peso nunca aparece no perfil, no feed, no ranking nem ao teu coach, e não vai para a IA.",
+      "healthWithdraw": "Podes retirar quando quiseres: o peso e a meta deixam de se registar e podes apagar também o que já guardaste. Os treinos ficam iguais.",
+      "aiWithdraw": "Podes retirar quando quiseres, aqui. A partir daí, nada mais vai para a IA."
+    },
+    "coach": {
+      "profile": "Perfil de coach",
+      "students": "Alunos",
+      "seats": "{n} de {max}"
     }
   },
   "validation": {
@@ -442,7 +469,7 @@
       },
       "appBack": {
         "title": "Estamos de volta 💪",
-        "body": "O FitnessClub esteve em baixo umas horas, mas já está tudo a funcionar. Obrigado pela paciência — bora treinar?"
+        "body": "O FitnessClub esteve em baixo umas horas, mas já está tudo a funcionar. Agradecemos a paciência — bora treinar?"
       },
       "aiProgramFailed": {
         "title": "Não foi possível criar o teu programa",
@@ -460,12 +487,12 @@
     "prompt": {
       "title": "Aviso de fim de descanso",
       "body": "Queres um aviso quando o descanso acaba? Só chega se tiveres saído da app durante a sessão.",
-      "enable": "Activar",
+      "enable": "Ativar",
       "dismiss": "Agora não",
-      "enabling": "A activar…",
-      "enabled": "Avisos activos neste dispositivo.",
+      "enabling": "A ativar…",
+      "enabled": "Avisos ativos neste dispositivo.",
       "denied": "As notificações estão bloqueadas neste navegador. Podes permiti-las nas definições do site.",
-      "error": "Não foi possível activar os avisos. Tenta de novo."
+      "error": "Não foi possível ativar os avisos. Tenta de novo."
     },
     "install": {
       "title": "Instala o FitnessClub",
@@ -477,7 +504,7 @@
     },
     "settings": {
       "title": "Lembretes",
-      "enabled": "Lembretes activos",
+      "enabled": "Lembretes ativos",
       "daily": "Todos os dias",
       "morning": "Manhã",
       "body": "Corpo",
@@ -485,18 +512,18 @@
       "grimoire": "Grimório",
       "time": "Hora de {label}",
       "periods": "Semana e mês",
-      "weekStart": "Planeamento e retrospectiva da semana",
+      "weekStart": "Planeamento e retrospetiva da semana",
       "weekEnd": "Última chamada da reflexão da semana",
-      "monthStart": "Planeamento e retrospectiva do mês",
+      "monthStart": "Planeamento e retrospetiva do mês",
       "monthEnd": "Última chamada da reflexão do mês",
       "lastCall": "Última chamada",
       "lastCallHint": "Um último aviso perto do fim do prazo (semana, mês e lições do Grimório), só se ainda faltar.",
       "hint": "Os avisos só chegam se ainda houver algo por fazer. De manhã, ao domingo e no dia 1, trazem a tua leitura quando já está pronta.",
       "device": "Este dispositivo",
-      "deviceOn": "Notificações activas neste dispositivo.",
+      "deviceOn": "Notificações ativas neste dispositivo.",
       "deviceOff": "Notificações desligadas neste dispositivo.",
-      "enableDevice": "Activar neste dispositivo",
-      "disableDevice": "Desactivar neste dispositivo",
+      "enableDevice": "Ativar neste dispositivo",
+      "disableDevice": "Desativar neste dispositivo",
       "denied": "As notificações estão bloqueadas neste navegador. Podes permiti-las nas definições do site.",
       "unsupported": "Este navegador não suporta notificações. Os avisos continuam na caixa da app.",
       "devices": "Dispositivos",
@@ -505,7 +532,7 @@
       "test": "Enviar notificação de teste",
       "testSent": "Enviada! Deve chegar em segundos.",
       "testFailed": "Não foi possível entregar a notificação. Tenta outra vez mais tarde.",
-      "testNone": "Activa as notificações num dispositivo primeiro.",
+      "testNone": "Ativa as notificações num dispositivo primeiro.",
       "pushUnavailable": "O envio de notificações ainda não está configurado; os avisos ficam na caixa da app.",
       "saved": "Guardado"
     },
@@ -576,11 +603,11 @@
       "preview": "A tua conta e os teus dados foram apagados.",
       "title": "Conta apagada",
       "body": "A tua conta e todos os teus dados foram apagados, como pediste.",
-      "thanks": "Obrigado por teres treinado connosco. Se um dia quiseres voltar, a porta está aberta."
+      "thanks": "Foi bom treinar contigo. Se um dia quiseres voltar, a porta está aberta."
     }
   },
   "account": {
-    "currentPassword": "Palavra-passe actual",
+    "currentPassword": "Palavra-passe atual",
     "banner": {
       "label": "Confirmação de email",
       "text": "Confirma o teu email para poderes recuperar a conta.",
@@ -619,7 +646,7 @@
     "verify": {
       "pageTitle": "Confirmar email",
       "okTitle": "Email confirmado",
-      "okText": "Obrigada! O teu email está confirmado e podes sempre recuperar a conta.",
+      "okText": "Pronto! O teu email está confirmado e podes sempre recuperar a conta.",
       "errorTitle": "Link inválido",
       "errorText": "Este link é inválido, já foi usado ou expirou. Podes pedir outro na app.",
       "goToApp": "Ir para o FitnessClub",
@@ -654,10 +681,10 @@
       "title": "Dados de saúde",
       "text": "O peso e a meta de peso só são registados com o teu consentimento e só aparecem para ti.",
       "givenOn": "Consentimento dado a {date}.",
-      "none": "Sem consentimento: o peso e a meta estão desactivados.",
+      "none": "Sem consentimento: o peso e a meta estão desativados.",
       "withdraw": "Retirar consentimento",
       "withdrawTitle": "Retirar consentimento",
-      "withdrawText": "O peso e a meta ficam desactivados; os treinos continuam iguais.",
+      "withdrawText": "O peso e a meta ficam desativados; os treinos continuam iguais.",
       "deleteData": "Apagar também as pesagens e a meta que já registei",
       "confirmWithdraw": "Retirar",
       "cancel": "Cancelar",
@@ -687,13 +714,13 @@
       "exportFirst": "Não há recuperação possível. Se quiseres guardar uma cópia, exporta os teus dados primeiro.",
       "open": "Apagar conta",
       "dialogTitle": "Apagar a conta?",
-      "dialogText": "Esta acção não pode ser desfeita.",
+      "dialogText": "Esta ação não pode ser desfeita.",
       "confirmLabel": "Escreve {word} para confirmar",
       "submit": "Apagar para sempre"
     },
     "policy": {
-      "title": "Actualizámos os nossos termos",
-      "text": "Para continuares a usar o FitnessClub, lê e aceita a versão actual dos Termos de Utilização e da Política de Privacidade.",
+      "title": "Atualizámos os nossos termos",
+      "text": "Para continuares a usar o FitnessClub, lê e aceita a versão atual dos Termos de Utilização e da Política de Privacidade.",
       "terms": "Termos de Utilização",
       "privacy": "Política de Privacidade",
       "wellbeing": "Consinto o tratamento dos dados de saúde que eu registar (peso e meta de peso), para uso exclusivo no meu acompanhamento dentro do FitnessClub. (Opcional)",
@@ -702,7 +729,7 @@
     },
     "goodbye": {
       "title": "Conta apagada",
-      "text": "A tua conta foi apagada. Obrigado por teres treinado connosco.",
+      "text": "A tua conta foi apagada. Foi bom treinar contigo.",
       "home": "Página inicial"
     },
     "errors": {
@@ -712,7 +739,7 @@
       "emailNoLongerFree": "Este email já está em uso noutra conta.",
       "rateLimited": "Demasiados pedidos. Tenta de novo mais tarde.",
       "emailFailed": "Não foi possível enviar o email. Tenta de novo mais tarde.",
-      "confirmText": "Escreve a palavra exactamente como pedido.",
+      "confirmText": "Escreve a palavra exatamente como pedido.",
       "acceptTerms": "Tens de aceitar os Termos e a Política de Privacidade.",
       "wellbeingConsent": "Este consentimento é necessário para criar a conta."
     }
@@ -773,9 +800,9 @@
       "photoChange": "Trocar foto"
     },
     "goal": {
-      "title": "Objectivo",
-      "button": "Objectivo",
-      "direction": "Direcção",
+      "title": "Objetivo",
+      "button": "Objetivo",
+      "direction": "Direção",
       "directions": {
         "GAIN": "Ganhar",
         "MAINTAIN": "Manter",
@@ -786,11 +813,11 @@
       "target": "Peso alvo (opcional, kg)",
       "targetPlaceholder": "Ex.: 78,0",
       "save": "Guardar",
-      "clear": "Remover objectivo",
+      "clear": "Remover objetivo",
       "cancel": "Cancelar",
-      "summaryGain": "Objectivo: ganhar {kg} kg/semana",
-      "summaryLose": "Objectivo: perder {kg} kg/semana",
-      "summaryMaintain": "Objectivo: manter o peso",
+      "summaryGain": "Objetivo: ganhar {kg} kg/semana",
+      "summaryLose": "Objetivo: perder {kg} kg/semana",
+      "summaryMaintain": "Objetivo: manter o peso",
       "thisWeek": "Últimos 7 dias: {delta} ({status})",
       "toTarget": "Faltam {kg} kg",
       "toTargetWeeks": "Faltam {kg} kg (≈ {weeks, plural, one {# semana} other {# semanas}})",
@@ -843,8 +870,8 @@
       "consent": "Para registar o peso, autoriza primeiro os dados de saúde.",
       "weight": "Escreve o peso em kg, entre 30 e 300 (por exemplo 76,4).",
       "date": "Escolhe hoje ou um dia do último ano.",
-      "goal": "Escolhe a direcção e um dos ritmos.",
-      "noWeight": "Regista o peso primeiro para criar o objectivo.",
+      "goal": "Escolhe a direção e um dos ritmos.",
+      "noWeight": "Regista o peso primeiro para criar o objetivo.",
       "photo": "Não foi possível guardar a foto. Escolhe uma imagem JPEG, PNG ou WebP."
     },
     "weighIn": {
@@ -1144,7 +1171,7 @@
       "all": "Todos"
     },
     "exercises": {
-      "details": "Detalhes e acções",
+      "details": "Detalhes e ações",
       "title": "Exercícios",
       "tabAll": "Biblioteca",
       "tabMine": "Os meus",
@@ -1392,7 +1419,7 @@
         "exercise": "As minhas notas"
       },
       "empty": {
-        "program": "Objectivo, duração, como alternar os treinos…",
+        "program": "Objetivo, duração, como alternar os treinos…",
         "workout": "Aquecimento, ordem, o que ter em atenção…",
         "exercise": "Regulação da máquina, pega, técnica, o que sentes…"
       },
@@ -1418,7 +1445,7 @@
       "steps": {
         "goals": {
           "title": "O que queres conseguir?",
-          "text": "Escolhe um ou mais objectivos."
+          "text": "Escolhe um ou mais objetivos."
         },
         "level": {
           "title": "Qual é o teu nível?",
@@ -1528,7 +1555,7 @@
         }
       },
       "homeTitle": "Preenche o teu perfil de treino",
-      "homeText": "Objectivos, nível, equipamento e dias: é a base das sugestões de programa",
+      "homeText": "Objetivos, nível, equipamento e dias: é a base das sugestões de programa",
       "savedTitle": "Perfil guardado",
       "savedText": "A voltar às definições…"
     },
@@ -1888,9 +1915,9 @@
     "consent": {
       "title": "Usar a IA",
       "text": "Para criar programas e analisar a tua semana, o FitnessClub envia dados de treino ao Gemini, o modelo de IA da Google.",
-      "sends": "Vai: o perfil de treino (objectivos, nível, equipamento, dias, pedidos) e os números dos treinos (séries, repetições, cargas, recordes).",
+      "sends": "Vai: o perfil de treino (objetivos, nível, equipamento, dias, pedidos) e os números dos treinos (séries, repetições, cargas, recordes).",
       "never": "Nunca vai: o nome, o email, o peso do corpo nem fotos. Na versão gratuita do Gemini, a Google pode usar o que recebe para melhorar os seus produtos.",
-      "withdraw": "Podes retirar o consentimento quando quiseres em Definições › Privacidade.",
+      "withdraw": "Podes retirar o consentimento quando quiseres em Definições › Dados e consentimentos.",
       "policy": "Ler a Política de Privacidade",
       "cancel": "Agora não",
       "accept": "Concordo e continuar"
@@ -1933,16 +1960,16 @@
       }
     },
     "insights": {
-      "title": "Retrospectiva da semana",
+      "title": "Retrospetiva da semana",
       "intro": "Ao domingo de manhã, a IA olha para a semana que acabou: o que correu bem, o que melhorar e um foco para a próxima. Os números são calculados pela app.",
-      "premium": "A retrospectiva semanal com IA está disponível no plano Premium.",
-      "request": "Ver a retrospectiva da semana passada",
+      "premium": "A retrospetiva semanal com IA está disponível no plano Premium.",
+      "request": "Ver a retrospetiva da semana passada",
       "unread": "Por ler",
       "pending": "A preparar…",
-      "empty": "Ainda não tens retrospectivas. A primeira chega no domingo depois de uma semana com treinos.",
+      "empty": "Ainda não tens retrospetivas. A primeira chega no domingo depois de uma semana com treinos.",
       "homeText": "O que correu bem e o que melhorar, todos os domingos.",
       "pendingTitle": "A IA está a ler a tua semana…",
-      "failed": "Não foi possível preparar esta retrospectiva. Tenta mais tarde.",
+      "failed": "Não foi possível preparar esta retrospetiva. Tenta mais tarde.",
       "wins": "Correu bem",
       "improve": "A melhorar",
       "nextWeek": "Foco da próxima semana",
@@ -1955,16 +1982,16 @@
         "planned": "de {n} planeadas",
         "note": "Comparado com a semana anterior."
       },
-      "queuedText": "A IA está com muita procura neste momento. Tentamos outra vez sozinhos; a retrospectiva aparece aqui quando estiver pronta."
+      "queuedText": "A IA está com muita procura neste momento. Tentamos outra vez sozinhos; a retrospetiva aparece aqui quando estiver pronta."
     },
     "settings": {
       "title": "Inteligência artificial",
-      "text": "Com o teu consentimento, o perfil de treino e os números dos treinos vão para o Gemini (Google) para criar programas e a retrospectiva da semana. Nunca o nome, o email, o peso nem fotos.",
+      "text": "Com o teu consentimento, o perfil de treino e os números dos treinos vão para o Gemini (Google) para criar programas e a retrospetiva da semana. Nunca o nome, o email, o peso nem fotos.",
       "givenOn": "Consentimento dado a {date}.",
       "none": "Sem consentimento: nenhum dado vai para a IA.",
       "grant": "Dar consentimento",
       "withdraw": "Retirar consentimento",
-      "weekly": "Retrospectiva ao domingo"
+      "weekly": "Retrospetiva ao domingo"
     },
     "wizard": {
       "title": "Programa com IA",
@@ -2342,7 +2369,7 @@
     },
     "report": {
       "title": "Porque denuncias?",
-      "thanks": "Obrigado. A moderação vai ver.",
+      "thanks": "Recebido. A moderação vai ver.",
       "close": "Fechar",
       "cancel": "Cancelar",
       "send": "Denunciar",
@@ -2549,7 +2576,7 @@
         "title": "{name} deu-te os parabéns pelo treino",
         "titleMany": "{name} e mais {n, plural, one {# amigo} other {# amigos}} deram-te os parabéns",
         "text": "+{xp} XP para ti. Continua assim!",
-        "close": "Obrigado!"
+        "close": "Bora!"
       },
       "close": "Fechar"
     },
@@ -3265,7 +3292,7 @@
         "all": "Tudo o que está no Grátis",
         "limits": "Programas, treinos e exercícios sem limite",
         "charts": "Gráficos com o histórico completo",
-        "ai": "Programa feito pela IA e retrospectiva da semana"
+        "ai": "Programa feito pela IA e retrospetiva da semana"
       }
     },
     "start": {
@@ -3322,7 +3349,8 @@
         "document": "O documento tem de ser PDF ou imagem e não pode passar do tamanho máximo.",
         "upload": "Não foi possível enviar o documento. Tenta de novo com rede."
       },
-      "bioPublic": "Com o perfil verificado, a bio fica visível para toda a comunidade."
+      "bioPublic": "Com o perfil verificado, a bio fica visível para toda a comunidade.",
+      "bioCount": "{n} de {max} letras"
     },
     "consent": {
       "title": "Convite do coach",
@@ -3707,7 +3735,6 @@
     },
     "remind": {
       "button": "Lembrar de treinar",
-      "mute": "Silenciar os lembretes do coach",
       "state": {
         "ready": "",
         "sent": "Lembrete enviado hoje",
@@ -3901,7 +3928,8 @@
       "errors": {
         "invalid": "Não foi possível guardar estas fotos.",
         "plan": "A galeria só está disponível no plano pago de coach."
-      }
+      },
+      "count": "{n} de {max}"
     },
     "start": {
       "title": "Começar com o teu coach",
@@ -4322,7 +4350,7 @@
       "stateAnswered": "Respondido",
       "stateWaiting": "À espera da resposta",
       "from": "Enviado por {name}.",
-      "answered": "Já respondeste. Obrigado!",
+      "answered": "Já respondeste. Fica registado!",
       "closed": "Este formulário já não aceita respostas.",
       "yes": "Sim",
       "no": "Não",
@@ -5585,7 +5613,7 @@
     },
     "placeholder": "Descreve a ideia e para que te servia…",
     "send": "Enviar pedido",
-    "thanks": "Obrigado! O pedido chegou à equipa.",
+    "thanks": "Recebido! O pedido chegou à equipa.",
     "errors": {
       "invalid": "Escreve pelo menos 10 caracteres e escolhe uma categoria.",
       "limit": "Já enviaste muitos pedidos hoje. Volta amanhã."
@@ -5600,7 +5628,7 @@
       "freePrograms": "Até {n} programas teus",
       "freeWorkouts": "Até {n} treinos por programa",
       "freeExercises": "Até {n} exercícios personalizados",
-      "freeAi": "A IA (programa gerado e retrospectiva) é do Premium",
+      "freeAi": "A IA (programa gerado e retrospetiva) é do Premium",
       "premiumText": "Programas, treinos e exercícios sem limite, e a IA.",
       "premiumCoach": "Vem do teu coach: enquanto estiverem ligados, tens tudo sem limite.",
       "coachFree": "Como coach, no plano grátis: {seats} aluno, até {ai} programas gerados pela IA por mês (resumo semanal e relatório mensal incluídos) e {library} programas na biblioteca. Para mais alunos ou mais IA, passa ao plano pago.",

@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Bell, Clock3, Dumbbell, FileText, Globe, GraduationCap, LayoutDashboard, Lightbulb, LogOut, Palette, Scale, ShieldCheck, Target } from 'lucide-react';
+import { Bell, Clock3, Dumbbell, Eye, FileText, Globe, GraduationCap, LayoutDashboard, Lightbulb, LogOut, Palette, Scale, ShieldCheck, Target } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from '@/components/ui/Link';
 import { AdminSwitchLink } from '@/components/admin/AdminSwitchLink';
@@ -25,7 +25,7 @@ const ICONS: Record<SettingsRowKey, LucideIcon> = {
   notifications: Bell,
   appearance: Palette,
   language: Globe,
-  privacy: ShieldCheck,
+  privacy: Eye,
   data: ShieldCheck,
   request: Lightbulb,
   legal: FileText,
@@ -69,7 +69,7 @@ export async function SettingsList({ data }: { data: Data }) {
         <SettingsRowBody label="" chevron />
       </Link>
 
-      {settingsGroups(account).map((g) => (
+      {settingsGroups(account, { privacyPage: account.pro && !!user.socialProfile }).map((g) => (
         <SettingsGroup key={g.key} id={`settings-group-${g.key}`} title={g.key === 'admin' ? undefined : t(`list.groups.${g.key}`)}>
           {g.rows.map((key) =>
             key === 'admin' ? (

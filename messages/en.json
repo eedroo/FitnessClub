@@ -150,7 +150,6 @@
       "planPremium": "Premium",
       "planFree": "Free",
       "sessionsHint": "If you used the app on a device that isn't yours",
-      "deleteTitle": "Delete account",
       "restHint": "When the workout doesn't set one.",
       "restAlertHint": "With the app in the background",
       "keepAwakeHint": "During the session",
@@ -174,7 +173,8 @@
         "weeklyNoConsent": "Needs your AI consent"
       },
       "saveOffline": "You're offline. Not saved: try again once you're connected.",
-      "keepAwake": "Keep screen on"
+      "keepAwake": "Keep screen on",
+      "deleteHint": "Deletes everything for good. You can export your data first."
     },
     "device": {
       "short": {
@@ -201,6 +201,33 @@
       "iosTitle": "On iPhone, notifications need the app installed",
       "unsupportedTitle": "This browser can't get notifications",
       "unsupportedText": "Open FitnessClub in another browser or install the app to get notifications."
+    },
+    "privacy": {
+      "profile": "On your profile",
+      "shareLevels": "Strength on profile",
+      "shareLevelsHint": "Your strength levels are visible to people who visit your profile. Off, only you see them",
+      "inRanking": "Show me in the ranking",
+      "inRankingHint": "In this week's league. Off, you also won't get ranking alerts",
+      "blocked": "Blocked people ({n})",
+      "blockedNone": "You haven't blocked anyone.",
+      "blockedNote": "People you block can't see your profile or posts, and can't send you requests. They aren't notified.",
+      "unblock": "Unblock",
+      "unblockName": "Unblock {name}"
+    },
+    "data": {
+      "given": "Given",
+      "notGiven": "Not given",
+      "ai": "Artificial intelligence",
+      "yours": "Your data",
+      "healthWhat": "What we keep: the weigh-ins you log and your weight goal. Nothing else about your body.",
+      "healthWho": "Who sees it: only you. Your weight never shows on your profile, the feed, the ranking or to your coach, and it never goes to the AI.",
+      "healthWithdraw": "You can withdraw at any time: weight and goal stop being logged, and you can also delete what's already saved. Your workouts stay the same.",
+      "aiWithdraw": "You can withdraw at any time, right here. From then on, nothing else goes to the AI."
+    },
+    "coach": {
+      "profile": "Coach profile",
+      "students": "Clients",
+      "seats": "{n} of {max}"
     }
   },
   "validation": {
@@ -1890,7 +1917,7 @@
       "text": "To build programmes and review your week, FitnessClub sends training data to Gemini, Google's AI model.",
       "sends": "What's sent: your training profile (goals, level, equipment, days, requests) and your workout numbers (sets, reps, loads, records).",
       "never": "Never sent: your name, email, body weight or photos. On Gemini's free tier, Google may use what it receives to improve its products.",
-      "withdraw": "You can withdraw consent at any time in Settings › Privacy.",
+      "withdraw": "You can withdraw consent at any time in Settings › Data and consent.",
       "policy": "Read the Privacy Policy",
       "cancel": "Not now",
       "accept": "Agree and continue"
@@ -3322,7 +3349,8 @@
         "document": "The document must be a PDF or image and within the size limit.",
         "upload": "Couldn't upload the document. Try again when you're online."
       },
-      "bioPublic": "Once you are verified, the whole community can see your bio."
+      "bioPublic": "Once you are verified, the whole community can see your bio.",
+      "bioCount": "{n} of {max} characters"
     },
     "consent": {
       "title": "Coach invite",
@@ -3708,7 +3736,6 @@
     },
     "remind": {
       "button": "Nudge to train",
-      "mute": "Mute nudges from my coach",
       "state": {
         "ready": "",
         "sent": "Nudge sent today",
@@ -3902,7 +3929,8 @@
       "errors": {
         "invalid": "Couldn't save these photos.",
         "plan": "The gallery is only available on the paid coach plan."
-      }
+      },
+      "count": "{n} of {max}"
     },
     "start": {
       "title": "Get started with your coach",

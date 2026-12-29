@@ -53,7 +53,8 @@ export function CoachApplyCard({ userId, initial, defaultCountry, intro, onSent 
 
   return (
     <div className="mg-form">
-      <p className="mg-form__status">{intro ?? t('intro')}</p>
+      {/* R82: já verificado, o convite a pedir a verificação não faz sentido. */}
+      {(intro || initial.status !== 'VERIFIED') && <p className="mg-form__status">{intro ?? t('intro')}</p>}
       {initial.status === 'VERIFIED' && (
         <div className="mg-coach-status mg-coach-status--verified" role="status">
           <span className="mg-coach-status__title">
@@ -104,8 +105,10 @@ export function CoachApplyCard({ userId, initial, defaultCountry, intro, onSent 
         {t('bio')}
         <textarea className="mg-input mg-notes__input" rows={3} maxLength={400} placeholder={t('bioPlaceholder')} value={bio} onChange={(e) => setBio(e.target.value)} />
       </label>
-      {/* R48: com o perfil verificado, a bio aparece no Sobre para toda a comunidade. */}
-      <p className="mg-coach-hint">{t('bioPublic')}</p>
+      {/* R48: com o perfil verificado, a bio aparece no Sobre para toda a comunidade. R82: letras usadas. */}
+      <p className="mg-coach-hint">
+        {t('bioPublic')} <span className="mg-num">{t('bioCount', { n: bio.length, max: 400 })}</span>
+      </p>
       {error && (
         <p className="mg-form__status mg-form__status--error" role="alert">
           {error}

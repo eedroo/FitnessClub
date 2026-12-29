@@ -691,3 +691,9 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **DevicePushCard** (client) — estado dos avisos deste dispositivo (ligadas, «Ligar», bloqueadas com explicação, guia do iPhone, sem suporte) e «Instalar a app». **PushStatusValue** dá o mesmo estado à linha da lista; ambos com `usePushState`. `mg-set-device`.
 - **AccountPanel** — Conta: nome (Guardar), email e palavra-passe em linhas que abrem, plano (o pedido de Premium), terminar em todos os dispositivos, apagar.
 - **TrainingPrefsForm** passa a guardar cada escolha logo e mostra o descanso guardado fora dos quatro valores como quinta opção. Saíram **SettingsNav** e **FriendWorkoutsToggle** (o interruptor vive agora em Notificações).
+
+## R82 — Definições: privacidade, consentimentos, coach e apagar
+- **BlockedList** (client) — pessoas bloqueadas com «Desbloquear» (o `blockUser` de sempre); sai logo da lista e volta se falhar. `mg-set-blocked`.
+- **ConsentRow** (client) — consentimento na lista («Dado» / «Não dado») que abre numa folha o cartão de sempre (data, «Retirar», apagar as pesagens) e o texto completo; `#health` e `#ai` abrem a folha certa. `mg-set-consent`.
+- **DeleteAccountDialog** passa a ser uma linha vermelha que abre uma folha (`BottomSheet`): o que se perde, exportar, palavra-passe e a palavra; o botão só acende com tudo certo (`deleteReady`). `#delete` abre-a logo.
+- **CoachApplyCard** conta as letras da bio («74 de 400 letras») e, já verificado, deixa de convidar a pedir a verificação; **CoachGalleryForm** mostra «3 de 4». Saiu **CoachReminderMute** (agora `SettingsSwitch` «O coach lembra-te de treinar», em Coach e em Notificações).

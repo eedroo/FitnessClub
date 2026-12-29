@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { saveCoachGallery } from '@/actions/coach';
 import { PhotoPicker } from '@/components/social/PhotoPicker';
 import { Button } from '@/components/ui/Button';
+import { MAX_POST_IMAGES } from '@/lib/media/blob';
 
 /** Definições › Coach: galeria do perfil (até 4 fotos, plano pago) e o atalho «Ver o meu perfil de coach». */
 export function CoachGalleryForm({ userId, paid, initial }: { userId: string; paid: boolean; initial: string[] }) {
@@ -17,7 +18,10 @@ export function CoachGalleryForm({ userId, paid, initial }: { userId: string; pa
   const [pending, start] = useTransition();
   return (
     <div className="mg-coach-gallery">
-      <h3 className="mg-body-section-title">{t('title')}</h3>
+      <h3 className="mg-body-section-title">
+        {t('title')}
+        {paid && <span className="mg-coach-gallery__count mg-num"> · {t('count', { n: urls.length, max: MAX_POST_IMAGES })}</span>}
+      </h3>
       {paid ? (
         <>
           <p className="mg-coach-hint">{t('hint')}</p>
