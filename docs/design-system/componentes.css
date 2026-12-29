@@ -474,6 +474,44 @@ li + li > .mg-ses { border-top: 1px solid var(--separator); }
 .mg-opl { margin-inline: -8px; }
 .mg-maps--sm { max-width: 290px; margin-inline: auto; }
 
+/* Atividade e conquistas */
+.mg-ds .mg-agl svg { width: 24px; height: 24px; }
+.mg-ds .mg-agl--l { width: 64px; height: 64px; }
+.mg-ds .mg-agl--l svg { width: 34px; height: 34px; }
+.mg-dur { margin: var(--space-3) 0 var(--space-4); }
+.mg-ds .mg-dur__v { min-height: 56px; padding: 0 var(--space-4); border: 0; background: none; color: inherit; }
+.mg-ds .mg-kmf { display: flex; align-items: center; gap: var(--space-2); }
+.mg-ds .mg-kmf .mg-input { width: 96px; text-align: right; }
+.mg-eff { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: var(--space-2) 0 var(--space-1); }
+.mg-ds .mg-eff button { position: relative; height: 44px; padding: 0; border: 0; background: none; }
+.mg-eff button::before { content: ""; position: absolute; inset: 16px 0; border-radius: var(--radius-pill); background: var(--recovery-rested); }
+.mg-eff .is-on::before { inset: 12px 0; background: var(--highlight); }
+.mg-lvh { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+.mg-lvh img { border-radius: 50%; }
+[data-theme="light"] .mg-lvh img { background: var(--steel-900); }
+.mg-ds .mg-lvh .mg-rest__bar { width: 100%; margin: var(--space-2) 0; }
+.mg-ds .mg-bdg--b { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.mg-ds .mg-bdg--b img { margin-bottom: 6px; }
+.mg-ds .mg-fzl { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.mg-fzl li { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-3) 0; border-top: 1px solid var(--separator); }
+.mg-fzl .mg-lvf { flex: 1; min-width: 0; }
+.mg-fzl .mg-rest__bar { margin: 6px 0; }
+.mg-ds .mg-fzl .mg-between { display: flex; }
+.mg-more[open] > p { padding-bottom: var(--space-4); }
+.mg-ds .mg-plain-i { flex: none; margin-right: -10px; background: none; color: var(--text-secondary); }
+.mg-ds .mg-bsh { justify-items: center; text-align: center; }
+.mg-bsh > header, .mg-bsh .mg-rest__bar { width: 100%; }
+.mg-ds .mg-bsh .mg-rest__bar { margin: 0; }
+.mg-bsh > img { border-radius: 50%; background: var(--steel-900); }
+.mg-bsh .is-dim { filter: grayscale(1); opacity: 0.55; }
+.mg-ds .mg-cel { position: relative; display: flex; flex-direction: column; height: 812px; min-height: 0; overflow: hidden; }
+.mg-cel > i { position: absolute; width: 6px; height: 14px; border-radius: 2px; background: var(--highlight); }
+.mg-cel > i:nth-of-type(3n) { background: var(--steel-300); }
+.mg-cel > i:nth-of-type(3n+1) { background: var(--accent); }
+.mg-cel__b { position: relative; flex: 1; display: grid; align-content: center; justify-items: center; gap: var(--space-3); text-align: center; }
+.mg-cel__b img { border-radius: 50%; background: radial-gradient(var(--steel-900) 60%, transparent 72%); }
+.mg-cel__f { position: relative; display: grid; gap: var(--space-2); }
+
 /* Rascunho da IA (só coach) */
 .mg-draft { padding: var(--space-4); border: 1.5px dashed var(--border-control); border-radius: var(--radius-lg); background: transparent; }
 

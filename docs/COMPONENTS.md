@@ -362,8 +362,12 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - Página `/achievements`: de onde veio o XP (lista agrupada), emblemas e níveis de força (só a pessoa vê; `mg-game__strength`).
 
 ### Atividades (`src/components/activities/`, lógica em `src/lib/activities/`, rotas `/activities/new`, `/activities/[id]`; classes em `activities.css`)
-- **ActivityIcon** — ícone de linha (lucide) do grupo da atividade num círculo azul. `mg-activity-icon`.
-- **ActivityForm** (client) — tipo (lista do app Saúde com pesquisa e grupos, `mg-activity-picker`), dia e hora, duração, esforço 1–10, distância quando faz sentido, notas; editar e apagar. `mg-activity-form`.
+- **ActivityIcon** — ícone do tipo (`ACTIVITY_GLYPHS`) num quadrado de uma só cor (R78; antes, cor por grupo). `mg-activity-icon`.
+- **ActivityForm** (client) — R78: registar e editar na mesma página. Primeiro o tipo (pesquisa, «Feitas há pouco» e os grupos, `mg-activity-picker`, `mg-activity-list`); depois `DurationField`, dia e início em linhas que abrem o seletor nativo (`mg-activity-pick`), distância onde faz sentido, `EffortScale`, notas, «Dá N XP» ao registar. O ‹ do formulário volta à lista sem perder o escrito; sair com alterações pede confirmação. `mg-activity-form`, `mg-activity-card`.
+- **DurationField** (client) — R78: duração em grande, −/+5 min, durações comuns (30 min, 45 min, 1 h, 1 h 30), tocar no valor para escrever h e min; 1 min a 24 h. `mg-duration`.
+- **EffortScale** (client) — R78: dez marcas (rádios) com a faixa escrita; começa por indicar, tocar na escolhida tira-a; setas no teclado. `mg-effort`.
+- **ActivityMenu** (client) — R78: «…» da atividade aberta: editar (`?edit=1`), partilhar no Feed, apagar (confirmação). Usa `ActionMenu`.
+- **Atividade aberta** (`/activities/[id]`) — R78: tempo, distância, ritmo e esforço (só os que existem) comparados com a anterior do mesmo tipo, XP, notas, «Partilhar no Feed». `mg-act-view`, `mg-act-stats`, `mg-act-stat`.
 - **ActivityRow** — uma atividade nas listas (Sessões, Dia), na linha agrupada das sessões. `mg-activity-row`.
 
 ### Rede social — Fase C1 (`src/components/social/`, lógica em `src/lib/social/`, rotas `/feed`, `/feed/notices`, `/feed/profile`, `/friends`, `/p/[id]`, `/u/[handle]`, `/admin/reports`; classes em `social.css`)

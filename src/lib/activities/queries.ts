@@ -50,3 +50,32 @@ export async function getActivityForm(userId: string, id: string, tz: string) {
     notes: r.notes ?? '',
   };
 }
+
+/** R78: as últimas atividades (para «Feitas há pouco»); só tipo, dia e duração. */
+export async function recentActivityRows(userId: string, take = 20) {
+  const rows = await db.activity.findMany({ where: { userId }, orderBy: { startedAt: 'desc' }, take, select: { type: true, date: true, durationSec: true } });
+  return rows.flatMap((r) => (isActivityType(r.type) ? [{ type: r.type, date: fromDbDate(r.date), durationSec: r.durationSec }] : []));
+}
+
+/** R78: atividade aberta e a última anterior do mesmo tipo (para comparar). */
+export async function getActivityView(userId: string, id: string, tz: string) {
+  const r = await db.activity.findFirst({ where: { id, userId } });
+  if (!r) return null;
+  const prev = await db.activity.findFirst({
+    where: { userId, type: r.type, id: { not: r.id }, startedAt: { lt: r.startedAt } },
+    orderBy: { startedAt: 'desc' },
+    select: { date: true, durationSec: true, distanceMeters: true, effort: true },
+  });
+  const type = isActivityType(r.type) ? r.type : ('other' as ActivityType);
+  return {
+    id: r.id,
+    type,
+    date: fromDbDate(r.date),
+    time: localTimeOf(r.startedAt, tz),
+    durationSec: r.durationSec,
+    distanceMeters: r.distanceMeters,
+    effort: r.effort,
+    notes: r.notes,
+    prev: prev ? { type, date: fromDbDate(prev.date), durationSec: prev.durationSec, distanceMeters: prev.distanceMeters, effort: prev.effort } : null,
+  };
+}

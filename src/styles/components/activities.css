@@ -1,31 +1,17 @@
 /* Atividades (tipos do app Saúde): ícone, lista para escolher o tipo, formulário e linha nas listas */
 
 .mg-activity-icon {
-  --act: var(--act-gray);
+  /* R78: uma só cor para todos os tipos (o grupo fica na classe, sem cor própria). */
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--act) 14%, transparent);
-  color: var(--act);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  color: var(--text-primary);
 }
-
-.mg-activity-icon--strength { --act: var(--act-green); }
-.mg-activity-icon--cardio,
-.mg-activity-icon--walkrun,
-.mg-activity-icon--cycling { --act: var(--act-orange); }
-.mg-activity-icon--water,
-.mg-activity-icon--winter { --act: var(--act-blue); }
-.mg-activity-icon--mindbody { --act: var(--act-teal); }
-.mg-activity-icon--dance { --act: var(--act-pink); }
-.mg-activity-icon--combat { --act: var(--act-red); }
-.mg-activity-icon--team,
-.mg-activity-icon--racket { --act: var(--act-yellow); }
-.mg-activity-icon--outdoor { --act: var(--act-purple); }
-.mg-activity-icon--other { --act: var(--act-gray); }
 
 .mg-activity-picker {
   display: flex;
@@ -106,4 +92,464 @@
 
 .mg-activity-row {
   gap: var(--space-3);
+}
+
+/* ─── R78: escolher, registar e atividade aberta (ScreenAtividade) ─── */
+.mg-activity-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-activity-card--list {
+  gap: 0;
+  padding-block: var(--space-3) var(--space-1);
+}
+
+.mg-activity-card__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.mg-activity-card--list > .mg-activity-card__title {
+  padding-bottom: var(--space-1);
+}
+
+.mg-activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-activity-list > li + li {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-activity-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mg-activity-list__row:focus-visible,
+.mg-activity-pick:focus-within,
+.mg-activity-type__change:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-activity-list__text,
+.mg-activity-pick__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-activity-list__name {
+  font-weight: var(--weight-semibold);
+}
+
+.mg-activity-list__meta,
+.mg-activity-pick__label {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-activity-list__chevron {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.mg-activity-type {
+  flex-direction: row;
+  align-items: center;
+  padding-block: var(--space-3);
+}
+
+.mg-activity-type__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.mg-activity-type__change {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--highlight);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mg-duration__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mg-duration__step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mg-duration__step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mg-duration__value {
+  flex: 1;
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.mg-duration__value small {
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.mg-duration__step:focus-visible,
+.mg-duration__value:focus-visible,
+.mg-duration__preset:focus-visible,
+.mg-duration__done:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mg-duration__edit {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.mg-duration__edit-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+}
+
+.mg-duration__edit-field .mg-input {
+  width: 4.5em;
+  text-align: center;
+}
+
+.mg-duration__done {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--highlight);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mg-duration__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mg-duration__preset {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  flex: 1 1 0;
+  cursor: pointer;
+}
+
+.mg-duration__preset--on {
+  border-color: var(--highlight);
+  background: var(--highlight-soft);
+}
+
+.mg-activity-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+.mg-activity-pick + .mg-activity-pick,
+.mg-activity-field-error + .mg-activity-pick {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-activity-pick__icon {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.mg-activity-pick__value {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+/* O seletor do iPhone abre ao tocar na linha: o campo nativo cobre-a, invisível. */
+.mg-activity-pick__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mg-activity-distance {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-activity-distance .mg-activity-card__title {
+  flex: 1;
+}
+
+.mg-activity-distance__input {
+  width: 6em;
+  text-align: end;
+}
+
+.mg-activity-distance__unit {
+  color: var(--text-secondary);
+}
+
+.mg-activity-field-error {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--danger);
+}
+
+.mg-effort__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.mg-effort__value {
+  color: var(--text-secondary);
+}
+
+.mg-effort__marks {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.mg-effort__mark {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.mg-effort__mark > span {
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
+  transition: background-color var(--duration-fast) linear;
+}
+
+.mg-effort__mark--on > span {
+  background: var(--highlight);
+}
+
+.mg-effort__mark:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.mg-effort__ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-activity-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-activity-form__bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.mg-activity-form__xp {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Atividade aberta */
+.mg-act-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-act-view__hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mg-act-view__hero .mg-activity-icon {
+  width: 52px;
+  height: 52px;
+}
+
+.mg-act-view__when {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.mg-act-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-act-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+}
+
+.mg-act-stat__label {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-act-stat__value {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mg-act-stat__value small {
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.mg-act-stat__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-act-stat__delta--up {
+  color: var(--highlight);
+}
+
+.mg-act-view__compared {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.mg-act-view__xp {
+  flex-direction: row;
+  align-items: center;
+}
+
+.mg-act-view__xp > svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.mg-act-view__xp > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-act-view__xp-hint {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-act-view__notes {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+}
+
+.mg-act-view__share {
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
 }

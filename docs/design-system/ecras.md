@@ -84,6 +84,13 @@ O coach tem um só perfil. O Sobre é visto por todos; a Equipa, só por ele e p
 - Uma só página, com as respostas já sugeridas a partir da anamnese. O coach muda o que quiser, em folhas, e gera.
 - Cada sugestão diz porquê. O que o coach mudou fica marcado.
 
+## Atividades e conquistas
+
+- **Registar atividade** começa pelo tipo, com as feitas há pouco primeiro. Depois, tudo numa página, com a duração em grande.
+- A atividade aberta mostra os números comparados com a última do mesmo tipo. Editar está no menu "…".
+- **Conquistas** tem o nível em cima e três partes: Emblemas, Força e Ranking. Os números dizem sempre o que falta.
+- Um emblema novo aparece em ecrã inteiro, uma vez, nunca a meio de um treino.
+
 ## Por desenhar
 
-Do atleta: registo de atividade, conquistas e definições.
+Do atleta: definições.
