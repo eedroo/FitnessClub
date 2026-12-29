@@ -705,3 +705,9 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **AdminCoachReview** (client) — coach por verificar: país e há quantos dias espera, documento por link privado, «Recusar» (folha com o motivo) e «Aprovar». `mg-admin-review`.
 - **AdminCoachSignupLinks** ganha `mode` (`create` no «+», `list` nas folhas de convites). **AdminConfigForm** marca «Alterado» o que difere da origem.
 - Linhas, grupos e cabeçalhos reutilizam `SettingsRow`/`SettingsGroup` e `BodyHeader`. CSS novo no fim de `admin.css` (`mg-admin-tile`, `mg-admin-week`, `mg-admin-find`, `mg-admin-chip`, `mg-admin-person`, `mg-admin-badge`, `mg-admin-who`, `mg-admin-count`).
+
+## R84 — Administração: números e estado (só pt-PT)
+- **Números** (`/admin/metrics`): `mg-admin-panel` com «Do registo ao hábito» (`mg-admin-funnel`, barra por passo) e «Quem volta» (`mg-admin-cohort`, célula com a cor pela percentagem via `--p`; traço = semana por acabar). DAU, WAU, MAU e stickiness com explicação (`mg-admin-explain`).
+- **Traduções dos exercícios** (`/admin/translations`): lista numerada (`mg-admin-rank`) por língua.
+- **Estado** (`/admin/status`): linhas com ponto e estado (`mg-admin-status`, `--ok/--warn/--fail/--none/--off`); «Sem dados» com ponto vazio.
+- Lógica pura em `src/lib/admin/numbers.ts`; consultas em `numbers-server.ts` (funil, semanas e traduções guardados uma hora); sinais em `health.ts`.

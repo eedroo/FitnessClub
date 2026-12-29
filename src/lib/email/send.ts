@@ -4,6 +4,7 @@ import { render } from '@react-email/render';
 import { Resend } from 'resend';
 import { getEmailEnv, hasEmail } from '@/lib/env';
 import type { EmailKind } from '@/emails';
+import { markEmail } from '@/lib/admin/health';
 
 /**
  * Envio de emails transaccionais. Produção: Resend (sempre com `replyTo`). Em teste, ou fora de produção sem
@@ -70,8 +71,10 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; error
     });
     if (error) {
       console.error(`[email] Falha a enviar "${msg.tag}":`, error.message);
+      await markEmail(false, error.message); // R84: estado dos serviços
       return { ok: false, error: error.message };
     }
+    await markEmail(true);
     return { ok: true };
   } catch (err) {
     console.error(`[email] Erro a enviar "${msg.tag}":`, err instanceof Error ? err.message : err);

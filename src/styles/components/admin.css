@@ -886,3 +886,283 @@ dialog textarea.mg-input {
 dialog .mg-admin-form__field {
   max-width: none;
 }
+
+/* ─── R84 — Números e estado ─────────────────────────────────────────────────────────────────── */
+.mg-admin-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--system-bg-2);
+}
+
+.mg-admin-panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mg-admin-panel__sub,
+.mg-admin-panel__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-admin-panel__note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding-top: var(--space-2);
+}
+
+.mg-admin-panel__note svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.mg-admin-funnel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-admin-funnel__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+}
+
+.mg-admin-funnel__label {
+  color: var(--text-primary);
+}
+
+.mg-admin-funnel__value {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-admin-funnel__value strong {
+  color: var(--text-primary);
+  font-size: var(--text-base);
+}
+
+.mg-admin-funnel__bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--separator);
+  overflow: hidden;
+}
+
+.mg-admin-funnel__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--highlight);
+}
+
+.mg-admin-cohort__wrap {
+  overflow-x: auto;
+}
+
+.mg-admin-cohort {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.mg-admin-cohort th {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.mg-admin-cohort tbody th {
+  text-align: left;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.mg-admin-cohort td {
+  min-width: 52px;
+  height: 36px;
+  color: var(--text-primary);
+}
+
+.mg-admin-cohort__cell {
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--highlight) var(--p, 0%), transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-admin-cohort__cell:not(.mg-admin-cohort__cell--open) {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mg-admin-cohort__cell--open {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.mg-admin-explain {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-3) 0;
+  font-size: var(--text-sm);
+}
+
+.mg-admin-explain dt {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mg-admin-explain dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.mg-admin-rank {
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--system-bg-2);
+  counter-reset: rank;
+}
+
+.mg-admin-rank__row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--separator);
+  counter-increment: rank;
+}
+
+.mg-admin-rank__row:last-child {
+  border-bottom: 0;
+}
+
+.mg-admin-rank__row::before {
+  content: counter(rank);
+  min-width: 1.5em;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-admin-rank__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.mg-admin-rank__value,
+.mg-admin-rank__empty {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-admin-rank__empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--system-bg-2);
+}
+
+.mg-admin-status {
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+  border-radius: var(--radius-lg);
+  background: var(--system-bg-2);
+}
+
+.mg-admin-status > li + li {
+  border-top: 1px solid var(--separator);
+}
+
+.mg-admin-status__row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-admin-status__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--text-tertiary);
+}
+
+.mg-admin-status__dot--ok {
+  background: var(--success);
+}
+
+.mg-admin-status__dot--warn {
+  background: var(--warning);
+}
+
+.mg-admin-status__dot--fail {
+  background: var(--danger);
+}
+
+.mg-admin-status__dot--none,
+.mg-admin-status__dot--off {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--text-tertiary);
+}
+
+.mg-admin-status__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mg-admin-status__label {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.mg-admin-status__detail {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.mg-admin-status__state {
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.mg-admin-status__state--ok {
+  color: var(--success);
+}
+
+.mg-admin-status__state--warn {
+  color: var(--warning);
+}
+
+.mg-admin-status__state--fail {
+  color: var(--danger);
+}
+
+.mg-admin-cohort__cell--strong:not(.mg-admin-cohort__cell--open) {
+  color: var(--on-highlight);
+}

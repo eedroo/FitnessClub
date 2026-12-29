@@ -5,6 +5,7 @@ import { notifyDueReviews } from '@/lib/coach/review-server';
 import { reportJobFailure } from '../sentry';
 import { NOTICE_KEEP_DAYS } from '@/lib/coach/notices';
 import { db } from '@/lib/db';
+import { markJobRan } from '@/lib/admin/health';
 
 /** «Fulana treinou»: avisa os amigos de quem terminou um treino (e o coach, R36). */
 export const friendTrained = inngest.createFunction(
@@ -26,6 +27,8 @@ export const coachReviewCron = inngest.createFunction(
     const sent = await step.run('notify', () => notifyDueReviews());
     // R56: os avisos do coach ficam 60 dias.
     const cleared = await step.run('prune-notices', async () => (await db.coachNotice.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - NOTICE_KEEP_DAYS * 86_400_000) } } })).count);
+    // R84: sinal para o estado dos serviços (é a tarefa que corre de hora a hora).
+    await step.run('heartbeat', () => markJobRan('coach-review-cron'));
     return { sent, cleared };
   },
 );
