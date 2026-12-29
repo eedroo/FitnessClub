@@ -1,4 +1,5 @@
 import 'server-only';
+import { notSuspendedWhere, isSuspended } from '@/lib/moderation/rules';
 import { unstable_cache } from 'next/cache';
 import { db } from '@/lib/db';
 import { addDays, toDbDate, todayInTz, type DateISO } from '@/lib/dates';
@@ -24,7 +25,8 @@ async function activeIn(weekStart: DateISO): Promise<string[]> {
   ]);
   const ids = [...new Set([...sessions, ...activities].map((x) => x.userId))];
   if (!ids.length) return [];
-  const inRanking = await db.socialProfile.findMany({ where: { userId: { in: ids }, inRanking: true }, select: { userId: true } });
+  // R85: quem está suspenso da comunidade sai do ranking.
+  const inRanking = await db.socialProfile.findMany({ where: { userId: { in: ids }, inRanking: true, user: notSuspendedWhere() }, select: { userId: true } });
   return inRanking.map((p) => p.userId);
 }
 
@@ -96,12 +98,13 @@ export interface LeagueBoard {
 /** O ranking desta semana para quem vê: a sua liga (ou `league`), sem quem bloqueou ou foi bloqueado. */
 export async function getLeagueBoard(viewerId: string, league?: League): Promise<LeagueBoard> {
   const [user, profile, blocked] = await Promise.all([
-    db.user.findUnique({ where: { id: viewerId }, select: { timezone: true } }),
+    db.user.findUnique({ where: { id: viewerId }, select: { timezone: true, communitySuspendedAt: true, communitySuspendedUntil: true } }),
     db.socialProfile.findUnique({ where: { userId: viewerId }, select: { inRanking: true } }),
     blockedIds(viewerId),
   ]);
   const weekStart = weekStartOf(todayInTz(user?.timezone ?? 'Europe/Lisbon'));
-  const inRanking = profile?.inRanking ?? true;
+  // R85: suspensa da comunidade = fora do ranking (como quem saiu), até ao fim da suspensão.
+  const inRanking = (profile?.inRanking ?? true) && !(user && isSuspended(user, new Date()));
   const all = await standings(weekStart, inRanking ? [viewerId] : []);
   const myLevel = all.find((r) => r.userId === viewerId)?.level ?? (await levelsFor([viewerId])).get(viewerId) ?? 1;
   const myLeague = leagueOf(myLevel);

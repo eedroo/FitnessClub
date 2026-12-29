@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import Link from '@/components/ui/Link';
 import type { FeatureRequestStatus } from '@prisma/client';
 import { db } from '@/lib/db';
@@ -10,6 +11,7 @@ const STATUS: Record<FeatureRequestStatus, string> = { NEW: 'Novos', PLANNED: 'P
 
 /** Pedidos de funcionalidade: quem pediu, categoria, texto e estado (novo, planeado, feito, recusado). Área interna, só PT-PT. */
 export default async function AdminRequestsPage({ searchParams }: { searchParams: { status?: string } }) {
+  await requireAdmin();
   const status = (Object.keys(STATUS) as FeatureRequestStatus[]).includes(searchParams.status as FeatureRequestStatus) ? (searchParams.status as FeatureRequestStatus) : 'NEW';
   const [rows, counts] = await Promise.all([
     db.featureRequest.findMany({

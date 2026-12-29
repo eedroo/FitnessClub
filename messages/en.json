@@ -482,6 +482,10 @@
       "passwordReset": {
         "title": "New password",
         "body": "Tap to choose a new password. The link is valid for 24 hours."
+      },
+      "ideaDone": {
+        "title": "Your idea is now in the app",
+        "body": "Thanks for asking for it: \"{text}\"."
       }
     },
     "prompt": {
@@ -2472,7 +2476,8 @@
       "limit": "You've hit today's limit. Try again tomorrow.",
       "post": "Couldn't post.",
       "empty": "Write something or share a workout.",
-      "comment": "Comments must be 1–500 characters."
+      "comment": "Comments must be 1–500 characters.",
+      "suspended": "You can't do this in the community right now. See why in the Feed."
     },
     "me": "Me",
     "noPostsMine": "You haven't posted yet. Tap + in Feed to share a workout.",
@@ -5698,6 +5703,36 @@
         }
       },
       "cta": "Let’s go"
+    }
+  },
+  "moderation": {
+    "rules": {
+      "spam": "Spam or advertising",
+      "harassment": "Harassing or attacking someone",
+      "hate": "Hate speech",
+      "nudity": "Nudity or sexual content",
+      "violence": "Violence or threats",
+      "misinformation": "Harmful false information",
+      "other": "Community rules"
+    },
+    "suspended": {
+      "title": "Your account is suspended from the community",
+      "until": "Until {date}. Reason: {rule}.",
+      "forever": "No end date. Reason: {rule}.",
+      "keeps": "You can still train, see your history and talk to your coach. You can't post, comment, like, invite, send friend requests or join the ranking."
+    },
+    "warning": {
+      "title": "We hid something you shared",
+      "post": "One of your posts is no longer visible because it broke this rule: {rule}.",
+      "comment": "One of your comments is no longer visible because it broke this rule: {rule}.",
+      "other": "Something you shared is no longer visible because it broke this rule: {rule}.",
+      "ok": "Got it"
+    },
+    "push": {
+      "warnTitle": "We hid something you shared",
+      "warnBody": "It broke the rule \"{rule}\". See the details in the Feed.",
+      "suspendTitle": "Community suspension",
+      "suspendBody": "In the meantime you can still train and talk to your coach. See why in the Feed."
     }
   }
 }

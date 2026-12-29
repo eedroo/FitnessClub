@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { BotActions } from '@/components/admin/BotActions';
 import { autoTrainStatus, botStatus, getBotSettings } from '@/lib/bots/server';
@@ -9,6 +10,7 @@ import { BodyHeader } from '@/components/body/BodyHeader';
 
 /** Bots (contas de demonstração): estado, nível e liga de cada um, e os botões. No fim, as contas de teste que treinam sozinhas. */
 export default async function AdminBotsPage() {
+  await requireAdmin();
   const [bots, settings, tests] = await Promise.all([botStatus(), getBotSettings(), autoTrainStatus()]);
   const levels = await levelsFor(bots.map((b) => b.id));
   const league = { bronze: 'Bronze', silver: 'Prata', gold: 'Ouro', platinum: 'Platina', diamond: 'Diamante' } as const;

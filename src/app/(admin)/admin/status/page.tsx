@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { ExternalLink } from 'lucide-react';
 import Link from '@/components/ui/Link';
 import { adminStatus, SENTRY_URL_ENV } from '@/lib/admin/numbers-server';
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
  * R84 — Estado dos serviços, ao vivo. Verde só quando se mede mesmo; o que não se consegue medir diz «Sem dados».
  */
 export default async function AdminStatusPage() {
+  await requireAdmin();
   const rows = await adminStatus();
   return (
     <>

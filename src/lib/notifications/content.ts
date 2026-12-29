@@ -141,3 +141,22 @@ export function coachNotification(locale: Locale, key: string, url: string, para
   const t = translatorFor(locale);
   return { title: t(`notifications.push.coach.${key}.title`, params), body: t(`notifications.push.coach.${key}.body`, params), url };
 }
+
+/** R85 — Conteúdo escondido com aviso da regra quebrada. */
+export function moderationWarnNotification(locale: Locale, rule: string): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t('moderation.push.warnTitle'), body: t('moderation.push.warnBody', { rule: t(`moderation.rules.${rule}` as 'moderation.rules.other') }), url: '/feed' };
+}
+
+/** R85 — Suspensão da comunidade (continua a treinar e a falar com o coach). */
+export function moderationSuspendNotification(locale: Locale): NotificationContent {
+  const t = translatorFor(locale);
+  return { title: t('moderation.push.suspendTitle'), body: t('moderation.push.suspendBody'), url: '/feed' };
+}
+
+/** R85 — Uma ideia que a pessoa pediu ficou feita. */
+export function ideaDoneNotification(locale: Locale, text: string): NotificationContent {
+  const t = translatorFor(locale);
+  const short = text.length > 80 ? `${text.slice(0, 77)}…` : text;
+  return { title: t('notifications.push.ideaDone.title'), body: t('notifications.push.ideaDone.body', { text: short }), url: '/' };
+}

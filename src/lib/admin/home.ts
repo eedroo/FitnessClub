@@ -19,7 +19,7 @@ const TAB_PREFIXES: [AdminTab, string[]][] = [
   ['notices', ['/admin/push']],
   [
     'more',
-    ['/admin/more', '/admin/metrics', '/admin/styles', '/admin/features', '/admin/config', '/admin/ai', '/admin/reports', '/admin/requests', '/admin/passwords', '/admin/bots', '/admin/translations', '/admin/status'],
+    ['/admin/more', '/admin/metrics', '/admin/styles', '/admin/features', '/admin/config', '/admin/ai', '/admin/reports', '/admin/requests', '/admin/passwords', '/admin/bots', '/admin/translations', '/admin/status', '/admin/history'],
   ],
 ];
 

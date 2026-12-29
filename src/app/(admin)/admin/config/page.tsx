@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { FileImage, GraduationCap, Lock, SlidersHorizontal, UserRound, Users, Wand2, type LucideIcon } from 'lucide-react';
 import { db } from '@/lib/db';
 import { CONFIG_KEY } from '@/lib/config/server';
@@ -18,6 +19,7 @@ const ICONS: Record<string, LucideIcon> = {
 
 /** R83 — Limites e configuração: um grupo de `CONFIG_GROUPS` por linha, com quantos valores tem e quantos diferem da origem. */
 export default async function AdminConfigPage() {
+  await requireAdmin();
   const row = await db.appSetting.findUnique({ where: { key: CONFIG_KEY } });
   const values = formValues(mergeConfig(row?.value ?? null));
   const defaults = formValues(DEFAULT_CONFIG);

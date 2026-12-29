@@ -1,5 +1,6 @@
 'use server';
 
+import { alertAdmins } from '@/lib/admin/alerts';
 import bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
@@ -82,13 +83,8 @@ async function queueManualReset(user: { id: string; email: string; name: string 
   const open = await db.passwordResetRequest.findFirst({ where: { userId: user.id, resolvedAt: null }, select: { id: true } });
   if (open) await db.passwordResetRequest.update({ where: { id: open.id }, data: { createdAt: new Date(), ...(contact && { contact }) } });
   else await db.passwordResetRequest.create({ data: { userId: user.id, contact } });
-  const admins = await db.user.findMany({ where: { email: { in: adminEmails() } }, select: { id: true } });
-  // Área interna (admin): texto em PT-PT no código.
-  await Promise.all(
-    admins.map((a) =>
-      pushToUser(a.id, { title: 'Pedido de nova palavra-passe', body: `${user.name ?? user.email} não consegue entrar.`, url: '/admin/passwords', tag: 'password-request' }).catch(() => 0),
-    ),
-  );
+  // R85: push aos admins (área interna, PT-PT), no máximo um por hora; o nome fica só no admin.
+  await alertAdmins('password', 'Pedido de nova palavra-passe', `${user.name ?? 'Alguém'} não consegue entrar.`, '/admin/passwords');
 }
 
 export async function resetPassword(input: { token: string; password: string }): Promise<AccountResult> {

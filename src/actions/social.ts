@@ -1,5 +1,6 @@
 'use server';
 
+import { alertAdmins } from '@/lib/admin/alerts';
 import { allowedStyles, POST_STYLES, type PostStyle } from '@/lib/social/styles';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -19,6 +20,7 @@ import { MAX_POST_IMAGES, ownBlobUrl } from '@/lib/media/blob';
 import { commentSchema, parseAttachRef, postTextSchema, profileSchema, reportReasonSchema, type WorkoutSnapshot } from '@/lib/social/rules';
 import { getGamification, getStrengthLevels } from '@/lib/gamification/server';
 import { isDateISO, toDbDate } from '@/lib/dates';
+import { communitySuspended } from '@/lib/moderation/server';
 
 /**
  * Acções da rede social (Fase C). Sessão + recurso `pro` + perfil na comunidade; Zod; bloqueios verificados no
@@ -99,6 +101,7 @@ export async function setShareLevels(on: boolean): Promise<Result> {
 export async function setInRanking(on: boolean): Promise<Result> {
   const m = await member();
   if (!m) return fail('common.errors.unauthorized');
+  if (on === true && (await communitySuspended(m.id))) return fail('social.errors.suspended');
   await db.socialProfile.update({ where: { userId: m.id }, data: { inRanking: on === true } });
   refresh();
   return { ok: true };
@@ -109,6 +112,7 @@ export async function setInRanking(on: boolean): Promise<Result> {
 export async function requestFriend(otherId: string): Promise<Result> {
   const m = await member();
   if (!m) return fail('social.errors.join');
+  if (await communitySuspended(m.id)) return fail('social.errors.suspended');
   const o = id.safeParse(otherId);
   if (!o.success || o.data === m.id) return fail();
   const [other, blocked] = await Promise.all([db.socialProfile.findUnique({ where: { userId: o.data } }), blockedIds(m.id)]);
@@ -190,6 +194,8 @@ export async function report(input: { target: 'POST' | 'COMMENT' | 'USER'; targe
   if (!p.success) return fail();
   if ((await db.report.count({ where: { reporterId: uid, createdAt: { gte: since24h() } } })) >= 30) return fail('social.errors.limit');
   await db.report.create({ data: { reporterId: uid, ...p.data } });
+  // R85: push aos admins (sem dizer quem denunciou), no máximo um por hora.
+  await alertAdmins('report', 'Denúncia nova', 'Há denúncias por tratar na comunidade.', '/admin/reports');
   return { ok: true };
 }
 
@@ -308,6 +314,7 @@ export async function createPost(input: {
   styleShown?: PostStyle | null;
 }): Promise<Result<{ id: string }>> {
   const m = await member();
+  if (m && (await communitySuspended(m.id))) return fail('social.errors.suspended');
   if (!m) return fail('social.errors.join');
   const p = z
     .object({
@@ -405,6 +412,7 @@ async function visiblePost(uid: string, postId: string) {
 export async function toggleLike(postId: string): Promise<Result<{ liked: boolean }>> {
   const m = await member();
   if (!m) return fail('social.errors.join');
+  if (await communitySuspended(m.id)) return fail('social.errors.suspended');
   const p = id.safeParse(postId);
   if (!p.success) return fail();
   const post = await visiblePost(m.id, p.data);
@@ -422,6 +430,7 @@ export async function toggleLike(postId: string): Promise<Result<{ liked: boolea
 export async function addComment(postId: string, text: string): Promise<Result> {
   const m = await member();
   if (!m) return fail('social.errors.join');
+  if (await communitySuspended(m.id)) return fail('social.errors.suspended');
   const p = z.object({ postId: id, text: commentSchema }).safeParse({ postId, text });
   if (!p.success) return fail('social.errors.comment');
   const post = await visiblePost(m.id, p.data.postId);
@@ -463,6 +472,7 @@ export async function markLeagueWinSeen(): Promise<Result> {
 export async function sendCheer(sessionId: string): Promise<Result & { status?: 'sent' | 'already' }> {
   const s = await auth();
   if (!s?.user?.id) return fail('common.errors.unauthorized');
+  if (await communitySuspended(s.user.id)) return fail('social.errors.suspended');
   const p = z.string().min(1).max(64).safeParse(sessionId);
   if (!p.success) return fail('common.errors.generic');
   const status = await giveCheer(s.user.id, p.data);
@@ -475,5 +485,14 @@ export async function markCheersSeen(): Promise<Result> {
   const s = await auth();
   if (!s?.user?.id) return fail('common.errors.unauthorized');
   await db.cheer.updateMany({ where: { toUserId: s.user.id, seenAt: null }, data: { seenAt: new Date() } });
+  return { ok: true };
+}
+
+/** R85: a pessoa viu o aviso de conteúdo escondido (deixa de aparecer no Feed). */
+export async function markModerationSeen(): Promise<Result> {
+  const s = await auth();
+  if (!s?.user?.id) return fail('common.errors.unauthorized');
+  await db.moderationAction.updateMany({ where: { userId: s.user.id, kind: 'HIDE_WARN', seenAt: null }, data: { seenAt: new Date() } });
+  refresh();
   return { ok: true };
 }

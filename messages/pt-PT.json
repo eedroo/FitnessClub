@@ -482,6 +482,10 @@
       "passwordReset": {
         "title": "Nova palavra-passe",
         "body": "Toca para escolheres uma palavra-passe nova. O link vale 24 horas."
+      },
+      "ideaDone": {
+        "title": "A tua ideia já está na app",
+        "body": "Obrigado por a teres pedido: «{text}»."
       }
     },
     "prompt": {
@@ -2472,7 +2476,8 @@
       "limit": "Chegaste ao limite por hoje. Tenta amanhã.",
       "post": "Não foi possível publicar.",
       "empty": "Escreve alguma coisa ou partilha um treino.",
-      "comment": "O comentário tem de ter entre 1 e 500 caracteres."
+      "comment": "O comentário tem de ter entre 1 e 500 caracteres.",
+      "suspended": "De momento não podes fazer isto na comunidade. Vê o motivo no Feed."
     },
     "me": "Eu",
     "noPostsMine": "Ainda não publicaste nada. Toca no + do Feed para partilhar um treino.",
@@ -5697,6 +5702,36 @@
         }
       },
       "cta": "Vamos a isso"
+    }
+  },
+  "moderation": {
+    "rules": {
+      "spam": "Spam ou publicidade",
+      "harassment": "Assédio ou ataques a alguém",
+      "hate": "Discurso de ódio",
+      "nudity": "Nudez ou conteúdo sexual",
+      "violence": "Violência ou ameaças",
+      "misinformation": "Informação falsa que pode fazer mal",
+      "other": "Regras da comunidade"
+    },
+    "suspended": {
+      "title": "A tua conta está suspensa da comunidade",
+      "until": "Até {date}. Motivo: {rule}.",
+      "forever": "Sem data de fim. Motivo: {rule}.",
+      "keeps": "Continuas a treinar, a ver o teu histórico e a falar com o teu coach. Não podes publicar, comentar, gostar, convidar, pedir amizade nem entrar no ranking."
+    },
+    "warning": {
+      "title": "Escondemos algo que partilhaste",
+      "post": "Uma publicação tua deixou de estar visível por quebrar esta regra: {rule}.",
+      "comment": "Um comentário teu deixou de estar visível por quebrar esta regra: {rule}.",
+      "other": "Um conteúdo teu deixou de estar visível por quebrar esta regra: {rule}.",
+      "ok": "Entendi"
+    },
+    "push": {
+      "warnTitle": "Escondemos um conteúdo teu",
+      "warnBody": "Quebrava a regra «{rule}». Vê os detalhes no Feed.",
+      "suspendTitle": "Suspensão da comunidade",
+      "suspendBody": "Durante este tempo continuas a treinar e a falar com o teu coach. Vê o motivo no Feed."
     }
   }
 }

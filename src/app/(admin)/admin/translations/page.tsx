@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { adminTranslations } from '@/lib/admin/numbers-server';
 import { BodyHeader } from '@/components/body/BodyHeader';
 import { SettingsGroup } from '@/components/settings/SettingsRow';
@@ -7,6 +8,7 @@ const LOCALE_NAME = { 'pt-PT': 'Português de Portugal', 'pt-BR': 'Português do
 
 /** R84 — Traduções dos exercícios: quantos ainda têm «Como se faz» só em inglês, por língua, pelos mais usados. */
 export default async function AdminTranslationsPage() {
+  await requireAdmin();
   const { computedAt, gaps } = await adminTranslations();
   return (
     <>

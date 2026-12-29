@@ -1,12 +1,11 @@
 'use server';
 
+import { alertAdmins } from '@/lib/admin/alerts';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
-import { adminEmails } from '@/lib/admin';
-import { pushToUser } from '@/lib/notifications/send';
 import { getCoachContext } from '@/lib/coach/server';
 import { ownPrivateUrl, PRIVATE_TYPES } from '@/lib/media/private';
 import { getConfig } from '@/lib/config/server';
@@ -85,8 +84,8 @@ export async function applyAsCoach(input: z.input<typeof applySchema>): Promise<
   const data = { country: p.data.country, bio: p.data.bio, documentId: media.id, status: 'PENDING' as const, rejectReason: null, submittedAt: new Date(), reviewedAt: null };
   await db.coachProfile.upsert({ where: { userId: uid }, create: { userId: uid, seats: cfg.coach.defaultSeats, ...data }, update: data });
   // Os admins ficam a saber que há um pedido para verificar (área interna: texto em PT-PT no código).
-  const [admins, name] = await Promise.all([db.user.findMany({ where: { email: { in: adminEmails() } }, select: { id: true } }), displayName(uid)]);
-  await Promise.all(admins.map((a) => pushToUser(a.id, { title: 'Pedido de coach', body: `${name} enviou o documento para ser coach.`, url: '/admin/coaches', tag: 'coach-apply' }).catch(() => 0)));
+  // R85: no máximo um aviso por hora sobre coaches por verificar.
+  await alertAdmins('coach', 'Pedido de coach', `${await displayName(uid)} enviou o documento para ser coach.`, '/admin/coaches');
   revalidatePath('/settings', 'layout');
   return ok();
 }

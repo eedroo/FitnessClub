@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
 import { FEATURES, FEATURE_KEYS } from '@/lib/entitlements/features';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -9,6 +10,7 @@ import { SlidersHorizontal } from 'lucide-react';
 
 /** Interruptores globais (efeito imediato, sem novo deploy) e nº de exceções por funcionalidade. R83: mudar pede confirmação; a configuração passou para Limites e configuração (uma página por grupo). */
 export default async function AdminFeaturesPage() {
+  await requireAdmin();
   const [flags, overrides] = await Promise.all([
     db.featureFlag.findMany({ select: { key: true, rollout: true } }),
     db.featureOverride.groupBy({ by: ['key'], _count: { _all: true } }),

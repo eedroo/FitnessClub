@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
 import { GEMINI_MODEL, hasAi } from '@/lib/ai/gemini';
 import { PROGRAM_LIMIT_DAY, PROGRAM_LIMIT_MONTH } from '@/lib/ai/server';
@@ -10,6 +11,7 @@ import { BodyHeader } from '@/components/body/BodyHeader';
 const usd = (micro: number) => `US$ ${(micro / 1_000_000).toFixed(micro < 10_000 ? 4 : 2)}`;
 
 export default async function AdminAiPage() {
+  await requireAdmin();
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const since30 = new Date(now.getTime() - 30 * 24 * 3600_000);

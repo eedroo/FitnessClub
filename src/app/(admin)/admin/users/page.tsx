@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { ChevronRight, PartyPopper, Search } from 'lucide-react';
 import Link from '@/components/ui/Link';
 import { db } from '@/lib/db';
@@ -19,6 +20,7 @@ const n = (v: number) => v.toLocaleString('pt-PT');
  * sempre, com os parabéns. Nada dos treinos em detalhe nem do peso: só quantos e quando foi o último.
  */
 export default async function AdminUsersPage({ searchParams }: { searchParams: { q?: string; page?: string; f?: string } }) {
+  await requireAdmin();
   const now = new Date();
   const filter = parsePeopleFilter(searchParams.f);
   const query = parseQuery(searchParams.q);

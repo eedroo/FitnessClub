@@ -1,5 +1,6 @@
 'use server';
 
+import { communitySuspended } from '@/lib/moderation/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { auth } from '@/auth';
@@ -62,6 +63,7 @@ export async function searchPlaces(q: string): Promise<Result<Place[]>> {
 export async function createInvite(input: InviteInput): Promise<Result<{ id: string }>> {
   const m = await me();
   if (!m) return fail('common.errors.unauthorized');
+  if (await communitySuspended(m.id)) return fail('social.errors.suspended');
   const p = inviteSchema.safeParse(input);
   if (!p.success) return fail('invites.errors.invalid');
   const user = await db.user.findUnique({ where: { id: m.id }, select: { timezone: true } });
@@ -115,6 +117,7 @@ async function full(inviteId: string, max: number | null): Promise<boolean> {
 export async function askToJoin(inviteId: string): Promise<Result> {
   const m = await me();
   if (!m) return fail('common.errors.unauthorized');
+  if (await communitySuspended(m.id)) return fail('social.errors.suspended');
   const i = id.safeParse(inviteId);
   if (!i.success) return fail();
   const inv = await db.workoutInvite.findUnique({ where: { id: i.data }, select: { id: true, hostId: true, visibility: true, canceledAt: true, maxPeople: true, startsAt: true } });

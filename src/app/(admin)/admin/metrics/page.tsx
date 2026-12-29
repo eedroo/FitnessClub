@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import Link from '@/components/ui/Link';
 import { db } from '@/lib/db';
 import { getAdminMetrics } from '@/lib/metrics/server';
@@ -30,6 +31,7 @@ function CohortCell({ v, label }: { v: number | null; label: string }) {
 
 /** Números da app (antes era a página inicial do admin): métricas de produto, a pedido, só totais. R83: os pedidos por tratar passaram para o Início. */
 export default async function AdminMetricsPage() {
+  await requireAdmin();
   const [m, requests, passwords, coachPlans, nums] = await Promise.all([
     getAdminMetrics(),
     db.user.count({ where: { premiumRequestedAt: { not: null }, plan: 'FREE' } }),

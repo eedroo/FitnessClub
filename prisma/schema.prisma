@@ -72,6 +72,11 @@ model User {
   premiumRequestedAt DateTime? // pediu o Premium no app (o admin vê a lista e liberta); limpo ao passar a Premium
   aiQuotaResetAt     DateTime? // o admin repôs as tentativas de programa com IA: só contam os pedidos depois disto
   isBot              Boolean     @default(false) // conta de demonstração (bot), sempre com a etiqueta «Bot»; sem login
+  // R85: suspensão da comunidade (continua a treinar, a ver o histórico e a falar com o coach). `communitySuspendedAt`
+  // com `communitySuspendedUntil` a null = sem fim. O motivo é uma das regras (`MODERATION_RULES`).
+  communitySuspendedAt    DateTime?
+  communitySuspendedUntil DateTime?
+  communitySuspendReason  String?
 
   authTokens        AuthToken[]
   passwordRequests  PasswordResetRequest[]
@@ -121,6 +126,7 @@ model User {
   studentLinks      CoachLink[]         @relation("LinkStudent")
   featureRequests   FeatureRequest[]
   coachForms        CoachForm[]
+  moderationActions ModerationAction[]
 }
 
 enum AuthTokenType {
@@ -1262,4 +1268,94 @@ model CoachFormResponse {
   link       CoachLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
   @@index([linkId, sentAt])
+}
+
+// ─── R85: ferramentas do admin ───────────────────────────────────────────────────────────────────
+
+// Histórico do admin: quem, o quê, a quem, quando, antes e depois. Sem palavras-passe, links de recuperação nem textos
+// privados; uma conta apagada fica só com o nome. Sem chaves estrangeiras: o registo sobrevive às contas. 12 meses.
+model AdminAction {
+  id           String   @id @default(cuid())
+  adminId      String?
+  adminName    String?
+  action       String // ex.: "plan.set", "report.suspend"
+  targetUserId String?
+  targetLabel  String? // nome e @ no momento (nunca o email)
+  before       Json?
+  after        Json?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetUserId, createdAt])
+}
+
+enum BroadcastAudience {
+  ALL
+  ATHLETES
+  COACHES
+  STOPPED
+}
+
+enum BroadcastStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELLED
+  FAILED
+}
+
+// Aviso escrito pelo admin: três línguas, público, página da app que abre e quando. Só sai depois de um teste com o
+// texto exato (`testedHash`); `key` (do cliente) impede dois envios por toque duplo.
+model AdminBroadcast {
+  id          String            @id @default(cuid())
+  key         String            @unique
+  createdById String
+  content     Json // { "pt-PT": { title, body }, "pt-BR": {...}, en: {...} }
+  audience    BroadcastAudience
+  page        String // chave de BROADCAST_PAGES
+  status      BroadcastStatus   @default(DRAFT)
+  scheduledAt DateTime?
+  testedHash  String?
+  testedAt    DateTime?
+  people      Int               @default(0)
+  sent        Int               @default(0)
+  sentAt      DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([createdAt])
+}
+
+enum ModerationKind {
+  HIDE
+  HIDE_WARN
+  SUSPEND
+  UNSUSPEND
+  CONTACT // auto-lesão: contactar a pessoa com cuidado
+  DISMISS
+}
+
+// Medidas tomadas com uma pessoa (a partir de denúncias). Quem denunciou nunca fica aqui.
+model ModerationAction {
+  id        String         @id @default(cuid())
+  userId    String
+  adminId   String?
+  kind      ModerationKind
+  rule      String?
+  target    ReportTarget?
+  targetId  String?
+  until     DateTime? // SUSPEND: fim (null = sem fim)
+  seenAt    DateTime? // a pessoa já viu o aviso na app
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// Push para os admins: no máximo um por assunto e por hora.
+model AdminAlert {
+  kind       String   @id // "report", "password", "coach", "service:<chave>"
+  lastSentAt DateTime
 }

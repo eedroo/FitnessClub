@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { Flag, KeyRound, BadgeCheck, Sparkles, Lightbulb, LogOut, CircleCheck } from 'lucide-react';
 import Link from '@/components/ui/Link';
 import { getAdminMetrics } from '@/lib/metrics/server';
@@ -30,6 +31,7 @@ function Tile({ label, value, unit, delta }: { label: string; value: string; uni
  * os ativos por dia. As métricas de antes estão em Mais › Números da app.
  */
 export default async function AdminHomePage() {
+  await requireAdmin();
   const now = new Date();
   const [queue, rows, metrics] = await Promise.all([adminQueue(), adminWeekRows(now), getAdminMetrics(now)]);
   const items = queueRows(queue, now);

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { Bell, BadgeCheck, Ellipsis, FileText, Languages, Sparkles, ToggleRight, Wand2 } from 'lucide-react';
+import { Bell, BadgeCheck, Ellipsis, FileText, History, Languages, ShieldAlert, Sparkles, ToggleRight, Wand2 } from 'lucide-react';
 import { db } from '@/lib/db';
 import { getEntitlements } from '@/lib/entitlements/server';
 import { FEATURE_KEYS } from '@/lib/entitlements/features';
@@ -11,7 +11,9 @@ import { AiUserActions, ResetTodayButton } from '@/components/admin/AiUserAction
 import { AdminDeleteUser } from '@/components/admin/AdminDeleteUser';
 import { AdminSheetButton, AdminSheetRow } from '@/components/admin/AdminSheet';
 import { BodyHeader } from '@/components/body/BodyHeader';
-import { SettingsGroup } from '@/components/settings/SettingsRow';
+import { SettingsGroup, SettingsRow } from '@/components/settings/SettingsRow';
+import { AdminLiftSuspension } from '@/components/admin/AdminLiftSuspension';
+import { isSuspended } from '@/lib/moderation/rules';
 import { Avatar } from '@/components/social/Avatar';
 import { requireAdmin } from '@/lib/admin';
 import { trainingStats } from '@/lib/admin/server';
@@ -35,6 +37,7 @@ export default async function AdminUserPage({ params }: { params: { id: string }
     select: {
       id: true, email: true, name: true, createdAt: true, lastActiveAt: true, plan: true, planSource: true, planSince: true,
       planExpiresAt: true, onboardedAt: true, locale: true, aiConsentAt: true, aiQuotaResetAt: true,
+      communitySuspendedAt: true, communitySuspendedUntil: true, communitySuspendReason: true,
       featureOverrides: { select: { key: true, enabled: true } },
       socialProfile: { select: { handle: true, displayName: true, avatarUrl: true } },
       _count: { select: { activeDays: true, pushSubscriptions: true } },
@@ -56,7 +59,7 @@ export default async function AdminUserPage({ params }: { params: { id: string }
     requireAdmin(),
   ]);
   // Só contagens (sem nomes nem conteúdo): para perceber, por exemplo, se a conta que se ligou a um coach é nova.
-  const [ownPrograms, coachPrograms, archivedPrograms, sessions, link] = await Promise.all([
+  const [ownPrograms, coachPrograms, archivedPrograms, sessions, link, measures, logged] = await Promise.all([
     db.fitnessProgram.count({ where: { userId: user.id, archivedAt: null, library: false, coachLinkId: null } }),
     db.fitnessProgram.count({ where: { userId: user.id, archivedAt: null, library: false, coachLinkId: { not: null }, coachDraft: false } }),
     db.fitnessProgram.count({ where: { userId: user.id, archivedAt: { not: null }, library: false } }),
@@ -65,7 +68,11 @@ export default async function AdminUserPage({ params }: { params: { id: string }
       where: { studentId: user.id, status: 'ACTIVE' },
       select: { acceptedAt: true, coach: { select: { email: true, name: true, socialProfile: { select: { displayName: true } } } } },
     }),
+    // R85: medidas da comunidade com esta pessoa e quantas linhas tem no histórico do admin.
+    db.moderationAction.count({ where: { userId: user.id, kind: { notIn: ['DISMISS', 'UNSUSPEND'] } } }),
+    db.adminAction.count({ where: { targetUserId: user.id } }),
   ]);
+  const suspended = isSuspended(user, now);
   const statusLabel = { PENDING: 'A gerar', DONE: 'Pronto (por guardar)', APPLIED: 'Guardado', DISCARDED: 'Descartado', FAILED: 'Falhou' } as const;
   const overrides = new Map(user.featureOverrides.map((o) => [o.key, o.enabled]));
   const name = user.socialProfile?.displayName || user.name;
@@ -215,6 +222,24 @@ export default async function AdminUserPage({ params }: { params: { id: string }
           <p className="mg-admin__note">«Gerar de novo» repete o último pedido dela com as mesmas respostas, fora do limite. «Repor tentativas» volta a pôr o limite a zero.</p>
           <AiUserActions userId={user.id} />
         </AdminSheetRow>
+      </SettingsGroup>
+
+      <SettingsGroup id="admin-community" title="Comunidade e histórico">
+        <AdminSheetRow
+          icon={<ShieldAlert {...ICON} />}
+          label="Comunidade"
+          value={suspended ? (user.communitySuspendedUntil ? `Suspensa até ${short(user.communitySuspendedUntil)}` : 'Suspensa sem fim') : measures ? `${measures} ${measures === 1 ? 'medida' : 'medidas'}` : 'Sem medidas'}
+          title="Comunidade"
+        >
+          <p className="mg-admin__note">
+            {suspended
+              ? `Suspensa da comunidade ${user.communitySuspendedUntil ? `até ${short(user.communitySuspendedUntil)}` : 'sem fim'} (desde ${short(user.communitySuspendedAt!)}). Continua a treinar, a ver o histórico e a falar com o coach.`
+              : 'Sem suspensão em curso.'}{' '}
+            {measures ? `Medidas anteriores: ${measures}.` : ''}
+          </p>
+          {suspended && <AdminLiftSuspension userId={user.id} />}
+        </AdminSheetRow>
+        <SettingsRow href={`/admin/history?user=${user.id}`} icon={History} label="Histórico do admin" value={logged || undefined} />
       </SettingsGroup>
 
       <p className="mg-admin-privacy">Sem peso, treinos em detalhe nem mensagens: são privados.</p>

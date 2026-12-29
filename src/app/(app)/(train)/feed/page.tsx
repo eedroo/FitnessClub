@@ -10,6 +10,7 @@ import { BodyHeader } from '@/components/body/BodyHeader';
 import { PostCard } from '@/components/social/PostCard';
 import { LeagueCard } from '@/components/social/LeagueCard';
 import { FeedCommunity } from '@/components/social/FeedCommunity';
+import { ModerationNotice } from '@/components/social/ModerationNotice';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('social');
@@ -58,6 +59,7 @@ export default async function FeedPage({ searchParams }: { searchParams: { scope
         }
       />
       <div className="mg-body-shell__main">
+        <ModerationNotice userId={userId} locale={locale} />
         <nav className="mg-feed-scope" aria-label={t('scope.label')}>
           {tabs.map(([key, href]) => (
             <Link key={key} href={href} replace aria-current={scope === key ? 'page' : undefined} className={scope === key ? 'mg-feed-scope__tab mg-feed-scope__tab--on' : 'mg-feed-scope__tab'}>

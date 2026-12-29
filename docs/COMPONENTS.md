@@ -711,3 +711,13 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **Traduções dos exercícios** (`/admin/translations`): lista numerada (`mg-admin-rank`) por língua.
 - **Estado** (`/admin/status`): linhas com ponto e estado (`mg-admin-status`, `--ok/--warn/--fail/--none/--off`); «Sem dados» com ponto vazio.
 - Lógica pura em `src/lib/admin/numbers.ts`; consultas em `numbers-server.ts` (funil, semanas e traduções guardados uma hora); sinais em `health.ts`.
+
+## R85 — Administração: histórico, avisos e denúncias (admin só pt-PT)
+- **AdminReportHandle** (client) — «Está tudo bem» / «Tratar» numa denúncia; folha «Tratar a denúncia» com as opções (`mg-admin-option`), a regra, a duração (`mg-admin-chip`) e confirmação antes de suspender. Na auto-lesão: «Já contactei a pessoa» primeiro e «Outras medidas». A página põe cada conteúdo num cartão `mg-admin-report` (`--care` na auto-lesão).
+- **BroadcastComposer** (client) — escrever um aviso: línguas em `SegmentedControl`, contadores, pré-visualização no telemóvel (`mg-admin-phone`), público com contagem ao vivo, página da lista, agora ou marcado, «Teste para mim» e «Enviar a todos». `mg-admin-compose`.
+- **BroadcastCancel** (client) — cancelar um aviso marcado, na lista «Avisos enviados» (`mg-admin-broadcasts`).
+- **AdminLiftSuspension** (client) — levantar a suspensão na ficha (linha «Comunidade»).
+- **Histórico do admin** (`/admin/history`, servidor) — lista `mg-admin-history` com o que foi feito, a quem, o antes e o depois, quem e quando; paginada (`mg-admin-pager`).
+- **useAdminConfirm** ganha `cancel` (texto do botão que recusa, ex.: «Não avisar»), usado em **AdminRequestStatus** para «Avisar quem pediu?».
+- **ModerationNotice** (servidor) e **ModerationSeenButton** (client) — no topo do Feed: a suspensão (até quando e porquê, o que continua a poder fazer) e os avisos de conteúdo escondido por ver, com «Entendi». `mg-moderation` em `social.css`. Textos em `moderation.*` nas três línguas.
+- Sai **ReportActions** (substituído por AdminReportHandle).

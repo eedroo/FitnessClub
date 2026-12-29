@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/admin';
 import { db } from '@/lib/db';
 import { hasEmail } from '@/lib/env';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -13,6 +14,7 @@ const when = (d: Date) => d.toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon',
  * à pessoa um link de uso único. Área interna, só PT-PT.
  */
 export default async function AdminPasswordsPage() {
+  await requireAdmin();
   const [mode, open, done] = await Promise.all([
     getResetMode(),
     db.passwordResetRequest.findMany({

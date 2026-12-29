@@ -1,4 +1,5 @@
-import { Activity, BarChart3, Bot, Flag, KeyRound, Languages, Lightbulb, Palette, SlidersHorizontal, ToggleRight, Wand2 } from 'lucide-react';
+import { requireAdmin } from '@/lib/admin';
+import { Activity, BarChart3, Bot, Flag, History, KeyRound, Languages, Lightbulb, Palette, SlidersHorizontal, ToggleRight, Wand2 } from 'lucide-react';
 import { adminTranslations } from '@/lib/admin/numbers-server';
 import { db } from '@/lib/db';
 import { adminQueue } from '@/lib/admin/server';
@@ -14,6 +15,7 @@ const count = (n: number) => (n ? <span className="mg-admin-count">{n}</span> : 
  * palavras-passe), App (funcionalidades, limites e configuração, IA e custos) e Sistema (estado dos serviços, bots e contas de teste).
  */
 export default async function AdminMorePage() {
+  await requireAdmin();
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const [queue, ai, bots, tests, tr] = await Promise.all([
@@ -44,6 +46,7 @@ export default async function AdminMorePage() {
       </SettingsGroup>
       <SettingsGroup id="more-system" title="Sistema">
         <SettingsRow href="/admin/status" icon={Activity} label="Estado dos serviços" />
+        <SettingsRow href="/admin/history" icon={History} label="Histórico do admin" hint="Quem fez o quê, a quem e quando" />
         <SettingsRow href="/admin/bots" icon={Bot} label="Bots e contas de teste" value={bots + tests.length || undefined} />
       </SettingsGroup>
     </>

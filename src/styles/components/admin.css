@@ -1166,3 +1166,271 @@ dialog .mg-admin-form__field {
 .mg-admin-cohort__cell--strong:not(.mg-admin-cohort__cell--open) {
   color: var(--on-highlight);
 }
+
+/* ─── R85: denúncias, avisos escritos e histórico ─────────────────────────────────────────────── */
+
+.mg-admin-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--system-bg-2);
+  box-shadow: var(--glass-shadow);
+}
+
+.mg-admin-report + .mg-admin-report {
+  margin-top: var(--space-3);
+}
+
+.mg-admin-report--care {
+  box-shadow: inset 0 0 0 1px var(--warning), var(--glass-shadow);
+}
+
+.mg-admin-report__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-admin-report__reason {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.mg-admin-report__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.mg-admin-report__text {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--system-bg-3);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.mg-admin-report__meta {
+  margin: 0;
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-admin-report__care {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+.mg-admin-report__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.mg-admin-report__actions .mg-btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+}
+
+.mg-admin-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mg-admin-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--system-bg-3);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mg-admin-option--on {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.mg-admin-option__icon {
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+
+.mg-admin-option__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mg-admin-option__label {
+  font-weight: 600;
+}
+
+.mg-admin-option__hint {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-admin-compose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mg-admin-compose__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-admin-compose__field .mg-input {
+  width: 100%;
+  font-size: var(--text-md);
+}
+
+.mg-admin-compose__count {
+  align-self: flex-end;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.mg-admin-compose__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mg-admin-compose__actions .mg-btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+}
+
+/* A notificação como no ecrã bloqueado. */
+.mg-admin-phone {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--shadow-float);
+}
+
+.mg-admin-phone__icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  box-shadow: var(--shadow-app-icon);
+}
+
+.mg-admin-phone__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-footnote);
+}
+
+.mg-admin-phone__app {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mg-admin-phone__title {
+  color: var(--text-primary);
+}
+
+.mg-admin-phone__body {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.mg-admin-broadcasts,
+.mg-admin-history {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-admin-broadcasts__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.mg-admin-broadcasts__row:first-child {
+  border-top: 0;
+}
+
+.mg-admin-broadcasts__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mg-admin-broadcasts__meta,
+.mg-admin-history__meta {
+  font-size: var(--text-footnote);
+  color: var(--text-secondary);
+}
+
+.mg-admin-history {
+  border-radius: var(--radius-lg);
+  background: var(--system-bg-2);
+  box-shadow: var(--glass-shadow);
+}
+
+.mg-admin-history__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--hairline) solid var(--separator);
+}
+
+.mg-admin-history__row:first-child {
+  border-top: 0;
+}
+
+.mg-admin-history__what {
+  font-weight: 600;
+}
+
+.mg-admin-history__who {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+.mg-admin-history__change {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}

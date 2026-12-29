@@ -9,6 +9,8 @@ export interface ConfirmOptions {
   text: ReactNode;
   action: string; // «Enviar», «Mudar para todos», «Apagar»
   danger?: boolean;
+  /** Texto do botão que recusa (por omissão «Cancelar»). */
+  cancel?: string;
 }
 
 /**
@@ -43,7 +45,7 @@ export function useAdminConfirm(): [(o: ConfirmOptions) => Promise<boolean>, Rea
       footer={
         <div className="mg-admin-confirm__actions">
           <Button variant="subtle" onClick={() => done(false)}>
-            Cancelar
+            {opts?.cancel ?? 'Cancelar'}
           </Button>
           <Button variant={opts?.danger ? 'danger' : 'primary'} onClick={() => done(true)}>
             {opts?.action ?? ''}

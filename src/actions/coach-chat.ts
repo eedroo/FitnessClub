@@ -1,5 +1,6 @@
 'use server';
 
+import { alertAdmins } from '@/lib/admin/alerts';
 import { z } from 'zod';
 import { auth } from '@/auth';
 import { db } from '@/lib/db';
@@ -73,5 +74,6 @@ export async function reportChatMessage(messageId: string, reason: string): Prom
   if (!msg || msg.senderId === uid || !(await chatAccess(uid, msg.linkId))) return fail();
   if ((await db.report.count({ where: { reporterId: uid, createdAt: { gte: new Date(Date.now() - 86_400_000) } } })) >= 30) return fail('social.errors.limit');
   await db.report.create({ data: { reporterId: uid, target: 'COACH_MESSAGE', targetId: p.data.messageId, reason: p.data.reason } });
+  await alertAdmins('report', 'Denúncia nova', 'Há denúncias por tratar na comunidade.', '/admin/reports');
   return { ok: true };
 }
