@@ -979,5 +979,6 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 ### R87 — Treino e exercício: meta discreta, recorde que se vê, botão que não tapa e fotos em carrossel (sem migração)
 - A meta («Meta: 8–12 reps») passa a ter a mesma cor e peso da série.
 - Recorde numa série: no painel do descanso, o troféu dourado salta (como no antigo ecrã de descanso) e o painel brilha a dourado uma vez; repete a cada recorde novo. Sem animação com movimento reduzido.
-- «Salvar série» fica numa barra presa em baixo, com o fundo da página e um esbatido por cima: as séries passam por baixo sem ficarem cortadas à vista.
+- «Salvar série» fica numa barra presa em baixo, com o fundo sólido da página: o que passa por baixo fica escondido (nada meio à vista) e, no fim do deslize, todas as séries ficam acima do botão.
+- Para caber sem deslizar nos iPhones (até 932 de altura): painel do descanso na versão baixa, blocos um pouco mais juntos e, até 850, botões de − e + com 48 (acima do mínimo de toque de 44). Medido com as zonas seguras do iPhone: em 812, 852 e 932 nada fica por baixo de «Salvar série»; no iPhone SE (667) as séries ficam inteiras atrás da barra e aparecem ao deslizar.
 - Fotos do exercício: com duas ou mais, usam o carrossel das publicações (pontos em baixo e «1/2» no canto); com uma, só a foto.

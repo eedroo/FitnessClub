@@ -249,20 +249,24 @@
 
 /*
  * «Guardar série» sempre à vista quando a página desliza (ecrãs baixos, muitas séries, nota aberta). A barra tem o
- * fundo da página e um esbatido por cima, e desce até à borda do ecrã: as séries passam por baixo sem ficarem cortadas
- * à vista. (Antes o próprio botão é que estava preso e as séries apareciam meio tapadas.)
+ * fundo sólido da página e desce até à borda do ecrã: o que passa por baixo fica escondido, e no fim do deslize tudo
+ * fica acima do botão. (Antes o próprio botão é que estava preso e as séries apareciam meio tapadas.)
  */
 .mg-guided-set__save-bar {
   position: sticky;
   bottom: calc(-1 * (env(safe-area-inset-bottom) + var(--space-3)));
   z-index: 1;
   margin: 0 calc(-1 * var(--space-4));
-  padding: var(--space-5) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-3));
-  background: linear-gradient(to bottom, transparent, var(--system-bg) var(--space-5));
+  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-3));
+  /* Fundo sólido (sem esbatido): nada fica meio à vista por trás do botão. */
+  background: var(--system-bg);
 }
 
-/* Ecrãs baixos (375 × 667): painel mais baixo. */
-@media (max-height: 700px) {
+/*
+ * Telemóveis (até ao maior iPhone, 932 de altura): painel mais baixo, para a série, as séries feitas e «Salvar série»
+ * caberem sem deslizar e sem nada por baixo do botão (R87). Antes só nos ecrãs de 375 × 667.
+ */
+@media (max-height: 950px) {
   .mg-panel__face {
     gap: var(--space-2);
     min-height: 128px;

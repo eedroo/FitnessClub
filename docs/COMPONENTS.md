@@ -727,5 +727,5 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 
 ## R87 — Treino e exercício
 - **SessionPanel** — no recorde, `PrTrophy` com `fresh` ao lado do texto e `mg-panel__glow` (brilho dourado, uma vez por série guardada).
-- **GuidedSet** — «Salvar série» dentro de `mg-guided-set__save-bar` (barra presa em baixo com fundo e esbatido).
+- **GuidedSet** — «Salvar série» dentro de `mg-guided-set__save-bar` (barra presa em baixo com fundo sólido).
 - **PostCarousel** ganha `label` e `className`; **ExerciseHero** usa-o com duas ou mais fotos (`mg-ex-hero__carousel`, 4:3).
