@@ -975,3 +975,9 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 ### R86 — No treino: a meta à vista e o nome abre o exercício (sem migração)
 - O cabeçalho do exercício em curso mostra a meta do plano ao lado da série: «Série 1 de 3 · Meta: 8–12 reps» (ou «Meta: 10 reps», «Meta: 30 s»); sem meta no plano, não mostra nada.
 - O nome do exercício abre a página do exercício, como a foto. Só o nome entra no Tab e no leitor de ecrã (a foto leva ao mesmo sítio e fica fora da ordem de foco).
+
+### R87 — Treino e exercício: meta discreta, recorde que se vê, botão que não tapa e fotos em carrossel (sem migração)
+- A meta («Meta: 8–12 reps») passa a ter a mesma cor e peso da série.
+- Recorde numa série: no painel do descanso, o troféu dourado salta (como no antigo ecrã de descanso) e o painel brilha a dourado uma vez; repete a cada recorde novo. Sem animação com movimento reduzido.
+- «Salvar série» fica numa barra presa em baixo, com o fundo da página e um esbatido por cima: as séries passam por baixo sem ficarem cortadas à vista.
+- Fotos do exercício: com duas ou mais, usam o carrossel das publicações (pontos em baixo e «1/2» no canto); com uma, só a foto.

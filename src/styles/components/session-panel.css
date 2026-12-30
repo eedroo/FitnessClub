@@ -24,6 +24,7 @@
 
 /* As duas faces na mesma linha da grelha: a mesma altura, nada salta. */
 .mg-panel__face {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -62,12 +63,19 @@
 }
 
 .mg-panel__pr {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--highlight);
+  font-weight: var(--weight-semibold);
+}
+
+.mg-panel__pr-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--highlight);
-  font-weight: var(--weight-semibold);
 }
 
 .mg-panel__left {
@@ -239,11 +247,18 @@
   background-color: var(--text-primary);
 }
 
-/* «Guardar série» sempre à vista quando a página desliza (nota ou dúvida aberta em ecrãs baixos). */
-.mg-guided-set__save {
+/*
+ * «Guardar série» sempre à vista quando a página desliza (ecrãs baixos, muitas séries, nota aberta). A barra tem o
+ * fundo da página e um esbatido por cima, e desce até à borda do ecrã: as séries passam por baixo sem ficarem cortadas
+ * à vista. (Antes o próprio botão é que estava preso e as séries apareciam meio tapadas.)
+ */
+.mg-guided-set__save-bar {
   position: sticky;
-  bottom: 0;
+  bottom: calc(-1 * (env(safe-area-inset-bottom) + var(--space-3)));
   z-index: 1;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-5) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-3));
+  background: linear-gradient(to bottom, transparent, var(--system-bg) var(--space-5));
 }
 
 /* Ecrãs baixos (375 × 667): painel mais baixo. */
@@ -284,4 +299,26 @@
 /* Nada desliza para o lado no ecrã da série. */
 .mg-guided {
   overflow-x: hidden;
+}
+
+/* Recorde: um brilho dourado à volta do descanso, uma vez por recorde (sem movimento reduzido, não aparece). */
+.mg-panel__glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: mg-panel-glow 1600ms var(--ease) forwards;
+}
+
+@keyframes mg-panel-glow {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pr-gold) 0%, transparent), inset 0 0 0 2px var(--pr-gold); opacity: 0; }
+  /* O trilho corta o brilho de fora: o de dentro garante que se vê. */
+  25% { box-shadow: 0 0 24px 4px color-mix(in srgb, var(--pr-gold) 55%, transparent), inset 0 0 28px color-mix(in srgb, var(--pr-gold) 35%, transparent), inset 0 0 0 2px var(--pr-gold); opacity: 1; }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pr-gold) 0%, transparent), inset 0 0 0 2px var(--pr-gold); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-panel__glow {
+    display: none;
+  }
 }

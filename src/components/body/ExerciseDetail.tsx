@@ -10,6 +10,7 @@ import { formatDuration, type TimeUnit } from '@/lib/fitness/duration';
 import { daySummary } from '@/lib/fitness/exercise-view';
 import { ShowMore } from '@/components/ui/ShowMore';
 import { ChevronDown } from 'lucide-react';
+import { PostCarousel } from '@/components/social/PostCarousel';
 
 /** "+4:02" (descanso antes desta série). */
 const restText = (sec: number | null) => (sec === null ? '' : `+${formatClock(sec).replace(/^00:/, '0:').replace(/^0(\d):/, '$1:')}`);
@@ -71,13 +72,20 @@ export async function ExerciseHero({ exercise, images }: { exercise: ExerciseVie
   const summary = [exercise.primaryMuscles[0] && label('muscles', exercise.primaryMuscles[0]), label('equipment', exercise.equipment ?? 'none')].filter(Boolean).join(', ');
   return (
     <section className="mg-ex-hero">
-      {images.length > 0 && (
-        <div className="mg-ex-hero__photos" role="group" aria-roledescription={t('exercises.gallery')} aria-label={t('exercises.photosOf', { name: exercise.name, n: images.length })} tabIndex={0}>
+      {images.length === 1 && (
+        <div className="mg-ex-hero__photos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="mg-ex-hero__photo" src={images[0]} alt={t('exercises.imageAltOf', { name: exercise.name, n: 1, total: 1 })} decoding="async" width={640} height={480} />
+        </div>
+      )}
+      {/* R87: com duas ou mais fotos, o carrossel das publicações (pontos em baixo e «1/2» no canto). */}
+      {images.length > 1 && (
+        <PostCarousel counter className="mg-ex-hero__carousel" label={t('exercises.photosOf', { name: exercise.name, n: images.length })}>
           {images.map((src, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} className="mg-ex-hero__photo" src={src} alt={t('exercises.imageAltOf', { name: exercise.name, n: i + 1, total: images.length })} loading={i ? 'lazy' : 'eager'} decoding="async" width={640} height={480} />
+            <img key={src} className="mg-carousel__photo" src={src} alt={t('exercises.imageAltOf', { name: exercise.name, n: i + 1, total: images.length })} loading={i ? 'lazy' : 'eager'} decoding="async" width={640} height={480} />
           ))}
-        </div>
+        </PostCarousel>
       )}
       <h1 className="mg-ex-hero__name">{exercise.name}</h1>
       <p className="mg-ex-hero__summary">{summary}</p>

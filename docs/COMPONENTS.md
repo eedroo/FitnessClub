@@ -724,3 +724,8 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 
 ## R86 — Treino
 - **ExerciseHeader** — o nome também abre o exercício (`mg-ex-header__name-link`) e a linha da série junta a meta do plano (`mg-ex-header__goal`, chaves `fitness.guided.targetRange/targetReps/targetSec`). `targetKey` escolhe a frase.
+
+## R87 — Treino e exercício
+- **SessionPanel** — no recorde, `PrTrophy` com `fresh` ao lado do texto e `mg-panel__glow` (brilho dourado, uma vez por série guardada).
+- **GuidedSet** — «Salvar série» dentro de `mg-guided-set__save-bar` (barra presa em baixo com fundo e esbatido).
+- **PostCarousel** ganha `label` e `className`; **ExerciseHero** usa-o com duas ou mais fotos (`mg-ex-hero__carousel`, 4:3).

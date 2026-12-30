@@ -639,8 +639,7 @@ button.mg-set-blocks__block {
   border-radius: var(--radius-xs);
 }
 
+/* A meta com a mesma cor e peso da série; só não parte a meio. */
 .mg-ex-header__goal {
-  color: var(--text-primary);
-  font-weight: 600;
   white-space: nowrap;
 }

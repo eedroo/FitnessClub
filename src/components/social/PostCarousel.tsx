@@ -5,15 +5,16 @@ import { useTranslations } from 'next-intl';
 
 /**
  * Carrossel de um post (deslizar para o lado): a foto na capa, o slide editorial e as outras fotos; pontos em baixo.
- * Com `counter` (estilo Separado, R47), mostra também «1/2» no canto.
+ * Com `counter` (estilo Separado, R47), mostra também «1/2» no canto. R87: também nas fotos do exercício, com
+ * `label` (nome do carrossel para leitores de ecrã) e `className` próprios.
  */
-export function PostCarousel({ children, counter = false }: { children: ReactNode; counter?: boolean }) {
+export function PostCarousel({ children, counter = false, label, className }: { children: ReactNode; counter?: boolean; label?: string; className?: string }) {
   const t = useTranslations('social.editorial');
   const slides = Children.toArray(children);
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   return (
-    <div className="mg-carousel" role="region" aria-roledescription="carousel" aria-label={t('carousel')}>
+    <div className={className ? `mg-carousel ${className}` : 'mg-carousel'} role="region" aria-roledescription="carousel" aria-label={label ?? t('carousel')}>
       <div
         ref={track}
         className="mg-carousel__track"

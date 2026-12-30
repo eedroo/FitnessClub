@@ -87,16 +87,19 @@ export function GuidedSet({ measure, unit, prefill, stepGrams, onSave, blocks }:
           {error}
         </p>
       )}
-      <Button
-        block
-        className="mg-guided-set__save"
-        onClick={() => {
-          const v = fromForm(measure, form, unit);
-          setError(v ? onSave(v) : ts('invalid'));
-        }}
-      >
-        <Check size={20} strokeWidth={2.25} aria-hidden="true" /> {t('save')}
-      </Button>
+      {/* A barra (fundo da página com esbatido) fica presa em baixo: o que desliza por baixo some, não fica cortado. */}
+      <div className="mg-guided-set__save-bar">
+        <Button
+          block
+          className="mg-guided-set__save"
+          onClick={() => {
+            const v = fromForm(measure, form, unit);
+            setError(v ? onSave(v) : ts('invalid'));
+          }}
+        >
+          <Check size={20} strokeWidth={2.25} aria-hidden="true" /> {t('save')}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { formatGramsAsKg } from '@/lib/weight';
 import { beep } from './RestTimer';
 import { formatClock, useNow } from './useNow';
 import { useLoc } from './SetRow';
+import { PrTrophy } from './PrTrophy';
 
 const clock = (sec: number) => formatClock(sec).replace(/^0(\d):/, '$1:');
 
@@ -97,7 +98,13 @@ export function SessionPanel({
           <p className="mg-panel__head">
             <span className="mg-panel__title mg-panel__title--fixed">{t('rest')}</span>
             {counting && prKinds.length > 0 ? (
-              <span className="mg-panel__pr">{t('pr', { kinds })}</span>
+              // O troféu salta e o painel brilha a cada recorde novo (a chave é a série guardada); o texto diz o recorde.
+              <span key={restKey ?? 'pr'} className="mg-panel__pr">
+                <span aria-hidden="true">
+                  <PrTrophy kinds={prKinds} fresh size={20} />
+                </span>
+                <span className="mg-panel__pr-text">{t('pr', { kinds })}</span>
+              </span>
             ) : (
               <span className="mg-panel__meta mg-num">{face.kind === 'idle' ? t('startsOnSave') : trest('of', { time: clock(face.total) })}</span>
             )}
@@ -121,6 +128,7 @@ export function SessionPanel({
               </span>
             )}
           </div>
+          {counting && prKinds.length > 0 && <span key={`glow-${restKey}`} className="mg-panel__glow" aria-hidden="true" />}
           <span className="mg-panel__bar" aria-hidden="true">
             <span style={{ transform: `scaleX(${counting ? face.frac : face.kind === 'ended' ? 1 : 0})` }} />
           </span>
