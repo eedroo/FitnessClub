@@ -721,3 +721,6 @@ Nas definições, o cartão "Perfil de treino" mostra o resumo e leva a `/traini
 - **useAdminConfirm** ganha `cancel` (texto do botão que recusa, ex.: «Não avisar»), usado em **AdminRequestStatus** para «Avisar quem pediu?».
 - **ModerationNotice** (servidor) e **ModerationSeenButton** (client) — no topo do Feed: a suspensão (até quando e porquê, o que continua a poder fazer) e os avisos de conteúdo escondido por ver, com «Entendi». `mg-moderation` em `social.css`. Textos em `moderation.*` nas três línguas.
 - Sai **ReportActions** (substituído por AdminReportHandle).
+
+## R86 — Treino
+- **ExerciseHeader** — o nome também abre o exercício (`mg-ex-header__name-link`) e a linha da série junta a meta do plano (`mg-ex-header__goal`, chaves `fitness.guided.targetRange/targetReps/targetSec`). `targetKey` escolhe a frase.

@@ -391,7 +391,7 @@ export function SessionScreen({
 
       {item ? (
         <div className="mg-guided__body">
-          <ExerciseHeader id={item.exercise.id} name={item.exercise.name} thumb={item.exercise.thumb} setNo={sets.length + 1} totalSets={item.target.sets} tier={tier} />
+          <ExerciseHeader id={item.exercise.id} name={item.exercise.name} thumb={item.exercise.thumb} setNo={sets.length + 1} totalSets={item.target.sets} tier={tier} target={item.target} />
           {(item.note || load || askCoach) && (
             <div className="mg-guided__extras">
               {item.note && (

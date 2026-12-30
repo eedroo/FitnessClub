@@ -971,3 +971,7 @@ Daqui a uns meses: app iOS em Swift (Apple Watch, Live Activities no ecrã bloqu
 - **Ideias:** marcar «Feito» pergunta «Avisar quem pediu?»; o push vai na língua da pessoa.
 - **Avisos aos admins** (`AdminAlert`): denúncia nova, pedido de palavra-passe, coach por verificar e serviço parado (do Estado, de hora a hora). Um por assunto, no máximo um por hora, para todas as contas de `ADMIN_EMAILS` com notificações; substitui os pushes sem limite que já havia para palavras-passe e coaches.
 - **Segurança:** `requireAdmin()` em todas as páginas (além do layout) e em todas as ações exportadas de `src/actions/admin.ts`; um teste percorre-as todas e falha se faltar. Quem não é admin continua a ver 404.
+
+### R86 — No treino: a meta à vista e o nome abre o exercício (sem migração)
+- O cabeçalho do exercício em curso mostra a meta do plano ao lado da série: «Série 1 de 3 · Meta: 8–12 reps» (ou «Meta: 10 reps», «Meta: 30 s»); sem meta no plano, não mostra nada.
+- O nome do exercício abre a página do exercício, como a foto. Só o nome entra no Tab e no leitor de ecrã (a foto leva ao mesmo sítio e fica fora da ordem de foco).

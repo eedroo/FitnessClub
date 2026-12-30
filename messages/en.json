@@ -1781,7 +1781,10 @@
           "secPerSet": "Per set"
         },
         "loadReps": "{kg} × {reps}"
-      }
+      },
+      "targetRange": "Target: {min}–{max} reps",
+      "targetReps": "Target: {n} reps",
+      "targetSec": "Target: {n} s"
     },
     "programsHome": {
       "current": "Current program",

@@ -626,3 +626,21 @@ button.mg-set-blocks__block {
     font-size: var(--text-display);
   }
 }
+
+/* O nome também abre o exercício (como a foto), sem mudar o aspeto. */
+.mg-ex-header__name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-ex-header__name-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.mg-ex-header__goal {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -1781,7 +1781,10 @@
           "secPerSet": "Por série"
         },
         "loadReps": "{kg} × {reps}"
-      }
+      },
+      "targetRange": "Meta: {min}–{max} reps",
+      "targetReps": "Meta: {n} reps",
+      "targetSec": "Meta: {n} s"
     },
     "programsHome": {
       "current": "Programa atual",
